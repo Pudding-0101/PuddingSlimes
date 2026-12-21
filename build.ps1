@@ -2,7 +2,8 @@ param(
   [string]$Game='D:\SteamLibrary\steamapps\common\OxygenNotIncluded',
   [string]$Art=$(if(Test-Path -LiteralPath "$PSScriptRoot/delivery/anim/assets"){"$PSScriptRoot/delivery"}else{"$HOME\ONI-BlueSlime\delivery"}),
   [switch]$CodeOnly,
-  [switch]$OfflineChecks
+  [switch]$OfflineChecks,
+  [string]$CiReport=''
 )
 $ErrorActionPreference='Stop'
 if ($OfflineChecks -and $CodeOnly) { throw 'Choose either OfflineChecks or CodeOnly.' }
@@ -16,63 +17,117 @@ Write-Output "Using .NET SDK $sdkVersion ($dotnet)"
 Write-Output "Using Roslyn compiler $($compiler.FullName)"
 $base=Join-Path $PSScriptRoot 'build'
 if ($OfflineChecks) { $base=Join-Path $base 'offline' }
+if ($OfflineChecks -and !$CiReport) { $CiReport=Join-Path $base 'ci-report.json' }
 New-Item -ItemType Directory -Path $base -Force | Out-Null
 $target=Join-Path $base 'PuddingSlimes'
 New-Item -ItemType Directory -Path $target -Force | Out-Null
 $opts=@($compiler.FullName,'-nologo','-nostdlib+','-langversion:latest','-optimize+','-deterministic','-utf8output')
 $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+
+$script:ciTests=New-Object System.Collections.Generic.List[object]
+$script:ciResources=[ordered]@{}
+$script:ciStarted=Get-Date
+function Save-CiReport {
+  if (!$OfflineChecks -or !$CiReport) { return }
+  $report=[ordered]@{
+    sdkVersion=$sdkVersion
+    dotnetPath=$dotnet
+    compilerPath=$compiler.FullName
+    elapsedSeconds=[math]::Round(((Get-Date)-$script:ciStarted).TotalSeconds,2)
+    tests=$script:ciTests.ToArray()
+    resources=$script:ciResources
+  }
+  $dir=Split-Path -Parent $CiReport
+  if ($dir -and !(Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+  [IO.File]::WriteAllText($CiReport,($report|ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false))
+}
+function Invoke-OfflineTest([string]$name,[scriptblock]$action) {
+  $sw=[Diagnostics.Stopwatch]::StartNew()
+  try {
+    & $action
+    if ($LASTEXITCODE -ne 0) { throw "$name failed (exit code $LASTEXITCODE)." }
+    $sw.Stop()
+    $script:ciTests.Add([pscustomobject][ordered]@{name=$name;passed=$true;seconds=[math]::Round($sw.Elapsed.TotalSeconds,2);detail=''})
+  } catch {
+    $sw.Stop()
+    $script:ciTests.Add([pscustomobject][ordered]@{name=$name;passed=$false;seconds=[math]::Round($sw.Elapsed.TotalSeconds,2);detail=$_.Exception.Message})
+    Save-CiReport
+    throw
+  }
+  Save-CiReport
+}
 $test=Join-Path $base 'RulesTests.exe'
+Invoke-OfflineTest 'Rules and balance' {
 & $dotnet @opts -target:exe "-out:$test" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Rules.cs" "$PSScriptRoot\tests\RulesTests.cs" "$PSScriptRoot\tests\BalanceTests.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) { throw 'Test build failed.' }
-& $test
-if ($LASTEXITCODE) { throw 'Tests failed.' }
+  if ($LASTEXITCODE) { throw 'Rules test build failed.' }
+  & $test
+  if ($LASTEXITCODE) { throw 'Tests failed.' }
+}
 $simRefs=@("/r:$fx\mscorlib.dll","/r:$fx\System.dll","/r:$fx\System.Core.dll")
 $cycle=Join-Path $base 'BionicCycle.exe'
 $cycleFiles='BionicRules','BionicSchedule','BionicRange','BionicDoors','BionicReturn','BionicLeash','BionicPilot','BionicQueue','BionicPathMap','BionicPortion','BionicSweep','BionicDeliveries','BionicJobs' | ForEach-Object { Join-Path $PSScriptRoot "src/$_.cs" }
+Invoke-OfflineTest 'Bionic cycle' {
 & $dotnet @opts -target:exe "-out:$cycle" @simRefs @cycleFiles "$PSScriptRoot/tests/BionicCycle.cs"
-if ($LASTEXITCODE) { throw 'Bionic cycle test compilation failed.' }
-& $cycle
-if ($LASTEXITCODE) { throw 'Bionic cycle failed.' }
+  if ($LASTEXITCODE) { throw 'Bionic cycle test compilation failed.' }
+  & $cycle
+  if ($LASTEXITCODE) { throw 'Bionic cycle failed.' }
+}
 
 $surfaceTest=Join-Path $base 'SurfaceTests.exe'
+Invoke-OfflineTest 'Surface and liquid' {
 & $dotnet @opts -target:exe "-out:$surfaceTest" @simRefs "$PSScriptRoot/tests/SurfaceTests.cs" "$PSScriptRoot/tests/WideSurfaceTests.cs" "$PSScriptRoot/src/Rules.cs" "$PSScriptRoot/src/Moisture.cs" "$PSScriptRoot/src/SlimeSurface.cs" "$PSScriptRoot/src/LiquidFeed.cs" "$PSScriptRoot/src/RoyalGift.cs" "$PSScriptRoot/src/RoyalGiftEating.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) {throw 'Surface test build failed.'}
-& $surfaceTest
-if ($LASTEXITCODE) {throw 'Surface tests failed.'}
+  if ($LASTEXITCODE) {throw 'Surface test build failed.'}
+  & $surfaceTest
+  if ($LASTEXITCODE) {throw 'Surface tests failed.'}
+}
 $comfortTest=Join-Path $base 'ComfortTests.exe'
+Invoke-OfflineTest 'Comfort conversion' {
 & $dotnet @opts -target:exe "-out:$comfortTest" @simRefs "$PSScriptRoot/tests/ComfortTests.cs" "$PSScriptRoot/src/Rules.cs" "$PSScriptRoot/src/CoreConversion.cs" "$PSScriptRoot/src/RoyalComfort.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) {throw 'Comfort test build failed.'}
-& $comfortTest
-if ($LASTEXITCODE) {throw 'Comfort tests failed.'}
+  if ($LASTEXITCODE) {throw 'Comfort test build failed.'}
+  & $comfortTest
+  if ($LASTEXITCODE) {throw 'Comfort tests failed.'}
+}
 $forgeTest=Join-Path $base 'ForgeTests.exe'
+Invoke-OfflineTest 'Forge' {
 & $dotnet @opts -target:exe "-out:$forgeTest" @simRefs "$PSScriptRoot/tests/ForgeTests.cs" "$PSScriptRoot/src/SlimeForge.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) {throw 'Smelting test build failed.'}
-& $forgeTest
-if ($LASTEXITCODE) {throw 'Smelting tests failed.'}
+  if ($LASTEXITCODE) {throw 'Smelting test build failed.'}
+  & $forgeTest
+  if ($LASTEXITCODE) {throw 'Smelting tests failed.'}
+}
 $hugTest=Join-Path $base 'HugTests.exe'
+Invoke-OfflineTest 'Hug' {
 & $dotnet @opts -target:exe "-out:$hugTest" @simRefs "$PSScriptRoot/tests/HugTests.cs" "$PSScriptRoot/src/SlimeHug.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) {throw 'Hug test build failed.'}
-& $hugTest
-if ($LASTEXITCODE) {throw 'Hug tests failed.'}
+  if ($LASTEXITCODE) {throw 'Hug test build failed.'}
+  & $hugTest
+  if ($LASTEXITCODE) {throw 'Hug tests failed.'}
+}
 $codexTest=Join-Path $base 'RoyalCodexTests.exe'
+Invoke-OfflineTest 'Royal codex' {
 & $dotnet @opts -target:exe "-out:$codexTest" @simRefs "$PSScriptRoot/tests/RoyalCodexTests.cs" "$PSScriptRoot/src/RoyalCodex.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) {throw 'Royal codex test build failed.'}
-& $codexTest
-if ($LASTEXITCODE) {throw 'Royal codex tests failed.'}
+  if ($LASTEXITCODE) {throw 'Royal codex test build failed.'}
+  & $codexTest
+  if ($LASTEXITCODE) {throw 'Royal codex tests failed.'}
+}
 $rocketTest=Join-Path $base 'RocketTests.exe'
+Invoke-OfflineTest 'Rocket specs' {
 & $dotnet @opts -target:exe "-out:$rocketTest" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\RocketSpecs.cs" "$PSScriptRoot\tests\RocketTests.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) {throw 'Rocket tests failed to build.'}
-& $rocketTest
-if ($LASTEXITCODE) {throw 'Rocket tests failed.'}
+  if ($LASTEXITCODE) {throw 'Rocket tests failed to build.'}
+  & $rocketTest
+  if ($LASTEXITCODE) {throw 'Rocket tests failed.'}
+}
 $clockTest=Join-Path $base 'StoryTests.exe'
+Invoke-OfflineTest 'Story timing' {
 & $dotnet @opts -target:exe "-out:$clockTest" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\PrincessTrigger.cs" "$PSScriptRoot\tests\StoryTests.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) {throw 'Story test build failed.'}
-& $clockTest
-if ($LASTEXITCODE) {throw 'Story timing tests failed.'}
+  if ($LASTEXITCODE) {throw 'Story test build failed.'}
+  & $clockTest
+  if ($LASTEXITCODE) {throw 'Story timing tests failed.'}
+}
+Invoke-OfflineTest 'Chip specs' {
 & $dotnet @opts -target:exe "-out:$base/ChipSpecTests.exe" "/r:$fx/mscorlib.dll" "/r:$fx/System.dll" "/r:$fx/System.Core.dll" "$PSScriptRoot/src/BiochipRules.cs" "$PSScriptRoot/tests/ChipSpecTests.cs"
-if ($LASTEXITCODE) {throw 'Chip tests failed to compile'}
-& "$base/ChipSpecTests.exe"
-if ($LASTEXITCODE) {throw 'Chip tests failed'}
+  if ($LASTEXITCODE) {throw 'Chip tests failed to compile'}
+  & "$base/ChipSpecTests.exe"
+  if ($LASTEXITCODE) {throw 'Chip tests failed'}
+}
 if (!$OfflineChecks) {
 $managed=Join-Path $Game 'OxygenNotIncluded_Data\Managed'
 $refs=@('mscorlib','System','System.Core','System.Runtime','netstandard','Assembly-CSharp','Assembly-CSharp-firstpass','0Harmony','UnityEngine','UnityEngine.CoreModule','UnityEngine.InputLegacyModule','UnityEngine.Physics2DModule','UnityEngine.UI','Unity.TextMeshPro','UnityEngine.UIModule','UnityEngine.VideoModule','UnityEngine.AudioModule','UnityEngine.ImageConversionModule','System.Memory','FMODUnity') | ForEach-Object {"/r:$managed\$_.dll"}
@@ -165,12 +220,30 @@ foreach($artName in $artNames) {
     }
 }
 $assetsTest=Join-Path $base 'ArtTests.exe'
+Invoke-OfflineTest 'Art assets' {
 & $dotnet @opts -target:exe "-out:$assetsTest" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Rules.cs" "$PSScriptRoot\src\RoyalGift.cs" "$PSScriptRoot\tests\ArtTests.cs" "$PSScriptRoot/src/SlimeText.cs"
-if ($LASTEXITCODE) {throw 'Art test build failed'}
-& $assetsTest $dest
-if ($LASTEXITCODE) {throw 'Art test failed'}
+  if ($LASTEXITCODE) {throw 'Art test build failed'}
+  & $assetsTest $dest | ForEach-Object {
+    $line="$($_)"
+    Write-Output $line
+    if ($line -match 'PASS: (\d+) KAnim sets, (\d+) clips, (\d+) frames') {
+      $script:ciResources['kanimSets']=[int]$Matches[1]
+      $script:ciResources['clips']=[int]$Matches[2]
+      $script:ciResources['frames']=[int]$Matches[3]
+    }
+  }
+  if ($LASTEXITCODE) {throw 'Art test failed'}
+}
+$script:ciResources['packageFiles']=@(Get-ChildItem -LiteralPath $target -Recurse -File -Force).Count
+$script:ciResources['kanimSets']=@(Get-ChildItem -LiteralPath $dest -Directory).Count
+$script:ciResources['icons']=@(Get-ChildItem -LiteralPath $icons -File -Filter '*.png').Count
+$script:ciResources['portraits']=@(Get-ChildItem -LiteralPath $portraits -File -Filter '*.png').Count
+$script:ciResources['movies']=@(Get-ChildItem -LiteralPath (Join-Path $target 'movies') -File).Count
+Save-CiReport
 if ($OfflineChecks) {
-  & (Join-Path $PSScriptRoot 'tools\verify-offline.ps1') -Package $target -SourceRoot $PSScriptRoot -Art $Art
+  Invoke-OfflineTest 'Offline package integrity' {
+    & (Join-Path $PSScriptRoot 'tools\verify-offline.ps1') -Package $target -SourceRoot $PSScriptRoot -Art $Art
+  }
   Write-Output "Offline checks passed. No game API checks or mod compilation."
 }
 else { Write-Output "Package directory $target" }

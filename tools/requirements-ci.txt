@@ -1,0 +1,2 @@
+# CI-only YAML parser. Keep this version pinned.
+PyYAML==6.0.3

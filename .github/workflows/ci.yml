@@ -33,6 +33,20 @@ jobs:
           Write-Output "Selected .NET SDK: $version"
           dotnet --list-sdks
           if ($version -notmatch '^8\.0\.') { throw "Expected .NET SDK 8.0.x, got $version" }
+      - name: Set up Python for CI-only YAML validation
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned YAML parser
+        shell: powershell
+        run: python -m pip install --disable-pip-version-check --no-input -r tools/requirements-ci.txt
+      - name: Validate YAML files
+        shell: powershell
+        run: python tools/validate_yaml.py --report build/offline/yaml-report.json
       - name: Run simulation tests and validate KAnim assets
         shell: powershell
         run: .\build.ps1 -OfflineChecks
+      - name: Write CI summary
+        if: always()
+        shell: powershell
+        run: python tools\write_ci_summary.py
