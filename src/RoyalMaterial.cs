@@ -22,7 +22,7 @@ namespace Pudding.Slimes
         {
             if(id=="PuddingAdvancedDish" || id=="PuddingNursery") return true;
             foreach(var part in RocketSpecs.Parts) if(part.Id==id) return true;
-            return false;
+            return id==RocketSpecs.CeramicOxygen.Id;
         }
         internal static ElementEntry Entry() => new ElementEntry {
             elementId=Id, localizationID=Key+"NAME", description=Key+"DESC", dlcId="",

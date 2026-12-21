@@ -128,8 +128,8 @@ namespace Pudding.Slimes
             {"GeyserGeneric_"+TitaniumVent.Id,Pick("将[Nitrogen]冷凝为[LiquidNitrogen]。喷出的[TitaniumGas]先凝结为[MoltenTitanium]，继续冷却可回收[Titanium]。",
                 "Cool [Nitrogen] into [LiquidNitrogen]. Condense [TitaniumGas] into [MoltenTitanium], then cool it further to recover [Titanium].")},
             {KilnConfig.ID,Pick(
-                "研究蛮力精炼后，投入 100 kg 陶瓷、50 kg [SlimeGel]和 25 kg 可用燃料，40 秒烧成 100 kg [GelCeramic]。凝釉瓷版固态氧化剂舱需两批。",
-                "Research Brute-Force Refinement. Fire 100 kg of Ceramic, 50 kg of [SlimeGel] and 25 kg of compatible fuel for 40 s to make 100 kg of [GelCeramic]. Two batches supply one ceramic Solid Oxidizer Tank.")},
+                "研究蛮力精炼后，投入 100 kg 陶瓷、50 kg [SlimeGel]和 25 kg 可用燃料，40 秒烧成 100 kg [GelCeramic]。固态氧化剂舱的隔热层需要两批。",
+                "Research Brute-Force Refinement. Fire 100 kg of Ceramic, 50 kg of [SlimeGel] and 25 kg of compatible fuel for 40 s to make 100 kg of [GelCeramic]. Two batches insulate one Solid Oxidizer Tank.")},
             {MetalRefineryConfig.ID,Pick(
                 "研究熔炼后可建造。以下配方每批 40 秒。制取 10 kg [MetalAdhesive]需 10 kg 石灰，再选 10 kg [RefinedGel]或 30 kg [PoorGel]。两种配方的产物通用。\n每批合金另加 10 kg 熔剂。50 kg 钢与 40 kg 精炼合金凝胶可炼出 60 kg [MemorySteel]。各 50 kg 铁矿和黑钨矿可炼出 100 kg [TungstenSteel]。",
                 "Research Smelting. Each recipe takes 40 s. For 10 kg of [MetalAdhesive], combine 10 kg of Lime with either 10 kg of [RefinedGel] or 30 kg of [PoorGel]. Both recipes produce the same flux.\nEach alloy batch needs 10 kg of flux. Add 50 kg of Steel and 40 kg of refined gel for 60 kg of [MemorySteel], or 50 kg each of Iron Ore and Wolframite for 100 kg of [TungstenSteel].")},
@@ -193,14 +193,14 @@ namespace Pudding.Slimes
                     string extra=part==RocketSpecs.Habitat?Pick("玻璃","Glass"):
                         part==RocketSpecs.Drill?Pick("密封圈","Gasket"):
                         part==RocketSpecs.Nosecone?Pick("隔热体","Insulator"):
-                        part==RocketSpecs.CeramicOxygen?"[GelCeramic]":Pick("隔热质","Insulite");
+                        part==RocketSpecs.SolidOxygen?Pick("隔热质或[GelCeramic]","Insulite or [GelCeramic]"):Pick("隔热质","Insulite");
                     note+=Pick("和 "," and ")+mass[1].ToString("0")+" kg "+Pick("","of ")+extra;
                 }
                 note+=Pick("。\n",".\n");
                 if(part==RocketSpecs.Engine)note+=Pick("建造用的星尘不计入燃料。另装 10 kg [StarDust]，搭配固态氧化剂舱内的 250 kg 固态氧可飞 50 格。起降前清空引擎下方 3×9 格的受热区。",
                     "Construction does not fill the fuel tank. Load another 10 kg of [StarDust] and 250 kg of Solid Oxygen in a Solid Oxidizer Tank for 50 hexes. Keep the heated 3 × 9 area below the engine clear for launch and landing.");
-                else if(part.Frozen)note+=Pick("两种舱体容量相同，按现有隔热材料选一种。只装固态氧。每舱 250 kg 可供星尘引擎飞行 50 格。",
-                    "Both variants hold the same amount. Choose one based on available insulation. Load Solid Oxygen only. A full 250 kg tank supplies a Stardust Engine for 50 hexes.");
+                else if(part.Frozen)note+=Pick("建造时可选 200 kg 隔热质或凝釉瓷。只装固态氧。每舱 250 kg 可供星尘引擎飞行 50 格。",
+                    "Build it with either 200 kg of Insulite or Gel-Glazed Ceramic. Load Solid Oxygen only. A full 250 kg tank supplies a Stardust Engine for 50 hexes.");
                 else if(part==RocketSpecs.Drill)note+=Pick("装在箭体顶端。出发前检查[Fields]的资源类型，准备对应货舱。装满 1,350 kg 钻石最多可采 54 吨，采气时注意气罐容量。",
                     "Mount at the top. Check the resources in [Fields] and bring matching cargo bays. A full 1,350 kg of Diamond can mine 54 t. Check gas capacity before mining gases.");
                 else if(part==RocketSpecs.Nosecone)note+=Pick("装在火箭顶端。若要开采[Fields]，改用强化钻头前锥并加装货舱。",
