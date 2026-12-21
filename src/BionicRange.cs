@@ -7,8 +7,8 @@ namespace Pudding.Slimes
         internal static int Vertical(int tier)=>tier==1?2:tier==2?5:10;
         internal static string Describe(int tier){
             int x=Horizontal(tier),y=Vertical(tier);
-            return SlimeText.Pick($"以充电桩基座为中心，左右各 {x} 格，上下各 {y} 格。基座所在行为第 0 行。",
-                $"From the charging post’s base tile (row 0), the work area extends {x} tiles left and right and {y} tiles up and down.");
+            return SlimeText.Pick($"以充电站基座为中心，左右各 {x} 格，上下各 {y} 格。基座所在行为第 0 行。",
+                $"From the charging station’s base tile (row 0), the work area extends {x} tiles left and right and {y} tiles up and down.");
         }
         internal static bool Inside(int tier,int dx,int dy)
         {

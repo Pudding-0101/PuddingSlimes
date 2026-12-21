@@ -24,7 +24,7 @@ if ($LASTEXITCODE) { throw 'Test build failed.' }
 if ($LASTEXITCODE) { throw 'Tests failed.' }
 $simRefs=@("/r:$fx\mscorlib.dll","/r:$fx\System.dll","/r:$fx\System.Core.dll")
 $cycle=Join-Path $base 'BionicCycle.exe'
-$cycleFiles='BionicRules','BionicSchedule','BionicRange','BionicDoors','BionicReturn','BionicLeash','BionicPilot','BionicQueue','BionicPathMap','BionicPortion','BionicJobs' | ForEach-Object { Join-Path $PSScriptRoot "src/$_.cs" }
+$cycleFiles='BionicRules','BionicSchedule','BionicRange','BionicDoors','BionicReturn','BionicLeash','BionicPilot','BionicQueue','BionicPathMap','BionicPortion','BionicSweep','BionicDeliveries','BionicJobs' | ForEach-Object { Join-Path $PSScriptRoot "src/$_.cs" }
 & $dotnet @opts -target:exe "-out:$cycle" @simRefs @cycleFiles "$PSScriptRoot/tests/BionicCycle.cs"
 if ($LASTEXITCODE) { throw 'Bionic cycle test compilation failed.' }
 & $cycle
@@ -119,7 +119,7 @@ foreach($species in @('blue','lightning','verdant','mud','frost','amber','tidal'
     foreach ($suffix in @('','_baby','_crystal')) { $artNames += "pudding_${species}_slime$suffix" }
 }
 foreach($item in @('gel','core','jelly','berry','gummy','rainbow','custard','caramel','caramelgel')) { $artNames+="pudding_item_$item" }
-$stations=@('pudding_bionic_charger','pudding_slime_workbench','pudding_slime_assembler','pudding_dish','pudding_advanced_dish','pudding_nursery','pudding_royal_lab','pudding_interstellar_phone')
+$stations=@('pudding_bionic_charger','pudding_bionic_station','pudding_slime_workbench','pudding_slime_assembler','pudding_dish','pudding_advanced_dish','pudding_nursery','pudding_royal_lab','pudding_interstellar_phone')
 $stations+='pudding_titanium_nitrogen_vent'
 $stations+='pudding_tin_volcano'
 $artNames+=$stations

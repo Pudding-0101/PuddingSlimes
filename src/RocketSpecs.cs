@@ -13,6 +13,7 @@ namespace Pudding.Slimes
         internal const float OrbitalCapacity=12000f, PodMass=200f;
         internal const float SolidOxygenCapacity=250f;
         internal const string CeramicMaterial="PuddingCeramicMaterial";
+        // The native material selector splits '&' into alternatives in one ingredient slot.
         internal const string TankInsulation="SuperInsulator&"+CeramicMaterial;
         internal const string Dust="PuddingStarDust", Alloy="PuddingAlloyMaterial";
         internal const string DustMaterial="PuddingDustMaterial", CoreMaterial="PuddingRainbowMaterial";
@@ -35,7 +36,7 @@ namespace Pudding.Slimes
                 this==Habitat ? new[]{Alloy,"Glass"} :
                 this==Engine ? new[]{Alloy,DustMaterial,CoreMaterial} :
                 this==Drill ? new[]{Alloy,"BuildingGasket"} : new[]{Alloy};
-            internal float[] Mass => this==SolidOxygen ? new[]{AlloyKg,200f} :
+            internal float[] Mass => this==SolidOxygen ? new[]{AlloyKg,100f} :
                 this==CeramicOxygen ? new[]{AlloyKg,200f} :
                 (this==Habitat || this==Nosecone) ? new[]{AlloyKg,200f} :
                 this==Engine ? new[]{AlloyKg,10f,20f} :
@@ -55,11 +56,11 @@ namespace Pudding.Slimes
             SlimeText.Pick("推进功率 150，限高 40 格，飞行时发电 2,400 瓦。每格消耗 200 克星尘和 5 千克固态氧。仅接受固态氧化剂舱供氧。装满 10 千克星尘和 250 千克固态氧可飞 50 格。起降无尾气，仍会加热下方三列九格。","Engine Power 150. Maximum rocket height 40 tiles. Generates 2,400 W in flight. Each hex costs 200 g of Stardust and 5 kg of Solid Oxygen from a Solid Oxidizer Tank. With 10 kg of Stardust and 250 kg of Solid Oxygen, the range is 50 hexes. Launches and landings produce no exhaust but heat the 3 × 9 area below the engine."));
         internal static readonly Part Habitat=new Part("Habitat",SlimeText.Pick("皇家太空员舱","Royal Spacefarer Module"),"HabitatModuleMedium",5,4,6,1500,0,
             SlimeText.Pick("内部宽 14 格、高 12 格，共 168 格，含驾驶台占地。通过舱门进出，沿用太空员舱的乘员指派和气体、液体接口。每枚火箭限装一个指挥舱。","A 14 × 12 interior with 168 tiles, including the control station. Enter through the hatch. Crew assignments and gas and liquid ports work like those on the Spacefarer Module. Only one command module per rocket."));
-        // One tank offers both 200 kg insulation materials through the native "A&B" ingredient.
+        // Two independent recipes keep the material mass stable for queued orders and saves.
         internal static readonly Part SolidOxygen=new Part("SolidOxidizer",SlimeText.Pick("固态氧化剂舱","Solid Oxidizer Tank"),"OxidizerTankLiquidCluster",5,2,3,500,SolidOxygenCapacity,
-            SlimeText.Pick("隔热储存 250 千克固态氧，由复制人或运输轨道装填。隔热层可用 200 千克隔热质或凝釉瓷。星尘引擎每格消耗 5 千克固态氧，装满一舱可供飞行 50 格。","Insulates up to 250 kg of Solid Oxygen. Duplicants or Conveyor Rails can fill it. Build it with either 200 kg of Insulite or Gel-Glazed Ceramic. A Stardust Engine uses 5 kg per hex, giving a full tank a range of 50 hexes."));
-        // Keep the old ceramic prefab loadable for saves made before the two tanks were merged.
-        internal static readonly Part CeramicOxygen=new Part("SolidOxidizerCeramic",SlimeText.Pick("固态氧化剂舱·凝釉瓷","Solid Oxidizer Tank (Gel-Glazed Ceramic)"),SolidOxygen.Id,5,2,3,500,SolidOxygenCapacity,SolidOxygen.Effect);
+            SlimeText.Pick("隔热层需 100 千克隔热质或 100 千克凝釉瓷。可储存 250 千克固态氧，由复制人或运输轨道装填。星尘引擎每格消耗 5 千克固态氧，装满一舱可供飞行 50 格。","Choose 100 kg of Insulite or 100 kg of Gel-Glazed Ceramic for insulation. Holds up to 250 kg of Solid Oxygen. Duplicants or Conveyor Rails can fill it. A Stardust Engine uses 5 kg per hex, giving a full tank a range of 50 hexes."));
+        // Save-only prefab. Retain its original bill for old construction and deconstruction.
+        internal static readonly Part CeramicOxygen=new Part("SolidOxidizerCeramic",SolidOxygen.Name,SolidOxygen.Id,5,2,3,500,SolidOxygenCapacity,SolidOxygen.Effect);
         internal const float BatteryLoss=(2f/3f)/10f;
         internal static readonly Part Accumulator=new Part("Battery",SlimeText.Pick("强化蓄电池舱","Reinforced Battery Module"),"BatteryModule",3,2,2,400,3f*100000f,
             SlimeText.Pick("为火箭电网储存 300 千焦电量，每周期自然流失 40 焦。可通过左下方的电力接口连接地面电网。","Stores 300 kJ for the rocket's power grid and loses 40 J per cycle. The power port at the lower left can connect to the colony's grid."));

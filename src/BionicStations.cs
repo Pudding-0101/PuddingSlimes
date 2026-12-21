@@ -45,7 +45,7 @@ namespace Pudding.Slimes
             for(int i=0;i<3;i++){
                 string name=FrameName(i);
                 var frame=EntityTemplates.CreateLooseEntity(Frames[i],name,
-                    Pick("可跳上或跳下一格台阶。请在充电桩配置中勾选机体。芯片槽数量为 ","Can jump up or down one tile. Assign at a charging post. Chip slots: ")+(i+1),
+                    Pick("可跳上或跳下一格台阶。请在充电站配置中勾选机体。芯片槽数量为 ","Can jump up or down one tile. Assign at a charging station. Chip slots: ")+(i+1),
                     Mass(i),true,Assets.GetAnim(Body(i+1)),"object",
                     Grid.SceneLayer.Creatures,EntityTemplates.CollisionShape.RECTANGLE,.8f,.8f,false);
                 // Register the native critter mover exactly once, rather than the loose-item mover.

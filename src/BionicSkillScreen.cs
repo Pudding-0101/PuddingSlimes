@@ -86,7 +86,7 @@ namespace Pudding.Slimes
     public sealed class BionicSkillScreen:SideScreenContent
     {
         static readonly string[] icons={"icon_priority_disabled","icon_priority_down_2","icon_priority_down","icon_priority_flat","icon_priority_up","icon_priority_up_2"};
-        static readonly string[] cn={"搬运","挖掘","建造","农业","操作"};
+        static readonly string[] cn={"供应","挖掘","建造","农业","操作"};
         static readonly string[] en={"Supply","Digging","Building","Farming","Operating"};
         BionicLeash unit;
         TMP_FontAsset font;

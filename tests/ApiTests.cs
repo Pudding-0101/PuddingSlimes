@@ -436,7 +436,7 @@ static class ApiTests
         foreach(var key in new[]{"FossilEgg","BioBattery","SantaHat","FluoritePowder"})
             Check(materialIds.Contains("Pudding"+key),"registered "+key);
         var facilities=((IEnumerable<string>)mod.GetType("Pudding.Slimes.SlimeFacilityPages",true).GetMethod("AllIds",find).Invoke(null,null)).ToList();
-        Check(facilities.Count==21 && facilities.Distinct().Count()==21,"all buildings, locker and rockets");
+        Check(facilities.Count==21 && facilities.Distinct().Count()==21 && facilities.Contains("PuddingRocketSolidOxidizer") && !facilities.Contains("PuddingRocketSolidOxidizerCeramic"),"all buildings, locker and rockets");
         {
             var entryType=game.GetType("CodexEntry",true);
             var groupType=game.GetType("CategoryEntry",true);
@@ -479,7 +479,7 @@ static class ApiTests
             }
         foreach(string fixture in (string[])mod.GetType("Pudding.Slimes.SlimeFacilityPages",true).GetField("Fixtures",find).GetValue(null))
             targets.Add(fixture);
-        foreach(var key in new[]{"PrincessSlime","QueenSlime","Dish","AdvancedDish","Nursery","RoyalLab","SlimeWorkbench","SlimeAssembler","BionicCharger"})targets.Add("Pudding"+key);
+        foreach(var key in new[]{"PrincessSlime","QueenSlime","Dish","AdvancedDish","Nursery","RoyalLab","SlimeWorkbench","SlimeAssembler","BionicStation"})targets.Add("Pudding"+key);
         foreach(string line in items.Cast<object>().SelectMany(m=>new[]{BookField(m,"Source"),BookField(m,"Use")}).Concat(foods.Values).Concat(nativeNotes))
             foreach(System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(line,@"\[([A-Za-z0-9_]+)\]"))
                 Check(targets.Contains("Pudding"+match.Groups[1].Value),"codex link "+match.Value);
@@ -654,6 +654,11 @@ static class ApiTests
             bool allowed=(bool)glazeSampleType.GetMethod("HasTag",find).Invoke(glazeSample,new[]{MakeGlazeTag(slot)});
             Check(allowed==(slot!="Ceramic" && slot!="Metal"),"native glaze tag "+slot);
         }
+        var insulation=mod.GetType("Pudding.Slimes.RocketSpecs",true).GetField("TankInsulation",find).GetRawConstantValue();
+        var split=game.GetType("MaterialSelectionPanel",true).GetMethod("GetSplitMaterialCategoryTags",find);
+        var alternatives=(Array)split.Invoke(null,new[]{MakeGlazeTag((string)insulation)});
+        Check(alternatives.Length==2 && alternatives.GetValue(0).Equals(MakeGlazeTag("SuperInsulator")) &&
+            alternatives.GetValue(1).Equals(MakeGlazeTag("PuddingCeramicMaterial")),"native oxidizer insulation choices");
         var memoryType=mod.GetType("Pudding.Slimes.MemorySteel",true);
         var definition=memoryType.GetMethod("Entry",find).Invoke(null,null);
         object Prop(string field)=>definition.GetType().GetProperty(field,find).GetValue(definition);

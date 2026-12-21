@@ -40,8 +40,8 @@ namespace Pudding.Slimes
                 layout=gameObject.AddComponent<LayoutElement>();
                 layout.flexibleWidth=1;
                 summary=TextAt(transform,"Summary",9,-9,3,25,14);
-                TextAt(transform,"Origin",9,-9,27,21,12).text=Pick("以充电桩基座为中心，基座所在行为第 0 行。","Range starts at the post’s base tile (row 0).");
-                TextAt(transform,"Help",9,-9,48,23,12).text=Pick("每桩最多 3 只。请在桩左右各留一格等待。","Up to 3 units. Leave both sides clear.");
+                TextAt(transform,"Origin",9,-9,27,21,12).text=Pick("以左下角充电基座为中心，所在行为第 0 行。","Range starts at the station’s base tile (row 0).");
+                TextAt(transform,"Help",9,-9,48,23,12).text=Pick("每站最多 3 只。在「储存」勾选清扫物品。","Up to 3 units. Choose items in Storage.");
             }
             RefreshList();
         }
@@ -77,7 +77,7 @@ namespace Pudding.Slimes
                 bool locked=!here && !post.HasSpace;
                 row.background.raycastTarget=!locked;
                 row.nameLabel.text=STRINGS.UI.StripLinkFormatting(frame.gameObject.GetProperName());
-                row.status.text=locked?Pick("已满","Full"):here?Pick("本站","Here"):pilot.Home==null?Pick("未分配","Free"):Pick("其他桩","Other");
+                row.status.text=locked?Pick("已满","Full"):here?Pick("本站","Here"):pilot.Home==null?Pick("未分配","Free"):Pick("其他站","Other");
                 row.background.color=locked?new Color(.78f,.78f,.8f):here?new Color(.83f,.93f,.91f):new Color(.96f,.96f,.98f);
                 row.mark.gameObject.SetActive(here);
             }

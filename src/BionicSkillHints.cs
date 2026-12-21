@@ -31,8 +31,8 @@ namespace Pudding.Slimes
                 case 0:
                     int capacity=BionicRules.CarryLimit(tier,level-initial);
                     int kg=BionicRules.CarryLimit(tier,1)-BionicRules.CarryLimit(tier,0);
-                    effect=Pick($"每点额外力量增加 {kg} kg 载重。\n当前载重上限 {capacity} kg，移动速度不变。",
-                        $"Each extra point adds {kg} kg of cargo capacity.\nCurrent capacity is {capacity} kg. Movement speed is fixed.");
+                    effect=Pick($"收集充电站「储存」页勾选的物品及手动标记的清扫物。\n设备供料无需操作技能。\n每点额外力量增加 {kg} kg 载重。\n当前载重上限 {capacity} kg，移动速度不变。",
+                        $"Collects items selected in Storage and items marked for sweeping.\nDelivery requires no Operating skill.\nEach extra point adds {kg} kg of cargo capacity.\nCurrent capacity is {capacity} kg. Movement speed is fixed.");
                     break;
                 case 1:
                     int limit=BionicRules.DigHardness(tier);

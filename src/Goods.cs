@@ -74,7 +74,7 @@ namespace Pudding.Slimes
             items.Add(FossilLockerConfig.Counted(FossilLockerConfig.Egg,SlimeText.Pick("尘封化石蛋","Dusty Fossil Egg"),
                 SlimeText.Pick("用培养皿中的水和凝胶复苏。","Revive with water and gel in a culture dish."),"pudding_item_fossil_egg_kanim",10));
             items.Add(FossilLockerConfig.Counted(FossilLockerConfig.Battery,SlimeText.Pick("生物电池","Bio Battery"),
-                SlimeText.Pick("组构时装入机体，可在充电桩反复充电。","Installed during assembly and recharged at a charging post."),"pudding_item_bio_battery_kanim",40));
+                SlimeText.Pick("组构时装入机体，可在充电站反复充电。","Installed during assembly and recharged at a charging station."),"pudding_item_bio_battery_kanim",40));
             Extras.AddItems(items);
             BionicParts.AddItems(items);
             return items;

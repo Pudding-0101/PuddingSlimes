@@ -5,12 +5,29 @@ using static Pudding.Slimes.SlimeText;
 
 namespace Pudding.Slimes
 {
-    public sealed class BionicChargerConfig : IBuildingConfig
+    // A separate prefab keeps old saves, stored freight and assignment refs
+    // intact when there is already a building on the right of an old post.
+    public sealed class BionicChargerConfig : BionicDockConfig
+    {
+        internal const string ID="PuddingBionicStation";
+        public override BuildingDef CreateBuildingDef()=>Dock(ID,2,"pudding_bionic_station_kanim");
+    }
+
+    public sealed class LegacyBionicChargerConfig : BionicDockConfig
     {
         internal const string ID="PuddingBionicCharger";
-        public override BuildingDef CreateBuildingDef()
+        public override BuildingDef CreateBuildingDef(){
+            var def=Dock(ID,1,"pudding_bionic_charger_kanim");
+            def.ShowInBuildMenu=false;
+            return def;
+        }
+    }
+
+    public abstract class BionicDockConfig : IBuildingConfig
+    {
+        protected static BuildingDef Dock(string id,int width,string anim)
         {
-            var b=BuildingTemplates.CreateBuildingDef(ID,1,2,"pudding_bionic_charger_kanim",30,30f,
+            var b=BuildingTemplates.CreateBuildingDef(id,width,2,anim,30,30f,
                 new[]{100f,25f},new[]{"RefinedMetal","Plastic"},1600f,BuildLocationRule.OnFloor,
                 noise:NOISE_POLLUTION.NONE,decor:BUILDINGS.DECOR.NONE);
             b.SceneLayer=b.ForegroundLayer=Grid.SceneLayer.BuildingBack;
@@ -27,7 +44,12 @@ namespace Pudding.Slimes
             // The freight locker is a pickup source, like Sweepy's dock, not a delivery target.
             receiver.ignoreSourcePriority=true;
             receiver.showDescriptor=true;
-            receiver.storageFilters=STORAGEFILTERS.STORAGE_LOCKERS_STANDARD;
+            // Normal lockers omit food. Build a private list so crops and
+            // ingredients can be selected here without changing vanilla bins.
+            receiver.storageFilters=new System.Collections.Generic.List<Tag>(STORAGEFILTERS.STORAGE_LOCKERS_STANDARD);
+            foreach(Tag tag in STORAGEFILTERS.FOOD)
+                if(!receiver.storageFilters.Contains(tag))receiver.storageFilters.Add(tag);
+            receiver.allowSettingOnlyFetchMarkedItems=false;
             receiver.fetchCategory=Storage.FetchCategory.StorageSweepOnly;
             receiver.allowClearable=true;
             receiver.showCapacityStatusItem=true;
@@ -41,6 +63,15 @@ namespace Pudding.Slimes
         {
             go.AddOrGet<StationMotion>();
             go.AddOrGet<BionicCharger>();
+            go.AddOrGet<CopyBuildingSettings>().copyGroupTag=TagManager.Create(BionicChargerConfig.ID);
+            var tree=go.AddOrGet<TreeFilterable>();
+            tree.showUserMenu=false; // Dedicated Storage tab, not a second tree in Config.
+            tree.tintOnNoFiltersSet=false;
+            tree.dropIncorrectOnFilterChange=false;
+            tree.autoSelectStoredOnLoad=false;
+            tree.preventAutoAddOnDiscovery=true;
+            tree.filterByStorageCategoriesOnSpawn=false;
+            tree.allResourceFilterLabelString=Pick("主动清扫 · 全部标准","Auto-collect · All standard");
         }
     }
 
@@ -144,7 +175,7 @@ namespace Pudding.Slimes
             ScheduleBlink();
             if(level==null){
                 level=new StatusItem("PuddingCharge",Pick("电量","Charge"),
-                    Pick("在充电桩底格停靠以补充电量。","Dock at the base of a charging post to recharge."),"",
+                    Pick("在充电站底格停靠以补充电量。","Dock at the base of a charging station to recharge."),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 level.resolveStringCallback=(_,data)=>{
                     var unit=(BionicCharge)data;
@@ -155,7 +186,7 @@ namespace Pudding.Slimes
             BionicLevelDisplay.Register(GetComponent<KSelectable>(),GetComponent<BionicLeash>());
             if(activity==null){
                 activity=new StatusItem("PuddingBionicActivity",Pick("工作状态","Activity"),
-                    Pick("先看紧急程度，再看工种优先级、建筑优先级（1–9）、任务类型和路程。黄色警报（!!）不打断充电和排队。红色警报下，开机的机体只要还有电且能接到任务，就会离桩或退队工作，低于 20% 也会出发。禁用的工种仍不接单。","Jobs use urgency, personal priority, building priority (1–9), chore type and travel cost. Yellow Alert (!!) preserves charging and queue positions. During Red Alert, a powered-on unit with any charge leaves the dock or queue for an eligible, reachable job, even below 20%. Disabled work stays disabled."),"",
+                    Pick("先看紧急程度，再看工种优先级、建筑优先级（1–9）、任务类型和路程。黄色警报（!!）不打断充电和排队。红色警报下，开机的机体只要还有电且能接到任务，就会离站或退队工作，低于 20% 也会出发。禁用的工种仍不接单。","Jobs use urgency, personal priority, building priority (1–9), chore type and travel cost. Yellow Alert (!!) preserves charging and queue positions. During Red Alert, a powered-on unit with any charge leaves the dock or queue for an eligible, reachable job, even below 20%. Disabled work stays disabled."),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 activity.resolveStringCallback=(_,data)=>((BionicCharge)data).Activity();
             }
@@ -174,7 +205,7 @@ namespace Pudding.Slimes
                 },
                 tooltipText:off?
                     Pick("恢复正常派工和充电。唤醒不会补充电量。","Resume work and charging. Waking up does not restore battery charge."):
-                    Pick("原地关机，停止工作和充电。保留货物、电量和充电桩绑定。警报不会自动唤醒。","Stop here and leave the charging queue. Cargo, charge and post assignment are retained. Alerts will not wake this unit.")),2f);
+                    Pick("原地关机，停止工作和充电。保留货物、电量和充电站绑定。警报不会自动唤醒。","Stop here and leave the charging queue. Cargo, charge and station assignment are retained. Alerts will not wake this unit.")),2f);
         }
         private static StatusItem activity;
         private string Activity(){
@@ -182,7 +213,7 @@ namespace Pudding.Slimes
             if(PoweredOff)return Pick("已关机","Powered Off");
             if(Charging)return Pick("充电中","Charging");
             if(InDockQueue && HasEnergy)return Pick("排队中 · 等得有点急了","Impatiently waiting for the dock");
-            if(WaitingForRoom)return Pick("休眠 · 充电桩储物空间不足","Sleeping · Dock storage full");
+            if(WaitingForRoom)return Pick("休眠 · 充电站储物空间不足","Sleeping · Dock storage full");
             if(!HasEnergy || Stranded)return Pick("休眠","Sleeping");
             var pilot=GetComponent<BionicLeash>();
             if(pilot.BlockWork)return Pick("返回活动范围","Returning to range");
@@ -205,6 +236,9 @@ namespace Pudding.Slimes
         private BionicSlots occupant;
         private BionicCharge connected;
         private Storage receiver;
+        internal bool HasLockerBay {get;private set;}
+        private TreeFilterable collection;
+        internal bool Collects(Tag item)=>collection!=null && collection.ContainsTag(item);
         internal float FreeCargo=>receiver==null?0:receiver.RemainingCapacity();
         internal bool AcceptCargo(BionicCargo cargo,bool animate){
             return cargo.Unload(receiver,animate);
@@ -235,6 +269,8 @@ namespace Pudding.Slimes
             power=GetComponent<Operational>();
             cell=Grid.PosToCell(gameObject);
             receiver=GetComponent<Storage>();receiver.capacityKg=BionicRules.DockCapacity;
+            collection=GetComponent<TreeFilterable>();
+            HasLockerBay=gameObject.PrefabID()==BionicChargerConfig.ID;
             power.SetActive(false);
         }
         private bool Docked(BionicSlots frame)
@@ -272,6 +308,7 @@ namespace Pudding.Slimes
             connected=battery;
             battery.Supply(this,dt,power.IsOperational && power.IsActive);
             if(!battery.NeedsCharge){
+                pilot.Charged();
                 LeaveLine(pilot);
                 Unplug();
                 power.SetActive(false);

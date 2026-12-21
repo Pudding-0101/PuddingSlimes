@@ -29,7 +29,13 @@ namespace Pudding.Slimes
         static void Prefix()
         {
             Add(BigButtonConfig.ID,SlimeText.Pick("大按钮","Big Button"),SlimeText.Pick("为闪电史莱姆准备的弹簧踏板。","A spring pad for Lightning Slimes."),SlimeText.Pick("白天空闲的成年闪电史莱姆踩下时发电。","Idle adult Lightning Slimes generate electricity by jumping on it during daytime."));
-            Add(BionicChargerConfig.ID,SlimeText.Pick("仿生史莱姆充电桩","Bionic Slime Charging Post"),SlimeText.Pick("给远行归来的小家伙补充电量。","A place to refuel after a long trip."),SlimeText.Pick("在配置中勾选机体。工作范围以充电桩基座为中心。最多绑定 3 只，每次充一只。其余在相邻格排队，耗电量与待机相同。储货上限 10,000 kg。储物与充电独立。仓满仍可充电，断电仍可卸货。","Assign units in Config. Work range is measured from the charging post’s base tile. Assign up to 3 units. One charges while the others wait beside the post at idle power. Holds 10,000 kg. Units can charge even when storage is full and unload even without power."));
+            string desc=SlimeText.Pick("左侧给归来的小家伙充电，右侧收好它们带回的物品。","Recharge on the left and store collected items on the right.");
+            string effect=SlimeText.Pick("在「配置」分配最多 3 只机体，在「储存」勾选要主动清扫的物品。机体按供应优先级收集工作范围内的地面物品。工作范围以左下角充电基座为中心。每次充一只，其余在旁边排队，消耗待机电量。储货上限 10,000 kg。仓满仍可充电，断电仍可卸货。","Assign up to 3 units in Config. In Storage, select loose items for automatic collection at Supply priority. Work range starts at the lower-left charging bay. One unit charges while others wait at idle power. Holds 10,000 kg. Full storage allows charging and power outages allow unloading.");
+            Add(BionicChargerConfig.ID,SlimeText.Pick("仿生史莱姆充电站","Bionic Slime Charging Station"),desc,effect);
+            string old="STRINGS.BUILDINGS.PREFABS."+LegacyBionicChargerConfig.ID.ToUpperInvariant()+".";
+            Strings.Add(old+"NAME",SlimeText.Pick("仿生史莱姆充电站（旧式）","Bionic Slime Charging Station (Legacy)"));
+            Strings.Add(old+"DESC",SlimeText.Pick("保留原有占地，支持储存与主动清扫。","Retains its original footprint with storage and automatic collection."));
+            Strings.Add(old+"EFFECT",effect);
             Add(BionicParts.Bench,STRINGS.UI.FormatAsLink(SlimeText.Pick("钛金焊接台","Titanium Welding Station"),CodexCache.FormatLinkID(BionicParts.Bench)),SlimeText.Pick("史莱姆凝胶把微小的元件黏在焊盘上。瓶装氮气排开空气，减轻焊点受热时的氧化。","Slime Gel holds tiny parts on their pads. Bottled nitrogen displaces air to limit oxidation during soldering."),SlimeText.Pick("焊接生物芯片或制作生物电池。芯片需要瓶装氮气，可由复制人或高级仿生史莱姆配送。","Weld biochips or make bio-batteries. Duplicants or tier III bionic slimes deliver bottled nitrogen for chips."));
             Add(BionicParts.Assembly,SlimeText.Pick("仿生史莱姆组构仪","Bionic Slime Assembler"),SlimeText.Pick("修复富钛星上的遗迹设备后解锁。","Restore the derelict assembler to recover its plans."),SlimeText.Pick("直接选择机体等级组装。初、中、高级分别有 1、2、3 个芯片槽。","Select the chassis grade directly. Grades provide one, two or three biochip slots."));
             string ruin="STRINGS.BUILDINGS.PREFABS."+BionicParts.Ruin.ToUpperInvariant()+".";

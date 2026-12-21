@@ -7,7 +7,7 @@ using Pudding.Slimes;
 
 static class ArtTests
 {
-    static int count,frames,actions;
+    static int count,frames,actions,blueprints,placeFrames;
     static string asset;
     static void Check(bool ok,string name)
     { if(!ok) {Console.Error.WriteLine(asset+" "+name);throw new InvalidDataException(asset+" "+name);} }
@@ -77,6 +77,14 @@ static class ArtTests
                     Check(names.Values.Contains(part),"starlight layer "+part);
             if(kind=="crystal") Check(names.Values.Contains("egg01"),"egg symbol");
         }
+        // BuildingLoader requests place for both the build cursor and the
+        // construction site. Never silently fall back to the finished art.
+        bool building=kind=="station" || kind=="phone" || kind=="rocket" ||
+            kind=="habitat" || kind=="nosecone" || id=="pudding_big_button";
+        if(building){
+            Check(symbols.Count(h=>names[h]=="place")==1,"missing construction line art");
+            blueprints++;
+        }
         var clips=new Dictionary<string,float>(StringComparer.OrdinalIgnoreCase);
         using(var b=new BinaryReader(File.OpenRead(prefix+"_anim.bytes")))
         {
@@ -105,11 +113,25 @@ static class ArtTests
                 {
                     b.BaseStream.Position+=16;
                     int size=b.ReadInt32();peak=Math.Max(size,peak);elements-=size;
+                    if(building && label=="place"){
+                        Check(size==1,"one blueprint layer per placement frame");
+                        placeFrames++;
+                    }
                     int eyes=0,mouths=0,air=0;
                     for(int k=0;k<size;k++)
                     {
                         uint symbol=b.ReadUInt32();
                         Check(symbols.Contains(symbol),"unknown symbol");
+                        if(building){
+                            Check((names[symbol]=="place")== (label=="place"),"blueprint isolation "+label);
+                            if(label=="place"){
+                                Check(b.ReadInt32()==0,"blueprint symbol index");
+                                b.BaseStream.Position+=8;
+                                for(int c=0;c<4;c++)Check(b.ReadSingle()==1f,"preserve native placement tint");
+                                b.BaseStream.Position+=28;
+                                continue;
+                            }
+                        }
                         if(directIntake)
                         {
                             string layer=names[symbol];
@@ -130,7 +152,7 @@ static class ArtTests
             Check(total==0 && elements==0 && b.ReadInt32()>=peak,"frame totals");
             Names(b);
         }
-        var required="ui ";
+        var required=building?"ui place ":"ui ";
         if(kind=="tin"){
             required+="inactive shake erupt";
             Check(namesForTest.Contains("geotracker_target"),"volcano study marker");
@@ -298,7 +320,7 @@ static class ArtTests
         Validate(dir,"pudding_item_tendercan","item");
         Validate(dir,"pudding_item_glowcapcrown","item");
         foreach(var gift in RoyalGift.All) Validate(dir,gift.art,"item");
-        foreach(string key in new[]{"bionic_charger","slime_workbench","slime_assembler","royal_lab","dish","advanced_dish","nursery"})
+        foreach(string key in new[]{"bionic_charger","bionic_station","slime_workbench","slime_assembler","royal_lab","dish","advanced_dish","nursery"})
             Validate(dir,"pudding_"+key,"station");
         foreach(string key in new[]{"solid","liquid","gas","orbital","drill","stardust","solid_oxidizer","battery"})
             Validate(dir,"pudding_rocket_"+key,"rocket");
@@ -314,6 +336,8 @@ static class ArtTests
             Check(file.ReadUInt32()==0x90010000u && file.ReadUInt32()==0x90010000u,"icon size "+name);
         }
         Check(Directory.GetDirectories(dir).Length==count,"unexpected folders");
+        Check(blueprints==20,"building and rocket blueprint coverage");
+        Console.WriteLine("PASS: "+blueprints+" building blueprints, "+placeFrames+" isolated placement frames");
         Console.WriteLine("PASS: "+count+" KAnim sets, "+actions+" clips, "+frames+" frames");
     }
 }

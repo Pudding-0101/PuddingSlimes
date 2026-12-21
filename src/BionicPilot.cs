@@ -65,6 +65,9 @@ namespace Pudding.Slimes
         private readonly List<int> cells=new List<int>();
         internal bool BoundTo(BionicCharger p)=>assignedPost?.Get()==p.GetComponent<KPrefabID>();
         private bool idleAtPost;
+        // Complete the charge cycle before yielding the plug. Otherwise the
+        // first step's energy cost immediately resurrects the forced return.
+        internal void Charged(){returning=false;idleAtPost=false;pause=0;}
         internal void BeginCharge(){returning=true;idleAtPost=false;ReleaseJob();pause=0;}
         internal bool WantsCharge(BionicCharger p){
             if(PoweredOff || !BoundTo(p) || !battery.NeedsCharge)return false;
@@ -73,15 +76,26 @@ namespace Pudding.Slimes
             if(cargo==null)cargo=GetComponent<BionicCargo>();
             return kind<0 && battery.TopUp && (idleAtPost || cargo.Loaded);
         }
-        void Explore(int c){
+        readonly HashSet<int> routeGoals=new HashSet<int>();
+        void ExploreDelivery(int c,int first){
+            routeGoals.Clear();
+            routeGoals.Add(anchor);
+            if(first>=0)routeGoals.Add(first);
+            foreach(var d in remainingDrops)routeGoals.Add(d.at);
+            Explore(c,true);
+        }
+        void Explore(int c,bool routed=false){
             ResetPath();distance.Clear();cells.Clear();start=c;
             parent[c]=c;distance[c]=0;cells.Add(c);
+            if(routed && routeGoals.Remove(c) && routeGoals.Count==0)return;
             for(int n=0;n<cells.Count;n++){
                 int at=cells[n];
                 for(int dy=-1;dy<=1;dy++)for(int dx=dy==0?-2:-1;dx<=(dy==0?2:1);dx++){
+                    if(dx==0 && (dy==0 || tier<3))continue;
                     int next=Neighbor(at,dx,dy);
-                    if(parent.ContainsKey(next) || !Edge(at,next))continue;
+                    if(parent.ContainsKey(next) || !Grid.IsValidCell(next) || !Inside(next) || !Edge(at,next))continue;
                     parent[next]=at;distance[next]=distance[at]+1;cells.Add(next);
+                    if(routed && routeGoals.Remove(next) && routeGoals.Count==0)return;
                 }
             }
         }
@@ -91,19 +105,19 @@ namespace Pudding.Slimes
         private string DeliveryLabel(string action){
             if(job==null || seed==null)return action;
             return action+" · "+STRINGS.UI.StripLinkFormatting(seed.gameObject.GetProperName())+
-                " → "+STRINGS.UI.StripLinkFormatting(job.gameObject.GetProperName());
+                " → "+STRINGS.UI.StripLinkFormatting(job.gameObject.GetProperName())+TripLabel();
         }
         internal string Activity(){
-            if(assignedPost?.Get()==null)return Pick("未分配 · 请在充电桩勾选","Unassigned · Select at a charging post");
+            if(assignedPost?.Get()==null)return Pick("未分配 · 请在充电站勾选","Unassigned · Select at a charging station");
             bool home=Grid.PosToCell(gameObject)==anchor;
-            if(returning || (home && idleAtPost && battery.TopUp))return home?Pick("等待充电","Waiting for power"):Pick("返桩充电","Returning to recharge");
-            if(cargo!=null && cargo.Loaded && !CarryingSupply && kind<0)return home?Pick("等待整批卸货","Waiting to unload"):Pick("返桩卸货","Returning with cargo");
-            if(kind<0)return home?Pick("桩边待命","Idle at post"):
-                path.Count>0?Pick("返回指定桩","Returning to assigned post"):Pick("待命","Idle");
+            if(returning || (home && idleAtPost && battery.TopUp))return home?Pick("等待充电","Waiting for power"):Pick("返站充电","Returning to recharge");
+            if(cargo!=null && cargo.Loaded && !CarryingSupply && kind<0)return home?Pick("等待整批卸货","Waiting to unload"):Pick("返站卸货","Returning with cargo");
+            if(kind<0)return home || (idleAtPost && waitingCell==Grid.PosToCell(gameObject))?Pick("站旁待命","Idle at station"):
+                path.Count>0?Pick("返回指定充电站","Returning to assigned station"):Pick("待命","Idle");
             if(binSource!=null)return Pick("前往容器取料","Collecting from storage");
             if(bottleSource!=null)return working?Pick("从装瓶器取料","Collecting from bottler"):Pick("前往装瓶器","Heading to bottler");
             if(supplyList!=null)return kind==2 ?
-                (carryingInput?Pick("运送建材","Delivering building materials"):Pick("前往取建材","Fetching building materials")) :
+                DeliveryLabel(carryingInput?Pick("运送建材","Delivering building materials"):Pick("前往取建材","Fetching building materials")) :
                 (DeliveryLabel(carryingInput?Pick("送料","Delivering"):Pick("取料","Fetching")));
             if(kind==4 && job is TinkerStation)return working?Pick("制作微芯片","Making a Microchip"):Pick("前往电控站","Heading to Power Control Station");
             if(kind==4 && job is Tinkerable)return seed==null?Pick("调校发电机","Tuning generator"):
@@ -117,7 +131,7 @@ namespace Pudding.Slimes
                 carryingFertilizer?Pick("运肥","Delivering"):Pick("取肥","Fetching"));
             if(job is PlantablePlot && !working)return CarryingSeed?Pick("携种前往种植点","Carrying seed to plot"):Pick("前往拾取种子","Fetching seed");
             if(job is Uprootable)return working?Pick("拔除作物","Uprooting"):Pick("前往拔除作物","Heading to uproot plant");
-            string label=kind==0?Pick("搬运","Hauling"):kind==1?Pick("挖掘","Digging"):kind==2?Pick("建造","Construction"):kind==3?(job is Harvestable?Pick("收割","Harvesting"):Pick("种植","Planting")):Pick("操作","Operating");
+            string label=kind==0?Pick("供应","Supplying"):kind==1?Pick("挖掘","Digging"):kind==2?Pick("建造","Construction"):kind==3?(job is Harvestable?Pick("收割","Harvesting"):Pick("种植","Planting")):Pick("操作","Operating");
             return working?label:Pick("前往工作位 · ","En route · ")+label;
         }
         bool RedAlert()=>gameObject.GetMyWorld()?.IsRedAlert()==true;
@@ -149,6 +163,7 @@ namespace Pudding.Slimes
                 var dock=Home;
                 if(dock.AcceptCargo(cargo,!WantsCharge(dock)))battery.WaitingForRoom=false;
             }
+            if(returning && !battery.NeedsCharge)Charged();
             bool red=RedAlert();
             if(!red)redRetry=0;
             else if(DispatchRedWork(c,dt))return;
@@ -162,11 +177,13 @@ namespace Pudding.Slimes
             }
             if(battery.InDockQueue){
                 bool keep=!Home.HasTurn(this) && c==waitingCell;
-                if(keep && (c==anchor ? SideCell(c,Home)==c : Edge(c,anchor) ||
-                    (RearSlot(c) && !Home.Vacant(this,anchor+(c-anchor)/2)))){
+                int via=keep?RearVia(c):-1;
+                if(keep && (c==anchor ? SideCell(c,Home)==c : FrontSlot(c) ||
+                    (via>=0 && ((Home.HasLockerBay && via%width>anchor%width) || !Home.Vacant(this,via))))){
                     WaitInLine(c,dt);return;
                 }
                 battery.InDockQueue=false;waitingCell=keep?c:-1;pause=0;
+                battery.Travel(0f,idle:true);
             }
             if(kind<0 && !motion.Busy && !battery.Charging && battery.HasEnergy && battery.Visible &&
                 (c==anchor || c==waitingCell || ApproachingRear(c)) && QueueAtPost(c,Home,dt))return;
@@ -196,7 +213,7 @@ namespace Pudding.Slimes
                 if(c==anchor)return;
                 if(path.Count==0){
                     if((retry-=dt)>0){battery.Travel(dt,idle:true);return;}
-                    Explore(c);
+                    ExploreDelivery(c,anchor);
                     if(!parent.ContainsKey(anchor)){Strand();return;}
                     Route(anchor);
                 }
@@ -205,10 +222,18 @@ namespace Pudding.Slimes
                     Explore(c);
                     if(!parent.ContainsKey(anchor)){Strand();return;}
                     if(Choose()){Home.LeaveLine(this);Route(stand);}
-                    else if(c!=anchor)Route(anchor);
-                    else {idleAtPost=c==anchor;pause=1.4f;battery.Travel(dt,idle:true);return;}
+                    // A reserved parking cell is already home for idle work searches.
+                    // Routing through the occupied front cell would bounce a rear unit
+                    // forward and back every tick. An actual charging turn clears it.
+                    else if(c!=anchor && c!=waitingCell)Route(anchor);
+                    else {idleAtPost=true;pause=1.4f;battery.Travel(dt,idle:true);return;}
                 }
-                if(kind>=0 && !Valid()){if(CarryingSeed && Priority(3)>0)NextPlot(c);else ReleaseJob();return;}
+                if(kind>=0 && !Valid()){
+                    if(CarryingSeed && Priority(3)>0)NextPlot(c);
+                    else if((carryingInput || carryingFertilizer) && Priority(kind)>0)NextDrop(c);
+                    else ReleaseJob();
+                    return;
+                }
                 if(kind>=0 && TryEmergency(c,dt))return;
                 if(path.Count==0){
                     if(c!=stand){ReleaseJob();return;}

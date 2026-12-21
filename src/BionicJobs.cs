@@ -36,7 +36,7 @@ namespace Pudding.Slimes
         private static readonly string[] actions={"pickup","dig_loop","build_loop","plant_loop","operate_loop"};
         // Native work and fetch chores stay on the game's provider. A reusable
         // precondition prevents a second worker from starting an already claimed job.
-        sealed class Gate { internal volatile bool held; }
+        sealed class Gate { internal volatile bool held; internal Component owner; }
         readonly List<Gate> gates=new List<Gate>();
         Pickupable reservedStack;
         Bottler bottleSource;
@@ -45,7 +45,7 @@ namespace Pudding.Slimes
         int ticket,ownerId,lastCell;
         float reservedKg,stalled;
         static bool FreeForWorker(ref Chore.Precondition.Context context,object data)=>!((Gate)data).held;
-        bool HoldChore(Chore task){
+        bool HoldChore(Chore task,Component owner=null){
             if(task==null || !task.IsValid() || task.driver!=null ||
                 (task is FetchChore fetch && fetch.fetcher!=null))return false;
             Gate gate=null;
@@ -57,12 +57,12 @@ namespace Pudding.Slimes
                     sortOrder=-100,canExecuteOnAnyThread=true,fn=FreeForWorker
                 },gate);
             }
-            if(gate.held)return gates.Contains(gate);
-            gate.held=true;gates.Add(gate);return true;
+            if(gate.held)return gate.owner==(owner??job) && gates.Contains(gate);
+            gate.owner=owner??job;gate.held=true;gates.Add(gate);return true;
         }
-        bool HoldRequest(FetchOrder2 req){
+        bool HoldRequest(FetchOrder2 req,Component owner=null){
             if(req.InProgress || req.Chores.Count==0)return false;
-            foreach(var task in req.Chores)if(!HoldChore(task))return false;
+            foreach(var task in req.Chores)if(!HoldChore(task,owner))return false;
             return true;
         }
         bool LockTarget(){
@@ -102,16 +102,18 @@ namespace Pudding.Slimes
         bool ReserveJob(){
             if(!LockTarget())return false;
             lastCell=Grid.PosToCell(gameObject);stalled=0;
-            var source=kind==0?(Pickupable)job:seed;
+            var source=job is Pickupable stack?stack:seed;
             if(source==null)return true;
             if(source.ReservedAmount>0 || source.wasAbsorbed)return false;
-            float kg=source.FetchTotalAmount;
+            float kg=job is Pickupable ? cargo.SweepMass(source,stand) : source.FetchTotalAmount;
             if(job is PlantablePlot){
                 ReservePlots(stand,cargo.SeedLimit(source));
                 kg=(1+batchPlots.Count)*source.PrimaryElement.MassPerUnit;
             }else if(supplyOrder!=null)kg=cargo.AmountFor(source,Missing(job,supplyOrder,supplyTag));
             else if(job is Tinkerable crop)kg=ToolMass(crop);
             else if(job is ManualDeliveryKG req)kg=cargo.AmountFor(source,FarmNeed(req,goal));
+            if(kg>0 && (supplyOrder!=null || job is ManualDeliveryKG || job is Tinkerable))
+                kg=ReserveRun(source,kg);
             if(kg<=0 || kg>source.FetchTotalAmount+.0001f)return false;
             if(supplyOrder!=null && source.targetWorkable is Bottler bottle){
                 if(!BottleReady(bottle,source,stand) || !claimed.Add(bottle))return false;
@@ -136,7 +138,7 @@ namespace Pudding.Slimes
         }
         void ReleaseReservations(){
             ReleaseStack();
-            foreach(var gate in gates)gate.held=false;
+            foreach(var gate in gates){gate.held=false;gate.owner=null;}
             gates.Clear();
         }
         void CheckProgress(float dt){
@@ -187,11 +189,13 @@ namespace Pudding.Slimes
             ReleaseReservations();
             if(working && motion!=null && !motion.Moving)motion.StopAction(battery!=null && battery.CanAnimate);
             if(running!=null && job is TinkerStation station && station!=null && station.GetWorker()==null)running.SetActive(false);
-            if(working && job is ComplexFabricator f)StopMachine(f,false);
+            if(working && supplyList==null && job is ComplexFabricator f)StopMachine(f,false);
             if(!ReferenceEquals(job,null))claimed.Remove(job);
             if(!ReferenceEquals(seed,null))claimed.Remove(seed);
             foreach(var pending in batchPlots)claimed.Remove(pending.plot);
             batchPlots.Clear();
+            foreach(var stop in remainingDrops)claimed.Remove(stop.target);
+            remainingDrops.Clear();
             supplyList=null;supplyOrder=null;carryingInput=false;
             carryingFertilizer=false;farmOrder=null;farmDestination=null;
             CarryingSeed=false;
@@ -256,8 +260,45 @@ namespace Pudding.Slimes
             return (string.IsNullOrEmpty(required) || required==perk) &&
                 f.gameObject.TryGetComponent<Operational>(out var power) && power.IsOperational;
         }
-        bool CanSupply(ComplexFabricator f,int at)=>f!=null && f.CurrentWorkingOrder==null && SupportedMachine(f,Skill(4)) &&
-            f.inStorage!=null && AtOffset(f.Workable,at);
+        // A delivery uses the input storage, not the operator's skill or work position.
+        // Automatic machines such as the Kiln have no operator.
+        bool SupplyAccess(Storage store,int at){
+            if(store==null || !store.gameObject.activeInHierarchy || store.gameObject.HasTag(GameTags.Entombed))return false;
+            int cell=Grid.PosToCell(store.gameObject);
+            return Inside(cell) && Reach(at,cell) && AtOffset(store,at);
+        }
+        bool CanSupply(ComplexFabricator f,int at)=>f!=null && SupplyAccess(f.inStorage,at) &&
+            (!f.gameObject.TryGetComponent<Operational>(out var op) || op.IsOperational);
+        static bool SupplyTask(FetchOrder2 line){
+            if(!IdleOrder(line))return false;
+            var groups=line.Chores[0].choreType?.groups;
+            if(groups!=null)foreach(var group in groups)if(group.Id=="Hauling")return true;
+            return false;
+        }
+        bool ManualInput(ManualDeliveryKG request,FetchList2 list,int at){
+            if(request==null || !request.isActiveAndEnabled || request.IsPaused ||
+                list==null || list!=request.DebugFetchList || list.InProgress || list.IsComplete ||
+                list.Destination!=request.DebugStorage || list.FetchOrders.Count!=1 ||
+                !SupplyAccess(list.Destination,at) || list.Destination.gameObject!=request.gameObject)return false;
+            var line=list.FetchOrders[0];
+            return line.Tags.Contains(request.RequestedItemTag) && SupplyTask(line);
+        }
+        readonly Dictionary<GameObject,ManualDeliveryKG[]> supplyRequests=new Dictionary<GameObject,ManualDeliveryKG[]>();
+        void PlanManual(GameObject b,int at,int tile){
+            if(b==null || Grid.PosToCell(b)!=tile)return;
+            if(!supplyRequests.TryGetValue(b,out var requests)){
+                // A building may have several supplies using different storage offsets.
+                if(b.TryGetComponent<ManualDeliveryKG>(out _) && b.GetComponent<TinkerStation>()==null &&
+                    b.GetComponent<PlantablePlot>()==null && b.GetComponent<Constructable>()==null)
+                    requests=b.GetComponents<ManualDeliveryKG>();
+                supplyRequests.Add(b,requests);
+            }
+            if(requests==null)return;
+            foreach(var request in requests){
+                if(!claimed.Contains(request) && ManualInput(request,request.DebugFetchList,at))
+                    PlanInputs(0,request,at,tile,request.DebugFetchList);
+            }
+        }
         // Only a running machine counts, never a reserved order or a supply trip.
         static readonly HashSet<ComplexFabricator> staffed=new HashSet<ComplexFabricator>();
         internal static bool Staffed(ComplexFabricator f)=>staffed.Contains(f) && f.duplicantOperated &&
@@ -296,13 +337,15 @@ namespace Pudding.Slimes
                         if(part.material==tag)units+=part.amount*batches;
                 }
                 kg=Mathf.Min(req.TotalAmount,(units-dest.GetAmountAvailable(tag))*FetchChore.GetMassPerUnit(tag));
+            }else if(target is ManualDeliveryKG delivery){
+                kg=Mathf.Min(req.TotalAmount,delivery.Capacity-dest.GetMassAvailable(tag));
             }else kg=req.TotalAmount-dest.GetMassAvailable(tag);
             return Mathf.Min(kg,dest.RemainingCapacity());
         }
         // Only the two conduit-fed bottlers expose real filled stock. The
         // pitcher pump's LiquidSource is a proxy for fluid still in the world.
         bool BottleReady(Bottler b,Pickupable p,int at){
-            if(b==null || !b.gameObject.activeInHierarchy || !b.gameObject.HasTag(GameTags.Operational) ||
+            if(tier<2 || b==null || !b.gameObject.activeInHierarchy || !b.gameObject.HasTag(GameTags.Operational) ||
                 b.storage==null || !b.storage.allowItemRemoval || b.userMaxCapacity<=0 ||
                 b.storage.MassStored()<b.userMaxCapacity || p.storage!=b.storage ||
                 p.targetWorkable!=b || !b.storage.items.Contains(p.gameObject) ||
@@ -389,9 +432,10 @@ namespace Pudding.Slimes
         void PlanInputs(int type,Component target,int at,int tile,FetchList2 list){
             if(list==null || list.IsComplete || list.Destination==null || list.Destination.gameObject!=target.gameObject)return;
             foreach(var req in list.FetchOrders){
-                if(req.Destination!=list.Destination || !IdleOrder(req) ||
-                    !Contender(Score(type,target,at,req)))continue;
+                if(req.Destination!=list.Destination || !(type==0?SupplyTask(req):IdleOrder(req)) || !seenLines.Add(req))continue;
                 foreach(var tag in req.Tags){
+                    NoteDrop(type,target,at,tile,tag,list,req);
+                    if(!Contender(Score(type,target,at,req)))continue;
                     float demand=Missing(target,req,tag);
                     if(demand<=0)continue;
                     if(!sourcesIndexed)IndexSources();
@@ -440,15 +484,19 @@ namespace Pudding.Slimes
             if(Build(site,at))Select(2,site,at,tile);
             else if(!cargo.Loaded && AtOffset(site,at))PlanInputs(2,site,at,tile,siteFetch.GetValue(site) as FetchList2);
         }
-        bool InputOpen(){
-            if(supplyList==null || supplyList.IsComplete || supplyOrder==null || supplyList.Destination==null ||
-                supplyList.Destination.gameObject!=job.gameObject || !supplyOrder.Tags.Contains(supplyTag))return false;
-            if(job is ComplexFabricator machine){
-                if(!CanSupply(machine,deliveryStand) || supplyList.Destination!=machine.inStorage ||
-                    !machine.DebugFetchLists.Contains(supplyList))return false;
-            }else if(!CanStaff((Constructable)job) || siteFetch.GetValue(job)!=supplyList || !AtOffset((Constructable)job,deliveryStand))return false;
-            return supplyList.FetchOrders.Contains(supplyOrder) && supplyOrder.Destination==supplyList.Destination;
+        static bool SameInput(Component target,FetchList2 list,FetchOrder2 line,Tag tag){
+            return target!=null && list!=null && !list.IsComplete && line!=null && list.Destination!=null &&
+                list.Destination.gameObject==target.gameObject && line.Tags.Contains(tag) &&
+                list.FetchOrders.Contains(line) && line.Destination==list.Destination;
         }
+        bool InputOpen(Component target,int at,FetchList2 list,FetchOrder2 line,Tag tag){
+            if(!SameInput(target,list,line,tag))return false;
+            if(target is ManualDeliveryKG request)return ManualInput(request,list,at);
+            if(target is ComplexFabricator machine)
+                return SupplyTask(line) && CanSupply(machine,at) && list.Destination==machine.inStorage && machine.DebugFetchLists.Contains(list);
+            return target is Constructable site && CanStaff(site) && siteFetch.GetValue(site)==list && AtOffset(site,at);
+        }
+        bool InputOpen()=>InputOpen(job,deliveryStand,supplyList,supplyOrder,supplyTag);
         bool StillRequested(){
             return InputOpen() && MatchesInput(supplyOrder,supplyTag,seed,stand) && Missing(job,supplyOrder,supplyTag)>0;
         }
@@ -468,15 +516,15 @@ namespace Pudding.Slimes
             float kg=Missing(job,supplyOrder,supplyTag);
             if(!carryingInput){
                 if(bottleSource!=null && !BottlePickup(dt))return;
-                Explore(stand);
+                ExploreDelivery(stand,deliveryStand);
                 if(!parent.ContainsKey(deliveryStand) || !parent.ContainsKey(anchor) ||
                     !motion.BeginWork("pickup",(binSource!=null || seed.storage==null) && PickupLeft(stand))){ReleaseJob();return;}
                 var source=seed;
                 ReleaseStack();
-                seed=cargo.PickSupply(source,Mathf.Min(kg,reservedKg));
+                seed=cargo.PickSupply(source,TripAmount(source,kg));
                 claimed.Remove(source);
                 if(seed==null){ReleaseJob();return;}
-                claimed.Add(seed);carryingInput=true;stand=deliveryStand;Route(stand);return;
+                claimed.Add(seed);carryingInput=true;StartFreightRoute();return;
             }
             if(!motion.BeginWork("putdown",goal%width<stand%width)){ReleaseJob();return;}
             var req=supplyOrder;
@@ -488,6 +536,19 @@ namespace Pudding.Slimes
                 if(!InputOpen() || !MatchesMaterial(req,supplyTag,part) ||
                     part.PrimaryElement.Mass>Missing(job,req,supplyTag)+.0001f){
                     cargo.KeepPortion(part);
+                }else if(job is ManualDeliveryKG request){
+                    var dest=list.Destination;
+                    float before=dest.GetMassAvailable(supplyTag);
+                    dest.Store(part.gameObject,false);
+                    if(dest.GetMassAvailable(supplyTag)<=before)cargo.KeepPortion(part);
+                    else if(request!=null){
+                        if(request.DebugFetchList==list && !list.IsComplete && !list.InProgress){
+                            request.AbortDelivery("Bionic supply stored");
+                            if(request.FillToCapacity && !request.IsPaused && request.RequestedItemTag==supplyTag &&
+                                dest.GetMassAvailable(supplyTag)<request.Capacity)request.RequestDelivery();
+                        }
+                        request.UpdateDeliveryState();
+                    }
                 }else if(job is ComplexFabricator machine){
                     var dest=machine.inStorage;
                     float before=dest.GetMassAvailable(supplyTag);
@@ -508,7 +569,7 @@ namespace Pudding.Slimes
                     else req.Submit(req.OnComplete,true,req.OnBegin);
                 }
             }
-            ReleaseJob();
+            NextDrop(stand);
         }
 
         static Chore UprootOrder(Uprootable root){
@@ -625,7 +686,8 @@ namespace Pudding.Slimes
                 var obj=Grid.Objects[c,(int)ObjectLayer.Pickupables];
                 var building=Grid.Objects[c,(int)ObjectLayer.Building];
                 var tile=Grid.Objects[c,(int)ObjectLayer.FoundationTile];
-                if((obj==null && building==null && tile==null) || !Reach(at,c))continue;
+                if(obj==null && building==null && tile==null){scannedSourceCells.Add(c);continue;}
+                if(!Reach(at,c))continue;
                 scannedSourceCells.Add(c);
                 FindBin(building,c);
                 if(tile!=building)FindBin(tile,c);
@@ -651,7 +713,8 @@ namespace Pudding.Slimes
         void IndexStack(Pickupable p,int at){
             if(p==null || claimed.Contains(p) || p.wasAbsorbed || p.ReservedAmount>0)return;
             if(p.gameObject.HasTag(GameTags.Seed)){seeds.Add(p);seedStands.Add(at);}
-            else{materials.Add(p);materialStands.Add(at);}
+            // Seed ingredients (e.g. Sleet Wheat) also match explicit recipe requests.
+            materials.Add(p);materialStands.Add(at);
         }
         // The two station types share native components, but not tools or priorities.
         static readonly System.Reflection.FieldInfo stationJob=AccessTools.Field(typeof(TinkerStation),"chore"),
@@ -717,7 +780,9 @@ namespace Pudding.Slimes
             bool fetch=cropJob.GetValue(crop) is FetchChore;
             if(!Inside(tile) || !CanTend(crop,at,tile,fetch))return;
             if(!fetch){Select(category,crop,at,tile);return;}
-            if(cargo.Loaded || !Contender(Score(category,crop,at)))return;
+            if(cargo.Loaded || !seenTools.Add(crop))return;
+            NoteDrop(category,crop,at,tile,crop.tinkerMaterialTag);
+            if(!Contender(Score(category,crop,at)))return;
             if(!sourcesIndexed)IndexSources();
             for(int i=0;i<materials.Count;i++){
                 if(!IsTool(crop,materials[i],materialStands[i]) || !cargo.CanSplit(materials[i],ToolMass(crop)))continue;
@@ -730,14 +795,22 @@ namespace Pudding.Slimes
             if(task!=null && CanTend(crop,stand,goal,true) && motion.BeginWork("putdown",goal%width<stand%width)){
                 var part=cargo.TakePortion(seed,ToolMass(crop));
                 if(part!=null){
-                    crop.GetComponent<Storage>().Store(part.gameObject,false);
-                    if(cropJob.GetValue(crop)==task){
+                    var dest=crop.GetComponent<Storage>();
+                    if(cropJob.GetValue(crop)!=task || !CanTend(crop,stand,goal,true) ||
+                        part.gameObject.PrefabID()!=crop.tinkerMaterialTag ||
+                        part.PrimaryElement.Mass<ToolMass(crop)-.0001f){
+                        cargo.KeepPortion(part);NextDrop(stand);return;
+                    }
+                    float before=dest.GetMassAvailable(crop.tinkerMaterialTag);
+                    dest.Store(part.gameObject,false);
+                    if(dest.GetMassAvailable(crop.tinkerMaterialTag)<=before)cargo.KeepPortion(part);
+                    else if(cropJob.GetValue(crop)==task){
                         task.Cancel("Bionic tool delivery");
                         cropFetchDone.Invoke(crop,new object[]{task});
                     }
                 }
             }
-            ReleaseJob();
+            NextDrop(stand);
         }
         void FinishTending(Tinkerable crop){
             if(!CanTend(crop,stand,goal,false))return;
@@ -805,7 +878,9 @@ namespace Pudding.Slimes
             foreach(var request in target.GetComponents<ManualDeliveryKG>()){
                 if(claimed.Contains(request))continue;
                 float need=FarmNeed(request,tile);
-                if(need<=0 || !Contender(Score(3,request,at)))continue;
+                if(need<=0 || !seenLines.Add(request.DebugFetchList.FetchOrders[0]))continue;
+                NoteDrop(3,request,at,tile,request.RequestedItemTag,request.DebugFetchList,request.DebugFetchList.FetchOrders[0]);
+                if(!Contender(Score(3,request,at)))continue;
                 if(!sourcesIndexed)IndexSources();
                 for(int i=0;i<materials.Count;i++){
                     if(!FertilizerMatches(request,materials[i],materialStands[i]) ||
@@ -851,16 +926,16 @@ namespace Pudding.Slimes
         }
         void CollectFertilizer(float kg)
         {
-            Explore(stand);
+            ExploreDelivery(stand,deliveryStand);
             if(!parent.ContainsKey(deliveryStand) || !parent.ContainsKey(anchor) ||
                 !motion.BeginWork("pickup",PickupLeft(stand))){ReleaseJob();return;}
             var source=seed;
             ReleaseStack();
-            seed=cargo.PickSupply(source,Mathf.Min(reservedKg,kg));
+            seed=cargo.PickSupply(source,TripAmount(source,kg));
             claimed.Remove(source);
             if(seed==null){ReleaseJob();return;}
             claimed.Add(seed);carryingFertilizer=true;
-            stand=deliveryStand;Route(stand);
+            StartFreightRoute();
         }
         void PlanPlant(PlantablePlot plot,int at,int tile){
             if(cargo.Loaded || !OpenPlot(plot) || !Contender(Score(3,plot,at)))return;
@@ -883,7 +958,7 @@ namespace Pudding.Slimes
                         Grid.Objects[t,(int)ObjectLayer.FoundationTile]?.GetComponent<PlantablePlot>();
                     if(plot==null || claimed.Contains(plot) ||
                         !Reach(at,t) || !Sow(plot,seed,c))continue;
-                    if(!HoldChore(sowing.GetValue(plot) as Chore))continue;
+                    if(!HoldChore(sowing.GetValue(plot) as Chore,plot))continue;
                     claimed.Add(plot);
                     batchPlots.Add(new SowingTarget{plot=plot,at=at,tile=t});
                     if(batchPlots.Count+1>=limit)return;
@@ -955,7 +1030,8 @@ namespace Pudding.Slimes
         // more urgent job further away. Never change the active job during a scan.
         void Search(bool haulingOnly){
             choice=default;
-            noUtilitySites.Clear();checkedCropCells.Clear();
+            noUtilitySites.Clear();checkedCropCells.Clear();supplyRequests.Clear();
+            seenLines.Clear();seenTools.Clear();possibleDrops.Clear();
             sourcesIndexed=false;
             bool any=false;
             for(int i=0;i<5;i++){weights[i]=haulingOnly && i!=0?0:Priority(i);any|=weights[i]>0;}
@@ -1005,13 +1081,17 @@ namespace Pudding.Slimes
                             CanMakeTools(desk,at))Select(4,desk,at,Grid.PosToCell(b));
                         else if(b.TryGetComponent<Tinkerable>(out var generator))PlanTend(generator,at,4);
                     }
-                    if(b!=null && weights[4]>0 && b.TryGetComponent<ComplexFabricator>(out var f) &&
+                    if(weights[0]>0 && !cargo.Loaded){
+                        PlanManual(b,at,t);
+                        if(foundation!=b)PlanManual(foundation,at,t);
+                    }
+                    if(b!=null && (weights[4]>0 || weights[0]>0) && b.TryGetComponent<ComplexFabricator>(out var f) &&
                         !claimed.Contains(f) && Inside(Grid.PosToCell(b))){
-                        if(Operate(f,at))Select(4,f,at,t);
-                        else if(!cargo.Loaded && CanSupply(f,at)){
+                        if(weights[4]>0 && Operate(f,at))Select(4,f,at,t);
+                        if(weights[0]>0 && !cargo.Loaded && f.DebugFetchLists.Count>0 && CanSupply(f,at)){
                             foreach(var list in f.DebugFetchLists){
                                 if(list.Destination!=f.inStorage)continue;
-                                PlanInputs(4,f,at,t,list);
+                                PlanInputs(0,f,at,Grid.PosToCell(b),list);
                             }
                         }
                     }
@@ -1028,13 +1108,16 @@ namespace Pudding.Slimes
             kind=choice.category;job=choice.target;goal=choice.tile;seed=choice.item;
             deliveryStand=choice.at;stand=choice.sourceAt<0?choice.at:choice.sourceAt;
             supplyList=choice.list;supplyOrder=choice.request;supplyTag=choice.tag;
-            var delivery=job as ManualDeliveryKG;
+            var delivery=supplyList==null?job as ManualDeliveryKG:null;
             farmOrder=delivery==null?null:delivery.DebugFetchList.FetchOrders[0];
             farmDestination=delivery==null?null:delivery.DebugStorage;
             choice=default;alertRetry=1f;
+            ImprovePickup();
             claimed.Add(job);if(seed!=null)claimed.Add(seed);
-            if(!ReserveJob()){ReleaseJob();Explore(Grid.PosToCell(gameObject));return false;}
-            if(job is ComplexFabricator machine)order=machine.CurrentWorkingOrder;
+            bool reserved=ReserveJob();
+            possibleDrops.Clear();
+            if(!reserved){ReleaseJob();Explore(Grid.PosToCell(gameObject));return false;}
+            if(supplyList==null && job is ComplexFabricator machine)order=machine.CurrentWorkingOrder;
             return true;
         }
         // A yellow alert is the world's !! signal. Probe only at safe action
@@ -1068,7 +1151,7 @@ namespace Pudding.Slimes
             if(job is Tinkerable crop)return seed==null?CanTend(crop,stand,goal,false):
                 CanTend(crop,deliveryStand,goal,true) && IsTool(crop,seed,stand);
             switch(kind){
-                case 0:return cargo.CanTake((Pickupable)job,stand);
+                case 0:return job is Pickupable stack && cargo.CanTake(stack,stand);
                 case 1:return Dig((Diggable)job,stand,goal);
                 case 2:return Build((Constructable)job,stand);
                 case 3:
@@ -1147,6 +1230,7 @@ namespace Pudding.Slimes
             }else if(kind==3 && job is ManualDeliveryKG delivery){
                 if(!AdvanceTask(delivery,delta,2f))return;
                 DeliverNutrient(delivery);
+                NextDrop(stand);return;
             }else if(kind==3 && job is Uprootable root){
                 if(!AdvanceTask(root,delta,root.GetWorkTime()))return;
                 if(uprootOrder==null || UprootOrder(root)!=uprootOrder || !UprootReady(root,stand,goal)){

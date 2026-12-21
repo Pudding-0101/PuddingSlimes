@@ -37,7 +37,7 @@ namespace Pudding.Slimes
                 Pick($"本级已工作 {seconds} / {cost} 秒。升级获得 1 个自由属性点。",
                     $"Work this level: {seconds} / {cost} s. Gain one attribute point per level."))+
                 Pick($"\n可用属性点 {u.Points}。在仿生技能面板分配。",$"\nAvailable points: {u.Points}. Allocate them in Bionic Skills.")+
-                Pick("\n接单赶路、作业、取放货物和负重运输计入经验。空手返桩、待机、排队、充电和休眠不计。",
+                Pick("\n接单赶路、作业、取放货物和负重运输计入经验。空手返站、待机、排队、充电和休眠不计。",
                      "\nJob travel, work, cargo handling and loaded trips count. Empty returns, idling, queuing, charging and sleep do not.");
         }
         static RectTransform Strip(Transform parent,string name,Color color)

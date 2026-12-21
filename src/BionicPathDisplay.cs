@@ -23,7 +23,7 @@ namespace Pudding.Slimes
         void Menu(object data){
             bool shown=selected==this;
             var help=pilot.Home==null?
-                Pick("未分配充电桩。以当前位置预览地形可达性。","Unassigned. Preview paths from the current cell."):
+                Pick("未分配充电站。以当前位置预览地形可达性。","Unassigned. Preview paths from the current cell."):
                 Pick("青色为可行路径，金色为跳跃。","Reachable paths in cyan, jumps in gold.")+"\n"+BionicRange.Describe(GetComponent<BionicCharge>().Tier);
             Game.Instance.userMenu.AddButton(gameObject,new KIconButtonMenu.ButtonInfo("action_navigable_regions",
                 shown?STRINGS.UI.USERMENUACTIONS.DRAWPATHS.NAME_OFF:STRINGS.UI.USERMENUACTIONS.DRAWPATHS.NAME,

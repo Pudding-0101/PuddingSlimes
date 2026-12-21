@@ -88,20 +88,6 @@ namespace Pudding.Slimes
             hold.capacityKg=BionicRules.CarryLimit(tier,extra);
             return hold.RemainingCapacity();
         }
-        internal bool CanTake(Pickupable p,int here)
-        {
-            if(p==null || p.wasAbsorbed || p.storage!=null || leash.TakenByOther(p) ||
-                !p.gameObject.activeInHierarchy || !p.gameObject.HasTag(GameTags.Garbage) ||
-                p.gameObject.HasTag(GameTags.Stored) || p.gameObject.HasTag(GameTags.Creature) ||
-                p.gameObject.HasTag(GameTags.Egg) || p.GetComponent<BionicSlots>()!=null ||
-                !Fits(p.PrimaryElement.Mass,FreeCapacity())) return false;
-            int there=Grid.PosToCell(p.gameObject);
-            if(!Grid.IsValidCell(there) || !Grid.AreCellsInSameWorld(here,there) ||
-                Grid.Solid[there] || !leash.InReach(there)) return false;
-            Grid.CellToXY(here,out int x,out int y);
-            Grid.CellToXY(there,out int u,out int v);
-            return Mathf.Abs(x-u)+Mathf.Abs(y-v)<=2 && Grid.FastTestLineOfSightSolid(x,y,u,v);
-        }
         private Pickupable FindTarget()
         {
             int here=Grid.PosToCell(gameObject);
@@ -114,18 +100,21 @@ namespace Pudding.Slimes
                 var go=Grid.Objects[c,(int)ObjectLayer.Pickupables];
                 var first=go?go.GetComponent<Pickupable>():null;
                 for(var n=first?.objectLayerListItem;n!=null;n=n.nextItem)
-                    if(CanTake(n.pickupable,here)) return n.pickupable;
+                    if(n.pickupable!=null && n.pickupable.gameObject.HasTag(GameTags.Garbage) && CanTake(n.pickupable,here)) return n.pickupable;
             }
             return null;
         }
         private void Collect()=>CollectTarget(FindTarget());
         internal void CollectTarget(Pickupable p)
         {
-            if(!Ready || !CanTake(p,Grid.PosToCell(gameObject))) return;
+            if(!Ready)return;
+            float kg=SweepMass(p,Grid.PosToCell(gameObject));
+            if(!(kg>0))return;
             bool left=p.transform.position.x<transform.position.x;
             if(!motion.BeginWork("pickup",left)) return;
             // Claim on the same simulation tick as the last reservation/LOS check.
-            Absorb(p.gameObject);
+            var part=SweepPortion(p,kg);
+            if(part!=null)Absorb(part.gameObject);
         }
         internal bool SeedFreight=>Loaded && hold.items[0]!=null && hold.items[0].HasTag(GameTags.Seed);
         internal int SeedLimit(Pickupable p){

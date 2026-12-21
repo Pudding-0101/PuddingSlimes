@@ -90,7 +90,7 @@ namespace Pudding.Slimes
         {
             if(notice!=null) return;
             notice=new Notification(Pick("有一只仿生史莱姆罢工了！","A Bionic Slime is on strike!"),NotificationType.BadMinor,
-                (list,data)=>Pick("无法返回充电桩，已原地休眠。点击定位，恢复通路或将它搬回充电桩。","Cannot return to the charging area. Restore access or carry the sleeping unit back to its post."),
+                (list,data)=>Pick("无法返回充电站，已原地休眠。点击定位，恢复通路或将它搬回充电站。","Cannot return to the charging area. Restore access or carry the sleeping unit back to its station."),
                 expires:false,click_focus:transform,clear_on_click:false,show_dismiss_button:false);
             notice.playSound=sound;
             notifier.Add(notice);
@@ -153,21 +153,24 @@ namespace Pudding.Slimes
         }
         // Explore builds a tree rooted at the original job search cell.
         // Recheck both branches without running a new flood fill every work tick.
-        bool BranchOpen(int at)
+        bool BranchOpen(int at,bool forward=false)
         {
             while(parent.TryGetValue(at,out int prev)){
                 if(prev==at)return true;
-                if(!Edge(at,prev))return false;
+                if(forward?!Edge(prev,at):!Edge(at,prev))return false;
                 at=prev;
             }
             return false;
         }
         bool CheckJobRoute(int c)
         {
-            if(BranchOpen(c) && BranchOpen(anchor))return true;
-            Explore(c);
+            if(BranchOpen(c) && BranchOpen(anchor,true))return true;
+            ExploreDelivery(c,stand);
             if(!parent.ContainsKey(anchor)){Strand();return false;}
-            if(!parent.ContainsKey(stand)){ReleaseJob();return false;}
+            if(!parent.ContainsKey(stand)){
+                if(carryingInput || carryingFertilizer)NextDrop(c);else ReleaseJob();
+                return false;
+            }
             Route(stand);
             return true;
         }

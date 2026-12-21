@@ -21,8 +21,9 @@ namespace Pudding.Slimes
         internal static bool UsesAlloy(string id)
         {
             if(id=="PuddingAdvancedDish" || id=="PuddingNursery") return true;
+            if(id==RocketSpecs.CeramicOxygen.Id)return true;
             foreach(var part in RocketSpecs.Parts) if(part.Id==id) return true;
-            return id==RocketSpecs.CeramicOxygen.Id;
+            return false;
         }
         internal static ElementEntry Entry() => new ElementEntry {
             elementId=Id, localizationID=Key+"NAME", description=Key+"DESC", dlcId="",
