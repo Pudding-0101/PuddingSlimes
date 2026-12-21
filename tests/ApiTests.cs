@@ -436,7 +436,7 @@ static class ApiTests
         foreach(var key in new[]{"FossilEgg","BioBattery","SantaHat","FluoritePowder"})
             Check(materialIds.Contains("Pudding"+key),"registered "+key);
         var facilities=((IEnumerable<string>)mod.GetType("Pudding.Slimes.SlimeFacilityPages",true).GetMethod("AllIds",find).Invoke(null,null)).ToList();
-        Check(facilities.Count==22 && facilities.Distinct().Count()==22,"all buildings, locker and rockets");
+        Check(facilities.Count==21 && facilities.Distinct().Count()==21,"all buildings, locker and rockets");
         {
             var entryType=game.GetType("CodexEntry",true);
             var groupType=game.GetType("CategoryEntry",true);

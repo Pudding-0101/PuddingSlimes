@@ -86,24 +86,31 @@ namespace Pudding.Slimes
         internal RoyalModuleConfig(Part part,IBuildingConfig template) {this.part=part;this.template=template;}
         public override string[] GetRequiredDlcIds()=>DlcManager.EXPANSION1;
 
+        static void AddStrings(Part p)
+        {
+            string prefix="STRINGS.BUILDINGS.PREFABS."+p.Id.ToUpperInvariant()+".";
+            Strings.Add(prefix+"NAME",p.Name);
+            Strings.Add(prefix+"DESC",p.Frozen?SlimeText.Pick("低温下，氧凝结成了淡蓝色的晶体。","At low enough temperatures, Oxygen freezes into pale blue crystals."):
+                p==Accumulator?SlimeText.Pick("两组线圈把白昼的阳光留给漫长的夜航。","Twin coils store a little sunshine for the long flight through the night."):
+                p==Habitat?SlimeText.Pick("透过舷窗看星星，也能给每位太空员留出一张床的位置。","Room for every astronaut to have a bed and a view of the stars."):
+                p==Engine?SlimeText.Pick("星尘在涡流中点亮了一片蓝紫色的夜空。","A swirl of Stardust lights the night in shades of blue and violet."):
+                p==Nosecone?SlimeText.Pick("金色锥帽下，一颗蓝色晶石映着星光。","A blue gem catches the starlight beneath a golden cap."):
+                p==Drill?SlimeText.Pick("皇家合金让每一小粒钻石都能发挥更久的作用。","Royal Alloy makes every grain of Diamond last longer."):SlimeText.Pick("淡紫色的皇家合金外壳镶着金边。","Gold trim frames a pale violet shell of Royal Alloy."));
+            Strings.Add(prefix+"EFFECT",p.Effect);
+        }
+
         internal static void Register()
         {
             var order=SelectModuleSideScreen.moduleButtonSortOrder;
             foreach(var p in Parts)
             {
-                string prefix="STRINGS.BUILDINGS.PREFABS."+p.Id.ToUpperInvariant()+".";
-                Strings.Add(prefix+"NAME",p.Name);
-                Strings.Add(prefix+"DESC",p.Frozen?SlimeText.Pick("低温下，氧凝结成了淡蓝色的晶体。","At low enough temperatures, Oxygen freezes into pale blue crystals."):
-                    p==Accumulator?SlimeText.Pick("两组线圈把白昼的阳光留给漫长的夜航。","Twin coils store a little sunshine for the long flight through the night."):
-                    p==Habitat?SlimeText.Pick("透过舷窗看星星，也能给每位太空员留出一张床的位置。","Room for every astronaut to have a bed and a view of the stars."):
-                    p==Engine?SlimeText.Pick("星尘在涡流中点亮了一片蓝紫色的夜空。","A swirl of Stardust lights the night in shades of blue and violet."):
-                    p==Nosecone?SlimeText.Pick("金色锥帽下，一颗蓝色晶石映着星光。","A blue gem catches the starlight beneath a golden cap."):
-                    p==Drill?SlimeText.Pick("皇家合金让每一小粒钻石都能发挥更久的作用。","Royal Alloy makes every grain of Diamond last longer."):SlimeText.Pick("淡紫色的皇家合金外壳镶着金边。","Gold trim frames a pale violet shell of Royal Alloy."));
-                Strings.Add(prefix+"EFFECT",p.Effect);
+                AddStrings(p);
                 if(order.Contains(p.Id)) continue;
                 int anchor=order.IndexOf(p.Original);
                 order.Insert(anchor<0 ? order.Count : anchor+1,p.Id);
             }
+            // Old ceramic tanks stay loadable but are no longer offered as a new build option.
+            AddStrings(CeramicOxygen);
             Debug.Log("[PuddingSlimes] Registered "+Parts.Length+" royal rocket modules");
         }
 

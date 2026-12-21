@@ -15,12 +15,12 @@ internal static class RocketTests
 
     static void Main()
     {
-        Check(Ids.Distinct().Count()==11 && Parts.Select(p=>p.File).Distinct().Count()==10,"ten module types with two insulation choices");
-        Check(Parts.Select(p=>p.Height).SequenceEqual(new[]{5,5,5,2,4,5,4,2,2,2,2}),"height");
-        Check(Parts.Select(p=>p.Width).SequenceEqual(new[]{5,5,5,3,5,7,5,5,5,3,5}),"width");
-        Check(Parts.Select(p=>p.Burden).SequenceEqual(new[]{6,5,4,4,2,3,6,3,3,2,2}),"burden");
-        Check(Parts.Select(p=>p.Capacity).SequenceEqual(new[]{54000f,54000,22000,12000,1350,10,0,250,250,300000,0}),"storage");
-        Check(Parts.Select(p=>p.AlloyKg).SequenceEqual(new[]{1000f,1000,1000,400,400,3000,1500,500,500,400,400}),"alloy");
+        Check(Ids.Distinct().Count()==10 && Parts.Length==10 && Parts.Select(p=>p.File).Distinct().Count()==10,"ten module types with selectable insulation");
+        Check(Parts.Select(p=>p.Height).SequenceEqual(new[]{5,5,5,2,4,5,4,2,2,2}),"height");
+        Check(Parts.Select(p=>p.Width).SequenceEqual(new[]{5,5,5,3,5,7,5,5,3,5}),"width");
+        Check(Parts.Select(p=>p.Burden).SequenceEqual(new[]{6,5,4,4,2,3,6,3,2,2}),"burden");
+        Check(Parts.Select(p=>p.Capacity).SequenceEqual(new[]{54000f,54000,22000,12000,1350,10,0,250,300000,0}),"storage");
+        Check(Parts.Select(p=>p.AlloyKg).SequenceEqual(new[]{1000f,1000,1000,400,400,3000,1500,500,400,400}),"alloy");
         Check(Nosecone.Original=="NoseconeBasic" && Nosecone.File=="pudding_rocket_nosecone","basic nosecone template");
         Check(Nosecone.Materials.SequenceEqual(new[]{Alloy,"Insulator"}) && Nosecone.Mass.SequenceEqual(new[]{400f,200f}),"nosecone materials");
         Check(Accumulator.Original=="BatteryModule" && Accumulator.File=="pudding_rocket_battery","battery wiring");
@@ -36,9 +36,10 @@ internal static class RocketTests
             }
             Check(energy==Math.Max(0f,start-40f) && carry>=0 && carry<.03125,"battery loss "+start);
         }
-        Check(SolidOxygen.Materials.SequenceEqual(new[]{Alloy,"SuperInsulator"}) && SolidOxygen.Mass.SequenceEqual(new[]{500f,100f}),"insulation");
-        Check(CeramicOxygen.Materials.SequenceEqual(new[]{Alloy,"PuddingCeramicMaterial"}) && CeramicOxygen.Mass.SequenceEqual(new[]{500f,200f}),"glaze");
-        Check(Parts.All(p=>p.Frozen==FrozenTank(p.Id) && !p.Materials.Contains("Ceramic")) && Parts.Count(p=>p.Frozen)==2,"dedicated oxygen modules");
+        Check(SolidOxygen.Materials.SequenceEqual(new[]{Alloy,"SuperInsulator&PuddingCeramicMaterial"}) && SolidOxygen.Mass.SequenceEqual(new[]{500f,200f}),"selectable 200 kg insulation");
+        Check(CeramicOxygen.Materials.SequenceEqual(new[]{Alloy,"PuddingCeramicMaterial"}) && CeramicOxygen.Mass.SequenceEqual(new[]{500f,200f}),"legacy glaze recipe");
+        Check(!Parts.Contains(CeramicOxygen) && FrozenTank(CeramicOxygen.Id),"legacy ceramic tank hidden but still recognized");
+        Check(Parts.All(p=>p.Frozen==FrozenTank(p.Id) && !p.Materials.Contains("Ceramic")) && Parts.Count(p=>p.Frozen)==1,"dedicated oxygen module with two insulation choices");
         Check(!FrozenTank("CargoBayCluster") && !FrozenTank("OxidizerTankLiquidCluster"),"no cargo or liquid as ice");
         for(int split=0;split<=1000;split++)
         {
