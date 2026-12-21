@@ -37,7 +37,7 @@ namespace Pudding.Slimes
             Construction.Register(RocketSpecs.CeramicMaterial,SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"));
             SlimeFamily.RegisterNames();
             Strings.Add("STRINGS.CREATURES.SPECIES.PUDDINGCATSLIME.NAME",SlimeText.Pick("圣诞猫猫","Jinglepaws"));
-            Debug.Log("[PuddingSlimes] 0.6.1 loaded (R37)");
+            Debug.Log("[PuddingSlimes] 0.6.1 loaded (R38)");
         }
     }
 

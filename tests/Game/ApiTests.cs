@@ -13,6 +13,33 @@ static class ApiTests
         checks++;
         if(!ok) throw new Exception(label);
     }
+    static void CheckMetalElectrobank(Assembly game,Assembly mod)
+    {
+        const BindingFlags f=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static;
+        var tag=game.GetType("GameTags",true).GetField("IndustrialIngredient",f).FieldType;
+        var prefix=mod.GetType("Pudding.Slimes.MetalElectrobankOres",true).GetMethod("Prefix",f);
+        Array Options(params string[] ids) {
+            var values=Array.CreateInstance(tag,ids.Length);
+            for(int i=0;i<ids.Length;i++)values.SetValue(Activator.CreateInstance(tag,new object[]{ids[i]}),i);
+            return values;
+        }
+        Array Apply(Array input) {
+            var args=new object[]{input};
+            prefix.Invoke(null,args);
+            return (Array)args[0];
+        }
+        const string tin="PuddingTinOre",titanium="PuddingTitaniumOre";
+        var original=Options("Cuprite","IronOre","ThirdPartyOre");
+        var expanded=Apply(original);
+        Check(expanded.Cast<object>().SequenceEqual(Options("Cuprite","IronOre","ThirdPartyOre",tin,titanium).Cast<object>()),
+            "only raw tin and titanium appended to native metal power bank choices");
+        Check(original.Length==3 && ReferenceEquals(expanded,Apply(expanded)),"stable metal power bank order and no duplicate choices");
+        foreach(string existing in new[]{tin,titanium}){
+            var ores=Apply(Options("Cuprite",existing)).Cast<object>().Select(t=>t.ToString()).ToArray();
+            Check(ores.Length==3 && ores[1]==existing && ores.Contains(tin) && ores.Contains(titanium),"preserve existing ore "+existing);
+        }
+        Check(Apply(null)==null && Apply(Options()).Length==0,"preserve disabled ingredient lists");
+    }
     static void CheckDoorModels(Assembly game,Assembly mod)
     {
         const BindingFlags f=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static;
@@ -336,6 +363,7 @@ static class ApiTests
         var mod=Assembly.LoadFrom(Path.GetFullPath(args[1]));
         string language=args.Length>2 ? args[2] : "zh_klei";
         CheckLanguage(mod,Path.GetDirectoryName(Path.GetFullPath(args[1])),language);
+        CheckMetalElectrobank(game,mod);
         CheckDoorModels(game,mod);
         CheckHabitat(game,mod,Path.GetDirectoryName(Path.GetFullPath(args[1])));
         CheckCoreStacks(mod);
