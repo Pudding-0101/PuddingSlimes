@@ -414,6 +414,15 @@ static class ApiTests
             hooks++;
         }
         Check(hooks>=55,"missing patches");
+        var fieldPatch=mod.GetType("Pudding.Slimes.SlimeFieldPatch",true);
+        var fieldPostfix=mod.GetType("Pudding.Slimes.SlimeFieldPrefabs",true).GetMethod("Postfix",find);
+        var fieldConfig=game.GetType("HarvestablePOIConfig",true).GetMethod("GenerateConfigs",find);
+        Check(fieldPatch.GetCustomAttributesData().Any(a=>a.AttributeType.Name=="HarmonyPatch" &&
+            (Type)a.ConstructorArguments[0].Value==game.GetType("Assets",true) &&
+            (string)a.ConstructorArguments[1].Value=="CreatePrefabs"),"POI hook installed at Assets.CreatePrefabs");
+        Check(!mod.GetType("Pudding.Slimes.SlimeFieldPrefabs",true).GetCustomAttributesData().Any(a=>a.AttributeType.Name=="HarmonyPatch") &&
+            fieldPostfix.GetParameters().Length==1 && fieldPostfix.GetParameters()[0].ParameterType==fieldConfig.ReturnType.MakeByRefType(),
+            "POI postfix deferred until async loaders are ready");
         var guide=mod.GetType("Pudding.Slimes.SlimeGuide",true);
         var items=(Array)guide.GetField("Materials",find).GetValue(null);
         var foods=(Dictionary<string,string>)guide.GetField("Foods",find).GetValue(null);

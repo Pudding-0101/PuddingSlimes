@@ -23,8 +23,10 @@ namespace Pudding.Slimes
 
     public sealed class Entry : KMod.UserMod2
     {
+        internal static Harmony Patching;
         public override void OnLoad(Harmony harmony)
         {
+            Patching=harmony;
             PrincessCinema.DirectoryPath=System.IO.Path.Combine(mod.ContentPath,"movies");
             base.OnLoad(harmony);
             TinVolcano.Install(harmony);
