@@ -1,0 +1,1991 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+namespace UnityEngine {
+ public class Component {
+  public GameObject gameObject;
+  public T GetComponent<T>() where T:class=>gameObject.GetComponent<T>();
+  public Transform transform=>gameObject.transform;
+ }
+ public class GameObject {
+  public WorldContainer GetMyWorld()=>WorldContainer.map;
+  public bool deleted;
+  public void DeleteObject(){deleted=true;}
+  public string GetProperName()=>PrefabID()?.name??"object";
+  public T GetSMI<T>() where T:class=>GetComponent<T>();
+  public int starts,stops,finishes;
+  public void Trigger(int id,object data){
+   if(id==(int)GameHashes.WorkableStartWork)starts++;
+   if(id==(int)GameHashes.WorkableStopWork)stops++;
+   if(id==(int)GameHashes.WorkableCompleteWork)finishes++;
+  }
+  public int cell;public Transform transform=new Transform(); public bool activeInHierarchy=true;
+  public List<Component> parts=new List<Component>();
+  public T Add<T>() where T:Component,new(){var t=new T();t.gameObject=this;parts.Add(t);return t;}
+  public T GetComponent<T>() where T:class=>parts.Find(x=>x is T) as T;
+  public bool TryGetComponent<T>(out T t) where T:class{t=GetComponent<T>();return t!=null;}
+  public Tag nutrient;
+  public object definition;
+  public T GetDef<T>() where T:class=>definition as T;
+  public T[] GetComponents<T>()where T:class=>parts.FindAll(x=>x is T).ConvertAll(x=>x as T).ToArray();
+  public Tag sourceTag;public bool operational;
+  public Tag variety;public bool HasTag(Tag t)=>(operational && t==GameTags.Operational) ||
+   (!ReferenceEquals(sourceTag,null) && t==sourceTag) ||(!ReferenceEquals(nutrient,null) && t==nutrient) || !ReferenceEquals(variety,null) && (t==GameTags.Seed || t==variety);
+  public T AddOrGet<T>() where T:Component,new()=>GetComponent<T>()??Add<T>();
+  public Tag id;public Tag PrefabID()=>id??nutrient;
+ }
+ public struct Vector2{public static Vector2 zero;}
+ public struct Vector3{public float z;}
+ public class Transform{public Vector3 position;public void SetPosition(Vector3 v){}}
+ public static class Mathf{
+  public static int Abs(int a)=>Math.Abs(a);
+  public static int Max(int a,int b)=>Math.Max(a,b);
+  public static float Max(float a,float b)=>Math.Max(a,b);
+  public static float Min(float a,float b)=>Math.Min(a,b);
+ }
+}
+public class Tag{public string name;public static bool operator ==(Tag a,string b)=>a?.name==b;public static bool operator !=(Tag a,string b)=>!(a==b);public override int GetHashCode()=>1;public override bool Equals(object b)=>ReferenceEquals(this,b);public static Tag Invalid;public static implicit operator Tag(int i)=>null;public static implicit operator Tag(string i)=>new Tag{name=i};}
+namespace KSerialization {
+ public class Serialize:Attribute{}
+ public class SerializationConfig:Attribute{public SerializationConfig(int i){}}
+ public static class MemberSerialization{public const int OptIn=1;}
+}
+namespace HarmonyLib{
+ public class AccessTools{
+  public static System.Reflection.FieldInfo Field(Type t,string n)=>t.GetField(n);
+  public static System.Reflection.MethodInfo Method(Type t,string n)=>t.GetMethod(n);
+ }
+}
+public class KMonoBehaviour:Component{protected virtual void OnSpawn(){}protected virtual void OnCleanUp(){}public void Init()=>OnSpawn();}
+public interface ISim200ms{}
+public class KPrefabID:Component{static int next;public int InstanceID=++next;}
+public class Ref<T>{T v;public Ref(T x){v=x;}public T Get()=>v;}
+public class Notification{public static Transform focus; public bool playSound;public Notification(string s,int n,Func<object,object,string> f,bool expires,Transform click_focus,bool clear_on_click,bool show_dismiss_button){focus=click_focus;}}
+public class NotificationType{public const int BadMinor=1;}
+public class Notifier:Component{public static int alerts,removed,sounds; public void Add(Notification n){alerts++;if(n.playSound)sounds++;} public void Remove(Notification n){removed++;}}
+public class GameTags{
+ public static Tag Entombed=new Tag(),StoredPrivate=new Tag();
+ public class Creatures{public static Tag ReservedByCreature=new Tag();}
+ public static Tag Operational=new Tag(),LiquidSource=new Tag(),GasSource=new Tag();public static Tag Stored=new Tag(),MarkedForMove=new Tag(),Creature=new Tag(),Egg=new Tag(),Seed=new Tag();}
+public class GameComps{
+ public static GameComps Gravities=new GameComps();public static GameComps Fallers=new GameComps();
+ public bool Has(GameObject o)=>false; public void Remove(GameObject o){} public void Add(GameObject o,Vector2 v){}
+}
+public enum GameHashes{WorkableStartWork,WorkableStopWork,WorkableCompleteWork}
+public class Building:Component{public BuildingDef Def=new BuildingDef();}
+public class BuildingDef{public string RequiredSkillPerkID;}
+public enum ObjectLayer{Pickupables,Building,FoundationTile,ReplacementTile,Backwall,ReplacementBackwall,PlasticTile,GasConduit,GasConduitTile,ReplacementGasConduit,GasConduitConnection,LiquidConduit,LiquidConduitTile,ReplacementLiquidConduit,LiquidConduitConnection,SolidConduit,SolidConduitTile,ReplacementSolidConduit,SolidConduitConnection,LadderTile,ReplacementLadder,Wire,WireTile,ReplacementWire,WireConnectors,LogicGate,LogicWire,LogicWireTile,ReplacementLogicWire,TravelTube,TravelTubeTile,ReplacementTravelTube,TravelTubeConnection,AttachableBuilding,Gantry,NumLayers}
+public static class STRINGS{public static class UI{public static string StripLinkFormatting(string s)=>s;}}
+public class FertilizationMonitor{
+ public class Def{public Nutrient[] consumedElements;}
+ public class Instance:Component{
+  public class Flag{public bool Get(Instance i)=>i.fertilized;}
+  public readonly Flag isFertilized=new Flag();
+  public Instance sm=>this; public Instance fertilizerStorage=>this;
+  public Storage target;public bool fertilized;public int updates;
+  public GameObject Get(Instance i)=>i.target?.gameObject;
+  public void UpdateFertilization(float dt){
+   updates++;fertilized=dt>0 && target.items.Exists(o=>o.HasTag(gameObject.GetDef<Def>().consumedElements[0].tag));
+  }
+ }
+}
+public struct Nutrient{public Tag tag;}
+public class FarmStore:Workable{
+ public float amount;
+ public float GetMassAvailable(Tag t)=>amount;
+ public float capacity=100;public float RemainingCapacity()=>capacity-amount;
+}
+public class ManualDeliveryKG:Component{
+ public bool isActiveAndEnabled=true,IsPaused;
+ public FetchList2 DebugFetchList; public Storage DebugStorage;
+ public Tag RequestedItemTag;public float Capacity;public Tag[] ForbiddenTags;
+ public int updates,aborts;
+ public void AbortDelivery(string why){
+  if(DebugStorage.amount<=0)throw new Exception("retired before delivery");
+  aborts++;DebugFetchList=null;
+ }
+ public void UpdateDeliveryState(){updates++;}
+ public void MakeOrder(Storage store,bool busy=false){
+  DebugStorage=store;
+  DebugFetchList=new FetchList2{Destination=store,InProgress=busy};
+  DebugFetchList.FetchOrders.Add(new FetchOrder2{Destination=store,Tags={RequestedItemTag},TotalAmount=Capacity-store.amount});
+ }
+}
+public class FarmMaterial{public float Mass=1,MassPerUnit=1;public Element Element=new Element{IsSolid=true};}
+public class Element{public bool IsLiquid,IsGas,IsSolid;public byte hardness;}
+public enum NavType{Floor}
+public interface INavDoor{bool isSpawned{get;}}
+public class Door:Component,INavDoor{
+ public enum ControlState{Auto,Opened,Locked}
+ public ControlState CurrentState;
+ public bool isSpawned{get;set;}=true;
+ public bool isSealed,open,horizontal;
+ public bool ShouldBlockFallingSand=>horizontal;
+ public int opens,closes,group=3;
+ public readonly Dictionary<int,int> masks=new Dictionary<int,int>();
+ public void Open(){opens++;}
+ public bool IsOpen()=>open;
+ public void Close(){closes++;}
+}
+public static class BionicDoorModels{
+ public static int Id(int tier)=>-100-tier;
+ public const int RobotId=-3;
+}
+public class WorldContainer{
+ public static readonly WorldContainer map=new WorldContainer();
+ public bool red,yellow;
+ public bool IsRedAlert()=>red;
+ public bool IsYellowAlert()=>yellow;
+}
+public class PriorityScreen{public enum PriorityClass{idle=-1,basic,high,personalNeeds,topPriority,compulsory}}
+public struct PrioritySetting{
+ public PriorityScreen.PriorityClass priority_class;public int priority_value;
+ public PrioritySetting(PriorityScreen.PriorityClass group,int n){priority_class=group;priority_value=n;}
+}
+public class Prioritizable:Component{
+ public PrioritySetting value=Chore.DefaultPrioritySetting;
+ public PrioritySetting GetMasterPriority()=>value;
+}
+public class ChoreType{
+ public int priority,interruptPriority;
+ public HashSet<Tag> tags=new HashSet<Tag>(),interruptExclusion=new HashSet<Tag>();
+}
+public class Db{
+ public Db ChoreTypes=>this;
+ public ChoreType Uproot=new ChoreType(),BuildUproot=new ChoreType();
+ public ChoreType TopPriority=new ChoreType{interruptPriority=100};
+ static readonly Db instance=new Db();
+ public static Db Get()=>instance;
+ public Db AttributeConverters=>this;
+ public Db SkillPerks=>this;
+ public class Perk{public string Id;}
+ public Perk CanCraftElectronics=new Perk{Id="CanCraftElectronics"},CanMakeMissiles=new Perk{Id="CanMakeMissiles"};
+ public class Rate{public float multiplier,baseValue;public Rate(float factor){multiplier=factor;}}
+ public Rate DiggingSpeed=new Rate(.25f),ConstructionSpeed=new Rate(.25f),HarvestSpeed=new Rate(.05f),
+  PlantTendSpeed=new Rate(.025f),MachinerySpeed=new Rate(.1f);
+}
+namespace TUNING{
+ public class DUPLICANTSTATS{
+  public static readonly DUPLICANTSTATS STANDARD=new DUPLICANTSTATS();
+  public DUPLICANTSTATS Light=>this;
+  public int NO_LIGHT; public float LIGHT_WORK_EFFICIENCY_BONUS=.15f;
+ }
+}
+public class Grid{
+ public static int[] LightIntensity=new int[CellCount];
+ public static bool HasPermission(int cell,int primary,int group,int from,NavType type){
+  var door=Objects[cell,(int)ObjectLayer.Building].GetComponent<Door>();
+  if(group!=-3 || primary>=-100)throw new Exception("bad model or group");
+  int mask=door.masks.TryGetValue(primary,out int custom)?custom:door.group;
+  int dir=door.horizontal ? from/WidthInCells-cell/WidthInCells : cell%WidthInCells-from%WidthInCells;
+  return dir==0 || (mask & (dir<0?1:2))!=0;
+ }
+ const int CellCount=64*32;
+ public static int WidthInCells=64;
+ public static int[] WorldIdx=new int[CellCount];
+ public static bool[] Solid=new bool[CellCount],Foundation=new bool[CellCount],CritterImpassable=new bool[CellCount],HasDoor=new bool[CellCount],HasLadder=new bool[CellCount],FakeFloor=new bool[CellCount];
+ public static Element[] Element=new Element[CellCount];
+ public static GameObject[,] Objects=new GameObject[CellCount,(int)ObjectLayer.NumLayers];
+ public static bool IsValidCell(int c)=>c>=0&&c<CellCount;
+ public static bool AreCellsInSameWorld(int a,int b)=>true;
+ public static bool FastTestLineOfSightSolid(int x,int y,int u,int v)=>
+  y!=v || Math.Abs(x-u)!=2 || !Solid[(x+u)/2+y*WidthInCells];
+ public static int PosToCell(GameObject o)=>o.cell;
+ public enum SceneLayer{Ore,Creatures}
+ public static Vector3 CellToPosCBC(int c,SceneLayer l)=>new Vector3();
+}
+public class Operational:Component{public bool IsOperational,IsFunctional=true,active;public void SetActive(bool v){active=v;}}
+public class RoomTracker:Component{public bool valid=true;public bool IsInCorrectRoom()=>valid;}
+public class PowerControlStationConfig{
+ public const string ROLE_PERK="CanPowerTinker";
+ public static Tag TINKER_TOOLS=new Tag(),MATERIAL_FOR_TINKER=new Tag();
+}
+public class FarmStationConfig{
+ public static Tag TINKER_TOOLS=new Tag(),MATERIAL_FOR_TINKER=new Tag();
+}
+namespace Klei.AI{
+ public class Effects:Component{
+  public bool active;public float timeRemaining;
+  public bool HasEffect(string id)=>active;
+  public Effects Add(string id,bool save){active=true;timeRemaining=600;return this;}
+ }
+}
+public class TinkerStation:Workable{
+ public Chore chore;public float massPerTinker=5;
+ public Tag inputMaterial=FarmStationConfig.MATERIAL_FOR_TINKER,outputPrefab=FarmStationConfig.TINKER_TOOLS;
+ public override float GetWorkTime()=>15;
+ public Pickupable product;
+ public void OnCompleteWork(object worker){
+  var store=GetComponent<Storage>();if(store.amount<massPerTinker)throw new Exception("free tool");
+  store.amount-=massPerTinker;chore=null;
+  var o=new GameObject{cell=gameObject.cell,nutrient=outputPrefab};product=o.Add<Pickupable>();
+  product.PrimaryElement.Mass=product.PrimaryElement.MassPerUnit=massPerTinker;
+  product.objectLayerListItem=product.pickupable=product;Grid.Objects[o.cell,0]=o;
+ }
+}
+public class Tinkerable:Workable{
+ public Tag tinkerMaterialTag=FarmStationConfig.TINKER_TOOLS;
+ public float tinkerMass=5,tinkerMaterialAmount=1,effectMultiplier=.1f;
+ public string addedEffect="FarmTinker";public bool userMenuAllowed=true;public Chore chore;public bool shown;
+ public override float GetWorkTime()=>15;
+ public void OnFetchComplete(Chore c){chore=new Chore();}
+ public void UpdateChore(){if(GetComponent<Klei.AI.Effects>().active){chore.Cancel("satisfied");chore=null;}}
+ public void UpdateVisual(){shown=true;}
+}
+public static class Components{
+ public static class Uprootables {
+  public static List<Uprootable> Items=new List<Uprootable>();
+  public static event Action<Uprootable> OnAdd,OnRemove;
+  public static void Add(Uprootable p){Items.Add(p);OnAdd?.Invoke(p);}
+  public static void Remove(Uprootable p){Items.Remove(p);OnRemove?.Invoke(p);}
+ }
+ public static class Harvestables {
+  public static List<Harvestable> Items=new List<Harvestable>();
+  public static event Action<Harvestable> OnAdd,OnRemove;
+  public static void Add(Harvestable p){Items.Add(p);OnAdd?.Invoke(p);}
+  public static void Clear(){foreach(var p in Items)OnRemove?.Invoke(p);Items.Clear();}
+ }
+}
+public class Uprootable:Workable{
+ public bool IsMarkedForUproot,allowed=true;
+ public Chore chore;
+ public int removed;
+ public bool HasChore()=>chore!=null;
+ public bool CanUproot()=>allowed && removed==0;
+ public Chore Mark(bool build=false){
+  IsMarkedForUproot=true;
+  return chore=new Chore{choreType=build?Db.Get().ChoreTypes.BuildUproot:Db.Get().ChoreTypes.Uproot};
+ }
+ public void Cancel(){chore?.Cancel("user");chore=null;IsMarkedForUproot=false;}
+ public override float GetWorkTime()=>12.5f;
+ public virtual void Uproot(){
+  removed++;chore=null;IsMarkedForUproot=false;
+  var harvest=GetComponent<Harvestable>();if(harvest!=null)harvest.CanBeHarvested=false;
+ }
+}
+public class Harvestable:Workable{
+ public bool CanBeHarvested;public Chore chore;public int count;
+ public override float GetWorkTime()=>2;
+ public void Harvest(){count++;CanBeHarvested=false;chore=null;}
+}
+public class Chore{
+ public static PrioritySetting DefaultPrioritySetting=new PrioritySetting(PriorityScreen.PriorityClass.basic,5);
+ public ChoreType choreType=new ChoreType();public int priorityMod,id;
+ public PrioritySetting masterPriority=DefaultPrioritySetting;
+ public delegate bool Fn(ref Precondition.Context c,object data);
+ public struct Precondition{public struct Context{
+  public int failedPreconditionId,personalPriority,cost,priority,priorityMod,interruptPriority;
+  public PrioritySetting masterPriority;public Chore chore;
+  public void SetPriority(Chore c){priority=c.choreType.priority;priorityMod=c.priorityMod;interruptPriority=c.choreType.interruptPriority;}
+  public int CompareTo(Context other){
+   int result=masterPriority.priority_class-other.masterPriority.priority_class;
+   if(result==0)result=personalPriority-other.personalPriority;
+   if(result==0)result=masterPriority.priority_value-other.masterPriority.priority_value;
+   if(result==0)result=priority-other.priority;
+   if(result==0)result=priorityMod-other.priorityMod;
+   if(result==0)result=other.cost-cost;
+   if(result==0)result=(chore?.id??-1)-(other.chore?.id??-1);
+   return result;
+  }
+ } public string id,description;public int sortOrder;public bool canExecuteOnAnyThread;public Fn fn;}
+ public class Entry{public Precondition gate;public object data;}
+ List<Entry> conditions=new List<Entry>();
+ public List<Entry> GetPreconditions()=>conditions;
+ public void AddPrecondition(Precondition gate,object data){conditions.Add(new Entry{gate=gate,data=data});}
+ public bool Available(){var ctx=new Precondition.Context();foreach(var e in conditions)if(!e.gate.fn(ref ctx,e.data))return false;return true;}
+public object driver;public bool cancelled;public void Cancel(string why){cancelled=true;} public bool IsValid()=>true;}
+public class Automatable:Component{public bool only=true;public bool GetAutomationOnly()=>only;}
+public class Storage:FarmStore{
+ public Action released;
+ public GameObject Drop(GameObject o){
+  if(items.Remove(o)){o.GetComponent<Pickupable>().storage=null;released?.Invoke();}
+  return o;
+ }
+ public float MassStored(){float kg=0;foreach(var o in items)kg+=o.GetComponent<Pickupable>().PrimaryElement.Mass;return kg;}
+ public List<GameObject> items=new List<GameObject>();public bool allowItemRemoval=true;
+ public float storageFullMargin=.001f;
+ public bool byTag;
+ public float GetAmountAvailable(Tag t){
+  if(!byTag)return (t==FarmStationConfig.TINKER_TOOLS || t==PowerControlStationConfig.TINKER_TOOLS)?amount/5f:amount;
+  float n=0;foreach(var o in items)if(o.HasTag(t))n+=o.GetComponent<Pickupable>().PrimaryElement.Mass;return n;
+ }
+ public void ConsumeIgnoringDisease(Tag t,float units){amount-=units*5;}
+ public object FindFirstWithMass(Tag t,float n)=>amount>=n?this:null;
+ public bool reject;
+ public Action onStored;
+ public GameObject Store(GameObject obj,bool quiet){if(reject)return null;items.Add(obj);amount+=obj.GetComponent<Pickupable>().PrimaryElement.Mass;onStored?.Invoke();return obj;}
+}
+public class FetchList2{
+ public bool InProgress;
+ public List<FetchOrder2> FetchOrders=new List<FetchOrder2>();
+ public Storage Destination;public bool IsComplete=>FetchOrders.Count==0;
+ public bool cancelled;public void Cancel(string reason){cancelled=true;}
+}
+public class FetchOrder2{
+ public Storage Destination;public Tag RequiredTag;public Tag[] ForbiddenTags;
+ public HashSet<Tag> Tags=new HashSet<Tag>();public float TotalAmount;public bool InProgress;
+ public List<FetchChore> Chores=new List<FetchChore>{new FetchChore()};
+ public Action<FetchOrder2,Pickupable> OnComplete,OnBegin;
+ public FetchChore.MatchCriteria Criteria;
+ public void Cancel(string why){Chores.Clear();}
+ public void Submit(Action<FetchOrder2,Pickupable> done,bool check,Action<FetchOrder2,Pickupable> start){Chores.Add(new FetchChore());}
+}
+public class FetchChore:Chore{
+ public enum MatchCriteria{MatchID,MatchTags} public static float GetMassPerUnit(Tag t)=>1;
+public object fetcher;public Tag[] forbiddenTags;}
+public struct Offset{public int x,y;}
+public class ProgressBar:Component{
+ public static readonly Dictionary<GameObject,ProgressBar> shown=new Dictionary<GameObject,ProgressBar>();
+ public GameObject target; public Func<float> read;
+ public static ProgressBar CreateProgressBar(GameObject o,Func<float> value){
+  if(shown.ContainsKey(o))throw new Exception("duplicate work bar");
+  return new ProgressBar{gameObject=new GameObject(),target=o,read=value};
+ }
+ public void SetVisibility(bool on){if(on)shown.Add(target,this);else shown.Remove(target);}
+ public static float Value(Component target)=>shown.TryGetValue(target.gameObject,out var bar)?bar.read():-1;
+}
+public class Workable:Component{
+ public bool alwaysShowProgressBar,visible;
+ public void ShowProgressBar(bool show){visible=show;}
+ public bool requireMinionToWork;public string requiredSkillPerk;
+ public Db.Rate AttributeConverter=Db.Get().MachinerySpeed;
+ public bool lightEfficiencyBonus=true;
+ public float minimumAttributeMultiplier=.5f,boost,WorkTimeRemaining,workTime=1;
+ public float GetTotalEfficiencyBoost()=>boost;
+ public virtual float GetWorkTime()=>workTime;
+ public object worker;public object GetWorker()=>worker;
+ public virtual bool WorkTick(object worker,float dt)=>false;
+ public List<Offset> GetOffsets()=>this is Bottler?new List<Offset>{new Offset()}:
+  this is Storage?new List<Offset>{new Offset{x=-1},new Offset{x=1},new Offset{y=1},new Offset{x=2}}:
+  new List<Offset>{new Offset{x=-1},new Offset{x=1}};
+}
+public class Diggable:Workable{
+ public static Dictionary<int,Diggable> map=new Dictionary<int,Diggable>();
+ public static Diggable GetDiggable(int c)=>map.TryGetValue(c,out var d)?d:null;
+ public Chore chore=new Chore();public bool WillDigTile()=>true;
+ public int ticks;public float delta;
+ public override bool WorkTick(object w,float dt){delta=dt;ticks++;if(ticks==3)Grid.Solid[gameObject.cell]=false;return false;}
+}
+public class Constructable:Workable{public FetchList2 fetchList;public Chore buildChore;public int completed;
+ public float delta;public override bool WorkTick(object w,float dt){delta=dt;return true;} public void OnCompleteWork(object x){buildChore=null;completed++;}}
+public class SingleEntityReceptacle:Workable{public FetchChore fetchChore;public GameObject Occupant;public void OnDepositObject(GameObject o){Occupant=o;fetchChore=null;}}
+public class PlantablePlot:SingleEntityReceptacle{public bool AcceptsFertilizer=true;public Tag requestedEntityTag,requestedEntityAdditionalFilterTag;public bool IsValidEntity(GameObject g)=>true;}
+public class ComplexRecipe{public float time;public struct Part{public Tag material;public float amount;} public Part[] ingredients;}
+public class ComplexFabricator:Component{
+ public bool duplicantOperated=true;public bool HasWorker,WaitingForWorker;public Chore chore;public ComplexRecipe CurrentWorkingOrder;public Workable Workable;
+ public Storage inStorage;public ComplexRecipe recipe;public int batches=1,completed;
+ public List<FetchList2> DebugFetchLists=new List<FetchList2>();
+ public ComplexRecipe[] GetRecipes()=>new[]{recipe};
+ public int GetRecipePrefetchCount(ComplexRecipe r)=>batches;
+ public void SetQueueDirty(){
+  if(inStorage.byTag){foreach(var part in recipe.ingredients)if(inStorage.GetAmountAvailable(part.material)<part.amount)return;}
+  else if(inStorage.amount<recipe.ingredients[0].amount)return;
+  CurrentWorkingOrder=recipe;WaitingForWorker=true;chore=new Chore{masterPriority=GetComponent<Prioritizable>()?.value??Chore.DefaultPrioritySetting};
+ }
+ public float OrderProgress; public void CompleteWorkingOrder(){completed++;CurrentWorkingOrder=null;WaitingForWorker=false;chore=null;}
+}
+public class Bottler:Workable{public Storage storage;public float userMaxCapacity;}
+public class LiquidPumpingStation:Workable{}
+public class Pickupable:Component{
+ public object OnTake=new object();
+ public Pickupable TakeUnit(float count)=>Split(count,true);
+ public Pickupable Take(float kg)=>Split(kg,false);
+ Pickupable Split(float n,bool seed){
+  if(n>=(seed?TotalAmount:PrimaryElement.Mass)){
+   // The native Remove path leaves the pointer set until the next OnStore.
+   storage?.items.Remove(gameObject);
+   return this;
+  }
+  var obj=new GameObject{nutrient=gameObject.nutrient,variety=gameObject.variety};
+  var part=obj.Add<Pickupable>();
+  if(seed){part.TotalAmount=n;TotalAmount-=n;}
+  else{part.PrimaryElement.Mass=n;PrimaryElement.Mass-=n;}
+  return part;
+ }
+ public bool CouldBePickedUpByMinion(int id)=>FetchTotalAmount>ReservedAmount || FindReservedAmount(id)>0;
+ public Workable targetWorkable;
+ public float FetchTotalAmount=>!ReferenceEquals(gameObject.variety,null)?TotalAmount:PrimaryElement.Mass;
+ int owner=-1;public int Reserve(string why,int id,float kg){owner=id;ReservedAmount=kg;return id;}
+ public float FindReservedAmount(int id)=>id==owner?ReservedAmount:0;
+ public void Unreserve(string why,int id){if(owner==id){ReservedAmount=0;owner=-1;}}
+
+ public FarmMaterial PrimaryElement=new FarmMaterial();
+ public Pickupable objectLayerListItem,nextItem,pickupable;public Storage storage;public bool wasAbsorbed;public float ReservedAmount;
+ public float TotalAmount;
+}
+namespace Pudding.Slimes{
+ public class SlimeText{public static string Pick(string a,string b)=>a;}
+ public class BionicSlots:Component{public int[] bonus=new int[5];public int FixedBonus(int i)=>bonus[i];}
+ public class BionicParts{public const string Bench="Bench",Assembly="Assembler",Ruin="Derelict";public static int TestTier=1;public static int Tier(Tag t)=>TestTier;}
+ public partial class BionicCharger:Component{public void ReleaseForDismantle(BionicSlots unit){unit.GetComponent<BionicCharge>().Charging=false;} public static HashSet<BionicCharger> Posts=new HashSet<BionicCharger>();public bool Powered=true; public float FreeCargo=BionicRules.DockCapacity;
+  public bool transfer;
+  public bool AcceptCargo(BionicCargo cargo,bool animate){
+    if(!transfer || !cargo.Loaded || FreeCargo<cargo.Carried || cargo.gameObject.cell!=gameObject.cell)return false;
+    FreeCargo-=cargo.Carried;cargo.Loaded=false;cargo.Full=false;return true;
+  }
+ }
+ public class BionicCharge:Component{
+  public bool InTransit;
+  public float j=18000;
+  public bool Low=>BionicRules.ForceCharge(j,36000);
+  public bool TopUp=>BionicRules.IdleCharge(j,36000);
+  public bool HasEnergy=>j>0;
+  public bool NeedsCharge=>j<36000;
+  public bool ReadyToMove=>HasEnergy && !Charging && !InDockQueue && !WaitingForRoom;
+  public bool CanAnimate=>HasEnergy;
+  public bool WaitingForRoom,InDockQueue,Stranded,Charging,Visible=true;
+  public void Travel(float dt,bool idle=false){j=BionicRules.Drain(j,BionicParts.TestTier,dt,idle);}
+ }
+ public sealed partial class BionicCargo:Component{
+  public bool? receipt;public Tag lastInput;
+  public void TraceDelivery(GameObject o,Tag tag,float before,float after,bool? fed){receipt=fed;lastInput=tag;}
+  readonly Storage hold=new Storage();
+  public BionicCargo(){
+   hold.released=()=>{Loaded=false;carried=null;onSplit?.Invoke();};
+  }
+  GameObject Absorb(GameObject obj){
+   var p=obj.GetComponent<Pickupable>();
+   if(Loaded && carried!=null && carried!=p){carried.PrimaryElement.Mass+=p.PrimaryElement.Mass;p.wasAbsorbed=true;return carried.gameObject;}
+   carried=p;Loaded=true;hold.items.Clear();hold.items.Add(obj);p.storage=hold;return obj;
+  }
+  public bool Loaded,Full; public float Carried=>Loaded?100:0;
+  public bool SeedFreight=>carried!=null;
+ public Pickupable carried;
+ public int SeedLimit(Pickupable p)=>(int)p.TotalAmount;
+ public Pickupable PickSeed(Pickupable p,int n){
+   if(n>p.TotalAmount)return null;
+   p.TotalAmount-=n;Loaded=true;var o=new GameObject{variety=p.gameObject.variety};
+   carried=o.Add<Pickupable>();carried.TotalAmount=n;Absorb(o);return carried;
+ }
+ public float AmountFor(Pickupable p,float demand)=>Math.Min(demand,p.FetchTotalAmount);
+ public bool CanSplit(Pickupable p,float demand)=>!Loaded && demand>0 && p.FetchTotalAmount>p.ReservedAmount && (p.PrimaryElement.MassPerUnit<=demand || p.PrimaryElement.Mass<=demand);
+ public Action onSplit;
+ public Pickupable PickSupply(Pickupable p,float demand){
+  float mass=Math.Min(p.PrimaryElement.Mass,demand);
+  var o=new GameObject{nutrient=p.gameObject.nutrient};carried=o.Add<Pickupable>();
+  carried.PrimaryElement.Mass=mass;p.PrimaryElement.Mass-=mass;Absorb(o);return carried;
+ }
+ public bool CanTake(Pickupable p,int c)=>ReferenceEquals(p.gameObject.nutrient,null) && ReferenceEquals(p.gameObject.variety,null) && p.gameObject.activeInHierarchy && Math.Abs(c-p.gameObject.cell)<=2;
+  public void CollectTarget(Pickupable p){Loaded=true;p.gameObject.activeInHierarchy=false;}
+ }
+ public class BionicActions{public static float Duration(int dx,int dy)=>Math.Abs(dy)==2?.8f:Math.Abs(dx)==2?.64f:.4f;public const float StepTime=.4f;}
+ public class BionicMotion:Component{
+  public bool Moving,Busy;
+  public void StopAction(bool a){Busy=Moving=false;}
+  public bool pickupLeft;
+  public string played;public bool BeginWork(string s,bool l){if(s=="pickup")pickupLeft=l;played=s;Busy=true;return true;}
+  public void BeginStep(int c,int n,bool carry=false){
+    var b=GetComponent<BionicLeash>();if(!b.CanLand(c,n))throw new Exception("illegal step");
+    if(!b.CheckStep(c,n,out bool ready) || !ready)return;
+    b.Land(c,n);gameObject.cell=n;
+  }
+ }
+ class Test{
+  static int checks;
+  static void Check(bool b,string s){checks++;if(!b)throw new Exception(s);}
+  static Diggable Dig(int c){var d=new GameObject{cell=c}.Add<Diggable>();Grid.Solid[c]=true;Grid.Element[c]=new Element();Diggable.map[c]=d;return d;}
+  static BionicLeash NewUnit(int c){
+   var o=new GameObject{cell=c};var u=o.Add<BionicLeash>();o.Add<KPrefabID>();o.Add<BionicCharge>();
+   o.Add<BionicMotion>();o.Add<BionicSlots>();o.Add<BionicCargo>();u.Init();return u;
+  }
+  static void UprootTest(int h){
+   foreach(string mode in new[]{"basic","middle","off","both","build","cancel","replace","busy","unmarked","blocked","unrelated","outside","two","removed"}){
+    BionicParts.TestTier=mode=="basic"?1:mode=="middle"?2:3;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var unit=NewUnit(h);unit.Assign(post);unit.GetComponent<BionicCharge>().j=36000;
+    unit.ShiftPriority(1,-5);
+    if(mode=="off")unit.ShiftPriority(3,-5);
+    var motion=unit.GetComponent<BionicMotion>();
+    var plant=new GameObject{cell=h+(mode=="outside"?21:4)};
+    var root=plant.Add<Uprootable>();
+    var ticket=root.Mark(mode=="build");
+    if(mode=="unmarked")root.Cancel();
+    if(mode=="blocked")root.allowed=false;
+    if(mode=="unrelated")ticket.choreType=new ChoreType();
+    if(mode=="build")unit.GetComponent<BionicSlots>().bonus[3]=8;
+    Harvestable ripe=null;Chore harvest=null;
+    if(mode=="both" || mode=="busy" || mode=="cancel"){
+     ripe=plant.Add<Harvestable>();ripe.CanBeHarvested=true;
+     harvest=ripe.chore=new Chore();Components.Harvestables.Add(ripe);
+     if(mode=="busy")harvest.driver=new object();
+    }
+    BionicLeash other=null;
+    void Run(int ticks){for(int j=0;j<ticks;j++){unit.Sim200ms(.2f);other?.Sim200ms(.2f);}}
+    if(mode=="removed")Run(2);
+    Components.Uprootables.Add(root);
+    if(mode=="removed"){Components.Uprootables.Remove(root);Run(18);}
+    if(mode=="two"){
+     other=NewUnit(h);other.Assign(post);other.GetComponent<BionicCharge>().j=36000;
+    }
+    for(int j=0;j<28 && !motion.Busy;j++)Run(1);
+    if(mode=="basic" || mode=="middle" || mode=="off" || mode=="busy" || mode=="unmarked" ||
+      mode=="blocked" || mode=="outside" || mode=="unrelated" || mode=="removed"){
+     Check(root.removed==0 && ticket.Available() && unit.gameObject.cell==h && ProgressBar.Value(root)<0,"no uprooting "+mode);
+    }else{
+     Check(!ticket.Available() && motion.played=="dig_loop" && unit.Activity().Contains("拔除"),"agricultural digging clip "+mode);
+     float expected=mode=="build"?.3f:.22f;
+     Check(Math.Abs(ProgressBar.Value(root)-expected/12.5f)<.0001f,"harvest speed, native duration "+mode);
+     if(ripe!=null)Check(!harvest.Available() && ripe.count==0,"ripe crop reserved with root");
+     if(mode=="two")Check(!other.GetComponent<BionicMotion>().Busy,"no duplicate worker");
+     if(mode=="cancel" || mode=="replace"){
+      Run(12);root.Cancel();
+      if(mode=="replace")root.Mark();
+      Run(1);Check(ticket.Available() && ProgressBar.Value(root)<0 && root.removed==0,"cancel drops bar and releases order");
+      if(mode=="cancel"){
+       Check(harvest.Available(),"release harvest on uproot cancellation");
+       Run(35);Check(ripe.count==1 && root.removed==0,"harvest resumes after cancel");
+      }else{
+       Run(46);Check(root.removed==0,"replacement does not inherit old work");
+       Run(30);Check(root.removed==1,"replacement completes once");
+      }
+     }else{
+      Run(mode=="build"?40:55);
+      Check(root.removed==0 && ProgressBar.Value(root)>.95f,"not before duration");
+      Run(1);
+      Check(root.removed==1 && ticket.cancelled && ProgressBar.Value(root)<0,"one native removal, meter cleared "+mode);
+      if(ripe!=null)Check(ripe.count==0,"no double harvest");
+     }
+    }
+    unit.Assign(null);other?.Assign(null);
+    if(mode!="removed")Components.Uprootables.Remove(root);
+    Components.Harvestables.Clear();
+   }
+   BionicParts.TestTier=1;
+  }
+  static void GrowthTest(int h){
+   for(int tier=1;tier<=3;tier++){
+    BionicParts.TestTier=tier;
+    var u=NewUnit(h);
+    Check(u.Level==0 && u.LevelPercent==0 && u.Points==0 && u.NextCost==600,"new chassis starts at zero");
+    int strength=u.Skill(0);
+    for(int rank=0;rank<10;rank++){
+     int seconds=600+rank*300;
+     Check(u.NextCost==seconds && u.Points==rank,"linear cost and available points");
+     u.Earn(seconds-1);
+     Check(u.Level==rank && u.LevelPercent==99,"not yet at threshold");
+     u.Earn(1);
+     Check(u.Level==rank+1 && u.Points==rank+1 && u.LevelPercent==(rank==9?100:0),"one point per threshold");
+    }
+    u.Earn(60000);
+    Check(u.Level==10 && u.NextCost==0 && u.Points==10 && u.LevelPercent==100,"hard cap");
+    if(tier<3)Check(!u.AddPoint(4) && u.Points==10,"locked skills");
+    for(int i=0;i<10;i++)Check(u.AddPoint(0),"spend one point");
+    Check(!u.AddPoint(1) && u.Skill(0)==strength+10 && u.Points==0 && u.Level==10,"no eleventh point");
+   }
+   BionicParts.TestTier=3;
+   var pct=NewUnit(h);
+   for(int i=1;i<100;i++){pct.Earn(6);Check(pct.LevelPercent==i,"exact percent boundary");}
+   var bot=NewUnit(h);
+   bot.Earn(3375);
+   Check(bot.Level==3 && bot.Points==3 && bot.LevelPercent==45 && bot.NextCost==1500,"level 3 45/100");
+   bot.AddPoint(4);
+   var restored=NewUnit(h);
+   var fields=typeof(BionicLeash).GetFields(System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+   foreach(var field in fields)if(field.Name=="spentLevelPoints" || field.Name=="totalWorkSeconds"){
+    Check(field.IsDefined(typeof(KSerialization.Serialize),false),"saved growth field");
+    object value=field.GetValue(bot);field.SetValue(restored,value is int[] a?a.Clone():value);
+   }
+   Check(restored.Level==3 && restored.Points==2 && restored.LevelPercent==45 && restored.Skill(4)==bot.Skill(4),"restored progress");
+   restored.Earn(825);Check(restored.Level==4 && restored.Points==3,"continue after reload");
+   var unit=NewUnit(h);
+   for(int i=0;i<2999;i++)unit.Earn(.2f);
+   Check(unit.Level==0 && unit.LevelPercent==99,"simulation tick precision");
+   unit.Earn(.2f);Check(unit.Level==1 && unit.LevelPercent==0,"3000 ticks");
+   unit.Earn(900.25f);Check(unit.Level==2 && Math.Abs(unit.LevelSeconds-.25)<.001,"carry excess time");
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();var u2=NewUnit(h);
+   var charge=u2.GetComponent<BionicCharge>();u2.Assign(post);charge.j=36000;
+   for(int i=0;i<50;i++)u2.Sim200ms(.2f);
+   Check(u2.LevelSeconds==0,"idle no experience");
+   charge.j=0;u2.Earn(30);charge.j=36000;
+   charge.Charging=true;u2.Earn(30);charge.Charging=false;
+   charge.InDockQueue=true;u2.Earn(30);charge.InDockQueue=false;
+   charge.InTransit=true;u2.Earn(30);charge.InTransit=false;
+   charge.Stranded=true;u2.Earn(30);charge.Stranded=false;
+   charge.WaitingForRoom=true;u2.Earn(30);charge.WaitingForRoom=false;
+   Check(u2.LevelSeconds==0,"sleep, charge, queue and blocked states excluded");
+   var dig=Dig(h+6);
+   for(int i=0;i<20 && u2.gameObject.cell==h;i++)u2.Sim200ms(.2f);
+   Check(dig.ticks==0 && u2.LevelSeconds>0,"outbound travel before work counts");
+   Check(!dig.visible,"no digging bar on the way");
+   for(int i=0;i<30 && dig.ticks<3;i++)u2.Sim200ms(.2f);
+   Check(dig.visible,"digging uses native progress");
+   double earned=u2.LevelSeconds;
+   Check(dig.ticks==3 && Math.Abs(earned-2.6)<.001,"five steps and three work ticks");
+   for(int i=0;i<30 && u2.gameObject.cell!=h;i++)u2.Sim200ms(.2f);
+   Check(u2.gameObject.cell==h && u2.LevelSeconds==earned,"empty return excluded");
+   Check(!dig.visible,"digging bar released");
+   u2.GetComponent<BionicCargo>().Loaded=true;u2.CountTravel(.4f);
+   Check(Math.Abs(u2.LevelSeconds-earned-.4)<.001,"loaded return counts");
+   u2.Assign(null);Diggable.map.Remove(h+6);Grid.Solid[h+6]=false;
+   BionicParts.TestTier=1;
+  }
+
+  static void SingleSide(int h){
+   for(int tier=1;tier<=3;tier++)foreach(int dir in new[]{-1,1}){
+    BionicParts.TestTier=tier;Grid.HasDoor[h-dir]=true;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var a=NewUnit(h);var b=NewUnit(h);var c=NewUnit(h);
+    a.Assign(post);b.Assign(post);c.Assign(post);
+    a.Sim200ms(.2f);a.BeginCharge();a.GetComponent<BionicCharge>().Charging=true;
+    var pb=b.GetComponent<BionicCharge>();var pc=c.GetComponent<BionicCharge>();
+    for(int i=0;i<5;i++){b.Sim200ms(.2f);c.Sim200ms(.2f);}
+    Check(pb.InDockQueue && pc.InDockQueue && b.gameObject.cell==h+dir && c.gameObject.cell==h+2*dir,"queue from one side");
+    float j=pc.j;
+    for(int i=0;i<10;i++)c.Sim200ms(.2f);
+    Check(pc.j<j && !post.HasTurn(c) && c.gameObject.cell==h+2*dir,"rear waits with idle drain");
+    a.Assign(null);
+    for(int i=0;i<6;i++){b.Sim200ms(.2f);c.Sim200ms(.2f);}
+    Check(post.HasTurn(b) && b.gameObject.cell==h && c.gameObject.cell==h+dir && pc.InDockQueue,"rear advances without passing");
+    b.Assign(null);c.Assign(null);Grid.HasDoor[h-dir]=false;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void ReservationTest(int h){
+   BionicParts.TestTier=3;
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   var u=NewUnit(h);u.Assign(post);
+   var d=Dig(h+6);var t=d.chore;
+   u.Sim200ms(.2f);Check(!t.Available(),"dig reserved before arrival");
+   u.Assign(null);Check(t.Available(),"unassign frees work");
+   u.Assign(post);u.Sim200ms(.2f);Check(!t.Available() && t.GetPreconditions().Count==1,"gate reused");
+   u.GetComponent<BionicMotion>().Moving=true;
+   for(int j=0;j<62;j++)u.Sim200ms(.2f);
+   Check(t.Available(),"stalled reservation released");
+   u.GetComponent<BionicMotion>().Moving=false;u.Assign(null);Grid.Solid[h+6]=false;Diggable.map.Remove(h+6);
+   var plant=new GameObject{cell=h+5}.Add<Harvestable>();plant.chore=new Chore();plant.CanBeHarvested=true;
+   u.gameObject.cell=h;u.Assign(post);u.Sim200ms(.2f);
+   Components.Harvestables.Add(plant);
+   for(int i=0;i<10;i++)u.Sim200ms(.2f);
+   Check(!plant.chore.Available(),"new crop indexed and reserved");
+   u.GetComponent<BionicCharge>().InTransit=true;u.Sim200ms(.2f);
+   Check(plant.chore.Available(),"capture frees native task");u.Assign(null);
+   Components.Harvestables.Clear();BionicParts.TestTier=1;
+  }
+  static readonly string[] machines={"RockCrusher","MetalRefinery","GlassForge","SupermaterialRefinery",
+   "DiamondPress","FabricatedWoodMaker","SludgePress","MilkPress","CraftingTable","ClothingFabricator",
+   "SuitFabricator","ManualHighEnergyParticleSpawner",BionicParts.Bench,BionicParts.Assembly,BionicParts.Ruin};
+  static void BottlerTest(int h){
+   BionicParts.TestTier=3;
+   foreach(bool gas in new[]{false,true})
+   foreach(string mode in new[]{"partial","whole","cancel","stop","drop","reduced","foreign","pump","unreachable","ground","wrong","otherReservation"}){
+    if(gas && mode=="pump")continue;
+    string label=(gas?"nitrogen ":"water ")+mode;
+    int from=h-4,to=h+5;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var bot=NewUnit(h);bot.Assign(post);
+    var motion=bot.GetComponent<BionicMotion>();
+    var source=Grid.Objects[from,1]=new GameObject{cell=from,operational=true,id=gas?"GasBottler":"LiquidBottler"};
+    var store=source.Add<Storage>();
+    float need=gas?1:75,initial=mode=="whole"?need:gas?25:200;
+    var fluid=new Tag{name=gas?"Nitrogen":"Water"};
+    var item=new GameObject{cell=from,nutrient=fluid,sourceTag=gas?GameTags.GasSource:GameTags.LiquidSource};
+    var p=item.Add<Pickupable>();p.storage=store;store.items.Add(item);
+    p.PrimaryElement.Mass=initial;p.PrimaryElement.Element=new Element{IsGas=gas,IsLiquid=!gas};
+    var b=source.Add<Bottler>();b.storage=store;b.userMaxCapacity=initial;b.workTime=1;
+    p.targetWorkable=b;
+    if(mode=="pump"){source.id="LiquidPumpingStation";p.targetWorkable=source.Add<LiquidPumpingStation>();}
+    if(mode=="foreign")source.id="AnotherTank";
+    if(mode=="wrong")item.sourceTag=gas?GameTags.LiquidSource:GameTags.GasSource;
+    if(mode=="unreachable")Grid.Solid[from]=true;
+    if(mode=="otherReservation"){
+     var other=new GameObject{cell=from}.Add<Pickupable>();other.storage=store;other.ReservedAmount=1;
+     store.items.Add(other.gameObject);
+    }
+    var dest=Grid.Objects[to,1]=new GameObject{cell=to,id=gas?BionicParts.Bench:"MilkPress"};
+    dest.Add<Operational>().IsOperational=true;
+    var machine=dest.Add<ComplexFabricator>();machine.Workable=dest.Add<Workable>();machine.inStorage=dest.Add<Storage>();
+    var list=new FetchList2{Destination=machine.inStorage};
+    var req=new FetchOrder2{Destination=machine.inStorage,TotalAmount=need,Criteria=FetchChore.MatchCriteria.MatchID};
+    req.Tags.Add(fluid);list.FetchOrders.Add(req);
+    machine.recipe=new ComplexRecipe{time=1,ingredients=new[]{new ComplexRecipe.Part{material=fluid,amount=need}}};
+    machine.DebugFetchLists.Add(list);
+    void Run(int ticks){
+     for(int j=0;j<ticks;j++){
+      if(motion.played=="pickup" || motion.played=="putdown")motion.Busy=false;
+      bot.Sim200ms(.2f);
+     }
+    }
+    store.allowItemRemoval=false;Run(12);
+    Check(p.ReservedAmount==0 && bot.gameObject.cell==h,label+" filling");
+    store.allowItemRemoval=true;b.userMaxCapacity=initial+1;Run(12);
+    Check(p.ReservedAmount==0 && p.PrimaryElement.Mass==initial,label+" below configured fill");
+    b.userMaxCapacity=initial;b.worker=new object();Run(12);
+    Check(p.ReservedAmount==0 && bot.gameObject.cell==h,label+" occupied");b.worker=null;
+    if(mode=="ground"){
+     var floor=Grid.Objects[h+1,0]=new GameObject{cell=h+1,nutrient=fluid};
+     var loose=floor.Add<Pickupable>();loose.PrimaryElement.Mass=need;loose.objectLayerListItem=loose.pickupable=loose;
+     Run(40);Check(machine.inStorage.amount==need && p.PrimaryElement.Mass==initial,label+" loose stock first");
+     Grid.Objects[h+1,0]=null;
+    }else if(mode=="foreign" || mode=="pump" || mode=="wrong" || mode=="unreachable" || mode=="otherReservation"){
+     Run(30);Check(p.ReservedAmount==0 && p.PrimaryElement.Mass==initial && req.Chores[0].Available() && machine.inStorage.amount==0,label+" denied");
+    }else{
+     for(int j=0;j<30 && motion.played!="operate_loop";j++)Run(1);
+     Check(ProgressBar.Value(b)>0 && ProgressBar.Value(b)<1,label+" meter at bottler");
+     Check(bot.gameObject.cell==from && p.ReservedAmount==need && !req.Chores[0].Available() &&
+      p.PrimaryElement.Mass==initial && motion.Busy,label+" work at native cell with ticket before removal");
+     if(mode=="partial"){
+      Run(3);Check(p.PrimaryElement.Mass==initial && p.ReservedAmount==need && BionicLeash.WorkRate(b,30,from)==1,label+" wait for native pickup time");
+     }
+     if(mode=="cancel")machine.DebugFetchLists.Clear();
+     if(mode=="stop")source.operational=false;
+     if(mode=="drop")store.allowItemRemoval=false;
+     if(mode=="reduced")machine.inStorage.amount=need/2;
+     Run(45);
+     Check(ProgressBar.Value(b)<0,label+" release bottler meter");
+     float used=mode=="cancel" || mode=="stop" || mode=="drop"?0:mode=="reduced"?need/2:need;
+     Check(p.ReservedAmount==0 && req.Chores[0].Available() && p.PrimaryElement.Mass==initial-used &&
+      machine.inStorage.amount==(used>0?need:0) && list.cancelled==(used>0),label+" conserve mass and release reservations");
+    }
+    bot.Assign(null);Grid.Solid[from]=false;Grid.Objects[from,1]=Grid.Objects[to,1]=null;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void ContainerTest(int h){
+   BionicParts.TestTier=3;
+   foreach(string mode in new[]{"StorageLocker","StorageLockerSmart","StorageTile","SolidConduitOutbox",
+    "AutoOnly","MissingSwitch","Locked","Occupied","Entombed","Private","CreatureHold","Reserved","Marked",
+    "Whole","Reopen","Blocked","OtherWorld","Withdraw","Switch","Move","Remove","FloorFirst","PostFirst","NoOrder",
+    "Refrigerator","RationBox","LiquidReservoir","GasReservoir","OtherPost","MachineInput","MachineOutput"}){
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();var locker=dock.Add<Storage>();post.transfer=true;
+    var bot=NewUnit(h);bot.Assign(post);var motion=bot.GetComponent<BionicMotion>();
+    bool tile=mode=="StorageTile",outbox=mode=="AutoOnly" || mode=="MissingSwitch" || mode=="Switch" || mode=="SolidConduitOutbox";
+    bool other=mode=="OtherPost" || mode=="MachineInput" || mode=="MachineOutput" || mode=="Refrigerator" ||
+     mode=="RationBox" || mode=="LiquidReservoir" || mode=="GasReservoir";
+    int from=h-5-(tile?64:0),layer=tile?2:1,to=h+5;
+    var box=Grid.Objects[from,layer]=new GameObject{cell=from,id=outbox?"SolidConduitOutbox":
+     tile || other || mode=="StorageLockerSmart"?mode:"StorageLocker"};
+    var store=box.Add<Storage>();
+    if(mode=="OtherPost"){box.Add<KPrefabID>();box.Add<BionicCharger>();}
+    if(outbox && mode!="MissingSwitch")box.Add<Automatable>().only=mode=="AutoOnly";
+    if(mode=="Locked")store.allowItemRemoval=false;
+    if(mode=="Occupied")store.worker=new object();
+    if(mode=="Entombed")box.sourceTag=GameTags.Entombed;
+    if(mode=="Blocked")for(int i=0;i<5;i++)Grid.Solid[from+1+i*64]=true;
+    if(mode=="OtherWorld")Grid.WorldIdx[from]=1;
+    var tag=new Tag{name="Metal"};
+    float initial=mode=="Whole"?20:50;
+    var stack=new GameObject{cell=h+1,nutrient=tag,activeInHierarchy=false};
+    var p=stack.Add<Pickupable>();p.PrimaryElement.Mass=initial;p.storage=store;store.items.Add(stack);
+    if(mode=="Reserved")p.ReservedAmount=1;
+    if(mode=="Private")stack.sourceTag=GameTags.StoredPrivate;
+    if(mode=="Marked")stack.sourceTag=GameTags.MarkedForMove;
+    if(mode=="CreatureHold")stack.sourceTag=GameTags.Creatures.ReservedByCreature;
+    bool preferred=mode=="PostFirst" || mode=="FloorFirst";
+    Pickupable extra=null;
+    if(preferred){
+     extra=new GameObject{cell=h,nutrient=tag}.Add<Pickupable>();extra.PrimaryElement.Mass=20;
+     extra.pickupable=extra.objectLayerListItem=extra;
+     if(mode=="PostFirst"){extra.storage=locker;locker.items.Add(extra.gameObject);}
+     else Grid.Objects[h,0]=extra.gameObject;
+    }
+    var obj=Grid.Objects[to,1]=new GameObject{cell=to,id="RockCrusher"};
+    obj.Add<Operational>().IsOperational=true;
+    var machine=obj.Add<ComplexFabricator>();machine.Workable=obj.Add<Workable>();machine.inStorage=obj.Add<Storage>();
+    var list=new FetchList2{Destination=machine.inStorage};var req=new FetchOrder2{Destination=machine.inStorage,TotalAmount=20};
+    req.Tags.Add(tag);list.FetchOrders.Add(req);
+    machine.recipe=new ComplexRecipe{time=1,ingredients=new[]{new ComplexRecipe.Part{material=tag,amount=20}}};
+    if(mode!="NoOrder")machine.DebugFetchLists.Add(list);
+    var gate=req.Chores[0];
+    bool changed=false;int pickup=-1;
+    void Run(){
+     for(int j=0;j<55;j++){
+      if(motion.played=="pickup" || motion.played=="putdown")motion.Busy=false;
+      bot.Sim200ms(.2f);
+      if(pickup<0 && motion.played=="pickup")pickup=bot.gameObject.cell;
+      if(!changed && p.ReservedAmount==20){
+       Check(!gate.Available() && p.PrimaryElement.Mass==initial,mode+" holds source and fetch task");
+       changed=true;
+       if(mode=="Withdraw" || mode=="Reopen")store.allowItemRemoval=false;
+       if(mode=="Switch")box.GetComponent<Automatable>().only=true;
+       if(mode=="Move"){store.items.Remove(stack);p.storage=new GameObject{cell=from,id="MachineInput"}.Add<Storage>();p.storage.items.Add(stack);}
+       if(mode=="Remove")Grid.Objects[from,layer]=null;
+      }
+     }
+    }
+    Run();
+    if(mode=="Reopen"){
+     Check(changed && p.ReservedAmount==0 && gate.Available() && p.PrimaryElement.Mass==initial && pickup<0,"cancel before reopening");
+     store.allowItemRemoval=true;
+     Run();
+    }
+    bool take=tile || mode=="Whole" || mode=="Reopen" || mode=="StorageLocker" || mode=="StorageLockerSmart" || mode=="SolidConduitOutbox";
+    Check(changed==(take || mode=="Withdraw" || mode=="Switch" || mode=="Move" || mode=="Remove"),mode+" eligibility");
+    Check(machine.inStorage.amount==(take || preferred?20:0) && p.PrimaryElement.Mass==initial-(take?20:0) &&
+     (!preferred || extra.PrimaryElement.Mass==0) && post.FreeCargo==BionicRules.DockCapacity,mode+" only requested mass");
+    Check(gate.Available() && p.ReservedAmount==(mode=="Reserved"?1:0),mode+" releases own reservations");
+    Check(take?(tile?pickup==from+64:pickup==from+2 && motion.pickupLeft):preferred || pickup<0,mode+" valid pickup position");
+    bot.Assign(null);Grid.Objects[from,layer]=Grid.Objects[to,1]=Grid.Objects[h,0]=null;
+    if(mode=="Blocked")for(int i=0;i<5;i++)Grid.Solid[from+1+i*64]=false;
+    Grid.WorldIdx[from]=0;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void SupplyTest(int h){
+   foreach(string name in new List<string>(machines){"AdvancedCraftingTable","MissileFabricator","Builder","BinBuilder","Wire","Pipe","Other","Cancel","Busy","Reduced","Tier","Partial","Multi","SwapRecipe","SwapTag","Decline"}){
+    bool site=name=="BinBuilder" || name=="Builder" || name=="Wire" || name=="Pipe" || name=="Partial",locker=site || name==BionicParts.Bench;
+    BionicParts.TestTier=site || name=="Tier"?2:3;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();var bin=dock.Add<Storage>();
+    var u=NewUnit(h);u.Assign(post);var cargo=u.GetComponent<BionicCargo>();var motion=u.GetComponent<BionicMotion>();
+    int threshold=name=="AdvancedCraftingTable"?11:name=="MissileFabricator"?21:0;
+    int tile=h+6,layer=name=="Wire"?(int)ObjectLayer.Wire:name=="Pipe"?(int)ObjectLayer.ReplacementLiquidConduit:site?2:1,top=locker?h:h-6+(site?0:3*64);
+    for(int j=0;j<4;j++)Grid.HasLadder[h-6+j*64]=true;
+    bool interrupted=name=="Cancel" || name=="Busy" || name=="SwapRecipe" || name=="SwapTag" || name=="Decline";
+    post.transfer=!interrupted && name!="Reduced";
+    if(name=="BinBuilder"){top=h-4;bin=(Grid.Objects[top,1]=new GameObject{cell=top,id="StorageLocker"}).Add<Storage>();}
+    var ore=new Tag();var a=new GameObject{cell=top,nutrient=ore}.Add<Pickupable>();
+    a.PrimaryElement.Mass=name=="Partial"?25:250;a.objectLayerListItem=a.pickupable=a;
+    if(locker){a.storage=bin;bin.items.Add(a.gameObject);}else Grid.Objects[top,0]=a.gameObject;
+    var o=Grid.Objects[tile,layer]=new GameObject{cell=tile,id=name=="Other"?"Unknown":threshold>0 || Array.IndexOf(machines,name)>=0?name:"RockCrusher"};
+    var dest=o.Add<Storage>();dest.amount=20;
+    var list=new FetchList2{Destination=dest};var req=new FetchOrder2{Destination=dest,TotalAmount=100};
+    req.Tags.Add(ore);list.FetchOrders.Add(req);
+    var power=o.Add<Operational>();power.IsOperational=true;
+    Constructable b=null;ComplexFabricator f=null;
+    if(site){
+     b=o.Add<Constructable>();b.fetchList=list;
+     req.OnComplete=(r,p)=>{b.fetchList=null;b.buildChore=new Chore();};
+    }else{
+     f=o.Add<ComplexFabricator>();f.Workable=o.Add<Workable>();f.inStorage=dest;
+     f.recipe=new ComplexRecipe{time=1,ingredients=new[]{new ComplexRecipe.Part{material=ore,amount=100}}};
+     f.DebugFetchLists.Add(list);
+     if(name=="Multi"){
+      var other=new FetchList2{Destination=dest};
+      other.FetchOrders.Add(new FetchOrder2{Destination=dest,InProgress=true,Tags={new Tag()},TotalAmount=10});
+      f.DebugFetchLists.Insert(0,other);
+     }
+    }
+    void Run(int ticks){
+     for(int j=0;j<ticks;j++){
+      if(motion.played=="pickup" || motion.played=="putdown")motion.Busy=false;
+      u.Sim200ms(.2f);
+     }
+    }
+    if(threshold>0){
+     f.Workable.requiredSkillPerk=o.Add<Building>().Def.RequiredSkillPerkID=threshold==11?"CanCraftElectronics":"CanMakeMissiles";
+     var chips=u.GetComponent<BionicSlots>().bonus;
+     chips[4]=threshold-3;Run(18);
+     Check(!cargo.Loaded && req.Chores[0].Available() && a.ReservedAmount==0 && u.gameObject.cell==h,name+" supply blocked at threshold - 1");
+     chips[4]++;
+    }
+    req.InProgress=true;Run(10);Check(!cargo.Loaded && u.gameObject.cell==h,name+" avoids taken order");
+    req.InProgress=false;a.ReservedAmount=1;Run(10);Check(!cargo.Loaded && u.gameObject.cell==h,name+" avoids reserved source");
+    a.ReservedAmount=0;
+    req.ForbiddenTags=new[]{ore};Run(10);Check(!cargo.Loaded && u.gameObject.cell==h,name+" no forbidden inputs");
+    req.ForbiddenTags=null;
+    if(name=="Multi"){req.Criteria=FetchChore.MatchCriteria.MatchTags;a.gameObject.id=new Tag();}
+    if(name=="RockCrusher"){
+     f.batches=0;Run(10);Check(!cargo.Loaded && u.gameObject.cell==h,"stale fetch after queue edit");f.batches=1;
+     u.ShiftPriority(4,-5);Run(10);Check(!cargo.Loaded && u.gameObject.cell==h,"disabled operations disable supply");u.ShiftPriority(4,3);
+    }
+    if(!site){power.IsOperational=false;Run(10);Check(u.gameObject.cell==h && !cargo.Loaded,name+" no power");power.IsOperational=true;}
+    if(name=="Other" || name=="Tier"){
+     Run(50);Check(!cargo.Loaded && dest.amount==20 && a.PrimaryElement.Mass==250,name+" operating permission");
+    }else{
+     var gate=req.Chores[0];
+     if(!locker){
+      for(int j=0;j<20 && a.ReservedAmount==0;j++)Run(1);
+      Check(a.ReservedAmount==80 && !gate.Available(),name+" source and task held in transit");
+     }
+     for(int j=0;j<60 && !u.CarryingSupply;j++)Run(1);
+     Check(a.ReservedAmount==0 && !gate.Available(),name+" transfer releases only source");
+     Check(u.CarryingSupply && a.PrimaryElement.Mass==(name=="Partial"?0:170),name+" fetch shortfall");
+     if(post.transfer)Check(post.FreeCargo==BionicRules.DockCapacity,name+" no premature unload at dock");
+     if(name=="SwapRecipe")cargo.onSplit=()=>f.recipe.ingredients[0].material=new Tag{name="CopperOre"};
+     if(name=="SwapTag")cargo.onSplit=()=>{req.Tags.Clear();req.Tags.Add(new Tag{name="CopperOre"});};
+     if(name=="Decline")dest.reject=true;
+     if(name=="Cancel")f.DebugFetchLists.Clear();
+     if(name=="Busy")req.Chores[0].fetcher=new object();
+     if(name=="Reduced")dest.amount=75;
+     Run(50);Check(gate.Available(),name+" release native fetch gate");
+     if(interrupted)Check(!list.cancelled && dest.amount==20 && cargo.Loaded && cargo.carried.PrimaryElement.Mass==80 && !u.CarryingSupply,name+" interrupted");
+     else if(name=="Partial")Check(dest.amount==45 && b.completed==0 && req.Chores.Count==1,"partial build remains open");
+     else if(site)Check(b.completed==1 && dest.amount==100 && motion.played=="build_loop" && Math.Abs(b.delta-.3f)<.00001f,"supply then construction 2 scales work tick");
+     else{
+      Check(dest.amount==100 && list.cancelled && !f.DebugFetchLists.Contains(list),name+" exact input delivery");
+      if(name=="Reduced")Check(cargo.carried.PrimaryElement.Mass==55,"retain surplus");
+      else Check(f.completed==1 && motion.played=="operate_loop",name+" operate after supply");
+      if(post.transfer)Check(post.FreeCargo==BionicRules.DockCapacity,name+" crossing dock with inputs");
+      if(name=="Multi")Check(f.DebugFetchLists.Count==1 && !f.DebugFetchLists[0].cancelled,"other ingredient preserved");
+     }
+    }
+    if(f!=null)Check(!power.active && !BionicLeash.Staffed(f),name+" machine released");
+    if(name=="ManualHighEnergyParticleSpawner")Check(o.starts==1 && o.finishes==1 && o.stops==0,"balanced radbolt production");
+    u.Assign(null);Grid.Objects[tile,layer]=null;Grid.Objects[top,0]=null;
+    if(name=="BinBuilder")Grid.Objects[top,1]=null;
+    for(int j=0;j<4;j++)Grid.HasLadder[h-6+j*64]=false;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void MachineRules(int h){
+   var o=new GameObject{cell=h+1};var f=o.Add<ComplexFabricator>();f.Workable=o.Add<Workable>();
+   var power=o.Add<Operational>();power.IsOperational=true;
+   var building=o.Add<Building>();
+   foreach(string denied in new[]{"CookingStation","EggCracker","AdvancedCraftingTable","Kiln","UraniumCentrifuge","Apothecary","OilRefinery","GenericFabricator","PuddingDish","Unknown"}){
+    o.id=denied;Check(!BionicLeash.SupportedMachine(f,2),"not mechanical work "+denied);
+   }
+   BionicParts.TestTier=3;
+   foreach(string id in machines){
+    o.id=id;
+    Check(BionicLeash.SupportedMachine(f,2),id+" permitted");
+    f.duplicantOperated=false;Check(!BionicLeash.SupportedMachine(f,2),id+" automatic");f.duplicantOperated=true;
+    f.Workable.requireMinionToWork=true;Check(!BionicLeash.SupportedMachine(f,2),id+" duplicant only");f.Workable.requireMinionToWork=false;
+    f.Workable.requiredSkillPerk="Medical";Check(!BionicLeash.SupportedMachine(f,2),id+" restricted work");f.Workable.requiredSkillPerk=null;
+    building.Def.RequiredSkillPerkID="Art";Check(!BionicLeash.SupportedMachine(f,2),id+" specialist");building.Def.RequiredSkillPerkID=null;
+    f.Workable.AttributeConverter=Db.Get().HarvestSpeed;Check(!BionicLeash.SupportedMachine(f,2),id+" wrong stat");f.Workable.AttributeConverter=Db.Get().MachinerySpeed;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var u=NewUnit(h);u.Assign(post);Grid.Objects[h+1,1]=o;
+    f.OrderProgress=0;f.WaitingForWorker=true;f.CurrentWorkingOrder=new ComplexRecipe{time=3};
+    f.Workable.workTime=3;f.chore=new Chore();
+    u.Sim200ms(.2f);float progress=f.OrderProgress;
+    Check(progress>0 && power.active && BionicLeash.Staffed(f),id+" begins");
+    var oldBar=ProgressBar.shown[o];
+    Check(Math.Abs(ProgressBar.Value(f)-progress)<.0001f,id+" displays order progress");
+    f.HasWorker=true;Check(!BionicLeash.Staffed(f),id+" defer to vanilla with real worker");f.HasWorker=false;
+    power.IsOperational=false;u.Sim200ms(.2f);
+    Check(oldBar.gameObject.deleted && ProgressBar.Value(f)<0,id+" outage removes bar");
+    Check(!power.active && !BionicLeash.Staffed(f) && f.OrderProgress==progress && f.chore.Available(),id+" outage releases");
+    power.IsOperational=true;u.Sim200ms(.2f);
+    Check(f.OrderProgress>progress && power.active,id+" resumes");
+    Check(Math.Abs(ProgressBar.Value(f)-f.OrderProgress)<.0001f,id+" resumed order bar");
+    f.CurrentWorkingOrder=null;u.Sim200ms(.2f);
+    Check(!power.active && !BionicLeash.Staffed(f) && f.chore.Available(),id+" cancellation releases");
+    Check(ProgressBar.Value(f)<0,id+" order cancellation removes bar");
+    u.Assign(null);Grid.Objects[h+1,1]=null;
+   }
+   Check(o.starts==2 && o.stops==2 && o.finishes==0,"radbolt stops on both interruptions");
+   BionicParts.TestTier=2;
+   for(int layer=(int)ObjectLayer.Building;layer<(int)ObjectLayer.NumLayers;layer++){
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var u=NewUnit(h);u.Assign(post);
+    var blueprint=Grid.Objects[h+1,layer]=new GameObject{cell=h+1};
+    var site=blueprint.Add<Constructable>();site.buildChore=new Chore();site.requiredSkillPerk="Special";
+    u.Sim200ms(.2f);Check(site.completed==0,"skill required "+(ObjectLayer)layer);
+    site.requiredSkillPerk=null;
+    for(int i=0;i<12 && site.completed==0;i++)u.Sim200ms(.2f);
+    Check(site.completed==1,"work on layer "+(ObjectLayer)layer);
+    u.Assign(null);Grid.Objects[h+1,layer]=null;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void SpeedTest(int h){
+   bool Near(float a,float b)=>Math.Abs(a-b)<.00001f;
+   var obj=new GameObject{cell=h+1,id="RockCrusher"};
+   var machine=obj.Add<ComplexFabricator>();machine.Workable=obj.Add<Workable>();
+   Component[] jobs={obj.Add<Diggable>(),obj.Add<Constructable>(),obj.Add<Harvestable>(),obj.Add<PlantablePlot>(),obj.Add<ManualDeliveryKG>(),machine};
+   float[] expected={2,2,1.2f,1.1f,1.1f,1.4f};
+   for(int i=0;i<jobs.Length;i++){
+    Check(Near(BionicLeash.WorkRate(jobs[i],0,h),1),"zero stat "+i);
+    Check(Near(BionicLeash.WorkRate(jobs[i],4,h),expected[i]),"matching converter "+i);
+    Grid.LightIntensity[h]=1;
+    Check(Near(BionicLeash.WorkRate(jobs[i],4,h),expected[i]+.15f),"additive light at worker "+i);
+    Grid.LightIntensity[h]=0;
+   }
+   var w=machine.Workable;
+   w.lightEfficiencyBonus=false;Grid.LightIntensity[h]=1;w.boost=.3f;
+   Check(Near(BionicLeash.WorkRate(machine,4,h),1.7f),"machine boost and disabled light");
+   Grid.LightIntensity[h]=0;w.boost=-2;w.minimumAttributeMultiplier=.75f;
+   Check(Near(BionicLeash.WorkRate(machine,4,h),.75f),"minimum rate");
+   w.boost=0;w.workTime=4;
+   BionicParts.TestTier=3;
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   var u=NewUnit(h);u.Assign(post);
+   u.GetComponent<BionicSlots>().bonus[4]=3;
+   machine.chore=new Chore();machine.WaitingForWorker=true;machine.CurrentWorkingOrder=new ComplexRecipe{time=2};
+   machine.OrderProgress=.25f;obj.Add<Operational>().IsOperational=true;Grid.Objects[h+1,1]=obj;
+   u.Sim200ms(.2f);
+   Check(Near(machine.OrderProgress,.325f) && Near(w.WorkTimeRemaining,2.7f),"machine duration, stat, chip and native remaining time");
+   u.Assign(null);Grid.Objects[h+1,1]=null;BionicParts.TestTier=1;
+  }
+  static void SkilledMachines(int h){
+   BionicParts.TestTier=3;
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   foreach(int limit in new[]{11,21}){
+    var o=Grid.Objects[h+1,1]=new GameObject{cell=h+1,id=limit==11?"AdvancedCraftingTable":"MissileFabricator"};
+    var f=o.Add<ComplexFabricator>();f.Workable=o.Add<Workable>();f.Workable.workTime=10;
+    string perk=limit==11?"CanCraftElectronics":"CanMakeMissiles";
+    f.Workable.requiredSkillPerk=o.Add<Building>().Def.RequiredSkillPerkID=perk;
+    f.WaitingForWorker=true;f.chore=new Chore();f.CurrentWorkingOrder=new ComplexRecipe{time=10};
+    var op=o.Add<Operational>();op.IsOperational=true;
+    var u=NewUnit(h);u.Assign(post);var chips=u.GetComponent<BionicSlots>().bonus;
+    chips[4]=limit-3;
+    for(int i=0;i<16;i++)u.Sim200ms(.2f);
+    Check(u.Skill(4)==limit-1 && !op.active && f.OrderProgress==0 && f.chore.Available(),"locked at "+(limit-1));
+    chips[4]++;
+    for(int i=0;i<16 && !op.active;i++)u.Sim200ms(.2f);
+    float done=f.OrderProgress;
+    Check(done>0 && op.active && !f.chore.Available(),"open at "+limit);
+    chips[4]--;u.Sim200ms(.2f);
+    Check(!op.active && done==f.OrderProgress && f.chore.Available(),"chip removed "+limit);
+    f.Workable.requiredSkillPerk="Other";
+    Check(!BionicLeash.SupportedMachine(f,42),"unrelated perks stay locked");
+    u.Assign(null);Grid.Objects[h+1,1]=null;
+   }
+   var tech=NewUnit(h);tech.Assign(post);
+   var bonus=tech.GetComponent<BionicSlots>().bonus;bonus[4]=27;
+   var motion=tech.GetComponent<BionicMotion>();
+   var desk=Grid.Objects[h+2,1]=new GameObject{cell=h+2,id="PowerControlStation"};
+   var station=desk.Add<TinkerStation>();var room=desk.Add<RoomTracker>();
+   station.inputMaterial=PowerControlStationConfig.MATERIAL_FOR_TINKER;
+   station.outputPrefab=PowerControlStationConfig.TINKER_TOOLS;
+   station.requiredSkillPerk=PowerControlStationConfig.ROLE_PERK;
+   var task=station.chore=new Chore();var power=desk.Add<Operational>();power.IsOperational=true;
+   var metal=desk.Add<Storage>();metal.amount=5;
+   var plant=Grid.Objects[h-3,1]=new GameObject{cell=h-3};
+   var g=plant.Add<Tinkerable>();g.addedEffect="PowerTinker";g.effectMultiplier=.025f;
+   g.tinkerMaterialTag=station.outputPrefab;g.requiredSkillPerk=station.requiredSkillPerk;
+   var fetch=g.chore=new FetchChore();var fx=plant.Add<Klei.AI.Effects>();
+   var box=plant.Add<Storage>();var genRoom=plant.Add<RoomTracker>();
+   void Tick(int n){
+    for(int k=0;k<n;k++){
+     if(motion.played=="pickup" || motion.played=="putdown")motion.Busy=false;
+     tech.Sim200ms(.2f);
+    }
+   }
+   Tick(30);Check(tech.Skill(4)==29 && task.Available() && !power.active && metal.amount==5,"power desk blocked at 29");
+   bonus[4]++;room.valid=false;Tick(20);
+   Check(task.Available() && metal.amount==5,"power plant required");
+   room.valid=true;tech.ShiftPriority(4,-5);Tick(20);Check(task.Available() && metal.amount==5,"operating disabled");
+   tech.ShiftPriority(3,-5);tech.ShiftPriority(4,3);
+   for(int j=0;j<20 && !power.active;j++)Tick(1);
+   Check(power.active && !task.Available() && tech.Skill(4)==30 && motion.played=="operate_loop","30 operates without farming");
+   bonus[4]--;Tick(1);Check(!power.active && task.Available() && metal.amount==5,"power desk loses chip");
+   bonus[4]++;genRoom.valid=false;Tick(45);
+   Check(task.cancelled && metal.amount==0 && station.product!=null && !fx.active,"one microchip, no tuning outside power plant");
+   genRoom.valid=true;bonus[4]--;Tick(20);Check(fetch.Available() && box.amount==0,"29 cannot deliver microchip");
+   bonus[4]++;
+   for(int i=0;i<60 && box.amount==0;i++)Tick(1);
+   Check(fetch.cancelled && box.amount==5 && !fx.active,"microchip delivered");
+   Tick(3);bonus[4]--;Tick(2);Check(!fx.active && box.amount==5 && g.chore.Available(),"29 cannot finish tuning");
+   bonus[4]++;Tick(45);
+   Check(fx.active && g.shown && box.amount==0 && g.chore==null && fx.timeRemaining==1050,"machinery 30 gives 75 percent longer tune");
+   Check(BionicLeash.WorkRate(station,30,h)==4 && BionicLeash.WorkRate(g,30,h)==4,"mechanical rates");
+   tech.Assign(null);Grid.Objects[h+2,1]=Grid.Objects[h+2,0]=Grid.Objects[h-3,1]=null;
+   BionicParts.TestTier=1;
+  }
+  static void FarmStationTest(int h){
+   foreach(int grade in new[]{2,3}){
+    BionicParts.TestTier=grade;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var u=NewUnit(h);u.Assign(post);var motion=u.GetComponent<BionicMotion>();
+    int tile=h+4,plotCell=h-5;
+    var obj=Grid.Objects[tile,1]=new GameObject{cell=tile,id="FarmStation"};
+    var station=obj.Add<TinkerStation>();var room=obj.Add<RoomTracker>();room.valid=false;
+    var op=obj.Add<Operational>();op.IsOperational=true;var storage=obj.Add<Storage>();
+    Check(Math.Abs(BionicLeash.WorkRate(station,4,tile)-1.2f)<.001f,"station uses harvest speed");
+    var req=obj.Add<ManualDeliveryKG>();req.Capacity=50;req.RequestedItemTag=station.inputMaterial;
+    req.MakeOrder(storage);
+    var raw=Grid.Objects[h-2,0]=new GameObject{cell=h-2,nutrient=station.inputMaterial};
+    var bag=raw.Add<Pickupable>();bag.objectLayerListItem=bag.pickupable=bag;bag.PrimaryElement.Mass=5;
+    var plotObj=Grid.Objects[plotCell,1]=new GameObject{cell=plotCell};var plot=plotObj.Add<PlantablePlot>();
+    var plant=plot.Occupant=new GameObject{cell=plotCell};var crop=plant.Add<Tinkerable>();
+    var cropRoom=plant.Add<RoomTracker>();var fx=plant.Add<Klei.AI.Effects>();var box=plant.Add<Storage>();
+    var fetch=new FetchChore();crop.chore=fetch;
+    Check(Math.Abs(BionicLeash.WorkRate(crop,4,plotCell)-1.1f)<.001f,"crop tending speed");
+    void Tick(int n){
+     for(int k=0;k<n;k++){
+      if(motion.played=="pickup" || motion.played=="putdown")motion.Busy=false;
+      u.Sim200ms(.2f);
+     }
+    }
+    Tick(30);Check(storage.amount==0 && bag.PrimaryElement.Mass==5,"outside greenhouse");
+    room.valid=true;op.IsOperational=false;Tick(20);Check(bag.PrimaryElement.Mass==5,"automation off");
+    op.IsOperational=true;Tick(45);
+    if(grade==2)Check(bag.PrimaryElement.Mass==5 && !fx.active,"manual station restricted to tier III");
+    else{
+     Check(storage.amount==5 && bag.PrimaryElement.Mass==0 && motion.played=="operate_loop","deliver raw fertilizer");
+     var task=station.chore=new Chore();task.driver=new object();Tick(20);
+     Check(!op.active && station.product==null,"respect duplicant at station");task.driver=null;
+     u.ShiftPriority(4,-5);
+     for(int j=0;j<40 && !op.active;j++)Tick(1);
+     Check(op.active && !task.Available() && motion.played=="operate_loop","farm priority runs station with radar");
+     Check(ProgressBar.Value(station)>0 && ProgressBar.Value(station)<1,"farm station bar");
+     op.IsOperational=false;Tick(2);
+     Check(ProgressBar.Value(station)<0,"station power loss hides bar");
+     Check(!op.active && storage.amount==5 && task.Available(),"abort before consumption");
+     op.IsOperational=true;crop.userMenuAllowed=false;Tick(105);
+     Check(station.product!=null && station.product.PrimaryElement.Mass==5 && storage.amount==0 && task.cancelled,"make exactly one dose");
+     crop.userMenuAllowed=true;cropRoom.valid=false;Tick(25);
+     Check(!fx.active && station.product.PrimaryElement.Mass==5,"crop must be in greenhouse");
+     cropRoom.valid=true;fetch.fetcher=new object();Tick(20);
+     Check(!fx.active && station.product.PrimaryElement.Mass==5,"respect claimed dose");
+     fetch.fetcher=null;for(int j=0;j<45 && box.amount==0;j++)Tick(1);
+     Check(box.amount==5 && fetch.cancelled && !fx.active,"deliver one dose before tending");
+     Tick(10);Check(motion.played=="fertilize_loop","crop uses fertilizer clip");
+     crop.userMenuAllowed=false;Tick(3);
+     Check(!fx.active && box.amount==5 && crop.chore.Available(),"abort leaves dose available");
+     crop.userMenuAllowed=true;
+     Tick(90);Check(fx.active && crop.shown && box.amount==0 && crop.chore==null,"consume dose and apply native effect");
+     Check(Math.Abs(fx.timeRemaining-600*(1+u.Skill(3)*.1f))<.01f,"botany duration");
+     crop.chore=new FetchChore();Tick(20);Check(box.amount==0 && fx.active,"no duplicate tending");
+    }
+    u.Assign(null);Grid.Objects[tile,1]=Grid.Objects[tile,0]=Grid.Objects[plotCell,1]=Grid.Objects[h-2,0]=null;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void WholeStackTest(){
+   var oldStore=new Storage();
+   var old=new GameObject().Add<Pickupable>();old.PrimaryElement.Mass=30;old.storage=oldStore;oldStore.items.Add(old.gameObject);
+   var stale=old.Take(30);oldStore.Drop(stale.gameObject);
+   Check(!oldStore.items.Contains(stale.gameObject) && stale.storage==oldStore,"old whole-stack drop misses unlisted item");
+   var cargo=new BionicCargo();var dirt=new GameObject{nutrient="Dirt"}.Add<Pickupable>();
+   dirt.PrimaryElement.Mass=30;var batch=cargo.PickSupply(dirt,30);
+   var part=cargo.TakePortion(batch,30);
+   Check(part==batch && part.storage==null && !cargo.Loaded && !cargo.HoldsSupply(part),"whole stack detached once");
+   cargo.KeepPortion(part);cargo.KeepPortion(part);
+   Check(cargo.HoldsSupply(part) && part.PrimaryElement.Mass==30,"rejected whole stack retained exactly once");
+   var first=cargo.TakePortion(part,10);
+   Check(first!=part && first.storage==null && first.PrimaryElement.Mass==10 && part.PrimaryElement.Mass==20 && cargo.HoldsSupply(part),"partial handoff");
+   cargo.KeepPortion(first);cargo.KeepPortion(first);
+   Check(part.PrimaryElement.Mass==30 && first.wasAbsorbed,"no double restore after merge");
+   var loose=cargo.TakePortion(part,30);loose.storage=new Storage();cargo.KeepPortion(loose);
+   Check(!cargo.Loaded,"never recover another owner's freight");
+   var seeds=new GameObject{variety="MealWoodSeed"}.Add<Pickupable>();seeds.TotalAmount=2;
+   var stack=cargo.PickSeed(seeds,2);
+   Check(cargo.TakeForPlot(stack).TotalAmount==1 && cargo.HoldsSupply(stack),"first seed from stack");
+   Check(cargo.TakeForPlot(stack)==stack && stack.storage==null && !cargo.Loaded,"last seed released");
+  }
+  static void MixedFreightTest(int h){
+   BionicParts.TestTier=3;
+   foreach(string mode in new[]{"Both","Changed","Replanted","Rejected","Redirect","Partial","Merged","DifferentStorage","Mismatch"}){
+    var dirt=new Tag{name="Dirt"};var ore=new Tag{name="Cuprite"};
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var u=NewUnit(h);u.Assign(post);u.ShiftPriority(3,5);
+    var cargo=u.GetComponent<BionicCargo>();var motion=u.GetComponent<BionicMotion>();
+    // The dirt stack is right at the rock crusher, between the post and Mealwood.
+    int m=h+3,field=h+5,foundation=field-64;
+    var obj=Grid.Objects[m,1]=new GameObject{cell=m,id="RockCrusher"};
+    obj.Add<Operational>().IsOperational=true;
+    var machine=obj.Add<ComplexFabricator>();machine.Workable=obj.Add<Workable>();
+    var hopper=machine.inStorage=obj.Add<Storage>();
+    machine.recipe=new ComplexRecipe{time=1,ingredients=new[]{new ComplexRecipe.Part{material=ore,amount=100}}};
+    var copperOrder=new FetchList2{Destination=hopper};
+    copperOrder.FetchOrders.Add(new FetchOrder2{Destination=hopper,Tags={ore},TotalAmount=100});
+    machine.DebugFetchLists.Add(copperOrder);
+    var floor=Grid.Objects[foundation,2]=new GameObject{cell=foundation,id="FarmTile"};
+    var plot=floor.Add<PlantablePlot>();var store=floor.Add<Storage>();
+    var plant=plot.Occupant=new GameObject{cell=field,id="BasicSingleHarvestPlant"};
+    plant.definition=new FertilizationMonitor.Def{consumedElements=new[]{new Nutrient{tag=dirt}}};
+    var monitor=plant.Add<FertilizationMonitor.Instance>();monitor.target=store;
+    var req=plant.Add<ManualDeliveryKG>();req.RequestedItemTag=dirt;req.Capacity=30;req.MakeOrder(store);
+    var stock=Grid.Objects[m,0]=new GameObject{cell=m,nutrient=dirt};
+    var pile=stock.Add<Pickupable>();pile.PrimaryElement.Mass=80;pile.objectLayerListItem=pile.pickupable=pile;
+    void Tick(){
+     if(motion.played=="pickup" || motion.played=="putdown")motion.Busy=false;
+     u.Sim200ms(.2f);
+    }
+    if(mode=="DifferentStorage")monitor.target=hopper;
+    if(mode=="Mismatch"){req.DebugFetchList.FetchOrders[0].Tags.Clear();req.DebugFetchList.FetchOrders[0].Tags.Add(ore);}
+    for(int i=0;i<40 && !u.CarryingFarmSupply;i++)Tick();
+    if(mode=="DifferentStorage" || mode=="Mismatch"){
+     Check(!cargo.Loaded && pile.PrimaryElement.Mass==80 && store.amount==0 && hopper.amount==0,mode+" skip invalid farm");
+    }else{
+     Check(u.CarryingFarmSupply && pile.PrimaryElement.Mass==50 && u.Activity().Contains("Dirt") &&
+           u.Activity().Contains("BasicSingleHarvestPlant") && !u.Activity().Contains("RockCrusher"),mode+" show nutrient and crop");
+     if(mode=="Changed")req.MakeOrder(store);
+     if(mode=="Replanted")plot.Occupant=new GameObject{cell=field};
+     if(mode=="Rejected")store.reject=true;
+     if(mode=="Redirect")cargo.onSplit=()=>req.MakeOrder(hopper);
+     if(mode=="Partial")store.amount=20;
+     if(mode=="Merged")store.onStored=()=>req.MakeOrder(store);
+     for(int i=0;i<45 && u.CarryingFarmSupply;i++)Tick();
+     Check(hopper.items.Count==0 && hopper.amount==0 && !copperOrder.cancelled,mode+" no dirt in crusher");
+     if(mode=="Both" || mode=="Partial" || mode=="Merged"){
+      Check(store.amount==30 && store.items.Count==1 && store.items[0].HasTag(dirt) && monitor.fertilized &&
+           monitor.updates==1 && cargo.receipt==true && cargo.lastInput==dirt && u.gameObject.cell==field,mode+" delivered to crop");
+      Check(req.aborts==(mode=="Merged"?0:1) && req.updates==1,mode+" refresh only original order");
+      if(mode=="Partial")Check(cargo.carried.PrimaryElement.Mass==20,"reduced demand retains unused dirt");
+      if(mode=="Both"){
+       var copper=Grid.Objects[h-3,0]=new GameObject{cell=h-3,nutrient=ore};
+       var orePile=copper.Add<Pickupable>();orePile.objectLayerListItem=orePile.pickupable=orePile;orePile.PrimaryElement.Mass=150;
+       for(int i=0;i<45 && !u.CarryingSupply;i++)Tick();
+       Check(u.Activity().Contains("Cuprite") && u.Activity().Contains("RockCrusher"),"show machine and ore");
+       for(int i=0;i<45 && machine.completed==0;i++)Tick();
+       Check(hopper.items.Count==1 && hopper.items[0].HasTag(ore) && orePile.PrimaryElement.Mass==50 &&
+             pile.PrimaryElement.Mass==50 && machine.completed==1 && !cargo.receipt.HasValue && cargo.lastInput==ore,"only copper delivered to active copper recipe");
+       Grid.Objects[h-3,0]=null;
+      }
+     }else Check(!u.CarryingSupply && cargo.Loaded && cargo.carried.PrimaryElement.Mass==30 &&
+           req.aborts==0 && monitor.updates==0 && store.amount==0,mode+" retain unaccepted dirt and keep order open");
+    }
+    u.Assign(null);Grid.Objects[m,1]=null;Grid.Objects[m,0]=null;Grid.Objects[foundation,2]=null;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void FertilizerTest(int h){
+   BionicParts.TestTier=3;
+   foreach(string building in new[]{"PlanterBox","FarmTile","HydroponicFarm","BinFarm"}){
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var u=NewUnit(h);u.Assign(post);
+    var motion=u.GetComponent<BionicMotion>();var power=u.GetComponent<BionicCharge>();
+    var nutrient=new Tag();int top=h-6+3*64;
+    for(int j=0;j<=3;j++)Grid.HasLadder[h-6+j*64]=true;
+    var a=new GameObject{cell=top,nutrient=nutrient}.Add<Pickupable>();
+    a.PrimaryElement.Mass=30;a.objectLayerListItem=a.pickupable=a;Grid.Objects[top,0]=a.gameObject;
+    if(building=="HydroponicFarm"){
+     a.storage=dock.Add<Storage>();a.storage.items.Add(a.gameObject);a.gameObject.cell=h;Grid.Objects[top,0]=null;
+    }
+    if(building=="BinFarm"){
+     var bin=Grid.Objects[h-4,1]=new GameObject{cell=h-4,id="StorageLocker"};
+     a.storage=bin.Add<Storage>();a.storage.items.Add(a.gameObject);a.gameObject.cell=bin.cell;Grid.Objects[top,0]=null;
+    }
+    int cell=h+6-(building=="PlanterBox"?0:64);
+    var o=new GameObject{cell=cell};int layer=building=="PlanterBox"?1:2;Grid.Objects[cell,layer]=o;
+    var plot=o.Add<PlantablePlot>();var store=o.Add<Storage>();store.amount=3;
+    var plant=plot.Occupant=new GameObject{cell=h+6};
+    plant.definition=new FertilizationMonitor.Def{consumedElements=new[]{new Nutrient{tag=nutrient}}};
+    var req=plant.Add<ManualDeliveryKG>();req.Capacity=10;req.RequestedItemTag=nutrient;
+    var monitor=plant.Add<FertilizationMonitor.Instance>();monitor.target=store;
+    req.MakeOrder(store,true);
+    for(int j=0;j<10;j++)u.Sim200ms(.2f);
+    Check(!u.CarryingFarmSupply && a.PrimaryElement.Mass==30,building+" no double fetch");
+    req.DebugFetchList.InProgress=false;req.IsPaused=true;
+    for(int j=0;j<10;j++)u.Sim200ms(.2f);
+    Check(u.gameObject.cell==h,building+" respects disabled delivery");
+    req.IsPaused=false;a.PrimaryElement.Element.IsSolid=false;
+    for(int j=0;j<10;j++)u.Sim200ms(.2f);
+    Check(u.gameObject.cell==h,building+" no liquid");
+    a.PrimaryElement.Element.IsSolid=true;
+    u.ShiftPriority(3,-5);
+    for(int j=0;j<12;j++)u.Sim200ms(.2f);
+    Check(!u.CarryingFarmSupply && a.ReservedAmount==0 && u.gameObject.cell==h,building+" agriculture disabled");
+    u.ShiftPriority(3,3);
+    a.PrimaryElement.MassPerUnit=10;
+    for(int j=0;j<12;j++)u.Sim200ms(.2f);
+    Check(!u.CarryingFarmSupply && a.ReservedAmount==0 && u.gameObject.cell==h,building+" skip indivisible nutrient");
+    a.PrimaryElement.MassPerUnit=1;
+    if(building=="FarmTile")u.GetComponent<BionicSlots>().bonus[3]=10;
+    for(int j=0;j<40 && !u.CarryingFarmSupply;j++)u.Sim200ms(.2f);
+    Check(u.CarryingFarmSupply && a.PrimaryElement.Mass==23 && store.amount==3,building+" take only seven");
+    motion.Busy=false;
+    int timer=0;
+    for(int j=0;j<50 && store.amount<10;j++){
+     u.Sim200ms(.2f);
+     if(motion.played=="fertilize_loop"){
+      timer++;
+      if(store.amount<10)Check(ProgressBar.shown.ContainsKey(plant),building+" fertilizer bar");
+     }
+    }
+    Check(!ProgressBar.shown.ContainsKey(plant),building+" no meter after delivery");
+    Check(timer==(building=="FarmTile"?8:10),building+" fertilizer ticks use Botany");
+    Check(store.amount==10 && motion.played=="fertilize_loop",building+" farm delivery");
+    Check(monitor.fertilized && monitor.updates==1 && req.aborts==1 && req.updates==1,building+" notify plant after delivery");
+    power.InTransit=true;float before=power.j;int where=u.gameObject.cell;
+    for(int j=0;j<8;j++)u.Sim200ms(.2f);
+    Check(u.gameObject.cell==where && power.j==before,building+" wait through capture");
+    u.Assign(null);Grid.Objects[top,0]=null;Grid.Objects[cell,layer]=null;
+    if(building=="BinFarm")Grid.Objects[h-4,1]=null;
+    for(int j=0;j<=3;j++)Grid.HasLadder[h-6+j*64]=false;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void SeedTest(int h){
+   BionicParts.TestTier=3;
+   foreach(int source in new[]{0,1,2})
+   foreach(bool cancel in new[]{false,true}){
+    bool fromPost=source==1;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var u=NewUnit(h);u.Assign(post);
+    var cargo=u.GetComponent<BionicCargo>();var motion=u.GetComponent<BionicMotion>();
+    var variety=new Tag();int top=h-6+3*64;
+    for(int j=0;j<=3;j++)Grid.HasLadder[h-6+j*64]=true;
+    var a=new GameObject{cell=top,variety=new Tag()}.Add<Pickupable>();a.TotalAmount=118;
+    var b=new GameObject{cell=top,variety=variety}.Add<Pickupable>();b.TotalAmount=6;
+    a.objectLayerListItem=a.pickupable=a;a.nextItem=b;b.pickupable=b;Grid.Objects[top,0]=a.gameObject;
+    if(fromPost){b.storage=dock.Add<Storage>();b.storage.items.Add(b.gameObject);b.gameObject.cell=h;a.nextItem=null;}
+    if(source==2){
+     var bin=Grid.Objects[h-4,1]=new GameObject{cell=h-4,id="StorageLockerSmart"};
+     b.storage=bin.Add<Storage>();b.storage.items.Add(b.gameObject);b.gameObject.cell=bin.cell;a.nextItem=null;
+    }
+    var plots=new PlantablePlot[3];
+    for(int i=0;i<3;i++){
+     var o=new GameObject{cell=h+5+i};Grid.Objects[o.cell,fromPost?2:1]=o;
+     plots[i]=o.Add<PlantablePlot>();plots[i].requestedEntityTag=variety;plots[i].fetchChore=new FetchChore();
+    }
+    plots[2].fetchChore.fetcher=new object();
+    for(int j=0;j<40 && !u.CarryingSeed;j++)u.Sim200ms(.2f);
+    Check(u.CarryingSeed && cargo.carried.TotalAmount==2 && a.TotalAmount==118 && b.TotalAmount==4,"collect two correct seeds from floor, post or bin");
+    Check(plots[0].Occupant==null && motion.played=="pickup","pick before planting");
+    motion.Busy=false;
+    if(cancel)plots[1].fetchChore=null;
+    int planting=0;
+    for(int j=0;j<120 && (u.CarryingSeed || u.gameObject.cell!=h);j++){
+     u.Sim200ms(.2f);
+     if(motion.Busy && motion.played=="plant_loop"){
+      int k=planting/23;
+      float fraction=ProgressBar.Value(plots[k]);
+      Check(fraction>0 && fraction<1 && ProgressBar.Value(plots[1-k])<0,"only active plot shows planting progress");
+      if(planting%23==0)Check(fraction<.1f,"new plot starts fresh");
+      planting++;
+     }else Check(ProgressBar.Value(plots[0])<0 && ProgressBar.Value(plots[1])<0,"no bar during travel");
+    }
+    Check(planting==(cancel?23:46),"Botany 2 needs 24 planting ticks, last tick releases action");
+    Check(plots[0].Occupant!=null && plots[0].Occupant.GetComponent<Pickupable>().TotalAmount==1,"one seed deposited");
+    Check((plots[1].Occupant==null)==cancel && plots[2].Occupant==null,"respect cancelled and claimed plots");
+    Check(!u.CarryingSeed && u.gameObject.cell==h && (cancel?cargo.carried!=null && cargo.carried.TotalAmount==1:!cargo.Loaded),"return excess to dock");
+    u.Assign(null);Grid.Objects[top,0]=null;
+    if(source==2)Grid.Objects[h-4,1]=null;
+    for(int i=0;i<3;i++)Grid.Objects[h+5+i,fromPost?2:1]=null;
+    for(int j=0;j<=3;j++)Grid.HasLadder[h-6+j*64]=false;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void BaseRangeTest(){
+   int w=Grid.WidthInCells,home=16*w+32;
+   var map=new BionicPathMap();
+   for(int grade=1;grade<=3;grade++){
+    BionicParts.TestTier=grade;
+    int x=grade==1?15:20,y=new[]{2,5,10}[grade-1];
+    var dock=new GameObject{cell=home};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var bot=NewUnit(home);bot.Assign(post);
+    Check(bot.InReach(home) && bot.InReach(home+w),"base row zero, top row plus one");
+    foreach(int sign in new[]{-1,1}){
+     foreach(int side in new[]{-1,1}){
+      int corner=home+sign*w*y+side*x;
+      Check(bot.InReach(corner) && !bot.InReach(corner+side) && !bot.InReach(corner+sign*w),"base centered inclusive rectangle");
+     }
+     int step=1+sign*w,edge=home+y*step;
+     for(int j=0;j<=y+1;j++)Grid.Solid[home+j*step-w]=true;
+     bot.gameObject.cell=home;bot.TracePaths(map);
+     Check(map.reached.Contains(edge) && !map.reached.Contains(edge+step),"preview includes last legal stair only");
+     bot.gameObject.cell=edge;
+     bot.TracePaths(map);
+     Check(map.reached.Contains(home) && !map.reached.Contains(edge+step),"moving does not recenter range");
+     bot.gameObject.cell=edge+step;
+     bot.Sim200ms(.2f);
+     Check(bot.gameObject.cell==edge,"outside unit can return across vertical boundary");
+     for(int j=0;j<=y+1;j++)Grid.Solid[home+j*step-w]=false;
+    }
+    bot.Assign(null);
+   }
+   BionicParts.TestTier=1;
+  }
+  static void StepTest(int h){
+   int w=Grid.WidthInCells;
+   var map=new BionicPathMap();
+   for(int grade=1;grade<=3;grade++){
+    BionicParts.TestTier=grade;
+    foreach(int dir in new[]{-1,1}){
+     int wall=h+dir,top=wall+w,goal=wall+dir;
+     var dock=new GameObject{cell=goal};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+     var bot=NewUnit(h);bot.Assign(post);
+     Grid.Solid[wall]=true;
+     bot.TracePaths(map);
+     Check(map.reached.Contains(top) && map.reached.Contains(goal) && !map.reached.Contains(wall),"one tile climb shown");
+     Grid.Solid[h+w]=true;bot.TracePaths(map);
+     Check(!map.reached.Contains(top) && !map.reached.Contains(goal),"ceiling blocks jump");
+     Grid.Solid[h+w]=false;Grid.Solid[top]=true;bot.TracePaths(map);
+     Check(!map.reached.Contains(goal),"two high wall blocked");
+     Grid.Solid[top]=false;bot.Sim200ms(.2f);
+     Check(bot.gameObject.cell==top,"jump onto step");
+     bot.TracePaths(map);Check(map.reached.Contains(h) && map.reached.Contains(goal),"preview during travel");
+     bot.Sim200ms(.2f);Check(bot.gameObject.cell==goal,"jump down and reach charger");
+     bot.Assign(null);Grid.Solid[wall]=false;
+    }
+   }
+   BionicParts.TestTier=1;
+  }
+  static void QueueTest(int h){
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var p=dock.Add<BionicCharger>();
+   var a=NewUnit(h);var b=NewUnit(h);var c=NewUnit(h);var d=NewUnit(h+4);
+   var alt=new GameObject{cell=h+5};alt.Add<KPrefabID>();var spare=alt.Add<BionicCharger>();
+   a.Assign(p);b.Assign(p);c.Assign(p);d.Assign(spare);d.Assign(p);
+   Check(!p.HasSpace && d.Home==spare,"fourth refused without losing original post");
+   a.Sim200ms(.2f);a.BeginCharge();var pa=a.GetComponent<BionicCharge>();pa.Charging=true;
+   var pb=b.GetComponent<BionicCharge>();var pc=c.GetComponent<BionicCharge>();
+   for(int j=0;j<4;j++){b.Sim200ms(.2f);c.Sim200ms(.2f);}
+   Check(pb.InDockQueue && pc.InDockQueue && b.gameObject.cell!=c.gameObject.cell &&
+     Math.Abs(b.gameObject.cell-h)==1 && Math.Abs(c.gameObject.cell-h)==1,"opposite waiting tiles");
+   float jb=pb.j,jc=pc.j;
+   for(int j=0;j<300;j++){b.Sim200ms(.2f);c.Sim200ms(.2f);}
+   Check(Math.Abs(jb-pb.j-120)<.25f && Math.Abs(jc-pc.j-120)<.25f && !p.HasTurn(b) && !p.HasTurn(c),"60 seconds at tier one idle power");
+   pa.j=36000;pa.Charging=false;p.LeaveLine(a);
+   for(int j=0;j<4;j++){a.Sim200ms(.2f);b.Sim200ms(.2f);c.Sim200ms(.2f);}
+   Check(b.gameObject.cell==h && b.WantsCharge(p) && !pb.InDockQueue && pc.InDockQueue && a.gameObject.cell!=h,"FIFO and clear platform");
+   b.Assign(null);Check(p.HasSpace,"release assignment");
+   for(int j=0;j<4;j++)c.Sim200ms(.2f);
+   Check(c.gameObject.cell==h && !pc.InDockQueue && c.WantsCharge(p),"wake after head removed");
+   d.Assign(p);Check(!p.HasSpace && d.Home==p,"use released binding");
+   a.Assign(null);c.Assign(null);d.Assign(null);
+   Check(!pa.InDockQueue && p.HasSpace,"unassign clears queue");
+   Grid.HasDoor[h+1]=true;
+   a.Assign(p);c.Assign(p);pa.j=10000;a.gameObject.cell=h;c.gameObject.cell=h;
+   a.Sim200ms(.2f);c.Sim200ms(.2f);c.Sim200ms(.2f);
+   Check(c.gameObject.cell==h-1 && pc.InDockQueue,"only open side");
+   Grid.HasDoor[h+1]=false;
+  }
+  static void QueuePowerTest(int h){
+   for(int grade=1;grade<=3;grade++){
+    BionicParts.TestTier=grade;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var a=NewUnit(h);var b=NewUnit(h);var c=NewUnit(h);
+    a.Assign(post);b.Assign(post);c.Assign(post);
+    a.Sim200ms(.2f);a.BeginCharge();a.GetComponent<BionicCharge>().Charging=true;
+    var pb=b.GetComponent<BionicCharge>();var pc=c.GetComponent<BionicCharge>();
+    for(int i=0;i<4;i++){b.Sim200ms(.2f);c.Sim200ms(.2f);}
+    Check(pb.InDockQueue && pc.InDockQueue,"two waiting");
+    float energy=.2f*BionicRules.Cell*grade;
+    pb.j=energy;
+    for(int i=0;i<1125;i++)b.Sim200ms(.2f);
+    float spent=energy-pb.j;
+    Check(Math.Abs(spent-new[]{450,540,675}[grade-1])<1 && pb.InDockQueue && pb.HasEnergy,"225 seconds at idle draw");
+    int alerts=Notifier.alerts;
+    pb.j=.1f;b.Sim200ms(.2f);
+    Check(pb.j==0 && !pb.InDockQueue && pb.Stranded && b.Home==post && Notifier.alerts==alerts+1,"dead waiter gives up turn and keeps assignment");
+    a.Assign(null);
+    for(int i=0;i<5;i++){b.Sim200ms(.2f);c.Sim200ms(.2f);}
+    Check(c.gameObject.cell==h && post.HasTurn(c) && !pc.InDockQueue && Notifier.alerts==alerts+1,"next unit proceeds after depletion");
+    b.Assign(null);c.Assign(null);
+   }
+   BionicParts.TestTier=1;
+  }
+  static void IndependentDockTest(int h){
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   post.transfer=true;post.FreeCargo=0;
+   var a=NewUnit(h);var b=NewUnit(h);a.Assign(post);b.Assign(post);
+   var pa=a.GetComponent<BionicCharge>();var pb=b.GetComponent<BionicCharge>();
+   var load=a.GetComponent<BionicCargo>();load.Full=load.Loaded=true;
+   pa.j=0;
+   Check(a.WantsCharge(post) && post.RequestTurn(a),"both stores full and battery empty");
+   a.BeginCharge();pa.Charging=true;
+   for(int i=0;i<188;i++){
+    a.Sim200ms(.2f);b.Sim200ms(.2f);
+    Check(a.WantsCharge(post) && !pa.WaitingForRoom && load.Loaded,"storage never interrupts ongoing charge");
+    pa.j=BionicRules.Charge(pa.j,1,.2f,true);
+   }
+   Check(pa.j==36000 && pb.InDockQueue,"full charge in spite of full freight");
+   pa.Charging=false;post.LeaveLine(a);
+   for(int i=0;i<5;i++){a.Sim200ms(.2f);b.Sim200ms(.2f);}
+   Check(pa.WaitingForRoom && !pa.InDockQueue && load.Loaded && Math.Abs(a.gameObject.cell-h)==1,"full unit steps aside to sleep with cargo");
+   Check(post.HasTurn(b) && b.gameObject.cell==h && b.WantsCharge(post),"other unit occupies charger despite full storage");
+   float asleep=pa.j;post.FreeCargo=99;
+   for(int i=0;i<10;i++)a.Sim200ms(.2f);
+   Check(asleep==pa.j && pa.WaitingForRoom && load.Loaded,"no partial unload or drain during freight sleep");
+   b.Assign(null);post.Powered=false;post.FreeCargo=100;
+   for(int i=0;i<4;i++)a.Sim200ms(.2f);
+   Check(!load.Loaded && !pa.WaitingForRoom && post.FreeCargo==0,"unload without power once space opens");
+   load.Loaded=load.Full=true;post.Powered=true;post.FreeCargo=100;
+   a.gameObject.cell=h;pa.j=33000;pa.Charging=true;a.BeginCharge();a.Sim200ms(.2f);
+   Check(!load.Loaded && post.FreeCargo==0 && a.WantsCharge(post),"unload during charge without interrupting");
+   a.Assign(null);
+  }
+  static void DoorTest(){
+   int w=Grid.WidthInCells,h=w*23+32,gate=h+1;
+   var map=new BionicPathMap();
+   var tile=new GameObject{cell=gate};var door=tile.Add<Door>();
+   var dock=new GameObject{cell=h+2};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   for(int i=0;i<3;i++)Grid.Solid[h-w+i]=true;
+   foreach(int c in new[]{gate,gate+w}){
+    Grid.HasDoor[c]=Grid.CritterImpassable[c]=Grid.Solid[c]=true;
+    Grid.Objects[c,1]=tile;
+   }
+   for(int grade=1;grade<=3;grade++){
+    BionicParts.TestTier=grade;
+    var bot=NewUnit(h);bot.Assign(post);
+    int model=BionicDoorModels.Id(grade);
+    int start=door.opens;
+    door.group=0;door.masks.Clear();door.CurrentState=Door.ControlState.Auto;door.open=false;
+    bot.TracePaths(map);Check(!map.reached.Contains(gate),"inherits robot ban");
+    door.masks[model]=2;bot.TracePaths(map);
+    Check(map.reached.Contains(h+2) && door.opens==start,"right only and preview has no side effect");
+    bot.gameObject.cell=h+2;bot.TracePaths(map);Check(!map.reached.Contains(h),"right only blocks reverse");
+    door.masks[model]=1;bot.TracePaths(map);Check(map.reached.Contains(h) && map.links.Count==4,"left only shown");
+    bot.gameObject.cell=h;door.masks[model]=3;door.isSealed=true;bot.TracePaths(map);
+    Check(!map.reached.Contains(gate),"no entry while sealed");
+    door.isSealed=false;door.CurrentState=Door.ControlState.Locked;bot.TracePaths(map);
+    Check(!map.reached.Contains(gate),"locked despite allowance");
+    door.CurrentState=Door.ControlState.Opened;door.open=true;door.masks[model]=0;bot.TracePaths(map);
+    Check(!map.reached.Contains(gate),"opened door still respects robot restrictions");
+    door.CurrentState=Door.ControlState.Auto;door.open=false;door.masks.Clear();door.group=3;
+    door.masks[BionicDoorModels.Id(grade%3+1)]=0;
+    bot.GetComponent<BionicCharge>().j=4000;
+    bot.Sim200ms(.2f);
+    Check(bot.gameObject.cell==h && door.opens==start+1,"request before moving");
+    Check(bot.CheckStep(h,gate,out bool ready) && !ready && door.opens==start+1,"wait once for motor");
+    door.masks[model]=0;Check(!bot.CheckStep(h,gate,out _),"permission revoked while opening");
+    bot.Assign(null);Check(door.opens==door.closes,"cancel balances open count");
+    door.masks[model]=2;door.open=true;bot.Assign(post);
+    bot.Sim200ms(.2f);Check(bot.gameObject.cell==gate && door.opens==door.closes+1,"hold while inside");
+    bot.Sim200ms(.2f);Check(bot.gameObject.cell==h+2 && door.opens==door.closes,"clear threshold on return");
+    bot.Assign(null);
+    Grid.Solid[gate-w]=false;door.masks[model]=0;bot.gameObject.cell=h;bot.Assign(post);bot.TracePaths(map);
+    Check(!map.reached.Contains(h+2),"no hop through restricted door");
+    door.masks[model]=3;bot.TracePaths(map);
+    Check(map.reached.Contains(h+2),"permitted hop with headroom");
+    bot.Sim200ms(.2f);Check(bot.gameObject.cell==h+2 && door.opens==start+3 && door.closes==door.opens,"two cells of same door request once");
+    Grid.Solid[gate-w]=true;bot.Assign(null);
+   }
+   foreach(int c in new[]{gate,gate+w}){
+    Grid.HasDoor[c]=Grid.CritterImpassable[c]=Grid.Solid[c]=false;
+    Grid.Objects[c,1]=null;
+   }
+   for(int i=0;i<3;i++)Grid.Solid[h-w+i]=false;
+   HatchTest(h);
+   BionicParts.TestTier=1;
+  }
+  static void HatchTest(int h){
+   int w=Grid.WidthInCells;
+   var map=new BionicPathMap();
+   var tile=new GameObject{cell=h};var door=tile.Add<Door>();door.horizontal=true;
+   // A rotated 2x1 door has a fake floor over each half. Neither half can contain a ladder.
+   foreach(int c in new[]{h,h+1}){
+    Grid.HasDoor[c]=Grid.CritterImpassable[c]=Grid.Solid[c]=Grid.FakeFloor[c]=true;
+    Grid.Objects[c,1]=tile;
+   }
+   foreach(int mid in new[]{h,h+1})foreach(int sign in new[]{1,-1}){
+    int below=mid-w,src=mid-sign*w,dst=mid+sign*w;
+    int yes=sign==1?1:2,no=3-yes;
+    var dock=new GameObject{cell=dst};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    Grid.HasLadder[below]=true;
+    for(int grade=1;grade<=3;grade++){
+     BionicParts.TestTier=grade;
+     var bot=NewUnit(src);bot.Assign(post);bot.GetComponent<BionicCharge>().j=4000;
+     int model=BionicDoorModels.Id(grade),opens=door.opens;
+     door.CurrentState=Door.ControlState.Auto;door.open=false;door.masks.Clear();door.group=yes;
+     bot.TracePaths(map);
+     Check(map.reached.Contains(dst)==(grade==3),"rotated door bridges a ladder only for a climber");
+     if(grade<3){bot.Assign(null);continue;}
+     Check(!map.reached.Contains(mid) && map.links.Contains(src) && map.links.Contains(dst),"climb through without standing in door");
+     door.masks[model]=no;bot.TracePaths(map);
+     Check(!map.reached.Contains(dst),"opposite custom direction blocks inherited allowance");
+     door.masks[model]=0;door.open=true;bot.TracePaths(map);
+     Check(!map.reached.Contains(dst),"another robot opening the hatch cannot bypass a ban");
+     door.masks[model]=yes;door.group=0;door.open=false;
+     door.CurrentState=Door.ControlState.Locked;bot.TracePaths(map);
+     Check(!map.reached.Contains(dst),"locked hatch blocks custom allowance");
+     door.CurrentState=Door.ControlState.Auto;
+     Grid.HasLadder[below]=false;bot.TracePaths(map);
+     Check(!map.reached.Contains(dst),"no free two-cell vertical jump");
+     Grid.HasLadder[below]=true;bot.TracePaths(map);
+     Check(map.reached.Contains(dst) && door.opens==opens,"custom override and preview without opening");
+     bot.Sim200ms(.2f);
+     Check(bot.gameObject.cell==src && door.opens==opens+1,"return waits at hatch");
+     Check(bot.CheckStep(src,dst,out bool ready) && !ready && door.opens==opens+1,"one motor request");
+     door.masks[model]=no;Check(!bot.CheckStep(src,dst,out _),"recheck hatch while opening");
+     bot.Assign(null);Check(door.closes==door.opens,"cancel releases hatch");
+     bot.Assign(post);door.open=true;door.masks[model]=yes;
+     bot.Sim200ms(.2f);
+     Check(bot.gameObject.cell==dst && door.opens==opens+2 && door.closes==door.opens,"actual return through hatch");
+     bot.Assign(null);
+    }
+    Grid.HasLadder[below]=false;
+   }
+   // All chassis can cross a one-tile step directly under the end of a hatch.
+   // A downward leap sweeps the top corner on the same row as the source.
+   Grid.Solid[h-1-w]=Grid.Solid[h-2*w]=true;
+   foreach(int sign in new[]{1,-1})for(int grade=1;grade<=3;grade++){
+    int src=sign==1?h-w:h-1,dst=sign==1?h-1:h-w;
+    var dock=new GameObject{cell=dst};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    BionicParts.TestTier=grade;var bot=NewUnit(src);bot.Assign(post);
+    bot.GetComponent<BionicCharge>().j=4000;
+    door.CurrentState=Door.ControlState.Auto;door.group=3;door.masks.Clear();door.open=false;
+    int model=BionicDoorModels.Id(grade),opens=door.opens;
+    door.masks[model]=sign==1?2:1;
+    bot.TracePaths(map);Check(!map.reached.Contains(dst),"step corner respects one-way hatch");
+    door.masks[model]=0;
+    bot.TracePaths(map);Check(!map.reached.Contains(dst),"step corner respects closed permissions");
+    door.masks[model]=sign==1?1:2;
+    bot.TracePaths(map);Check(map.reached.Contains(dst) && map.links.Contains(dst) && door.opens==opens,"legal corner preview");
+    bot.Sim200ms(.2f);Check(bot.gameObject.cell==src && door.opens==opens+1,"all tiers request hatch");
+    door.open=true;Check(bot.CheckStep(src,dst,out bool ready) && ready,"hatch opens for step");
+    bot.Land(src,dst);Check(door.opens==door.closes,"step releases hatch");
+    bot.Assign(null);
+   }
+   Grid.Solid[h-1-w]=Grid.Solid[h-2*w]=false;
+   foreach(int c in new[]{h,h+1}){
+    Grid.HasDoor[c]=Grid.CritterImpassable[c]=Grid.Solid[c]=Grid.FakeFloor[c]=false;
+    Grid.Objects[c,1]=null;
+   }
+  }
+  static PrioritySetting Normal(int n)=>new PrioritySetting(PriorityScreen.PriorityClass.basic,n);
+  static PrioritySetting Urgent()=>new PrioritySetting(PriorityScreen.PriorityClass.topPriority,1);
+  static ComplexFabricator ReadyMachine(int cell,PrioritySetting priority){
+   var o=Grid.Objects[cell,1]=new GameObject{cell=cell,id="RockCrusher"};
+   o.Add<Operational>().IsOperational=true;
+   var f=o.Add<ComplexFabricator>();f.Workable=o.Add<Workable>();f.Workable.workTime=100;
+   f.CurrentWorkingOrder=new ComplexRecipe{time=100};f.WaitingForWorker=true;f.chore=new Chore{masterPriority=priority};
+   return f;
+  }
+  static void PriorityTest(int h){
+   BionicParts.TestTier=3;
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   var unit=NewUnit(h);unit.Assign(post);var map=WorldContainer.map;
+   var near=ReadyMachine(h+2,Normal(1));var far=ReadyMachine(h-8,Normal(9));
+   void Run(int count){while(count-->0)unit.Sim200ms(.2f);}
+   void Reset(){unit.Assign(null);unit.gameObject.cell=h;unit.Assign(post);}
+   Run(1);Check(!far.chore.Available() && near.chore.Available(),"9 beats closer 1");
+   Reset();near.chore.masterPriority=Normal(9);Run(1);
+   Check(!near.chore.Available() && far.chore.Available(),"equal jobs use route cost");
+   Reset();far.chore.priorityMod=1;Run(1);Check(!far.chore.Available(),"native priority modifier before route cost");
+   Reset();far.chore.priorityMod=0;far.chore.choreType.priority=1;Run(1);
+   Check(!far.chore.Available(),"native chore type before distance");
+   Reset();far.chore.choreType.priority=0;
+   var site=Grid.Objects[h+6,2]=new GameObject{cell=h+6};
+   var work=site.Add<Constructable>();work.buildChore=new Chore{masterPriority=Normal(1)};
+   unit.ShiftPriority(2,2);Run(1);Check(!work.buildChore.Available(),"personal rank precedes 1-9");
+   Reset();far.chore.masterPriority=new PrioritySetting(PriorityScreen.PriorityClass.high,1);Run(1);
+   Check(!far.chore.Available(),"high class before personal rank");
+   Reset();near.chore.masterPriority=Urgent();map.yellow=true;Run(1);
+   Check(!near.chore.Available(),"!! beats high even at value 1");
+   Reset();unit.ShiftPriority(4,-5);Run(1);Check(!work.buildChore.Available(),"!! cannot enable disabled work");
+   Reset();unit.ShiftPriority(4,3);unit.ShiftPriority(2,-2);Grid.Objects[h+6,2]=null;
+   map.yellow=false;near.chore.masterPriority=Normal(9);far.chore.masterPriority=Normal(1);
+   Run(6);float start=near.OrderProgress;
+   Check(start>0 && near.GetComponent<Operational>().active,"regular machine working");
+   map.yellow=true;far.chore.masterPriority=Urgent();far.GetComponent<Operational>().IsOperational=false;
+   Run(12);Check(near.OrderProgress>start && !near.chore.Available() && far.chore.Available(),"unavailable alert keeps work");
+   far.GetComponent<Operational>().IsOperational=true;
+   var t=new Tag();far.chore.choreType.tags.Add(t);near.chore.choreType.interruptExclusion.Add(t);
+   Run(8);Check(!near.chore.Available(),"native interrupt exclusions");
+   near.chore.choreType.interruptExclusion.Clear();near.chore.choreType.interruptPriority=100;
+   Run(8);Check(!near.chore.Available(),"matching interrupt power does not preempt");
+   near.chore.choreType.interruptPriority=0;Run(8);
+   Check(near.chore.Available() && !far.chore.Available() && !near.GetComponent<Operational>().active &&
+    near.OrderProgress>start,"yellow interrupts ordinary work without erasing progress");
+   near.chore.masterPriority=Urgent();Run(16);Check(far.OrderProgress>0 && near.chore.Available(),"no yellow ping pong");
+   unit.Assign(null);map.yellow=false;Grid.Objects[h+2,1]=Grid.Objects[h-8,1]=null;BionicParts.TestTier=1;
+  }
+  static void PressAlertTest(int h){
+   BionicParts.TestTier=3;
+   foreach(int count in new[]{1,2}){
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var unit=NewUnit(h);unit.Assign(post);var motion=unit.GetComponent<BionicMotion>();
+    var map=WorldContainer.map;
+    var near=ReadyMachine(h+2,Normal(9));
+    var press=Grid.Objects[h+9,1]=new GameObject{cell=h+9,id="MilkPress"};
+    var priority=press.Add<Prioritizable>();priority.value=count==1?Normal(1):Urgent();map.yellow=count==2;
+    press.Add<Operational>().IsOperational=true;
+    var f=press.Add<ComplexFabricator>();f.Workable=press.Add<Workable>();f.Workable.workTime=40;
+    var dest=f.inStorage=press.Add<Storage>();dest.byTag=true;dest.capacity=400;
+    var leaf=new Tag{name="Kelp"};var water=new Tag{name="Water"};
+    f.batches=count;
+    f.recipe=new ComplexRecipe{time=40,ingredients=new[]{
+     new ComplexRecipe.Part{material=leaf,amount=25},new ComplexRecipe.Part{material=water,amount=75}}};
+    FetchChore Order(Tag mat,float qty){
+     var list=new FetchList2{Destination=dest};var req=new FetchOrder2{Destination=dest,TotalAmount=count*qty};
+     req.Tags.Add(mat);list.FetchOrders.Add(req);f.DebugFetchLists.Add(list);
+     return req.Chores[0];
+    }
+    var leaves=Order(leaf,25);var liquid=Order(water,75);
+    leaves.masterPriority=liquid.masterPriority=priority.value;
+    var bin=Grid.Objects[h-4,1]=new GameObject{cell=h-4,id="StorageLocker"};
+    var stock=bin.Add<Storage>();var piece=new GameObject{cell=h-4,nutrient=leaf}.Add<Pickupable>();
+    piece.PrimaryElement.Mass=80;piece.storage=stock;stock.items.Add(piece.gameObject);
+    var tap=Grid.Objects[h-6,1]=new GameObject{cell=h-6,id="LiquidBottler",operational=true};
+    var b=tap.Add<Bottler>();b.storage=tap.Add<Storage>();b.userMaxCapacity=200;b.workTime=1;
+    var p=new GameObject{cell=h-6,nutrient=water,sourceTag=GameTags.LiquidSource}.Add<Pickupable>();
+    p.PrimaryElement.Mass=200;p.PrimaryElement.Element=new Element{IsLiquid=true};
+    p.storage=b.storage;b.storage.items.Add(p.gameObject);p.targetWorkable=b;
+    void Tick(){if(motion.played=="pickup" || motion.played=="putdown")motion.Busy=false;unit.Sim200ms(.2f);}
+    if(count==1){
+     for(int i=0;i<8;i++)Tick();
+     Check(near.OrderProgress>0 && leaves.Available() && liquid.Available(),"ordinary low priority press waits");
+     priority.value=leaves.masterPriority=liquid.masterPriority=Urgent();map.yellow=true;
+    }
+    for(int i=0;i<90 && dest.amount<100*count;i++)Tick();
+    Check(dest.GetAmountAvailable(leaf)==25*count && dest.GetAmountAvailable(water)==75*count &&
+     p.PrimaryElement.Mass==200-75*count && piece.PrimaryElement.Mass==80-25*count,"MilkPress separate leaf and water requests");
+    Check(leaves.Available() && liquid.Available() && near.chore.Available() && f.DebugFetchLists.Count==0,"press intake releases both gates");
+    for(int i=0;i<250 && f.completed==0;i++)Tick();
+    Check(f.completed==1 && near.chore.Available(),"slime alone completes priority MilkPress recipe");
+    unit.Assign(null);map.yellow=false;
+    Grid.Objects[h+2,1]=Grid.Objects[h+9,1]=Grid.Objects[h-4,1]=Grid.Objects[h-6,1]=null;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void ShutdownTest(int h){
+   var map=WorldContainer.map;
+   foreach(int tier in new[]{1,2,3}){
+    BionicParts.TestTier=tier;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var a=NewUnit(h);var b=NewUnit(h);a.Assign(post);b.Assign(post);
+    var pa=a.GetComponent<BionicCharge>();var pb=b.GetComponent<BionicCharge>();
+    Check(!a.PoweredOff && !b.PoweredOff,"new units default to on");
+    a.Sim200ms(.2f);a.BeginCharge();pa.Charging=true;
+    for(int i=0;i<5;i++)b.Sim200ms(.2f);
+    Check(pb.InDockQueue && pa.Charging,"dock and waiting slot established");
+    b.SetPoweredOff(true);float charge=pb.j;int at=b.gameObject.cell;
+    Check(!pb.InDockQueue && b.waitingCell<0 && pa.Charging && b.Home==post,"shut down waiter leaves plug alone");
+    a.SetPoweredOff(true);a.SetPoweredOff(true);
+    Check(!pa.Charging && post.HasTurn(b) && !a.WantsCharge(post) && a.BoundTo(post),"unplug without unbinding");
+    var dig=Dig(h+6);dig.chore.masterPriority=Urgent();map.red=map.yellow=true;
+    for(int i=0;i<16;i++){a.Sim200ms(.2f);b.Sim200ms(.2f);}
+    b.Earn(600f);
+    Check(dig.chore.Available() && b.Level==0 && pb.j==charge && b.gameObject.cell==at,"off ignores alerts, earns and drains nothing");
+    b.SetPoweredOff(false);b.Sim200ms(.2f);
+    Check(!b.PoweredOff && !dig.chore.Available() && a.PoweredOff,"wake resumes dispatch without waking other units");
+    b.SetPoweredOff(true);
+    Check(dig.chore.Available(),"stop releases dig reservation");
+    Diggable.map.Remove(h+6);Grid.Solid[h+6]=false;map.red=map.yellow=false;
+    pa.j=0;Check(!a.WantsCharge(post),"flat powered-off unit never occupies plug");
+    a.SetPoweredOff(false);Check(a.WantsCharge(post) && pa.j==0,"wake at zero requests charge without adding energy");
+    var saved=typeof(BionicLeash).GetField("manualShutdown",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+    Check(saved.IsDefined(typeof(KSerialization.Serialize),false),"shutdown is serialized");
+    var restored=NewUnit(h);saved.SetValue(restored,saved.GetValue(b));restored.Assign(post);
+    restored.Sim200ms(.2f);Check(restored.PoweredOff && !restored.WantsCharge(post) && !post.HasSpace,"load retains off state and binding");
+    restored.Assign(null);a.Assign(null);b.Assign(null);
+   }
+   BionicParts.TestTier=3;
+   var baseObj=new GameObject{cell=h};baseObj.Add<KPrefabID>();var home=baseObj.Add<BionicCharger>();home.transfer=true;
+   var u=NewUnit(h);u.Assign(home);var motion=u.GetComponent<BionicMotion>();var battery=u.GetComponent<BionicCharge>();
+   var machine=ReadyMachine(h+2,Normal(5));var op=machine.GetComponent<Operational>();
+   for(int i=0;i<7;i++)u.Sim200ms(.2f);
+   float progress=machine.OrderProgress;
+   Check(op.active && progress>0 && !machine.chore.Available(),"machine running before shutdown");
+   u.SetPoweredOff(true);u.Sim200ms(.2f);
+   Check(!op.active && !motion.Busy && machine.chore.Available() && machine.OrderProgress==progress,"release work and preserve machine progress");
+   u.SetPoweredOff(false);for(int i=0;i<5;i++)u.Sim200ms(.2f);
+   Check(machine.OrderProgress>progress,"resume unfinished operation after wake");
+   u.SetPoweredOff(true);Grid.Objects[h+2,1]=null;
+   var tag=new Tag{name="ore"};
+   var p=new GameObject{cell=h-5,nutrient=tag}.Add<Pickupable>();
+   p.PrimaryElement.Mass=50;p.objectLayerListItem=p.pickupable=p;Grid.Objects[h-5,0]=p.gameObject;
+   var site=Grid.Objects[h+6,2]=new GameObject{cell=h+6};
+   var dest=site.Add<Storage>();var list=site.Add<Constructable>().fetchList=new FetchList2{Destination=dest};
+   var req=new FetchOrder2{Destination=dest,TotalAmount=20,Tags={tag}};list.FetchOrders.Add(req);var gate=req.Chores[0];
+   u.SetPoweredOff(false);u.Sim200ms(.2f);
+   Check(!gate.Available() && p.ReservedAmount==20,"reserve material before shutdown");
+   motion.Moving=motion.Busy=true;u.SetPoweredOff(true);
+   Check(!motion.Moving && gate.Available() && p.ReservedAmount==0 && p.PrimaryElement.Mass==50,"stop movement and release source");
+   u.SetPoweredOff(false);
+   for(int i=0;i<25 && !u.CarryingSupply;i++)u.Sim200ms(.2f);
+   var cargo=u.GetComponent<BionicCargo>();var load=cargo.carried;
+   Check(load!=null && load.PrimaryElement.Mass==20 && p.PrimaryElement.Mass==30,"loaded before shutdown");
+   u.SetPoweredOff(true);battery.InTransit=true;u.Sim200ms(.2f);battery.InTransit=false;
+   for(int i=0;i<20;i++)u.Sim200ms(.2f);
+   Check(u.PoweredOff && cargo.carried==load && cargo.Loaded && gate.Available() && dest.amount==0 &&
+    home.FreeCargo==BionicRules.DockCapacity,"inventory retained while off including capture");
+   u.SetPoweredOff(false);for(int i=0;i<18 && cargo.Loaded;i++)u.Sim200ms(.2f);
+   Check(!cargo.Loaded && home.FreeCargo<BionicRules.DockCapacity,"retained freight delivered to post after wake");
+   u.Assign(null);Grid.Objects[h-5,0]=Grid.Objects[h+6,2]=null;BionicParts.TestTier=1;
+  }
+  static void DockAlertTest(int h){
+   BionicParts.TestTier=3;
+   var map=WorldContainer.map;
+   foreach(bool waiting in new[]{false,true}){
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var first=NewUnit(h);first.Assign(post);first.Sim200ms(.2f);first.BeginCharge();
+    var connected=first.GetComponent<BionicCharge>();connected.Charging=true;
+    var unit=waiting?NewUnit(h):first;
+    if(waiting){unit.Assign(post);for(int i=0;i<4;i++)unit.Sim200ms(.2f);}
+    var cell=unit.GetComponent<BionicCharge>();cell.j=3500;
+    var f=ReadyMachine(h+8,Urgent());map.yellow=true;
+    bool Waiting()=>waiting?cell.InDockQueue:cell.Charging;
+    void Run(int n){while(n-->0)unit.Sim200ms(.2f);}
+    Run(12);Check(Waiting() && f.chore.Available(),"yellow preserves plug or queue");
+    map.red=true;map.yellow=false;f.chore.masterPriority=Normal(1);unit.ShiftPriority(4,-5);
+    Run(9);Check(Waiting() && f.chore.Available(),"red respects disabled work");
+    unit.ShiftPriority(4,3);f.gameObject.id="MissileFabricator";Run(9);
+    Check(Waiting() && f.chore.Available(),"red respects skill gate");
+    f.gameObject.id="RockCrusher";
+    for(int i=0;i<4;i++)Grid.Solid[h+4+64*i]=true;
+    Run(9);Check(Waiting() && f.chore.Available(),"red does not abandon dock for unreachable work");
+    for(int i=0;i<4;i++)Grid.Solid[h+4+64*i]=false;
+    Run(20);Check(!cell.Charging && !cell.InDockQueue && !unit.WantsCharge(post) &&
+     !f.chore.Available() && f.OrderProgress>0 && unit.Home==post,"red forces ordinary work under 20 percent");
+    Check(!waiting || connected.Charging && post.HasTurn(first),"dispatching waiter never unplugs head");
+    map.red=false;Run(1);Check(f.chore.Available() && unit.WantsCharge(post),"red ends, low power returns");
+    unit.Assign(null);if(waiting)first.Assign(null);Grid.Objects[h+8,1]=null;
+   }
+   var o=new GameObject{cell=h};o.Add<KPrefabID>();var home=o.Add<BionicCharger>();
+   var bot=NewUnit(h);bot.Assign(home);bot.Sim200ms(.2f);bot.BeginCharge();
+   var power=bot.GetComponent<BionicCharge>();power.Charging=true;power.j=0;
+   var job=ReadyMachine(h+5,Urgent());map.red=map.yellow=true;
+   bot.Sim200ms(.2f);Check(power.Charging && job.chore.Available(),"zero stays on plug");
+   power.j=1;bot.Sim200ms(.2f);Check(!power.Charging && !job.chore.Available(),"one joule can accept work");
+   bot.Assign(null);map.red=map.yellow=false;Grid.Objects[h+5,1]=null;
+   BionicParts.TestTier=1;
+  }
+  static void Main(){
+   for(int r=0;r<=5;r++)for(int old=0;old<=5;old++)for(int a=0;a<20;a++)for(int b=0;b<20;b++)
+    Check(BionicSchedule.Better(BionicSchedule.Score(null,r,a),BionicSchedule.Score(null,old,b))==(r!=0 && (r*100-a>old*100-b)),"ranking");
+   int h=288;
+   for(int x=0;x<64;x++)Grid.Solid[192+x]=true;
+   BaseRangeTest();UprootTest(h);GrowthTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);MachineRules(h);SkilledMachines(h);
+   PriorityTest(h);PressAlertTest(h);DockAlertTest(h);ShutdownTest(h);QueueTest(h);IndependentDockTest(h);
+   Check(BionicRules.Face(false,1,true)=="queue_loop" && BionicRules.Face(false,0,true)=="sleep_loop","queue keeps display awake only with power");
+   Check(BionicRules.Transition("queue_loop","charging_loop")=="charge_pre" && BionicRules.Transition("queue_loop","idle_loop")==null,"queue hands off directly");
+   Check(BionicRules.Transition("queue_loop","sleep_loop")=="sleep_pre","blocked unit still sleeps");
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();BionicCharger.Posts.Add(post);
+   var obj=new GameObject{cell=h+1};obj.Add<KPrefabID>();var bot=obj.Add<BionicLeash>();var power=obj.Add<BionicCharge>();obj.Add<BionicMotion>();obj.Add<BionicSlots>();var cargo=obj.Add<BionicCargo>();bot.Init();
+   for(int tier=1;tier<=3;tier++){
+    float cap=36000*tier;
+    Check(!BionicRules.ForceCharge(cap*.2f,cap) && BionicRules.ForceCharge(cap*.2f-1,cap),"strict 20%");
+    Check(!BionicRules.IdleCharge(cap*.9f,cap) && BionicRules.IdleCharge(cap*.9f-1,cap),"strict 90%");
+   }
+   obj.cell=h-3;
+   for(int n=0;n<15;n++)bot.Sim200ms(.2f);
+   Check(bot.Home==null && obj.cell==h-3,"no implicit assignment");
+   power.j=0;Check(!bot.WantsCharge(post),"unassigned flat battery cannot dock");
+   var otherPost=new GameObject{cell=h+2};otherPost.Add<KPrefabID>();var second=otherPost.Add<BionicCharger>();
+   bot.Assign(second);Check(bot.WantsCharge(second) && !bot.WantsCharge(post),"exclusive charge permission");
+   bot.Assign(post);Check(bot.BoundTo(post) && !bot.BoundTo(second),"transfer replaces former assignment");
+   bot.Assign(null);Check(!bot.WantsCharge(post) && !bot.InReach(h),"unassign clears work range");
+   power.j=18000;bot.Assign(post);
+   for(int i=0;i<4;i++)bot.Sim200ms(.2f);
+   Check(obj.cell==h,"idle frame leaves assembler and reaches dock");
+   Check(bot.WantsCharge(post),"idle half-full asks to dock");
+   bot.BeginCharge();power.j=35000;
+   bot.Sim200ms(.2f);Check(bot.WantsCharge(post),"top up persists through 90% and outage");
+   power.j=36000;bot.Sim200ms(.2f);
+   Check(!bot.WantsCharge(post),"release full battery");
+   obj.cell=h+1;power.j=18000;
+   var far=Dig(h+7);
+   var stack=new GameObject{cell=h-2};var p=stack.Add<Pickupable>();p.pickupable=p.objectLayerListItem=p;Grid.Objects[h-2,0]=stack;
+   bot.ShiftPriority(1,1);bot.ShiftPriority(4,1);
+   Check(bot.Priority(4)==0,"locked");Check(bot.Priority(1)==4,"arrow");
+   power.Visible=false;bot.Sim200ms(.2f);Check(obj.cell==h+1,"release");
+   power.Visible=true;bot.Sim200ms(.2f);Check(obj.cell==h+2,"priority over distance");
+   bot.ShiftPriority(1,-1);bot.Sim200ms(.2f);Check(obj.cell==h+1,"equal choose shortest");
+   for(int i=0;i<3;i++)bot.Sim200ms(.2f);
+   Check(cargo.Loaded && obj.cell==h,"cargo waits full post");
+   Check(BionicRules.DockCapacity==10000f,"ten tonne charger");
+   post.FreeCargo=0;float beforeWait=power.j;
+   for(int i=0;i<10;i++)bot.Sim200ms(.2f);
+   Check(!power.WaitingForRoom && power.j==beforeWait && cargo.Loaded && far.ticks==0 && bot.WantsCharge(post),"cargo cannot block idle charging");
+   post.FreeCargo=99;bot.Sim200ms(.2f);Check(bot.WantsCharge(post),"insufficient space still allows charging");
+   post.FreeCargo=100;bot.Sim200ms(.2f);Check(!power.WaitingForRoom,"exact clearance");
+   cargo.Loaded=false;
+   post.FreeCargo=0;Check(!BionicRules.WaitForSpace(0,0),"empty cargo ignores full dock");
+   post.FreeCargo=BionicRules.DockCapacity;
+   for(int i=1;i<=3;i++)Check(BionicRules.CarryLimit(i,0)==new[]{300,600,1000}[i-1] && BionicRules.CarryLimit(i,5)==new[]{300,600,1000}[i-1]+50,"payload by tier");
+   for(int i=0;i<7;i++)bot.Sim200ms(.2f);
+   Check(far.ticks==1 && Math.Abs(far.delta-.3f)<.00001f,"digging 2 scales work tick");
+   power.j=7199;
+   for(int i=0;i<8;i++)bot.Sim200ms(.2f);
+   Check(obj.cell==h && bot.WantsCharge(post) && far.ticks==1,"return overrides dig");
+   power.j=12000;bot.Sim200ms(.2f);Check(obj.cell==h && bot.WantsCharge(post),"hysteresis");
+   while(power.NeedsCharge)power.j=BionicRules.Charge(power.j,1,.2f,true);
+   for(int i=0;i<10;i++)bot.Sim200ms(.2f);
+   Check(far.ticks==3 && power.j<36000,"resumed");
+   var blocked=Dig(h+11);Grid.HasDoor[h+8]=true;
+   for(int i=0;i<20;i++)bot.Sim200ms(.2f);
+   Check(blocked.ticks==0,"wall");
+   Grid.HasDoor[h+8]=false;bot.ShiftPriority(1,-5);
+   for(int i=0;i<20;i++)bot.Sim200ms(.2f);
+   Check(blocked.ticks==0,"disabled");
+   bot.ShiftPriority(1,2);
+   for(int i=0;i<25;i++)bot.Sim200ms(.2f);
+   Check(blocked.ticks==3,"reenabled");
+   obj.cell=h+8;Grid.HasDoor[h+4]=true;power.j=6100;
+   for(int i=0;i<20;i++)bot.Sim200ms(.2f);
+   Check(obj.cell>h+4 && power.Stranded && bot.BlockWork && Notifier.alerts==1 && Notification.focus==obj.transform,"blocked return sleeps and alerts once");
+   for(int i=0;i<30;i++)bot.Sim200ms(.2f);
+   Check(Notifier.alerts==1 && power.j==6100,"no alert spam or idle drain");
+   Grid.HasDoor[h+4]=false;
+   for(int i=0;i<40;i++)bot.Sim200ms(.2f);
+   Check(obj.cell==h && bot.WantsCharge(post) && !power.Stranded && Notifier.removed==1,"restored route");
+   var unchanged=BionicRules.Charge(power.j,1,10,false);
+   Check(unchanged==power.j && bot.WantsCharge(post),"no power");
+   var other=new GameObject{cell=h}.Add<BionicLeash>();other.Init();
+   Check(other.Priority(1)==3 && bot.Priority(1)==2,"individual priorities");
+   Check(!bot.AddPoint(0) && !bot.AddPoint(4),"no free points");
+   power.j=36000;obj.cell=h+3;cargo.Loaded=true;cargo.Full=false;
+   var extra=new GameObject{cell=h+4};var piece=extra.Add<Pickupable>();piece.pickupable=piece.objectLayerListItem=piece;Grid.Objects[h+4,0]=extra;
+   bot.Sim200ms(.2f);Check(!extra.activeInHierarchy,"partial load collects another nearby stack");
+   cargo.Full=true;extra.activeInHierarchy=true;
+   for(int i=0;i<6;i++)bot.Sim200ms(.2f);
+   Check(obj.cell==h && extra.activeInHierarchy && cargo.Loaded,"full load returns before taking work");
+   power.j=7199;post.FreeCargo=99;
+   Check(bot.WantsCharge(post),"low battery can charge before pilot tick with blocked freight");
+   bot.Sim200ms(.2f);
+   Check(!power.WaitingForRoom && bot.WantsCharge(post),"below 20% charge before parking");
+   power.j=0;Check(bot.WantsCharge(post),"empty battery recovers despite blocked freight");
+   post.FreeCargo=100;bot.Sim200ms(.2f);
+   Check(!power.WaitingForRoom && bot.WantsCharge(post),"empty battery can recover with exact clearance");
+   cargo.Loaded=false;bot.BeginCharge();power.j=35000;post.FreeCargo=0;
+   bot.Sim200ms(.2f);Check(!power.WaitingForRoom && bot.WantsCharge(post),"full post never pauses charging");
+   post.FreeCargo=1;bot.Sim200ms(.2f);
+   Check(!power.WaitingForRoom && bot.WantsCharge(post),"resume interrupted session above 90%");
+   post.FreeCargo=BionicRules.DockCapacity;
+   cargo.Loaded=false;extra.activeInHierarchy=false;
+   obj.cell=h+18;power.j=5000;Grid.HasDoor[h+4]=true;
+   bot.Sim200ms(.2f);
+   Check(power.Stranded && obj.cell==h+18 && power.j==5000 && Notifier.alerts==2,"range boundary is not the dock");
+   for(int i=0;i<35;i++)bot.Sim200ms(.2f);
+   Check(Notifier.alerts==2 && Notifier.sounds==2 && power.j==5000,"one outside alert");
+   Grid.HasDoor[h+4]=false;
+   for(int i=0;i<30 && power.Stranded;i++)bot.Sim200ms(.2f);
+   Check(!power.Stranded && Notifier.removed==2 && obj.cell>h+15,"dismiss on route recovery");
+   for(int i=0;i<25;i++)bot.Sim200ms(.2f);
+   Check(obj.cell==h,"outside return reaches post");
+   power.j=36000;
+   var ongoing=Dig(h+10);
+   for(int i=0;i<20 && ongoing.ticks==0;i++)bot.Sim200ms(.2f);
+   Check(ongoing.ticks==1,"started remote job");
+   Grid.HasDoor[h+3]=true;float saved=power.j;
+   bot.Sim200ms(.2f);
+   Check(!ongoing.visible,"stranded unit releases dig bar");
+   Check(ongoing.ticks==1 && power.Stranded && bot.BlockWork && Notifier.alerts==3 && power.j==saved,"lost route during work");
+   var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+   typeof(BionicLeash).GetMethod("OnCleanUp",flags).Invoke(bot,null);
+   typeof(BionicLeash).GetField("retry",flags).SetValue(bot,0f);
+   bot.Init();bot.Sim200ms(.2f);
+   Check(Notifier.alerts==4 && Notifier.sounds==3 && Notification.focus==obj.transform && power.Stranded,"silent restored alert");
+   Grid.HasDoor[h+3]=false;
+   for(int i=0;i<40;i++)bot.Sim200ms(.2f);
+   Check(ongoing.ticks==3 && !power.Stranded && Notifier.removed==4,"job released and resumed");
+   obj.cell=h;power.j=36000;
+   var detour=Dig(h+12);
+   for(int i=0;i<25 && detour.ticks==0;i++)bot.Sim200ms(.2f);
+   Check(detour.ticks==1,"detour job started");
+   Grid.Solid[h+3]=true;
+   bot.Sim200ms(.2f);
+   Check(detour.ticks==2 && !power.Stranded && Notifier.alerts==4,"walkable step bypasses obstruction");
+   Grid.Solid[h+3]=false;
+   bot.Sim200ms(.2f);
+   Check(detour.ticks==3 && !power.Stranded,"route rechecked after step removed");
+   for(int tier=1;tier<=3;tier++){
+    BionicParts.TestTier=tier;
+    var station=new GameObject{cell=h};station.Add<KPrefabID>();var home=station.Add<BionicCharger>();
+    var u=NewUnit(h+2);u.Assign(home);
+    var charge=u.GetComponent<BionicCharge>();charge.j=3000;
+    Grid.Solid[h+1-64]=false;Grid.HasDoor[h+1]=true;
+    u.Sim200ms(.2f);
+    Check(charge.Stranded && u.gameObject.cell==h+2,"cannot jump through door");
+    Grid.HasDoor[h+1]=false;Grid.Solid[h+1+64]=true;
+    for(int i=0;i<30;i++)u.Sim200ms(.2f);
+    Check(charge.Stranded && u.gameObject.cell==h+2,"no headroom");
+    Grid.Solid[h+1+64]=false;
+    var map=new BionicPathMap();u.TracePaths(map);
+    Check(map.reached.Contains(h) && !map.reached.Contains(h+1),"preview spans gap without midair foothold");
+    Grid.Solid[h-64]=false;u.TracePaths(map);
+    Check(!map.reached.Contains(h-1),"two tile wide pit blocked");Grid.Solid[h-64]=true;
+    for(int i=0;i<30 && charge.Stranded;i++)u.Sim200ms(.2f);
+    Check(u.gameObject.cell==h && !charge.Stranded,"one tile gap return");
+    Grid.Solid[h+1-64]=true;
+    Check(!BionicRange.Step(tier,0,0,3,0,false) && !BionicRange.Step(tier,0,0,2,1,false),"no long or diagonal hop");
+    charge.j=36000;
+    var crop=new GameObject{cell=h+4}.Add<Harvestable>();
+    var task=new Chore();crop.chore=task;
+    Components.Harvestables.Add(crop);
+    for(int i=0;i<10;i++)u.Sim200ms(.2f);
+    Check(crop.count==0,"immature crop");
+    crop.CanBeHarvested=true;task.driver=new object();
+    for(int i=0;i<12;i++)u.Sim200ms(.2f);
+    Check(crop.count==0 && u.gameObject.cell==h,"no poaching");
+    task.driver=null;Grid.Solid[h+1-64]=false;
+    for(int i=0;i<18 && u.GetComponent<BionicMotion>().played==null;i++)u.Sim200ms(.2f);
+    if(tier==3){
+     Check(u.GetComponent<BionicMotion>().played=="harvest_loop","harvest clip on tier three");
+     Check(ProgressBar.Value(crop)>0 && ProgressBar.Value(crop)<1,"harvest bar");
+     crop.chore=null;u.Sim200ms(.2f);
+     Check(ProgressBar.Value(crop)<0,"cancelled harvest removes bar");
+     Check(crop.count==0 && !task.cancelled,"cancel harvest during work");
+     crop.chore=task;
+     u.GetComponent<BionicSlots>().bonus[3]=8;
+     for(int n=0;n<6;n++)u.Sim200ms(.2f);
+     Check(crop.count==0,"Botany 10 below harvest threshold at six ticks");
+     u.Sim200ms(.2f);
+     Check(crop.count==1,"Botany 10 completes harvest at seven ticks");
+     Check(ProgressBar.Value(crop)<0,"harvest completion removes bar");
+    }
+    for(int i=0;i<30;i++)u.Sim200ms(.2f);
+    Check(crop.count==(tier==3?1:0) && task.cancelled==(tier==3),"harvest once only by farmer");
+    Components.Harvestables.Clear();Grid.Solid[h+1-64]=true;u.Assign(null);
+   }
+   QueuePowerTest(h);DoorTest();
+   Check(ProgressBar.shown.Count==0,"no leftover work bars");
+   Console.WriteLine("PASS "+checks+" bionic checks (real scheduler, simulated terrain, motion, power and tasks)");
+  }
+ }
+}

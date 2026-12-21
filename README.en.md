@@ -1,0 +1,55 @@
+# slime
+
+Author: Pudding
+
+slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
+
+## Your first ranch
+
+1. In Sandbox Mode, search for **Blue Slime**. Give it Meal Lice or Bristle Berries.
+2. Leave room above the waterline. Slimes float straight up. An overhang can trap one below the surface even if the next tile is clear. Large Slimes need two clear tiles side by side.
+3. A Basic Slime produces 10 kg of Slime Gel for every 500 kcal it eats. Combine 40 kg of Gel with 5 kg of Water at a Microbe Musher for Slime Jelly.
+4. Keep adult Slimes happy. A tame Slime that eats enough near the end of its life can split into 2 to 4 Crystals. Hatchlings mature after 5 cycles.
+5. Use the **Culture Dish** to make Mutagenic Cores. Feed them to the right parent to improve the odds of a new variety during normal breeding.
+
+| Parent | Food | Possible offspring |
+| --- | --- | --- |
+| Basic Slime | Fiber Core | Mossy Slime |
+| Basic Slime | Metallic Core | Smooth Slime |
+| Mossy Slime | Plastic Core | Resin Slime |
+| Smooth Slime | Advanced Metallic Core | Blazing Steel Slime |
+
+Look up individual Slimes, materials and food in the Database for full diets, production rates and recipes.
+
+## Specialized ranches
+
+- **Mossy Slimes** need Dirt and fresh Water. Keep their Water reserves above 170 kg to grow a coat worth 4 kg of Reed Fiber.
+- **Resin Slimes** seek a reachable liquid surface. Adults and juveniles gain 500 kcal from 300 kg of Phyto Oil, 60 kg of Nectar or 60 kg of Resin. Sap is unsuitable. A full coat yields 250 kg of Plastic.
+- **Blazing Steel Slimes** eat Iron Ore. Only adults can make Steel. Provide Oxygen hotter than 200 °C when digestion starts. If the Oxygen runs out or cools, an active batch pauses until conditions recover.
+- **Firefly Slimes** need at least 1,000 lux for 90% of the recorded daytime to shine at night. Their favorite foods are Berry Sludge and Grubfruit Preserve.
+- **Gamma Slimes** consume Uranium Ore or Enriched Uranium. Allow for radiation around their enclosure at night.
+- **Pudding Slimes** thrive at 0 to 5 °C. Feed them Caramel Pudding, then use their Caramel Gel to make another helping.
+- **Starlight Slimes** recharge in daylight at 20,000 lux or more. Adults need a clear sky and energy above 8,500 kcal at night to make progress toward summoning meteors.
+- **Experiment Slimes** need a 2 × 2 opening as adults. They prefer food from a Critter Feeder and also eat from the ground. To wake a dormant one, keep food in reach for 5 seconds.
+
+## Storing Cores
+
+Luminous Cores emit 1,800 lux per kg for 10 cycles. Nuclear Cores emit 250 rads per cycle per kg for 20 cycles. Stacking increases intensity and leaves the range unchanged. Each batch keeps its own timer. Select a stack and Shift-click it to inspect individual 1 kg portions.
+
+## Story hints
+
+The opening event follows **The Great Escape**. Wait a full cycle, let the cinematic finish and look for the incoming satellite. The Princess arrives in a 3×3 crashed satellite and the Queen in a 6×6 derelict satellite. Wrecks already on the ground keep their original size. A Princess spawned in Sandbox Mode can be used to test care and feeding. Only a Princess rescued through the story can make the call.
+
+### Walkthrough with spoilers
+
+Inspect the wreck to rescue the Slime Princess. Feed her Rainbow Jelly. Once she is tame, leave Cores on reachable ground to earn Affinity. She eats 1 kg per bite and up to 10 kg per cycle. Cores provide no calories.
+
+At 100 Affinity, give the Princess and a Rancher access to a powered **Interstellar Phone Booth** on the same planetoid. When she arrives, a Ranching errand appears. A Rancher picks her up and makes the call on speakerphone. If she has to wait, check the booth's priority and the Rancher's work priorities. The call must finish without interruption.
+
+Rescue the Queen, then give both Slimes room to stand freely on the same level, no more than 1.5 tiles apart. Keep the space between them clear. The reunion unlocks Royal Knowledge. The achievement is awarded when the reunion ends.
+
+## Royal Research and spaceflight
+
+Build a Slime Research Station and assign a Duplicant with Advanced Research. Each Royal Research point uses 5 kg of Royal Gel. Royal Metallurgy unlocks Royal Alloy at the Molecular Forge. Royal Biotechnology unlocks the Advanced Culture Dish and Crystal Nursery.
+
+The Stardust Engine burns 200 g of Stardust and 5 kg of Solid Oxygen per hex. A full load of 10 kg of Stardust and 250 kg of Solid Oxygen gives a range of 50 hexes. Use a Solid Oxidizer Tank and reserve enough fuel for the return trip.

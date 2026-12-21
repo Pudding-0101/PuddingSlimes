@@ -1,0 +1,315 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEngine;
+using Pudding.Slimes;
+// Standalone fixture shared by the real SlimeSurface, LiquidFeed, RoyalGift and RoyalGiftEating sources.
+// It does not simulate Klei's chore scheduler, physics engine or UI.
+namespace HarmonyLib { class HarmonyPatch:Attribute { public HarmonyPatch(Type t,string s){} } }
+namespace UnityEngine {
+ public struct Vector2 {public float x,y; public static Vector2 zero=>default;}
+ public struct Vector3 {public float x,y,z;}
+ public static class Mathf {public static float Abs(float v)=>Math.Abs(v);public static float MoveTowards(float from,float to,float v)=>from+Math.Sign(to-from)*Math.Min(v,Math.Abs(to-from));public static float Clamp01(float f)=>Math.Min(1,Math.Max(0,f)); public static bool Approximately(float a,float b)=>Math.Abs(a-b)<.0001f;}
+ public class GameObject {
+    public Dictionary<Type,object> c=new Dictionary<Type,object>(); public bool activeInHierarchy=true;
+    public Transform transform=new Transform(); public HashSet<Tag> tags=new HashSet<Tag>();
+    public static implicit operator bool(GameObject g)=>g!=null;
+    public int GetMyWorldId()=>0;
+    public bool HasTag(Tag t)=>tags.Contains(t); public void AddTag(Tag t)=>tags.Add(t);
+    public T GetComponent<T>() where T:class => c.TryGetValue(typeof(T),out var v)?v as T:null;
+    public T Add<T>(T v) where T:KMonoBehaviour { c[typeof(T)]=v;v.gameObject=this;return v; }
+    public void SetActive(bool b){activeInHierarchy=b;}
+    public int events;public void BoxingTrigger(int tag,CreatureCalorieMonitor.CaloriesConsumedEvent ev){events++;GetComponent<SlimeLife>().energy.value+=ev.calories;} public void BoxingTrigger(int tag,Vector2 v){GameComps.Gravities.items.Remove(this);}
+ }
+ public class Transform {public Vector3 pos;public Vector3 GetPosition()=>pos;public void SetPosition(Vector3 p){pos=p;}}
+}
+public struct Tag {public string s;public static implicit operator Tag(string t)=>new Tag{s=t};}
+public static class GameTags {public static Tag Stored="stored";public static Tag Trapped="trapped";public static class Creatures{public static Tag Bagged="bagged";}}
+public static class SlimeFactory{public static Tag Marker="slime";}
+public enum GameHashes {Landed,CaloriesConsumed}
+public class KMonoBehaviour {
+ public static implicit operator bool(KMonoBehaviour k)=>k!=null;
+ public GameObject gameObject;public Transform transform=>gameObject.transform;
+ public T GetComponent<T>() where T:class=>gameObject.GetComponent<T>();
+ public bool TryGetComponent<T>(out T v) where T:class {v=GetComponent<T>();return v!=null;}
+ protected virtual void OnSpawn(){} protected virtual void OnCleanUp(){}
+ public void Spawn()=>OnSpawn();
+}
+public interface ISim33ms{}
+public enum ObjectLayer {Pickupables}
+public static class Grid {
+ public const int WidthInCells=12,HeightInCells=12,InvalidCell=-1;
+ public static GameObject[,] Objects=new GameObject[144,1];
+ public static bool[] Solid=new bool[144],FakeFloor=new bool[144];
+ public static float[] Mass=new float[144];public static Elem[] Element=new Elem[144];
+ public struct Elem {public SimHashes id;public Tag tag=>id.ToString();public Values defaultValues;} public struct Values{public float mass;}
+ public static bool IsValidCell(int c)=>c>=0 && c<144;
+ public static bool IsWorldValidCell(int c)=>IsValidCell(c);
+ public static bool IsValidCellInWorld(int c,int w)=>IsValidCell(c)&&w==0;
+ public static bool IsSubstantialLiquid(int c)=>IsValidCell(c)&&Element[c].defaultValues.mass>0 && Mass[c]>=Element[c].defaultValues.mass*.35f;
+ public static bool IsLiquid(int c)=>IsValidCell(c)&&Mass[c]>0;public static bool IsNavigatableLiquid(int c)=>IsSubstantialLiquid(c)||(IsLiquid(c)&&IsValidCell(c+12)&&(IsLiquid(c+12)||Solid[c+12]));public static int CellRow(int c)=>c/12;
+ public static int GetCellRange(int a,int b)=>Math.Max(Math.Abs(a%12-b%12),Math.Abs(a/12-b/12)); public static int CellLeft(int c)=>c-1;public static int CellRight(int c)=>c+1;
+ public static int CellAbove(int c)=>c+12;public static int CellBelow(int c)=>c-12;
+ public static int PosToCell(Vector3 v)=>(int)v.x+12*(int)v.y;
+ public static int PosToCell(GameObject g)=>PosToCell(g.transform.pos);
+ public static int PosToCell(KMonoBehaviour k)=>PosToCell(k.gameObject);
+ public static (int x,int y) PosToXY(Vector3 v)=>((int)v.x,(int)v.y);
+ public enum SceneLayer{Creatures}
+ public static Vector3 CellToPosCBC(int c,SceneLayer l=SceneLayer.Creatures)=>new Vector3{x=c%12+.5f,y=c/12+.01f};
+}
+public class World { public static World Instance=new World();public Action<int> OnSolidChanged,OnLiquidChanged; }
+public class CellOffset {public int y;public CellOffset(int x,int y){this.y=y;}}
+public enum NavType {Floor,Hover}
+public class NavTable {
+ public bool[,] v=new bool[144,2];
+ public void SetValid(int c,NavType t,bool b){v[c,(int)t]=b;}
+}
+public class NavTableValidator {
+ protected static bool IsCellPassable(int c)=>!Grid.Solid[c];
+ protected static bool IsCellPassable(int c,bool dupe)=>!Grid.Solid[c];
+ protected bool IsClear(int c,CellOffset[] b,bool d)=>Array.TrueForAll(b,k=>Grid.IsValidCell(c+12*k.y)&&!Grid.Solid[c+12*k.y]);
+ public Action<int> onDirty;public virtual void Clear(){}public virtual void UpdateCell(int c,NavTable t,CellOffset[] b){}
+}
+public class GameNavGrids {public NavGrid WalkerGrid1x1=new NavGrid(),WalkerGrid2x2=new NavGrid(),WalkerBabyGrid1x1=new NavGrid(); public class FloorValidator{public static bool IsWalkableCell(int c,int b,bool d)=>Grid.IsValidCell(b)&&(Grid.Solid[b]||Grid.FakeFloor[b]);}}
+public class NavGrid {
+ public string id; public NavTableValidator validator; public CellOffset[] bounds;
+ public struct Transition {public NavType start,end;public string preAnim,anim;}
+ public struct NavTypeData {public NavType navType;public string idleAnim;}
+ public Transition[] transitions=new Transition[2];public NavTypeData[] navTypeData=new NavTypeData[1];
+ public NavGrid(){}public NavGrid(string id,Transition[] t,NavTypeData[] td,CellOffset[] b,NavTableValidator[] validators,int dx,int dy,int cap){this.id=id;transitions=t;navTypeData=td;validator=validators[0];bounds=b;}
+}
+public class Pathfinding {public Dictionary<string,NavGrid> grids=new Dictionary<string,NavGrid>();public void AddNavGrid(NavGrid n){grids[n.id]=n;}}
+public class Navigator:KMonoBehaviour {public int[] reachable={};public void RunQuery(PathFinderQuery q){foreach(int c in reachable)if(q.IsMatch(c,-1,0))return;}public bool moving; public string NavGridName;public NavType CurrentNavType;
+ public bool IsMoving()=>moving; public void Stop(bool a,bool b)=>moving=false;public void SetCurrentNavType(NavType t)=>CurrentNavType=t;
+ public int GetNavigationCost(int c)=>Grid.Solid[c]?-1:Math.Abs(Grid.PosToCell(this)-c);public bool CanReach(int c)=>GetNavigationCost(c)>=0;
+}
+public class CreatureFallMonitor{public class Instance:KMonoBehaviour{}}
+public class KBatchedAnimController:KMonoBehaviour{public Vector2 Offset;public Clip CurrentAnim=new Clip();public class Clip {public string name="idle_loop";}public void Play(string s,KAnim.PlayMode mode){CurrentAnim.name=s;}}
+public class KAnim { public enum PlayMode{Loop} }
+public class GameComps {public static Gravs Gravities=new Gravs();public class Gravs{public HashSet<GameObject> items=new HashSet<GameObject>();public bool Has(GameObject go)=>items.Contains(go);}}
+public class GameClock {public static GameClock Instance=new GameClock();public int cycle=17;public int GetCycle()=>cycle;}
+public class CreatureBrain:KMonoBehaviour{}
+public class Game {public static Game Instance=new Game();public Callbacks massConsumedCallbackManager=new Callbacks();public static class BrainScheduler {public static void PrioritizeBrain(CreatureBrain b){} }}
+public class Facing:KMonoBehaviour {public void Face(Vector3 v){} }
+public class Pickupable:KMonoBehaviour{
+ public bool wasAbsorbed;public object storage;public object OnTake=new object(); public ObjectLayerListItem objectLayerListItem;
+ public class Id{public Tag PrefabTag;}public Id KPrefabID=new Id();
+ public class PE{public float Mass;} public PE PrimaryElement=new PE();public float reserved;
+ public float FetchTotalAmount=>PrimaryElement.Mass; public float UnreservedFetchAmount=>FetchTotalAmount-reserved;
+ public Pickupable Take(float kg){if(kg>=FetchTotalAmount)return this;PrimaryElement.Mass-=kg;var p=new GameObject().Add(new Pickupable());p.PrimaryElement.Mass=kg;return p;}
+}
+public class ObjectLayerListItem {public ObjectLayerListItem nextItem;public Pickupable pickupable;}
+public class RainbowExposure:KMonoBehaviour {public bool ConversionLocked;}
+public static class Util {public enum IterationInstruction{Continue,Halt} public static void KDestroyGameObject(GameObject g)=>g.activeInHierarchy=false;}
+public class GameScenePartitioner {public static GameScenePartitioner Instance=new GameScenePartitioner();public int pickupablesLayer;
+ public delegate Util.IterationInstruction Visitor<T>(object obj,ref T data);
+ public void VisitEntries<T>(int x,int y,int w,int h,int l,Visitor<T> f,ref T t){foreach(var go in Grid.Objects)if(go&&f(go.GetComponent<Pickupable>(),ref t)==Util.IterationInstruction.Halt)break;}
+}
+namespace Pudding.Slimes{
+ public sealed partial class RoyalCall:KMonoBehaviour{
+ public int lastCycle=-1,coreKgToday=-1,affinity,affinityRemainder;
+ private bool CanEatCore=>RoyalGift.Eligible(true,true,affinity,RoyalGift.Eaten(GameClock.Instance.cycle,lastCycle,coreKgToday));
+ private void StopCall(){}
+ public bool Find(){SeekCore(2);return HasCore;}
+ public bool Eat(){if(!Find())return false;BeginRequest();bool b=SwallowCore();EndRequest();return b;}
+ }
+}
+public enum SimHashes {PhytoOil,SaltWater,Water,Resin,NaturalResin,SugarWater,DirtyWater,Oxygen,Steel,Iron,CarbonDioxide}
+public class PathFinderQuery { public virtual bool IsMatch(int cell,int parent,int cost)=>false; }
+public class CreatureCalorieMonitor { public struct CaloriesConsumedEvent { public Tag tag;public float calories; } }
+public class Callbacks {
+ public Action<Result,object> cb;
+ public struct Result { public float mass; }
+ public int index=4;
+ public Callbacks Add(Action<Result,object> action,object state,string key){cb=action;return this;}
+ public void Complete(float v){var a=cb;cb=null;a(new Result{mass=v},null);}
+}
+public class SimMessages {
+ public static int cell=-1,count;public static float mass;
+ public static void ConsumeMass(int c,SimHashes type,float kg,byte width,byte height,int idx){
+ if(width!=1||height!=1||idx!=4||Grid.Element[c].id!=type)throw new Exception("wrong source");
+ cell=c;mass=kg;count++;
+ }
+}
+namespace Pudding.Slimes {
+ 
+ public class Energy {public float value=4050000; public float GetMax()=>5000000;}
+ public sealed partial class SlimeLife:KMonoBehaviour{
+ public bool paid,deathStarted,Splitting,Held,pending;
+ public Energy energy=new Energy();public float water=160;public Species species=Species.Lookup("PuddingResinSlime"); public float moistFor;public void WetTick(float dt)=>TickMoisture(dt);
+ public bool NeedsMeal=>energy.value<4500000;
+ public void Tick()=>TickLiquid(Grid.PosToCell(gameObject),.2f,species.Key=="Mossy");
+ public bool Source(int c)=>LiquidSource(c,out _);
+ }
+}
+public class Verify {
+ static int checks;
+ static void Check(bool b,string what){if(!b)throw new Exception(what);checks++;}
+ static GameObject At(int c){var g=new GameObject();g.transform.pos=Grid.CellToPosCBC(c);g.Add(new Navigator());g.Add(new KBatchedAnimController());return g;}
+ static Pickupable Core(int c,string name,float kg){
+   var g=At(c);var p=g.Add(new Pickupable());p.KPrefabID.PrefabTag="Pudding"+name;p.PrimaryElement.Mass=kg;p.objectLayerListItem=new ObjectLayerListItem{pickupable=p};
+   Grid.Objects[c,0]=g;return p;
+ }
+ static void Step(SlimeSurface s,int count=48){for(int i=0;i<count;i++)s.Sim33ms(1f/30f);}
+ static void Fill(int c,float amount,float max){Grid.Element[c].defaultValues.mass=max;Grid.Mass[c]=amount;}
+ static void Main(){
+  for(int i=0;i<12;i++) Grid.Solid[i]=true;
+  var grids=new Pathfinding();
+  typeof(SlimeSurfaceGrids).GetMethod("Postfix",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{new GameNavGrids(),grids});
+  Check(grids.grids.Count==3,"three independent grids");
+  var baby=grids.grids[SlimeSurfaceGrids.Young];
+  Check(Array.TrueForAll(baby.transitions,x=>x.start!=NavType.Hover || x.end==NavType.Hover),"no baby shore transition");
+  Check(Array.Exists(baby.transitions,x=>x.start==NavType.Hover && x.end==NavType.Hover && x.anim=="swim_loop"),"baby swims");
+  foreach(float full in new[]{1000f,1100f,1200f,870f}){
+   Fill(18,full,full);Fill(30,full*.35f,full);
+   Check(SlimeSurface.Afloat(42) && !SlimeSurface.Afloat(30),"35% support");
+   var table=new NavTable();baby.validator.UpdateCell(42,table,baby.bounds);
+   Check(!table.v[42,0] && table.v[42,1],"young surface");baby.validator.UpdateCell(17,table,baby.bounds);Check(table.v[17,0]&&!table.v[17,1],"young floor");
+   var a=grids.grids[SlimeSurfaceGrids.Small];a.validator.UpdateCell(42,table,a.bounds);
+   Check(table.v[42,0],"adult shore"); a.validator.UpdateCell(18,table,a.bounds); Check(!table.v[18,0],"no diving");
+   foreach(string id in grids.grids.Keys){
+     var g=At(18);var n=g.GetComponent<Navigator>();n.NavGridName=id;n.moving=true;var s=g.Add(new SlimeSurface());s.Spawn();
+     GameComps.Gravities.items.Add(g); Step(s,1);
+     Check(!GameComps.Gravities.Has(g)&&!n.moving&&g.transform.pos.y>1.01f&&g.transform.pos.y<1.12f,"controlled ascent");
+     Step(s);Check(Grid.PosToCell(g)==42,"rise two rows");
+     var anim=g.GetComponent<KBatchedAnimController>();
+     Check(anim.CurrentAnim.name=="float_loop" && Math.Abs(anim.Offset.y-(full*.35f/1000f-1.06f))<.001f,"float art follows fill");
+     Check(n.CurrentNavType==(id==SlimeSurfaceGrids.Young?NavType.Hover:NavType.Floor),"correct anchor");
+     Fill(42,full,full);Step(s); Check(Grid.PosToCell(g)==54,"water rises");
+     Check(Math.Abs(anim.Offset.y-(Math.Min(1f,full/1000f)-1.06f))<.001f,"visible waterline caps at top of cell");
+     anim.CurrentAnim.name="split_loop";Step(s);Check(anim.CurrentAnim.name=="split_loop","leave split alone");
+     Fill(42,0,full);Step(s);Check(anim.Offset.y==0,"removed support releases offset for vanilla fall");
+   }
+   Fill(30,.3499f*full,full);Check(!SlimeSurface.Afloat(42),"below threshold");
+  }
+  Grid.Solid[30]=true;var trapped=At(18);var stuck=trapped.Add(new SlimeSurface());stuck.Spawn();Step(stuck);
+  Check(Grid.PosToCell(trapped)==18,"roof blocks rise");
+  Grid.Solid[30]=false;Grid.Solid[42]=true;var wide=At(18);wide.GetComponent<Navigator>().NavGridName=SlimeSurfaceGrids.Large;
+  var w=wide.Add(new SlimeSurface());w.Spawn();Step(w);Check(Grid.PosToCell(wide)==18,"large headroom");
+  Grid.Solid[42]=false;wide.AddTag(GameTags.Stored);Step(w);Check(Grid.PosToCell(wide)==18,"storage cannot move");
+  Array.Clear(Grid.Mass,0,144);
+  Console.WriteLine("PASS "+checks+" surface checks (mock terrain)");
+  int old=checks;
+  foreach(string id in grids.grids.Keys){
+   Fill(18,798.3f,800);Grid.Element[18].id=SimHashes.PhytoOil;
+   var g=At(18);g.GetComponent<Navigator>().NavGridName=id;var s=g.Add(new SlimeSurface());s.Spawn();
+   var l=g.Add(new SlimeLife()); l.Tick();
+   Check(!l.CanSeekLiquid && !l.CanSip,"no intake during ascent");Step(s);
+   Check(Grid.PosToCell(g)==30 && !Grid.IsNavigatableLiquid(30),"798.3kg plant oil -> safe");
+   Check(Math.Abs(g.GetComponent<KBatchedAnimController>().Offset.y+.2617f)<.001f,"art follows visible 798.3/1000, not default 800");
+   l.Tick();Check(l.CanSeekLiquid&&l.CanSip,"contact underfoot");
+   l.BeginLiquid();l.Tick();Check(!l.pending,"no draw before inhale");l.Sip(true);
+   int before=SimMessages.count;l.Tick();l.Tick();
+   Check(l.pending&&SimMessages.count==before+1&&SimMessages.cell==18&&SimMessages.mass==.8f,"4 kg/s single cell no overlap");
+   Game.Instance.massConsumedCallbackManager.Complete(.3f);
+   Check(!l.pending && l.energy.value==4050500f && g.events==1,"actual 300g oil credits 500 cal once");
+   l.Tick();Game.Instance.massConsumedCallbackManager.Complete(0);
+   Check(l.energy.value==4050500f && g.events==1,"zero delivery");
+   foreach(var liquid in new[]{SimHashes.SugarWater,SimHashes.NaturalResin}){
+    Grid.Element[18].id=liquid;float prev=l.energy.value;l.Tick();Game.Instance.massConsumedCallbackManager.Complete(.3f);
+    Check(l.energy.value-prev==2500,"nectar / natural resin 5x");
+   }
+   foreach(var wrong in new[]{SimHashes.Resin,SimHashes.DirtyWater,SimHashes.Water}){
+    Grid.Element[18].id=wrong;l.Tick();Check(!l.CanSip&&!l.pending,"wrong liquid ignored");
+   }
+   Grid.Element[18].id=SimHashes.PhytoOil;
+   l.energy.value=4999900;l.Tick();Check(Math.Abs(SimMessages.mass-.06f)<.0001f,"clamp to remaining capacity");
+   Game.Instance.massConsumedCallbackManager.Complete(SimMessages.mass);
+   Check(!l.CanSip && !l.CanSeekLiquid && l.energy.value==5000000,"full stop");
+   l.EndLiquid(); l.energy.value=4250000;
+   Fill(30,20,800);Grid.Element[30].id=SimHashes.Resin;Check(!l.Source(30),"no piercing sap");
+   Fill(30,0,800);Fill(18,7,800);Fill(30,3,800);g.transform.pos=Grid.CellToPosCBC(18);Step(s);
+   Check(Grid.PosToCell(g)==30 && !Grid.IsNavigatableLiquid(30),"thin bottom covered by liquid");
+   Fill(30,0,800);Check(!l.Source(30) && l.Source(18),"shallow puddle requires actual contact");
+   Fill(18,0,800);
+  }
+  var shore=At(17);var nav=shore.GetComponent<Navigator>();var seeker=shore.Add(new SlimeLife());
+  Fill(18,798.3f,800);nav.reachable=new[]{16,17};seeker.Tick();Check(!seeker.CanSeekLiquid,"no unreachable meals");
+  nav.reachable=new[]{16,17,30};for(int i=0;i<7;i++)seeker.Tick();
+  Check(seeker.CanSeekLiquid&&seeker.LiquidStand==30&&!seeker.CanSip,"seek reachable surface");
+
+  var distant=At(16); var far=distant.Add(new SlimeLife());var farNav=distant.GetComponent<Navigator>();
+  farNav.reachable=new int[180];for(int ii=0;ii<179;ii++)farNav.reachable[ii]=17;
+  farNav.reachable[179]=30;
+  far.Tick();Check(!far.CanSeekLiquid,"bounded short search");
+  for(int ii=0;ii<30;ii++)far.Tick();
+  Check(far.CanSeekLiquid && far.LiquidStand==30,"extended search finds distant pool");
+  Grid.Solid[30]=true;farNav.reachable=new int[0];far.Tick();
+  Check(!far.CanSeekLiquid && far.LiquidStand==-1,"reject stale blocked pool");Grid.Solid[30]=false;
+  seeker.BeginLiquid();seeker.Sip(true);seeker.Tick();Check(!seeker.pending,"no remote sip");
+  shore.transform.pos=Grid.CellToPosCBC(30);seeker.Held=true;Check(!seeker.CanSip,"held");
+  seeker.Held=false;seeker.Splitting=true;Check(!seeker.CanSip,"split");seeker.Splitting=false;
+  Fill(18,0,800);seeker.Tick();Check(!seeker.pending&&!seeker.CanSip,"drained pool");
+  var thirsty=At(16);var drinker=thirsty.Add(new SlimeLife());drinker.species=Species.Lookup("PuddingMossySlime");
+  var route=thirsty.GetComponent<Navigator>();route.reachable=new[]{16,17,30};
+  Fill(18,1000,1000);Grid.Element[18].id=SimHashes.PhytoOil;
+  drinker.Tick();Check(!drinker.CanSeekLiquid,"moss rejects oil");
+  Grid.Element[18].id=SimHashes.Water;drinker.water=180;drinker.Tick();Check(!drinker.CanSeekLiquid,"moss waits until below 180");
+  drinker.water=179;drinker.Tick();Check(drinker.CanSeekLiquid&&drinker.LiquidStand==30&&!drinker.CanSip,"moss seeks clean water from shore");
+  drinker.BeginLiquid();drinker.Sip(true);drinker.Tick();Check(!drinker.pending,"moss cannot drink remotely");
+  thirsty.transform.pos=Grid.CellToPosCBC(30);drinker.Tick();Check(drinker.pending&&SimMessages.cell==18,"moss drinks after arrival");
+  Game.Instance.massConsumedCallbackManager.Complete(.8f);drinker.water=199.75f;drinker.Tick();
+  Check(Math.Abs(SimMessages.mass-.25f)<.001f,"moss limits last sip");
+  Game.Instance.massConsumedCallbackManager.Complete(.25f);Check(!drinker.CanSip&&drinker.water==200,"moss stops at capacity");
+  Fill(18,0,1000);
+  var moss=At(19).Add(new SlimeLife());moss.species=Species.Lookup("PuddingMossySlime");Fill(19,.11f,1000);Grid.Element[19].id=SimHashes.Water;
+  moss.Tick();moss.BeginLiquid();moss.Sip(true);moss.Tick();Check(SimMessages.mass==.11f&&SimMessages.cell==19,"last puddle");
+  Game.Instance.massConsumedCallbackManager.Complete(.11f);Check(Math.Abs(moss.water-160.11f)<.001f&&moss.gameObject.events==0,"no calories for moss");
+  Array.Clear(Grid.Mass,0,144);
+  Console.WriteLine("PASS "+(checks-old)+" liquid checks (real TickLiquid, SlimeSurface, simulated grid, nav and callbacks)");
+  int wc=checks;
+  foreach(var sp in Species.All){
+   bool salt=sp.Key=="Tidal";
+   bool eligible=salt||sp.Key=="Blue"||sp.Key=="Mud"||sp.Key=="Verdant"||sp.Key=="Amber"||sp.Key=="Resin";
+   Check(sp.SeeksMoisture==eligible,"water species "+sp.Key);
+   if(!eligible)continue;
+   var actor=At(16);var life=actor.Add(new SlimeLife());life.species=sp;
+   var routeToWater=actor.GetComponent<Navigator>();routeToWater.reachable=new[]{16,17,30};
+   Fill(18,500,salt?1100:1000);Grid.Element[18].id=salt?SimHashes.Water:SimHashes.SaltWater;
+   life.WetTick(6);Check(!life.CanVisit,"reject wrong liquid");
+   Grid.Element[18].id=salt?SimHashes.SaltWater:SimHashes.Water;
+   Grid.Mass[18]=salt?385:350;life.WetTick(6);Check(!life.CanVisit,"strict threshold");
+   Grid.Mass[18]+=1;routeToWater.reachable=new[]{16};life.WetTick(6);Check(!life.CanVisit,"unreachable");
+   routeToWater.reachable=new[]{16,30};life.WetTick(6);Check(life.CanVisit&&life.Pool==30,"reach surface");
+   Grid.Mass[18]=0;life.WetTick(.2f);Check(!life.CanVisit,"dry target");
+   Grid.Mass[18]=500;life.Held=true;life.WetTick(6);Check(!life.CanVisit,"bagged");
+   life.Held=false;actor.transform.pos=Grid.CellToPosCBC(30);life.WetTick(.2f);
+   Check(life.moistFor==600&&!life.CanVisit&&Grid.Mass[18]==500,"contact without consumption");
+   actor.transform.pos=Grid.CellToPosCBC(16);life.WetTick(599);Check(life.moistFor==1&&!life.CanVisit,"retention");
+   life.WetTick(6);Check(life.CanVisit,"seek again on expiry");Grid.Mass[18]=0;
+  }
+  Console.WriteLine("PASS "+(checks-wc)+" moisture checks");
+  var start=checks;var princess=At(18).Add(new RoyalCall());
+  var exp=Core(18,"ExperimentCore",1);
+  Check(princess.Eat() && !exp.gameObject.activeInHierarchy && princess.affinity==2 && princess.coreKgToday==1,"same cell 1000g +2");
+  var stack=Core(17,"BasicCore",12);
+  for(int j=2;j<=5;j++) Check(princess.Eat() && princess.coreKgToday==j,"successive bites");
+  var loaded=At(18).Add(new RoyalCall{lastCycle=princess.lastCycle,coreKgToday=princess.coreKgToday,affinity=princess.affinity,affinityRemainder=princess.affinityRemainder});
+  for(int j=6;j<=10;j++) Check(loaded.Eat() && loaded.coreKgToday==j,"post reload bites");
+  Check(!loaded.Eat() && stack.FetchTotalAmount==3 && loaded.affinity==3 && loaded.affinityRemainder==8 && RoyalGift.Points(loaded.AffinityTenths)=="3.8","mixed 10kg limit");
+  GameClock.Instance.cycle++; Check(loaded.Eat()&&loaded.coreKgToday==1&&loaded.affinity==4&&loaded.affinityRemainder==0&&stack.FetchTotalAmount==2,"next cycle reset");
+  Check(loaded.Find(),"locate before cancel");loaded.BeginRequest();stack.reserved=2;Check(!loaded.SwallowCore()&&loaded.coreKgToday==1,"reserved before swallow");loaded.EndRequest();
+  stack.reserved=0;stack.storage=new object();Check(!loaded.Eat(),"stored");
+  stack.storage=null;stack.PrimaryElement.Mass=.999f;Check(!loaded.Eat(),"less than 1kg");
+  stack.PrimaryElement.Mass=2;GameComps.Gravities.items.Add(stack.gameObject);Check(!loaded.Eat(),"in flight");GameComps.Gravities.items.Clear();
+  var rival=At(18).Add(new RoyalCall());stack.PrimaryElement.Mass=1;
+  Check(loaded.Find()&&rival.Find(),"two princesses");loaded.BeginRequest();rival.BeginRequest();
+  Check(loaded.SwallowCore()&&!rival.SwallowCore()&&rival.affinity==0,"one payout");
+  loaded.EndRequest();rival.EndRequest();
+  var rainbow=Core(18,"RainbowCore",1);
+  var charge=rainbow.gameObject.Add(new RainbowExposure{ConversionLocked=true});Check(!rival.Eat(),"conversion lock");
+  charge.ConversionLocked=false;Check(rival.Eat()&&rival.affinity==1,"rainbow 1kg");
+  var other=Core(18,"StarlightCore",10);rival.affinity=99;
+  Check(rival.Eat()&&rival.affinity==100&&!rival.Eat()&&other.FetchTotalAmount==9,"cap stops feeding");
+  foreach(var gift in RoyalGift.All){
+    GameClock.Instance.cycle++;
+    var actor=At(18).Add(new RoyalCall());var sample=Core(18,gift.id.Substring(7),11);
+    int n=gift.id=="PuddingExperimentCore"||gift.id=="PuddingStarlightCore"?20:gift.id=="PuddingBasicCore"?2:
+     gift.id=="PuddingLightCore"||gift.id=="PuddingMidCore"||gift.id=="PuddingFiberFeed"||gift.id=="PuddingMetalFeed"?5:10;
+    for(int i=1;i<=10;i++) Check(actor.Eat() && actor.AffinityTenths==n*i && actor.coreKgToday==i,"10 consecutive bites "+gift.id+" "+i);
+    Check(actor.affinity==n && actor.affinityRemainder==0 && sample.FetchTotalAmount==1 && !actor.Eat(),"cap "+gift.id);
+  }
+  Console.WriteLine("PASS "+(checks-start)+" feeding checks (mock pickups, real search and swallow methods)");
+  WideSurfaceTests.Run();
+ }
+}

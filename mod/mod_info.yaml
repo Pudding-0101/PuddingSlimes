@@ -1,0 +1,5 @@
+requiredDlcIds:
+  - EXPANSION1_ID
+minimumSupportedBuild: 764025
+version: 0.6.1
+APIVersion: 2

@@ -1,0 +1,39 @@
+slime | 史莱姆   |   作者：布丁   |   0.6.1 试玩版
+《缺氧》Windows 版，需启用《眼冒金星！》DLC
+构建测试所用游戏版本为 766861。模组自带所需资源，无需编译。
+
+安装
+1. 退出游戏。建议先备份存档，首次试玩使用新殖民地。
+2. 打开 Windows 的“文档”文件夹，进入 Klei\OxygenNotIncluded\mods\local。
+   若没有 mods 或 local 文件夹，请自行创建。
+3. 把压缩包里的 PuddingSlimes 文件夹完整解压到 local 里。
+   正确位置为 mods\local\PuddingSlimes\mod.yaml，同级应有 PuddingSlimes.dll。
+   升级时先将旧的 PuddingSlimes 文件夹移到 mods 目录之外，避免重复加载。
+4. 启动游戏，在“模组”中勾选“slime | 史莱姆”，按提示重启。
+
+从这里开始
+在沙盒里搜索“蓝史莱姆”，准备米虱或毛刺浆果，附近放一格超过 350 kg 的清水。
+选中它查看水润状态，打开图鉴了解其他品种、材料和食谱。
+救援剧情请从正常游戏流程体验。沙盒直接生成的角色不等同于剧情救援。
+
+反馈
+请附游戏版本、其他模组、复现步骤、截图，以及问题发生后的 Player.log。
+Windows 日志位于 %USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\Player.log。
+再次启动游戏前先复制日志，分享前可遮去用户名等个人信息。
+卸载前请保留备份。含模组物品的存档不保证能在禁用模组后继续使用。
+
+slime 0.6.1   |   Author: Pudding   |   Windows playtest
+Requires Oxygen Not Included with Spaced Out! enabled. Built against game build 766861.
+
+Close the game and back up your saves. Open Documents\Klei\OxygenNotIncluded\mods\local
+and create missing folders if needed. Move any older PuddingSlimes folder outside mods.
+Extract the entire PuddingSlimes folder here. Check that local\PuddingSlimes\mod.yaml
+and PuddingSlimes.dll are side by side. Enable slime | 史莱姆 in Mods and restart.
+
+Try a new Sandbox colony. Spawn a Blue Slime, offer Meal Lice or Bristle Berries and
+provide a nearby tile with more than 350 kg of Water. Check the Hydrated status and Codex.
+Use normal story progression for rescues. Sandbox spawns do not replace story rescues.
+
+Please report your game build, other mods, steps to reproduce, screenshots and Player.log.
+Copy the log before restarting. Remove personal information before sharing.
+Keep backups. Saves containing mod items may require the mod to remain enabled.

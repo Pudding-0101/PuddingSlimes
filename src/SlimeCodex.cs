@@ -1,0 +1,288 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using HarmonyLib;
+using UnityEngine;
+
+namespace Pudding.Slimes
+{
+    // Some diagram buttons pass the localized label instead of the codex key.
+    // Resolve only our own registered pages, never override an existing native target.
+    [HarmonyPatch(typeof(CodexScreen),nameof(CodexScreen.ChangeArticle))]
+    internal static class SlimeArticleTarget
+    {
+        internal static string NamedId(string label)
+        {
+            foreach(var s in Species.All)
+                if(string.Equals(label,s.Name,StringComparison.OrdinalIgnoreCase))return s.Id;
+            foreach(var m in SlimeGuide.Materials)
+                if(string.Equals(label,m.Name,StringComparison.OrdinalIgnoreCase))return m.Id;
+            return null;
+        }
+        static void Prefix(ref string id)
+        {
+            var cache=CodexCache.entries;
+            if(cache==null || string.IsNullOrEmpty(id) || cache.ContainsKey(id))return;
+            string label=STRINGS.UI.StripLinkFormatting(id).Trim();
+            string target=NamedId(label);
+            if(target!=null){
+                string key=CodexCache.FormatLinkID(target);
+                if(cache.ContainsKey(key)){id=key;return;}
+                var sub=CodexCache.FindSubEntry(key);
+                if(sub!=null && !sub.disabled){id=sub.id;return;}
+            }
+            // Production diagrams sometimes send a station's translated name.
+            foreach(string facility in SlimeFacilityPages.AllIds()){
+                string key=CodexCache.FormatLinkID(facility);
+                if(!cache.TryGetValue(key,out var article) || string.IsNullOrEmpty(article.name))continue;
+                if(string.Equals(STRINGS.UI.StripLinkFormatting(article.name).Trim(),label,StringComparison.OrdinalIgnoreCase)){
+                    id=key;
+                    return;
+                }
+            }
+            // Element pages use the runtime SimHash, not the prefab name.
+            foreach(string element in SlimeElementGuide.Ids){
+                string key=SlimeElementGuide.Page(element);
+                if(!cache.TryGetValue(key,out var page) || string.IsNullOrEmpty(page.name))continue;
+                if(!string.Equals(STRINGS.UI.StripLinkFormatting(page.name),label,StringComparison.OrdinalIgnoreCase))continue;
+                id=key;
+                return;
+            }
+        }
+    }
+
+    // The navigator marks third-level entries search-only during CategorizeEntries.
+    // Restore our own groups before its first blank search, keeping vanilla parents intact.
+    [HarmonyPatch(typeof(CodexScreen),"CategorizeEntries")]
+    internal static class SlimeNavigator
+    {
+        internal static int Reveal(Dictionary<string,CodexEntry> cache,string id)
+        {
+            if(!cache.TryGetValue(CodexCache.FormatLinkID(id),out var root) || !(root is CategoryEntry group))return 0;
+            root.searchOnly=false;
+            int count=0;
+            foreach(var entry in group.entriesInCategory){
+                if(entry==null || string.IsNullOrEmpty(entry.id) ||
+                    !cache.TryGetValue(entry.id,out var registered) || registered!=entry)continue;
+                entry.searchOnly=false;
+                count++;
+            }
+            return count;
+        }
+        static void Postfix()
+        {
+            var cache=CodexCache.entries;
+            int materials=Reveal(cache,SlimeBook.Category);
+            int facilities=Reveal(cache,"PuddingSlimeFacilities");
+            int eggs=Reveal(cache,"PuddingSlimeEggs");
+            Debug.Log($"[PuddingSlimes] Codex navigation materials={materials} facilities={facilities} eggs={eggs}");
+        }
+    }
+
+    internal static class SlimeBook
+    {
+        internal static readonly string Category=CodexCache.FormatLinkID("PuddingSlimeMaterials");
+        private static readonly Regex Tokens=new Regex(@"\[([A-Za-z0-9_]+)\]");
+        internal static string Link(string id)
+        {
+            bool native=Array.IndexOf(SlimeElementGuide.Ids,id)>=0;
+            string pageId=native?SlimeElementGuide.Page(id):CodexCache.FormatLinkID(id);
+            if(CodexCache.entries!=null){
+                string name=CodexCache.entries.TryGetValue(pageId,out var loaded)?loaded.name:CodexCache.FindSubEntry(pageId)?.name;
+                if(!string.IsNullOrEmpty(name))return STRINGS.UI.FormatAsLink(STRINGS.UI.StripLinkFormatting(name),pageId);
+            }
+            if(native){
+                var element=ElementLoader.FindElementByHash((SimHashes)Hash.SDBMLower(id));
+                if(element!=null)return STRINGS.UI.FormatAsLink(STRINGS.UI.StripLinkFormatting(element.name),pageId);
+            }
+            var obj=Assets.TryGetPrefab(id);
+            if(obj==null)
+            {
+                foreach(var m in SlimeGuide.Materials) if(m.Id==id) return m.Name;
+                var kind=Species.Lookup(id);
+                if(kind!=null) return kind.Name;
+                return SlimeText.Pick("相关物品","Related Items");
+            }
+            return STRINGS.UI.FormatAsLink(STRINGS.UI.StripLinkFormatting(obj.GetProperName()),pageId);
+        }
+        internal static string Expand(string text) => Tokens.Replace(text,m=>DewBook.Token(m.Groups[1].Value));
+        internal static ContentContainer Section(string title,string text) =>
+            new ContentContainer(new List<ICodexWidget>{
+                new CodexSpacer(),new CodexText(title,CodexTextStyle.Subtitle),new CodexText(Expand(text))
+            },ContentContainer.ContentLayout.Vertical);
+
+        // The prefab still uses its detailed electrical status text outside the Codex.
+        internal static string Special(Species s)
+        {
+            if(s.Lightning) return SlimeText.Pick("夜间从电线吸收电能，不吃普通食物。清晨储能低于 85% 时会气鼓鼓，当天拒绝发电，仍可饮奶、拥抱。","Draws power from wires at night and ignores ordinary food. Below 85% charge at dawn, it sulks and refuses to generate power for the day, but can still drink milk and hug.");
+            return CritterIntro(s);
+        }
+
+        private static string CritterIntro(Species s)
+        {
+            switch(s.Key)
+            {
+                case "Resin": return SlimeText.Pick("脂晶史莱姆的口味很古怪，它的胃更是生物压塑机。","The Resin Slime has peculiar tastes. Its stomach is a living plastic press.");
+                case "Blue": return SlimeText.Pick("蓝史莱姆是最常见的史莱姆，常在[Vale]的水潭边出没，饿了就吃些米虱和毛刺浆果。","Blue Slimes are the most common of all Slimes. They frequent the pools of [Vale], snacking on Meal Lice and Bristle Berries.");
+                case "Verdant": return SlimeText.Pick("翠绿史莱姆喜欢湿润的环境。一株长满米虱的[Mealwood]就能让它饱餐一顿。","Verdant Slimes like damp places. A [Mealwood] laden with Meal Lice makes a fine feast.");
+                case "Mud": return SlimeText.Pick("淤泥史莱姆爱吃沼浆果冻。虽然生活在沼泽，它倒是最爱干净。","Mud Slimes love Bog Jelly. For swamp dwellers, they’re remarkably fussy about keeping clean.");
+                case "Frost": return SlimeText.Pick("霜晶史莱姆喜欢一个人冷静，他和狐鹿是好朋友。","The Frost Slime likes to chill out on his own. He’s good friends with the Flox.");
+                case "Amber": return SlimeText.Pick("孕育自远古的琥珀结晶，伟大的传承。","Born of ancient amber, heir to a magnificent legacy.");
+                case "Tidal": return SlimeText.Pick("潮汐史莱姆从小就偏爱咸味，连泡澡也要用盐水。","Tidal Slimes are born with a taste for salt. Even their bathwater has to be salty.");
+                case "Mossy": return SlimeText.Pick("毛发旺盛的家伙，只要吃饱喝足，绒苔史莱姆背上就会长出一层纤维。","What a shaggy little thing! Give a Mossy Slime plenty to eat and drink and a coat of fiber will sprout on its back.");
+                case "Smooth": return SlimeText.Pick("它有着金属一样的光泽，闪闪发光。","Its glossy coat gleams like polished metal.");
+                case "Firefly": return SlimeText.Pick("虽然长着翅膀，却因为太胖飞不起来。\n夜晚，它会成为幽暗洞穴的小小太阳。","It has wings, but it’s too plump to fly.\nAt night, it becomes a tiny sun in the dark caverns.");
+                case "BlazingSteel": return SlimeText.Pick("他的体内滚烫无比，简直像一个微缩高炉！\n有人说他吞下了一整个太阳。","He’s as hot inside as a miniature blast furnace!\nSome say he swallowed an entire sun.");
+                case "Gamma": return SlimeText.Pick("伽马史莱姆很喜欢那些有放射性的东西，不过它总是很懒，偶尔给自己放假。","Gamma Slimes love all things radioactive. They’re also rather lazy and occasionally give themselves the day off.");
+                case "Pudding": return SlimeText.Pick("谁能拒绝一只软糯可口的小布丁呢？","Who could resist such a soft, scrumptious little pudding?");
+                case "Experiment": return SlimeText.Pick("实验体史莱姆什么都想尝一口，胃口大得惊人，像极了某个家伙。\n好在它脾气不错，没什么攻击性。","The Experiment Slime will try a bite of anything. That enormous appetite reminds me of someone…\nFortunately, it’s good-natured and rarely aggressive.");
+                case "Starlight": return SlimeText.Pick("神秘的星辉使者，似乎有着改变物理法则的力量。","A mysterious messenger of the stars. It seems to have the power to bend the laws of physics.");
+                case "Cat": return SlimeText.Pick("喵呜~把鱼片交出来！\n喵呜，看在生鱼片的份上，这顶帽子送你了喵……","Meow~ Hand over the fish fillets!\nMrrp… Since you brought sashimi, you can have my hat. Meow…");
+                case "Lightning": return SlimeText.Pick("被尘封的家伙……\n好眼熟的外形……\n或许来自另一个时空……","Hidden away for ages…\nThat shape looks so familiar…\nPerhaps it came from another time and place…");
+                default: return "";
+            }
+        }
+
+        // Vanilla critters get this row from supplementary Codex data.
+        // Keep it inside the subentry so discovery masks and index links follow it.
+        internal static void AddCreatureHeading(string name,bool primary,List<ContentContainer> rows)
+        {
+            if(rows.Count>0 && rows[0].content!=null && rows[0].content.Exists(w=>w is CodexText t && t.style==CodexTextStyle.Title)) return;
+            string subtitle=primary ? SlimeText.Pick("可驯化的小动物","Tameable Critter") :
+                SlimeText.Pick("小动物变种","Critter Morph");
+            rows.Insert(0,new ContentContainer(new List<ICodexWidget>{
+                new CodexText(name,CodexTextStyle.Title),
+                new CodexText(subtitle,CodexTextStyle.Subtitle),
+                new CodexDividerLine()
+            },ContentContainer.ContentLayout.Vertical));
+        }
+
+        // CodexCache appends the index after the family content, then each variant's page.
+        internal static void AddFamilyIntroduction(string name,List<ContentContainer> rows)
+        {
+            rows.Insert(0,new ContentContainer(new List<ICodexWidget>{
+                new CodexText(name,CodexTextStyle.Title),
+                new CodexText(SlimeText.Pick("小动物物种","Critter Species"),CodexTextStyle.Subtitle),
+                new CodexDividerLine()
+            },ContentContainer.ContentLayout.Vertical));
+            rows.Insert(1,new ContentContainer(new List<ICodexWidget>{
+                new CodexText(SlimeText.Pick("来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！","These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!"))
+            },ContentContainer.ContentLayout.Vertical));
+        }
+
+        internal static void Creature(string id,List<ContentContainer> rows)
+        {
+            string detail;
+            Species s=null;
+            if(id==PrincessConfig.ID) detail=SlimeText.Pick("娇生惯养的公主殿下，听说从未有人俘获她的芳心。\n她从未出过远门，她很想她的妈妈。","Her Royal Highness has been spoiled since birth. Rumor has it no one has ever won her heart.\nShe’s never been this far from home before. She misses her mom.");
+            else if(id==QueenConfig.ID) detail=SlimeText.Pick("胃口挑剔的尊贵女王。为了女儿，甘愿抛弃一整个国家。","Her Majesty is a notoriously picky eater. For her daughter, she’d give up an entire kingdom.");
+            else
+            {
+                s=Species.Lookup(id);
+                if(s==null || s.Id!=id) return;
+                detail=CritterIntro(s);
+            }
+            if(string.IsNullOrEmpty(detail)) return;
+            // The native generator keeps the portrait and diet charts in separate rows.
+            var description=rows.Find(row=>row.content.Count==1 && row.content[0] is CodexText);
+            if(description!=null && description.content[0] is CodexText body)
+                body.text=Expand(detail);
+            else rows.Add(new ContentContainer(new List<ICodexWidget>{
+                new CodexText(Expand(detail))
+            },ContentContainer.ContentLayout.Vertical));
+            if(s!=null && Assets.TryGetPrefab(s.Egg)!=null)
+                rows.Add(Section(SlimeText.Pick("孵化指南","Hatching Guide"),
+                    STRINGS.UI.FormatAsLink(SlimeEggGuide.Name(s),CodexCache.FormatLinkID(s.Egg))));
+        }
+    }
+
+    [HarmonyPatch(typeof(CodexEntryGenerator_Creatures),"GenerateCreatureDescriptionContainers")]
+    internal static class SlimeCreaturePages
+    {
+        static void Postfix(GameObject creature,List<ContentContainer> containers)
+        {
+            if(creature==null || (creature.GetComponent<RoyalActor>()==null && creature.GetComponent<SlimeLife>()==null)) return;
+            SlimeBook.Creature(creature.PrefabID().ToString(),containers);
+        }
+    }
+
+    [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.GenerateFoodEntries))]
+    internal static class SlimeFoodPages
+    {
+        static void Postfix(ref Dictionary<string,CodexEntry> __result)
+        {
+            int count=0;
+            foreach(var item in SlimeGuide.Foods)
+            {
+                if(!__result.TryGetValue(item.Key,out var page) && !__result.TryGetValue(CodexCache.FormatLinkID(item.Key),out page)) continue;
+                string source=item.Value;
+                if(DewBook.HasFrost && (item.Key==Goods.Gummy || item.Key==Goods.Plain || item.Key==Goods.RoyalFood))source+=SlimeText.Pick("在[RockCrusher]中粉碎 100 kg [FrostRock]可获得 5 kg 蔗糖和 95 kg 沙子。"," A [RockCrusher] turns 100 kg of [FrostRock] into 5 kg of Sucrose and 95 kg of Sand.");
+                bool feed=item.Key!=Goods.TenderCan && item.Key!=Goods.Cap;
+                if(feed && item.Key!=Goods.Caramel)
+                    source+=SlimeText.Pick("\n[PuddingSlime]也可以食用。","\nA [PuddingSlime] can also eat this food.");
+                string title=item.Key==Goods.Cap ? SlimeText.Pick("收获与烹饪","Harvesting and Cooking") :
+                    feed ? SlimeText.Pick("制作与喂养","Cooking and Feeding") : SlimeText.Pick("制作与保存","Preparation and Storage");
+                page.contentContainers.Add(SlimeBook.Section(title,source));
+                count++;
+            }
+            Debug.Log("[PuddingSlimes] Codex foods "+count+"/"+SlimeGuide.Foods.Count);
+        }
+    }
+
+    [HarmonyPatch(typeof(CodexEntryGenerator_Elements),nameof(CodexEntryGenerator_Elements.GenerateEntries))]
+    internal static partial class SlimeMaterialPages
+    {
+        static void Postfix(ref Dictionary<string,CodexEntry> __result)
+        {
+            string key=SlimeBook.Category;
+            if(__result.ContainsKey(key) || CodexCache.entries.ContainsKey(key)) return;
+            SlimeElementGuide.Attach();
+            var pages=new Dictionary<string,CodexEntry>();
+            foreach(var m in SlimeGuide.Materials)
+            {
+                if(Array.IndexOf(BionicParts.Frames,m.Id)>=0)continue;
+                var obj=Assets.TryGetPrefab(m.Id);
+                if(obj==null){ Debug.LogWarning("[PuddingSlimes] Missing codex prefab "+m.Id);continue; }
+                if(CodexCache.entries.TryGetValue(CodexCache.FormatLinkID(m.Id),out var existing)){
+                    pages[existing.id]=existing;
+                    continue;
+                }
+                var rows=new List<ContentContainer>();
+                CodexEntryGenerator.GenerateTitleContainers(m.Name,rows);
+                var sprite=Def.GetUISprite(obj);
+                if(sprite.first!=null) CodexEntryGenerator.GenerateImageContainers(new[]{sprite},rows,ContentContainer.ContentLayout.Horizontal);
+                rows.Add(new ContentContainer(new List<ICodexWidget>{new CodexText(m.Intro)},ContentContainer.ContentLayout.Vertical));
+                rows.Add(SlimeBook.Section(SlimeText.Pick("获取方式","Sources"),m.Source));
+                rows.Add(SlimeBook.Section(SlimeText.Pick("用途","Uses"),m.Use));
+                if(m.Id.EndsWith("Feed",StringComparison.Ordinal))
+                    rows.Add(SlimeBook.Section(SlimeText.Pick("培养皿加工","Culturing"),SlimeText.Pick("以 1 枚完整核心（10 kg）为原料，每批制成 5 份诱变食物，每份 1 kg，提供 500 千卡。[Dish]需 60 秒，[AdvancedDish]需 30 秒。","One full Core (10 kg) makes 5 servings of mutagenic food. Each serving weighs 1 kg and provides 500 kcal. A batch takes 60 seconds in a [Dish] or 30 seconds in an [AdvancedDish].")));
+                string gift=SlimeGuide.GiftText(m);
+                if(gift!=null) rows.Add(SlimeBook.Section(SlimeText.Pick("公主赠礼","Gifts for the Princess"),gift));
+                // Custom elements otherwise get a second entry keyed by the numeric SimHash.
+                var element=m.Id==RoyalMaterial.Id ? ElementLoader.FindElementByHash(RoyalMaterial.HashId) :
+                    m.Id==TungstenSteel.Id ? ElementLoader.FindElementByHash(TungstenSteel.HashId) :
+                    m.Id==MemorySteel.Id ? ElementLoader.FindElementByHash(MemorySteel.HashId) :
+                    m.Id==Goods.GelCeramic ? ElementLoader.FindElementByHash(GelCeramicMaterial.HashId) :
+                    m.Id==FluxMaterial.Id ? ElementLoader.FindElementByHash(FluxMaterial.HashId) : null;
+                SlimeElementGuide.Phases(rows,element);
+                if(element!=null) CodexEntryGenerator_Elements.GenerateElementDescriptionContainers(element,rows);
+                else CodexEntryGenerator_Elements.GenerateMadeAndUsedContainers(obj.PrefabID(),rows);
+                var page=new CodexEntry(key,rows,m.Name){parentId=key,icon=sprite.first,iconColor=sprite.second};
+                CodexCache.AddEntry(m.Id,page);
+                pages.Add(page.id,page);
+            }
+            int custom=pages.Count;
+            // Link existing phase pages without registering them twice or changing their breadcrumbs.
+            foreach(string id in SlimeElementGuide.Ids){
+                string pageId=SlimeElementGuide.Page(id);
+                if(CodexCache.entries.TryGetValue(pageId,out var native))pages[pageId]=native;
+            }
+            if(pages.Count==0) return;
+            var category=CodexEntryGenerator.GenerateCategoryEntry(key,SlimeText.Pick("史莱姆材料","Slime Materials"),pages);
+            category.parentId=category.category=CodexEntryGenerator_Elements.ELEMENTS_ID;
+            __result.Add(key,category);
+            CodexEntryGenerator.PopulateCategoryEntries(new List<CategoryEntry>{category});
+            Debug.Log("[PuddingSlimes] Codex materials "+custom+"/"+SlimeGuide.Materials.Length+" native="+(pages.Count-custom)+"/"+SlimeElementGuide.Ids.Length);
+        }
+    }
+}

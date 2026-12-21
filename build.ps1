@@ -1,0 +1,161 @@
+param(
+  [string]$Game='D:\SteamLibrary\steamapps\common\OxygenNotIncluded',
+  [string]$Art=$(if(Test-Path -LiteralPath "$PSScriptRoot/delivery/anim/assets"){"$PSScriptRoot/delivery"}else{"$HOME\ONI-BlueSlime\delivery"}),
+  [switch]$CodeOnly
+)
+$ErrorActionPreference='Stop'
+$managed=Join-Path $Game 'OxygenNotIncluded_Data\Managed'
+$dotnet=Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet\dotnet.exe'
+if (!(Test-Path -LiteralPath $dotnet)) { $dotnet=(Get-Command dotnet).Source }
+$compiler=Get-ChildItem -Path "$(Split-Path $dotnet)\sdk\*\Roslyn\bincore\csc.dll" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (!$compiler) { throw 'Install a .NET SDK with Roslyn.' }
+$base=Join-Path $PSScriptRoot 'build'
+New-Item -ItemType Directory -Path $base -Force | Out-Null
+$target=Join-Path $base 'PuddingSlimes'
+New-Item -ItemType Directory -Path $target -Force | Out-Null
+$opts=@($compiler.FullName,'-nologo','-nostdlib+','-langversion:latest','-optimize+','-deterministic','-utf8output')
+$fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+$test=Join-Path $base 'RulesTests.exe'
+& $dotnet @opts -target:exe "-out:$test" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Rules.cs" "$PSScriptRoot\tests\RulesTests.cs" "$PSScriptRoot\tests\BalanceTests.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) { throw 'Test build failed.' }
+& $test
+if ($LASTEXITCODE) { throw 'Tests failed.' }
+$simRefs=@("/r:$fx\mscorlib.dll","/r:$fx\System.dll","/r:$fx\System.Core.dll")
+$cycle=Join-Path $base 'BionicCycle.exe'
+$cycleFiles='BionicRules','BionicSchedule','BionicRange','BionicDoors','BionicReturn','BionicLeash','BionicPilot','BionicQueue','BionicPathMap','BionicPortion','BionicJobs' | ForEach-Object { Join-Path $PSScriptRoot "src/$_.cs" }
+& $dotnet @opts -target:exe "-out:$cycle" @simRefs @cycleFiles "$PSScriptRoot/tests/BionicCycle.cs"
+if ($LASTEXITCODE) { throw 'Bionic cycle test compilation failed.' }
+& $cycle
+if ($LASTEXITCODE) { throw 'Bionic cycle failed.' }
+
+$surfaceTest=Join-Path $base 'SurfaceTests.exe'
+& $dotnet @opts -target:exe "-out:$surfaceTest" @simRefs "$PSScriptRoot/tests/SurfaceTests.cs" "$PSScriptRoot/tests/WideSurfaceTests.cs" "$PSScriptRoot/src/Rules.cs" "$PSScriptRoot/src/Moisture.cs" "$PSScriptRoot/src/SlimeSurface.cs" "$PSScriptRoot/src/LiquidFeed.cs" "$PSScriptRoot/src/RoyalGift.cs" "$PSScriptRoot/src/RoyalGiftEating.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) {throw 'Surface test build failed.'}
+& $surfaceTest
+if ($LASTEXITCODE) {throw 'Surface tests failed.'}
+$comfortTest=Join-Path $base 'ComfortTests.exe'
+& $dotnet @opts -target:exe "-out:$comfortTest" @simRefs "$PSScriptRoot/tests/ComfortTests.cs" "$PSScriptRoot/src/Rules.cs" "$PSScriptRoot/src/CoreConversion.cs" "$PSScriptRoot/src/RoyalComfort.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) {throw 'Comfort test build failed.'}
+& $comfortTest
+if ($LASTEXITCODE) {throw 'Comfort tests failed.'}
+$forgeTest=Join-Path $base 'ForgeTests.exe'
+& $dotnet @opts -target:exe "-out:$forgeTest" @simRefs "$PSScriptRoot/tests/ForgeTests.cs" "$PSScriptRoot/src/SlimeForge.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) {throw 'Smelting test build failed.'}
+& $forgeTest
+if ($LASTEXITCODE) {throw 'Smelting tests failed.'}
+$hugTest=Join-Path $base 'HugTests.exe'
+& $dotnet @opts -target:exe "-out:$hugTest" @simRefs "$PSScriptRoot/tests/HugTests.cs" "$PSScriptRoot/src/SlimeHug.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) {throw 'Hug test build failed.'}
+& $hugTest
+if ($LASTEXITCODE) {throw 'Hug tests failed.'}
+$codexTest=Join-Path $base 'RoyalCodexTests.exe'
+& $dotnet @opts -target:exe "-out:$codexTest" @simRefs "$PSScriptRoot/tests/RoyalCodexTests.cs" "$PSScriptRoot/src/RoyalCodex.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) {throw 'Royal codex test build failed.'}
+& $codexTest
+if ($LASTEXITCODE) {throw 'Royal codex tests failed.'}
+$rocketTest=Join-Path $base 'RocketTests.exe'
+& $dotnet @opts -target:exe "-out:$rocketTest" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\RocketSpecs.cs" "$PSScriptRoot\tests\RocketTests.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) {throw 'Rocket tests failed to build.'}
+& $rocketTest
+if ($LASTEXITCODE) {throw 'Rocket tests failed.'}
+$clockTest=Join-Path $base 'StoryTests.exe'
+& $dotnet @opts -target:exe "-out:$clockTest" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\PrincessTrigger.cs" "$PSScriptRoot\tests\StoryTests.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) {throw 'Story test build failed.'}
+& $clockTest
+if ($LASTEXITCODE) {throw 'Story timing tests failed.'}
+& $dotnet @opts -target:exe "-out:$base/ChipSpecTests.exe" "/r:$fx/mscorlib.dll" "/r:$fx/System.dll" "/r:$fx/System.Core.dll" "$PSScriptRoot/src/BiochipRules.cs" "$PSScriptRoot/tests/ChipSpecTests.cs"
+if ($LASTEXITCODE) {throw 'Chip tests failed to compile'}
+& "$base/ChipSpecTests.exe"
+if ($LASTEXITCODE) {throw 'Chip tests failed'}
+$refs=@('mscorlib','System','System.Core','System.Runtime','netstandard','Assembly-CSharp','Assembly-CSharp-firstpass','0Harmony','UnityEngine','UnityEngine.CoreModule','UnityEngine.InputLegacyModule','UnityEngine.Physics2DModule','UnityEngine.UI','Unity.TextMeshPro','UnityEngine.UIModule','UnityEngine.VideoModule','UnityEngine.AudioModule','UnityEngine.ImageConversionModule','System.Memory','FMODUnity') | ForEach-Object {"/r:$managed\$_.dll"}
+$source=@(Get-ChildItem -LiteralPath "$PSScriptRoot\src" -Filter '*.cs' -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName)
+$dll=Join-Path $target 'PuddingSlimes.dll'
+& $dotnet @opts -target:library "-out:$dll" @refs @source
+if ($LASTEXITCODE) {throw 'Mod build failed.'}
+Copy-Item -LiteralPath "$PSScriptRoot\mod\mod.yaml","$PSScriptRoot\mod\mod_info.yaml" -Destination $target -Force
+$rooms=Join-Path $target 'templates/interiors'
+New-Item -ItemType Directory -Path $rooms -Force | Out-Null
+Copy-Item -LiteralPath "$PSScriptRoot/mod/templates/interiors/pudding_rocket_habitat.yaml" -Destination $rooms -Force
+$movies=Join-Path $target 'movies'
+New-Item -ItemType Directory $movies -Force | Out-Null
+foreach ($movie in @('Anomaly.webm','Anomaly_loop.webm','Anomaly.frames','Anomaly.wav','Anomaly_en.webm','Anomaly_loop_en.webm','Anomaly_en.frames')){
+    Copy-Item -LiteralPath "$PSScriptRoot/mod/movies/$movie" -Destination $movies -Force
+}
+Copy-Item -LiteralPath "$PSScriptRoot/mod/INSTALL.txt" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/SlimeVale.png","$PSScriptRoot/mod/SlimeVale.bc1","$PSScriptRoot/mod/Gelstone.png","$PSScriptRoot/mod/FrostRock.png","$PSScriptRoot/mod/Fluorite.png","$PSScriptRoot/mod/NitrogenIce.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingReunion.png","$PSScriptRoot/mod/DewdropVista.png" -Destination $target -Force
+$icons=Join-Path $target 'icons'
+New-Item -ItemType Directory -Path $icons -Force | Out-Null
+
+if(!(Test-Path -LiteralPath "$PSScriptRoot/mod/icons/PuddingNightglowSpice.png" -PathType Leaf)){throw "Missing Nightglow Spice icon"}
+Copy-Item -Path "$PSScriptRoot/mod/icons/*.png" -Destination $icons -Force
+$portraits=Join-Path $target 'portraits'
+New-Item -ItemType Directory -Path $portraits -Force | Out-Null
+Copy-Item -Path "$PSScriptRoot/mod/portraits/*.png" -Destination $portraits -Force
+Write-Output "Built $dll"
+$api=Join-Path $base 'ApiTests.exe'
+& $dotnet @opts -target:exe "-out:$api" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\tests\ApiTests.cs"
+if ($LASTEXITCODE) { throw 'API test build failed.' }
+[IO.File]::WriteAllText("$base\ApiTests.runtimeconfig.json",'{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"},"rollForward":"LatestMajor"}}')
+& $dotnet $api $managed $dll
+if ($LASTEXITCODE) { throw 'API tests failed.' }
+& $dotnet $api $managed $dll en
+if($LASTEXITCODE) { throw 'English localization test failed.' }
+if($CodeOnly){return}
+$inputDir=Join-Path $Art 'anim\assets'
+$flatDir=Join-Path $Art 'flat-jump\anim\assets'
+if (!(Test-Path -LiteralPath "$inputDir\pudding_blue_slime_baby")) {throw "No animation delivery under $inputDir"}
+$dest=Join-Path $target 'anim\assets'
+New-Item -ItemType Directory -Path $dest -Force | Out-Null
+$artNames=@("pudding_princess_slime","pudding_queen_slime","pudding_family_hug")
+foreach($species in @('blue','lightning','verdant','mud','frost','amber','tidal','mossy','smooth','firefly','resin','blazingsteel','gamma','pudding','starlight','experiment')){
+    foreach ($suffix in @('','_baby','_crystal')) { $artNames += "pudding_${species}_slime$suffix" }
+}
+foreach($item in @('gel','core','jelly','berry','gummy','rainbow','custard','caramel','caramelgel')) { $artNames+="pudding_item_$item" }
+$stations=@('pudding_bionic_charger','pudding_slime_workbench','pudding_slime_assembler','pudding_dish','pudding_advanced_dish','pudding_nursery','pudding_royal_lab','pudding_interstellar_phone')
+$stations+='pudding_titanium_nitrogen_vent'
+$stations+='pudding_tin_volcano'
+$artNames+=$stations
+$artNames+=@('pudding_bionic_slime_1','pudding_bionic_slime_2','pudding_bionic_slime_3')
+$rockets=@('solid','liquid','gas','orbital','drill','stardust','habitat','solid_oxidizer','battery','nosecone') | ForEach-Object {"pudding_rocket_$_"}
+$artNames+=$rockets
+$materials=@(Get-ChildItem -LiteralPath "$PSScriptRoot/mod/anim/assets" -Directory -Filter 'pudding_item_*' | Select-Object -ExpandProperty Name)
+if($materials.Count -ne 32){throw "Expected 32 item animation sets, found $($materials.Count)"}
+$artNames+=$materials
+$artNames+='pudding_hungry_face'
+$artNames+='pudding_pod_vapor'
+$artNames+='pudding_nitrogen'
+$artNames+=@('pudding_frostrock','pudding_fluorite','pudding_gelstone')
+$artNames+=@('pudding_titanium_moon','pudding_dewdrop_moonlet','pudding_dewdrop_classic')
+foreach($metal in 'TinOre','TitaniumOre','Tin','Titanium'){
+    $artNames+='pudding_'+$metal.ToLowerInvariant()
+    Copy-Item -LiteralPath "$PSScriptRoot/mod/Pudding$metal.png" -Destination $target -Force
+}
+$artNames+='pudding_lightning_grumpy'
+$artNames+=@('pudding_cat_slime','pudding_cat_slime_baby','pudding_cat_slime_crystal','pudding_glowcap','pudding_glowcap_seed','pudding_big_button','pudding_fossil_locker','pudding_gel_ore_field','pudding_glow_ore_field','pudding_molten_ore_field','pudding_titanium_ore_field','pudding_mixed_ore_field')
+foreach($artName in $artNames) {
+    $root=if($artName -in $stations -or $artName -in $materials -or $artName -in $rockets){Join-Path $PSScriptRoot 'mod/anim/assets'}elseif($artName -eq 'pudding_family_hug'){Join-Path $PSScriptRoot 'mod/family'}elseif($artName -match '^pudding_item_(custard|caramel|caramelgel)$'){Join-Path $PSScriptRoot 'mod/desserts'}else{$inputDir}
+    # The live delivery holds the 17 adult replacements separately. Source
+    # bundles contain the same validated files already merged into anim/assets.
+    if($artName.EndsWith('_slime') -and (Test-Path -LiteralPath $flatDir)){ $root=$flatDir }
+    $facilityDir=Join-Path $Art 'facilities/anim/assets'
+    if($artName -in @('pudding_experiment_slime','pudding_queen_slime') -and (Test-Path -LiteralPath (Join-Path $facilityDir $artName))){ $root=$facilityDir }
+    # Locally integrated banks include aligned hugs, feeding, forging and facility actions.
+    $localAssets=Join-Path $PSScriptRoot 'mod/anim/assets'
+    if(Test-Path -LiteralPath (Join-Path $localAssets $artName) -PathType Container){ $root=$localAssets }
+    $folder=Get-Item -LiteralPath (Join-Path $root $artName)
+    $files=Get-ChildItem -LiteralPath $folder.FullName -File | Where-Object {$_.Name -match '(_anim\.bytes|_build\.bytes|\.png)$'}
+    if (($files.Count -lt 3) -or !($files.Name -match '_anim\.bytes$') -or !($files.Name -match '_build\.bytes$')){throw "Incomplete $folder"}
+    $out=Join-Path $dest $folder.Name
+    New-Item -ItemType Directory -Path $out -Force | Out-Null
+    Copy-Item -LiteralPath $files.FullName -Destination $out -Force
+    foreach($file in $files){
+        if((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath (Join-Path $out $file.Name)).Hash) {throw "Copy mismatch $file"}
+    }
+}
+$assetsTest=Join-Path $base 'ArtTests.exe'
+& $dotnet @opts -target:exe "-out:$assetsTest" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Rules.cs" "$PSScriptRoot\src\RoyalGift.cs" "$PSScriptRoot\tests\ArtTests.cs" "$PSScriptRoot/src/SlimeText.cs"
+if ($LASTEXITCODE) {throw 'Art test build failed'}
+& $assetsTest $dest
+if ($LASTEXITCODE) {throw 'Art test failed'}
+Write-Output "Package directory $target"

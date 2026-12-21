@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using ElementData;
+using HarmonyLib;
+
+using UnityEngine;
+
+namespace Pudding.Slimes
+{
+    internal static class Gelstone
+    {
+        const string Key="STRINGS.ELEMENTS.PUDDINGGELSTONE.";
+        internal static readonly SimHashes Id=(SimHashes)Hash.SDBMLower(Dewdrop.Rock);
+        internal static void Register(SubstanceTable table,Dictionary<SimHashes,Tag> tags)
+        {
+            var title=SlimeText.Pick("凝胶岩","Gelstone");
+            Strings.Add(Key+"NAME",title);
+            Strings.Add(Key+"DESC",SlimeText.Pick("史莱姆凝胶与细砂沉积形成的蓝绿色矿岩，薄层能透过光线。常见于凝露星的池床和泥土夹层。",
+                "A translucent mineral formed from layers of Slime Gel and fine sand. It lines the freshwater pools of Dewdrop."));
+            tags[Id]=TagManager.Create(Dewdrop.Rock,title);
+            if(table.GetSubstance(Id)!=null)return;
+            var stone=table.GetSubstance(SimHashes.IgneousRock);
+            var tint=new Color32(62,203,186,187);
+            var solid=new Color32(62,203,186,255);
+            var mat=stone.material;
+            table.GetList().Add(ModUtil.CreateSubstance(Dewdrop.Rock,Element.State.Solid,stone.anim,mat,tint,solid,solid));
+        }
+        internal static ElementEntry Entry()=>new ElementEntry {
+            elementId=Dewdrop.Rock,localizationID=Key+"NAME",description=Key+"DESC",dlcId="",
+            state=Element.State.Solid,materialCategory="BuildableRaw",tags=new[]{"BuildableAny","Plumbable","Crushable"},
+            specificHeatCapacity=.91f,thermalConductivity=1.1f,
+            solidSurfaceAreaMultiplier=1,liquidSurfaceAreaMultiplier=1,gasSurfaceAreaMultiplier=1,
+            highTemp=1483f,highTempTransitionTarget="Magma",
+            defaultTemperature=296.15f,defaultMass=600,maxMass=1840,
+            strength=1f,hardness=25,molarMass=50,lightAbsorptionFactor=.35f,radiationAbsorptionFactor=.6f,buildMenuSort=6
+        };
+    }
+
+    // Texture and colour are independently sampled by the original backwall and gas shaders.
+    [HarmonyPatch(typeof(TerrainBG),"OnSpawn")]
+    internal static class ValleyArt
+    {
+        internal static TerrainBG renderer;
+        static Texture2DArray bank;
+        static System.Action restore;
+        static int slot=-1;
+        internal static Texture2D Load(string file)
+        {
+            var bytes=File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(PrincessCinema.DirectoryPath),file));
+            var tex=new Texture2D(2,2,TextureFormat.RGB24,true);
+            if(!ImageConversion.LoadImage(tex,bytes,true))
+            {
+                UnityEngine.Object.Destroy(tex);
+                throw new InvalidDataException(file);
+            }
+            tex.wrapMode=TextureWrapMode.Repeat;
+            tex.name=file;
+            return tex;
+        }
+
+        static void Postfix(TerrainBG __instance)
+        {
+            renderer=__instance;
+            var zones=World.Instance?.zoneRenderData;
+            if(zones!=null && zones.worldZoneTypes!=null && Dewdrop.IsHome(ClusterManager.Instance?.activeWorld?.worldName))
+                zones.OnActiveWorldChanged();
+        }
+
+        internal static int Layer(int[] mapping)
+        {
+            if(bank!=null)return slot;
+            if(renderer==null)return -1;
+            var array=renderer.backgroundMaterial.GetTexture("images") as Texture2DArray;
+            if(array==null || array.format!=TextureFormat.DXT1 || array.width!=array.height)return -1;
+            int free=-1;
+            for(int i=19;i<Math.Min(255,array.depth);i++)
+                if(Array.IndexOf(mapping,i)<0){free=i;break;}
+            if(free<0)return -1;
+            restore=ValeAtlas.Install(array,free,Path.Combine(Path.GetDirectoryName(PrincessCinema.DirectoryPath),"SlimeVale.bc1"));
+            bank=array;
+            slot=free;
+            Debug.Log("[PuddingSlimes] Slime Vale background layer "+slot);
+            return slot;
+        }
+
+        internal static void Release()
+        {
+            try{restore?.Invoke();}
+            catch(Exception e){Debug.LogWarning("[PuddingSlimes] Vale restore: "+e.Message);}
+            finally{restore=null;bank=null;slot=-1;renderer=null;}
+        }
+    }
+    [HarmonyPatch(typeof(TerrainBG),"OnCleanUp")]
+    internal static class ValleyCleanup
+    {
+        static void Prefix(){ValleyArt.Release();}
+    }
+
+    [HarmonyPatch(typeof(SubworldZoneRenderData),"OnActiveWorldChanged")]
+    internal static class ValleyTint
+    {
+        static void Postfix(Texture2D ___indexTex,Texture2D ___colourTex,int[] ___zoneTextureArrayIndices)
+        {
+            var world=ClusterManager.Instance?.activeWorld;
+            if(world==null || !Dewdrop.IsHome(world.worldName) || ___indexTex==null || ___colourTex==null)return;
+            try
+            {
+                int layer=-1;
+                try{layer=ValleyArt.Layer(___zoneTextureArrayIndices);}
+                catch(Exception ex){Debug.LogWarning("[PuddingSlimes] Vale layer: "+ex.Message);}
+                var index=___indexTex.GetRawTextureData();
+                var rgb=___colourTex.GetRawTextureData();
+                var o=world.WorldOffset;
+                if(!Dewdrop.Tint(index,rgb,Grid.WidthInCells,o.x,o.y,world.Width,world.Height,layer))return;
+                if(layer>=0){___indexTex.LoadRawTextureData(index);___indexTex.Apply();}
+                ___colourTex.LoadRawTextureData(rgb);
+                ___colourTex.Apply();
+            }
+            catch(Exception e){Debug.LogWarning("[PuddingSlimes] Slime Vale backdrop: "+e.Message);}
+        }
+    }
+
+    [HarmonyPatch(typeof(GroundRenderer),"InitOpaqueMaterial")]
+    internal static class RockSurface
+    {
+        static Texture2D rock,fluorite;
+        static void Postfix(Material material, Element element)
+        {
+            if(element.id==(SimHashes)Hash.SDBMLower(SlimeField.Fluorite)){
+                if(fluorite==null)fluorite=ValleyArt.Load("Fluorite.png");
+                material.mainTexture=fluorite;
+                material.SetColor("_Color",Color.white);
+                material.SetColor("_ColourTint",Color.white);
+                return;
+            }
+            if(element.id==DewMaterials.Crust){
+                try{DewMaterials.Texture(material,element.id);}
+                catch(Exception ex){Debug.LogWarning("[PuddingSlimes] Frosting Stone texture: "+ex.Message);}
+                return;
+            }
+            if(element.id!=Gelstone.Id)return;
+            try
+            {
+                if(rock==null)rock=ValleyArt.Load("Gelstone.png");
+                material.mainTexture=rock;
+                material.SetColor("_Color",new Color(.92f,1f,1f,.81f));
+                material.SetColor("_ColourTint",new Color(.95f,1f,.99f,.89f));
+                material.SetColor("_CrackedColor",new Color(.2f,.55f,.52f,1f));
+                material.SetInt("_SrcAlpha",5);
+                material.SetInt("_DstAlpha",10);
+                material.renderQueue=RenderQueues.WorldTransparent;
+            }
+            catch(Exception e){Debug.LogWarning("[PuddingSlimes] Gelstone texture: "+e.Message);}
+        }
+    }
+}

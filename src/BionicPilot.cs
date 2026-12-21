@@ -1,0 +1,223 @@
+using System.Collections.Generic;
+using KSerialization;
+using UnityEngine;
+using static Pudding.Slimes.SlimeText;
+namespace Pudding.Slimes
+{
+    public sealed partial class BionicLeash
+    {
+        [Serialize] private int[] ranks={3,3,3,3,3};
+        // New save keys deliberately ignore the prototype's 60-second awards.
+        // Keep base attributes, job priorities and the separate biochip pool.
+        [Serialize] private int[] spentLevelPoints=new int[5];
+        [Serialize] private double totalWorkSeconds;
+        [Serialize] private bool returning;
+        internal const int MaxLevel=10;
+        internal static int Threshold(int level)=>150*level*(level+3);
+        internal int Level{
+            get{
+                int n=0;
+                while(n<MaxLevel && totalWorkSeconds>=Threshold(n+1))n++;
+                return n;
+            }
+        }
+        internal double LevelSeconds=>totalWorkSeconds-Threshold(Level);
+        internal int NextCost=>Level==MaxLevel?0:600+300*Level;
+        internal double LevelFraction=>Level==MaxLevel?1d:LevelSeconds/NextCost;
+        internal int LevelPercent=>Level==MaxLevel?100:System.Math.Min(99,(int)(100*LevelSeconds/NextCost));
+        internal int Points{
+            get{
+                int remaining=Level;
+                foreach(int amount in spentLevelPoints)remaining-=amount;
+                return System.Math.Max(0,remaining);
+            }
+        }
+        internal int Learned(int i){
+            int initial=BionicRules.Initial(tier,i);
+            return initial<0?-1:initial+spentLevelPoints[i];
+        }
+        internal int Skill(int i)=>Learned(i)<0?-1:Learned(i)+GetComponent<BionicSlots>().FixedBonus(i);
+        internal bool CanSpend(int i)=>Learned(i)>=0 && Points>0;
+        internal bool AddPoint(int i){
+            if(!CanSpend(i))return false;
+            spentLevelPoints[i]++;return true;
+        }
+        internal int Priority(int i)=>Learned(i)<0?0:BionicSchedule.Rank(tier,i,ranks[i]);
+        internal void ShiftPriority(int i,int delta){
+            if(Learned(i)<0)return;
+            ranks[i]=BionicSchedule.Shift(ranks[i],delta);
+            replan=true;pause=0;
+        }
+        internal void Earn(float seconds){
+            if(PoweredOff || !(seconds>0) || totalWorkSeconds>=Threshold(MaxLevel) || BlockWork || battery==null ||
+                !battery.HasEnergy || !battery.Visible || battery.InTransit || battery.Stranded ||
+                battery.Charging || battery.InDockQueue || battery.WaitingForRoom)return;
+            totalWorkSeconds=System.Math.Min(Threshold(MaxLevel),totalWorkSeconds+seconds);
+        }
+        internal void CountTravel(float seconds){
+            // A pickup can release its chore before the loaded trip home.
+            if(kind>=0 || (waitingCell<0 && cargo!=null && cargo.Loaded))Earn(seconds);
+        }
+        private bool replan,working;
+        private float pause;
+        private BionicCargo cargo;
+        private readonly Dictionary<int,int> distance=new Dictionary<int,int>();
+        private readonly List<int> cells=new List<int>();
+        internal bool BoundTo(BionicCharger p)=>assignedPost?.Get()==p.GetComponent<KPrefabID>();
+        private bool idleAtPost;
+        internal void BeginCharge(){returning=true;idleAtPost=false;ReleaseJob();pause=0;}
+        internal bool WantsCharge(BionicCharger p){
+            if(PoweredOff || !BoundTo(p) || !battery.NeedsCharge)return false;
+            if(kind>=0 && battery.HasEnergy && RedAlert())return false;
+            if(!battery.HasEnergy || returning || battery.Low || battery.Charging)return true;
+            if(cargo==null)cargo=GetComponent<BionicCargo>();
+            return kind<0 && battery.TopUp && (idleAtPost || cargo.Loaded);
+        }
+        void Explore(int c){
+            ResetPath();distance.Clear();cells.Clear();start=c;
+            parent[c]=c;distance[c]=0;cells.Add(c);
+            for(int n=0;n<cells.Count;n++){
+                int at=cells[n];
+                for(int dy=-1;dy<=1;dy++)for(int dx=dy==0?-2:-1;dx<=(dy==0?2:1);dx++){
+                    int next=Neighbor(at,dx,dy);
+                    if(parent.ContainsKey(next) || !Edge(at,next))continue;
+                    parent[next]=at;distance[next]=distance[at]+1;cells.Add(next);
+                }
+            }
+        }
+        void Route(int to){
+            for(int k=to;k!=start;k=parent[k])path.Push(k);
+        }
+        private string DeliveryLabel(string action){
+            if(job==null || seed==null)return action;
+            return action+" · "+STRINGS.UI.StripLinkFormatting(seed.gameObject.GetProperName())+
+                " → "+STRINGS.UI.StripLinkFormatting(job.gameObject.GetProperName());
+        }
+        internal string Activity(){
+            if(assignedPost?.Get()==null)return Pick("未分配 · 请在充电桩勾选","Unassigned · Select at a charging post");
+            bool home=Grid.PosToCell(gameObject)==anchor;
+            if(returning || (home && idleAtPost && battery.TopUp))return home?Pick("等待充电","Waiting for power"):Pick("返桩充电","Returning to recharge");
+            if(cargo!=null && cargo.Loaded && !CarryingSupply && kind<0)return home?Pick("等待整批卸货","Waiting to unload"):Pick("返桩卸货","Returning with cargo");
+            if(kind<0)return home?Pick("桩边待命","Idle at post"):
+                path.Count>0?Pick("返回指定桩","Returning to assigned post"):Pick("待命","Idle");
+            if(binSource!=null)return Pick("前往容器取料","Collecting from storage");
+            if(bottleSource!=null)return working?Pick("从装瓶器取料","Collecting from bottler"):Pick("前往装瓶器","Heading to bottler");
+            if(supplyList!=null)return kind==2 ?
+                (carryingInput?Pick("运送建材","Delivering building materials"):Pick("前往取建材","Fetching building materials")) :
+                (DeliveryLabel(carryingInput?Pick("送料","Delivering"):Pick("取料","Fetching")));
+            if(kind==4 && job is TinkerStation)return working?Pick("制作微芯片","Making a Microchip"):Pick("前往电控站","Heading to Power Control Station");
+            if(kind==4 && job is Tinkerable)return seed==null?Pick("调校发电机","Tuning generator"):
+                carryingFertilizer?Pick("运送微芯片","Delivering Microchip"):Pick("前往取微芯片","Fetching Microchip");
+            if(job is TinkerStation)return working?Pick("制作微肥","Making micronutrient fertilizer"):Pick("前往农业站","Heading to Farm Station");
+            if(job is Tinkerable)return seed==null?Pick("照料作物","Tending crop"):
+                carryingFertilizer?Pick("运送微肥","Delivering micronutrient fertilizer"):Pick("前往取微肥","Fetching micronutrient fertilizer");
+            if(job is ManualDeliveryKG && job.GetComponent<TinkerStation>()!=null)
+                return carryingFertilizer?Pick("向农业站补充肥料","Supplying the Farm Station"):Pick("前往取肥","Fetching fertilizer");
+            if(job is ManualDeliveryKG)return DeliveryLabel(working?Pick("施肥","Fertilizing"):
+                carryingFertilizer?Pick("运肥","Delivering"):Pick("取肥","Fetching"));
+            if(job is PlantablePlot && !working)return CarryingSeed?Pick("携种前往种植点","Carrying seed to plot"):Pick("前往拾取种子","Fetching seed");
+            if(job is Uprootable)return working?Pick("拔除作物","Uprooting"):Pick("前往拔除作物","Heading to uproot plant");
+            string label=kind==0?Pick("搬运","Hauling"):kind==1?Pick("挖掘","Digging"):kind==2?Pick("建造","Construction"):kind==3?(job is Harvestable?Pick("收割","Harvesting"):Pick("种植","Planting")):Pick("操作","Operating");
+            return working?label:Pick("前往工作位 · ","En route · ")+label;
+        }
+        bool RedAlert()=>gameObject.GetMyWorld()?.IsRedAlert()==true;
+        float redRetry;
+        // Reserve a reachable, eligible job before giving up power or a FIFO slot.
+        // A red world alert applies to ordinary jobs too, even below 20% charge.
+        bool DispatchRedWork(int c,float dt){
+            if(kind>=0 || !battery.HasEnergy || !battery.Visible || motion.Busy || !Supported(c) ||
+                !(battery.Charging || battery.InDockQueue || battery.WaitingForRoom || returning ||
+                  battery.Low || cargo.Loaded || (battery.TopUp && !Home.HasTurn(this) && (c==anchor || waitingCell>=0))))return false;
+            if((redRetry-=dt)>0)return false;
+            Explore(c);
+            if(!parent.ContainsKey(anchor) || !Choose()){redRetry=1f;return false;}
+            var post=Home;
+            battery.WaitingForRoom=false;battery.InDockQueue=false;
+            post.LeaveLine(this);
+            // The same plug-only release as reassignment, keeping the binding.
+            post.ReleaseForDismantle(GetComponent<BionicSlots>());
+            battery.Travel(0f,idle:true); // refresh the queue pose without drawing power
+            returning=false;idleAtPost=false;replan=false;pause=0;redRetry=0;
+            Route(stand);
+            return true;
+        }
+        void RunCycle(int c,float dt){
+            if(cargo==null)cargo=GetComponent<BionicCargo>();
+            // Only the assigned post's base accepts freight. Storage remains passive
+            // during both outages and charging, without taking the power queue's turn.
+            if(c==anchor && cargo.Loaded && !CarryingSupply && !motion.Busy && battery.Visible){
+                var dock=Home;
+                if(dock.AcceptCargo(cargo,!WantsCharge(dock)))battery.WaitingForRoom=false;
+            }
+            bool red=RedAlert();
+            if(!red)redRetry=0;
+            else if(DispatchRedWork(c,dt))return;
+            if(battery.WaitingForRoom){
+                if(cargo.Loaded && !WantsCharge(Home) && BionicRules.WaitForSpace(cargo.Carried,Home.FreeCargo))return;
+                battery.WaitingForRoom=false;
+                pause=0;
+                if(c!=anchor && cargo.Loaded && Edge(c,anchor)){
+                    ResetPath();start=c;path.Push(anchor);
+                }
+            }
+            if(battery.InDockQueue){
+                bool keep=!Home.HasTurn(this) && c==waitingCell;
+                if(keep && (c==anchor ? SideCell(c,Home)==c : Edge(c,anchor) ||
+                    (RearSlot(c) && !Home.Vacant(this,anchor+(c-anchor)/2)))){
+                    WaitInLine(c,dt);return;
+                }
+                battery.InDockQueue=false;waitingCell=keep?c:-1;pause=0;
+            }
+            if(kind<0 && !motion.Busy && !battery.Charging && battery.HasEnergy && battery.Visible &&
+                (c==anchor || c==waitingCell || ApproachingRear(c)) && QueueAtPost(c,Home,dt))return;
+            if(!battery.Visible || !battery.HasEnergy || battery.Charging || !Supported(c)){
+                ReleaseJob();return;
+            }
+            if(!working && motion.Busy){battery.Travel(dt);return;}
+            if(!working && !battery.ReadyToMove)return;
+            bool was=returning;
+            bool onDuty=red && kind>=0 && battery.HasEnergy;
+            returning=!onDuty && BionicSchedule.Return(was,battery.Low,battery.NeedsCharge);
+            if(was!=returning || replan || (path.Count>0 && start!=c)){
+                ReleaseJob();pause=0;replan=false;
+            }
+            if(!returning && !cargo.Loaded && (pause-=dt)>0){battery.Travel(dt,idle:true);return;}
+            idleAtPost=false;
+            // Away from the dock, finish the current haul with other reachable stacks.
+            // A route without a job is already the return leg: do not replan it every step.
+            if(!returning && cargo.Loaded && !cargo.SeedFreight && !cargo.Full && c!=anchor && kind<0 && path.Count==0){
+                Explore(c);
+                if(!parent.ContainsKey(anchor)){Strand();return;}
+                if(Choose(true))Route(stand);
+                else Route(anchor);
+            }
+            if(returning || (!onDuty && !CarryingSupply && cargo.Loaded && (kind!=0 || cargo.Full || c==anchor))){
+                if(kind>=0)ReleaseJob();
+                if(c==anchor)return;
+                if(path.Count==0){
+                    if((retry-=dt)>0){battery.Travel(dt,idle:true);return;}
+                    Explore(c);
+                    if(!parent.ContainsKey(anchor)){Strand();return;}
+                    Route(anchor);
+                }
+            }else{
+                if(kind<0 && path.Count==0){
+                    Explore(c);
+                    if(!parent.ContainsKey(anchor)){Strand();return;}
+                    if(Choose()){Home.LeaveLine(this);Route(stand);}
+                    else if(c!=anchor)Route(anchor);
+                    else {idleAtPost=c==anchor;pause=1.4f;battery.Travel(dt,idle:true);return;}
+                }
+                if(kind>=0 && !Valid()){if(CarryingSeed && Priority(3)>0)NextPlot(c);else ReleaseJob();return;}
+                if(kind>=0 && TryEmergency(c,dt))return;
+                if(path.Count==0){
+                    if(c!=stand){ReleaseJob();return;}
+                    Execute(dt);return;
+                }
+            }
+            if(path.Count==0 || !CanLand(c,path.Peek())){ReleaseJob();return;}
+            if(kind<0 && path.Peek()==anchor && QueueAtPost(c,Home,dt))return;
+            motion.BeginStep(c,path.Peek(),cargo.Loaded);
+        }
+    }
+}

@@ -1,0 +1,162 @@
+using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+using static Pudding.Slimes.SlimeText;
+
+namespace Pudding.Slimes
+{
+    internal static class SlimeEggGuide
+    {
+        internal static string Name(Species s) => s.Name + (s.Lightning ? Pick("蛋"," Egg") : Pick("晶体"," Crystal"));
+
+        internal static string Hatch(Species s)
+        {
+            var days=(s.Life*.2f).ToString("0");
+            string adult="["+s.Key+"Slime]";
+            return Pick($"每枚重 {Rules.EggMass:0} kg，自然孵化需 {days} 周期。孵出的{adult}幼体在 {Rules.BabyAge:0} 周期后长大。",
+                $"Each weighs {Rules.EggMass:0} kg and takes {days} cycles to hatch naturally. The young {adult} matures after {Rules.BabyAge:0} cycles.");
+        }
+
+        internal static string Source(Species s)
+        {
+            if(s.Ultimate){
+                string core="["+s.Key+"Core]";
+                return Pick($"研究皇家生物技术后，在[AdvancedDish]中加入 1 枚{core}（10 kg）和 100 kg [RoyalGel]，培育 300 秒。这样得到的晶体会孵出温顺幼体。究极阶成体不进行常规繁殖，成功分裂时留下 1 枚同种晶体。",
+                    $"After researching Royal Biotechnology, culture 1 {core} (10 kg) and 100 kg of [RoyalGel] in an [AdvancedDish] for 300 seconds to obtain a Crystal that hatches tame. Ultimate Slimes do not breed normally. A successful split yields one Crystal of the same species.");
+            }
+            var same=Pick("同种成体繁殖时会产下它，寿终分裂时也会留下它。",
+                "Adults of this species can produce it through breeding or a successful split at the end of their lives.");
+            switch(s.Key){
+                case "Lightning": return Pick("把 1 枚[FossilEgg]、50 kg [SlimeGel]和 100 kg 清水送到[Dish]或[AdvancedDish]。普通培养皿复苏需要 600 秒，高级培养皿需要 300 秒，复苏后的蛋会孵出温顺的幼体。",
+                    "Take one [FossilEgg], 50 kg of [SlimeGel] and 100 kg of Water to a [Dish] or [AdvancedDish]. Revival takes 600 seconds in the standard dish or 300 in the advanced dish. The revived egg hatches into a tame Lightning Slime. ")+same;
+                case "Pudding": return Pick("在[AdvancedDish]用 1 份[PlainCustard]和 1 枚[RainbowCore]（10 kg）培育 150 秒，可得到一枚会孵出温顺幼体的晶体。",
+                    "Combine one [PlainCustard] with 1 [RainbowCore] (10 kg) in an [AdvancedDish] for 150 seconds to obtain a Crystal that hatches tame. ")+same;
+                case "Cat": return Pick("野生圣诞猫猫栖息在[Frosting]的积雪冷层。","Wild Jinglepaws live in the snowy reaches of [Frosting]. ")+same;
+                case "Mossy": return same+Pick("给初阶亲代喂食[FiberFeed]也能提高产出这种晶体的概率。"," Feeding a [FiberFeed] to a basic Slime also improves the odds.");
+                case "Smooth": return same+Pick("给初阶亲代喂食[MetalFeed]也能提高产出这种晶体的概率。"," Feeding a [MetalFeed] to a basic Slime also improves the odds.");
+                case "Firefly": return same+Pick("让初阶亲代接受光照也能提高产出这种晶体的概率。"," Light exposure also raises the odds for basic Slimes.");
+                case "Resin": return same+Pick("给[MossySlime]喂食[PlasticFeed]也能提高产出这种晶体的概率。"," Feeding a [PlasticFeed] to a [MossySlime] also improves the odds.");
+                case "BlazingSteel": return same+Pick("给[SmoothSlime]喂食铁矿、铁或[SteelFeed]也能提高产出这种晶体的概率。"," Feeding Iron Ore, Iron or [SteelFeed] to a [SmoothSlime] also improves the odds.");
+                case "Gamma": return same+Pick("让[FireflySlime]接触辐射也能提高产出这种晶体的概率。"," Radiation exposure also raises the odds for a [FireflySlime].");
+                default: return same+Pick("想培育变种时，在亲代产下晶体前调整饲料或光照。已经产下的晶体不会改变品种。",
+                    "To breed a variant, adjust the parents' diet or lighting before the Crystal is laid. Its species is fixed once laid.");
+            }
+        }
+
+        internal static string Handling(Species s)
+        {
+            string gel=s.IsPudding?"[CaramelGel]":"[SlimeGel]";
+            return Pick($"要推迟孵化，可放入运行中的[Nursery]。准备孵化时取出。用打蛋器敲开一枚可得 5 kg 生蛋和 5 kg {gel}。敲开后无法孵化。",
+                $"Store it in an active [Nursery] to pause incubation. Remove it when ready to hatch. Cracking it in an Egg Cracker yields 5 kg of Raw Egg and 5 kg of {gel} instead of a hatchling.");
+        }
+    }
+
+    internal static class SlimePageGroup
+    {
+        internal static void Add(Dictionary<string,CodexEntry> pages,string group,string id,string title,GameObject obj,List<ContentContainer> body)
+        {
+            if(obj==null || CodexCache.entries.ContainsKey(CodexCache.FormatLinkID(id)) || CodexCache.FindSubEntry(id)!=null)return;
+            var rows=new List<ContentContainer>();
+            CodexEntryGenerator.GenerateTitleContainers(title,rows);
+            var icon=Def.GetUISprite(obj);
+            if(icon.first!=null)CodexEntryGenerator.GenerateImageContainers(new[]{icon},rows,ContentContainer.ContentLayout.Horizontal);
+            rows.AddRange(body);
+            var page=new CodexEntry(group,rows,title){parentId=group,name=title,icon=icon.first,iconColor=icon.second};
+            CodexCache.AddEntry(id,page);
+            pages.Add(page.id,page);
+        }
+
+        internal static void Publish(Dictionary<string,CodexEntry> result,Dictionary<string,CodexEntry> pages,string key,string label,string parent)
+        {
+            if(pages.Count==0)return;
+            var category=CodexEntryGenerator.GenerateCategoryEntry(key,label,pages);
+            category.parentId=category.category=parent;
+            result.Add(key,category);
+            CodexEntryGenerator.PopulateCategoryEntries(new List<CategoryEntry>{category});
+        }
+    }
+
+    [HarmonyPatch(typeof(CodexEntryGenerator_Creatures),nameof(CodexEntryGenerator_Creatures.GenerateEntries))]
+    internal static class SlimeEggPages
+    {
+        static void Postfix(ref Dictionary<string,CodexEntry> __result)
+        {
+            var group=CodexCache.FormatLinkID("PuddingSlimeEggs");
+            if(__result.ContainsKey(group)||CodexCache.entries.ContainsKey(group))return;
+            var pages=new Dictionary<string,CodexEntry>();
+            foreach(var s in Species.All){
+                var obj=Assets.TryGetPrefab(s.Egg);
+                if(obj==null || Assets.TryGetPrefab(s.Id)==null)continue;
+                SlimePageGroup.Add(pages,group,s.Egg,SlimeEggGuide.Name(s),obj,new List<ContentContainer>{
+                    SlimeBook.Section(Pick("孵化与成长","Hatching and Growth"),SlimeEggGuide.Hatch(s)),
+                    SlimeBook.Section(Pick("获取方式","Sources"),SlimeEggGuide.Source(s)+(s.Basic?Pick(
+                        "\n第 10 周期起，打印舱可能送来开局生态对应的初阶晶体。[Dewdrop]开局可获得蓝或翠绿史莱姆晶体。第 25 周期起，所有初阶品种都有机会出现。每包 3 枚同种晶体。",
+                        "\nFrom cycle 10, care packages can offer basic Slime Crystals native to the starting biome. On [Dewdrop], these are Blue or Verdant Slime Crystals. From cycle 25, all basic varieties are eligible. Each package contains 3 of one kind."):"")),
+                    SlimeBook.Section(Pick("保育与加工","Storage and Cracking"),SlimeEggGuide.Handling(s))
+                });
+            }
+            SlimePageGroup.Publish(__result,pages,group,Pick("史莱姆蛋与晶体","Slime Eggs and Crystals"),"CREATURES");
+        }
+    }
+
+    // PLANORDER omits placed ruins. Keep existing native entries, including their recipe diagrams.
+    [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.GenerateBuildingEntries))]
+    internal static class SlimeFacilityPages
+    {
+        internal static readonly string[] Fixtures={
+            BionicParts.Ruin,FossilLockerConfig.ID,BigButtonConfig.ID,BionicParts.Bench,BionicParts.Assembly,
+            BionicChargerConfig.ID,"PuddingDish","PuddingAdvancedDish","PuddingNursery",RoyalLabConfig.ID,InterstellarPhoneConfig.ID
+        };
+        internal static IEnumerable<string> AllIds()
+        {
+            foreach(string id in Fixtures) yield return id;
+            foreach(var part in RocketSpecs.Parts) yield return part.Id;
+        }
+
+        // Native pages and placed ruins share the same section headings.
+        internal static string Heading(string id)
+        {
+            if(id==BigButtonConfig.ID)return Pick("发电条件","Generating Power");
+            if(id==BionicParts.Ruin || id==FossilLockerConfig.ID)return Pick("遗迹探索","Exploring the Ruins");
+            if(System.Array.IndexOf(Fixtures,id)>=0)return Pick("解锁与使用","Unlocking and Operation");
+            if(System.Array.Exists(RocketSpecs.Parts,p=>p.Id==id))return Pick("建造与飞行","Construction and Flight");
+            switch(id){
+                case KilnConfig.ID:case MetalRefineryConfig.ID:case SupermaterialRefineryConfig.ID:
+                case "MicrobeMusher":case "CookingStation":case "GourmetCookingStation":case "EggCracker":
+                    return Pick("史莱姆配方","Slime Recipes");
+                default:return null;
+            }
+        }
+
+        static void Postfix(ref Dictionary<string,CodexEntry> __result)
+        {
+            var group=CodexCache.FormatLinkID("PuddingSlimeFacilities");
+            if(__result.ContainsKey(group)||CodexCache.entries.ContainsKey(group))return;
+            var pages=new Dictionary<string,CodexEntry>();
+            int expected=0, reused=0;
+            foreach(string id in AllIds()){
+                expected++;
+                string key=CodexCache.FormatLinkID(id);
+                // Index PLANORDER and rocket pages here too. Keep their original parent,
+                // links, unlocks, and native recipe diagrams intact.
+                if(CodexCache.entries.TryGetValue(key,out var existing) && existing!=null){
+                    pages.Add(key,existing);
+                    reused++;
+                    continue;
+                }
+                var obj=Assets.TryGetPrefab(id);
+                if(obj==null || !DewBook.Notes.TryGetValue(id,out var note)){
+                    Debug.LogWarning("[PuddingSlimes] Missing facility prefab or note "+id);
+                    continue;
+                }
+                var title=STRINGS.UI.StripLinkFormatting(obj.GetProperName());
+                SlimePageGroup.Add(pages,group,id,title,obj,new List<ContentContainer>{
+                    SlimeBook.Section(Heading(id) ?? Pick("使用方法","Operation"),note)
+                });
+                if(!pages.ContainsKey(key))Debug.LogWarning("[PuddingSlimes] Missing facility link "+id);
+            }
+            Debug.Log("[PuddingSlimes] Codex facilities "+pages.Count+"/"+expected+" native="+reused);
+            SlimePageGroup.Publish(__result,pages,group,Pick("史莱姆设施与遗迹","Slime Facilities and Ruins"),"BUILDINGS");
+        }
+    }
+}

@@ -1,0 +1,214 @@
+﻿using System.Collections.Generic;
+using HarmonyLib;
+using TUNING;
+using UnityEngine;
+using Item = ComplexRecipe.RecipeElement;
+
+namespace Pudding.Slimes
+{
+    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
+    internal static class DishMenu
+    {
+        static void Add(string id,string name,string desc,string effect)
+        {
+            var key="STRINGS.BUILDINGS.PREFABS."+id.ToUpperInvariant()+".";
+            Strings.Add(key+"NAME",name);
+            Strings.Add(key+"DESC",desc);
+            Strings.Add(key+"EFFECT",effect);
+            string group="Farm",section="ranching",after="EggIncubator";
+            if(id==BionicParts.Bench || id==BionicParts.Assembly){
+                group="Equipment";section="manufacturing";after="CraftingTable";
+            }else if(id==BigButtonConfig.ID){
+                group="Power";section="generators";after="ManualGenerator";
+            }else if(id==BionicChargerConfig.ID){
+                group="Power";section="batteries";after="BatteryMedium";
+            }
+            ModUtil.AddBuildingToPlanScreen(group,id,section,after);
+            TUNING.BUILDINGS.PLANSUBCATEGORYSORTING[id]=section;
+        }
+        static void Prefix()
+        {
+            Add(BigButtonConfig.ID,SlimeText.Pick("大按钮","Big Button"),SlimeText.Pick("为闪电史莱姆准备的弹簧踏板。","A spring pad for Lightning Slimes."),SlimeText.Pick("白天空闲的成年闪电史莱姆踩下时发电。","Idle adult Lightning Slimes generate electricity by jumping on it during daytime."));
+            Add(BionicChargerConfig.ID,SlimeText.Pick("仿生史莱姆充电桩","Bionic Slime Charging Post"),SlimeText.Pick("给远行归来的小家伙补充电量。","A place to refuel after a long trip."),SlimeText.Pick("在配置中勾选机体。工作范围以充电桩基座为中心。最多绑定 3 只，每次充一只。其余在相邻格排队，耗电量与待机相同。储货上限 10,000 kg。储物与充电独立。仓满仍可充电，断电仍可卸货。","Assign units in Config. Work range is measured from the charging post’s base tile. Assign up to 3 units. One charges while the others wait beside the post at idle power. Holds 10,000 kg. Units can charge even when storage is full and unload even without power."));
+            Add(BionicParts.Bench,STRINGS.UI.FormatAsLink(SlimeText.Pick("钛金焊接台","Titanium Welding Station"),CodexCache.FormatLinkID(BionicParts.Bench)),SlimeText.Pick("史莱姆凝胶把微小的元件黏在焊盘上。瓶装氮气排开空气，减轻焊点受热时的氧化。","Slime Gel holds tiny parts on their pads. Bottled nitrogen displaces air to limit oxidation during soldering."),SlimeText.Pick("焊接生物芯片或制作生物电池。芯片需要瓶装氮气，可由复制人或高级仿生史莱姆配送。","Weld biochips or make bio-batteries. Duplicants or tier III bionic slimes deliver bottled nitrogen for chips."));
+            Add(BionicParts.Assembly,SlimeText.Pick("仿生史莱姆组构仪","Bionic Slime Assembler"),SlimeText.Pick("修复富钛星上的遗迹设备后解锁。","Restore the derelict assembler to recover its plans."),SlimeText.Pick("直接选择机体等级组装。初、中、高级分别有 1、2、3 个芯片槽。","Select the chassis grade directly. Grades provide one, two or three biochip slots."));
+            string ruin="STRINGS.BUILDINGS.PREFABS."+BionicParts.Ruin.ToUpperInvariant()+".";
+            Strings.Add(ruin+"NAME",SlimeText.Pick("遗迹组构仪","Derelict Assembler"));
+            Strings.Add(ruin+"DESC",SlimeText.Pick("舱内的钛制支架依然完好。","The titanium supports are still intact."));
+            Strings.Add(ruin+"EFFECT",SlimeText.Pick("修复后可在基地建造仿生史莱姆组构仪。","Repair to recover the Bionic Slime Assembler plans."));
+            Add("PuddingNursery",SlimeText.Pick("晶体保育柜","Crystal Nursery"),SlimeText.Pick("建议放在牧场外，柜中的蛋仍占用牧场空间。","Keep this outside the Stable. Eggs inside still count toward the room's population."),SlimeText.Pick("首次注入 100 kg 皇家凝胶。通电运行时暂停最多 100 枚动物蛋或晶体的孵化和活性衰减。","Requires an initial charge of 100 kg of Royal Gel. While powered, suspends incubation and prevents viability loss for up to 100 Critter Eggs or Crystals."));
+            Add("PuddingAdvancedDish",SlimeText.Pick("高级培养皿","Advanced Culture Dish"),SlimeText.Pick("皇家合金制成的培养设备。","A culture dish made from Royal Alloy."),SlimeText.Pick("由牧民制作诱变食物或复苏化石蛋，基础工时均减半。可用自动化信号控制。","Lets Ranchers make mutagenic food or revive fossil eggs in half the usual time. Accepts Automation signals."));
+            Add("PuddingDish",SlimeText.Pick("普通培养皿","Culture Dish"),SlimeText.Pick("牧民可以用亲代留下的核心培育新的品种。","Ranchers can use the Cores left behind by adult Slimes to raise new varieties."),SlimeText.Pick("每批制作 5 份诱变核心。喂食对应亲代可提高常规繁殖时出现变种的概率。","Produces 5 servings of Mutagenic Cores per batch. Feeding them to the right parents increases the chance of a variant during regular breeding."));
+        }
+    }
+
+    [HarmonyPatch(typeof(Db),nameof(Db.Initialize))]
+    internal static class DishResearch
+    {
+        static void Postfix(Db __instance)
+        {
+            MossWater.Register(__instance);
+            SlimeJoy.RegisterHug(__instance);
+            PreferredMeal.Register(__instance);
+            // Keep the POI unlock record on AnimalControl for colonies that already repaired the ruin.
+            Add(__instance,"Smelting",BionicParts.Bench);
+            Add(__instance,"Acoustics",BionicChargerConfig.ID);
+            Add(__instance,"Ranching",BigButtonConfig.ID);
+            Add(__instance,"AnimalControl",BionicParts.Assembly);
+            Add(__instance,"AnimalControl","PuddingDish");
+        }
+        static void Add(Db db,string techId,string id)
+        {
+            var tech=db.Techs.TryGet(techId) ?? db.Techs.Get("AnimalControl");
+            if(!tech.unlockedItemIDs.Contains(id)) tech.AddUnlockedItemIDs(id);
+        }
+    }
+
+    public sealed class DishBasicConfig : DishBase { protected override bool Advanced => false; }
+    public sealed class DishAdvancedConfig : DishBase { protected override bool Advanced => true; }
+
+    public abstract class DishBase : IBuildingConfig
+    {
+        protected abstract bool Advanced {get;}
+        internal static int RevivalSeconds(bool advanced)=>advanced?300:600;
+        string Station => Advanced ? "PuddingAdvancedDish" : "PuddingDish";
+        public override BuildingDef CreateBuildingDef()
+        {
+            int size=Advanced?3:2;
+            var b=BuildingTemplates.CreateBuildingDef(Station,size,size,Advanced?"pudding_advanced_dish_kanim":"pudding_dish_kanim",30,30f,
+                Advanced?new[]{1000f}:new[]{200f,50f},Advanced?new[]{"PuddingAlloyMaterial"}:new[]{"RefinedMetal","Glasses"},
+                1600f,BuildLocationRule.OnFloor,noise:NOISE_POLLUTION.NONE,decor:BUILDINGS.DECOR.NONE);
+            b.RequiresPowerInput=true;
+            b.EnergyConsumptionWhenActive=Advanced?960:120;
+            b.RequiredSkillPerkID=Db.Get().SkillPerks.CanUseRanchStation.Id;
+            b.AudioCategory="Glass";
+            if(Advanced)
+            {
+                b.OverheatTemperature=348.15f; // Royal alloy adds 1000 K once.
+                b.LogicInputPorts=LogicOperationalController.CreateSingleInputPortList(new CellOffset(0,0));
+            }
+            return b;
+        }
+
+        public override void ConfigureBuildingTemplate(GameObject go,Tag prefab_tag)
+        {
+            Prioritizable.AddRef(go);
+            go.AddOrGet<DropAllWorkable>();
+            go.AddOrGet<BuildingComplete>().isManuallyOperated=true;
+            var machine=go.AddOrGet<ComplexFabricator>();
+            machine.sideScreenStyle=ComplexFabricatorSideScreen.StyleSetting.ListQueueHybrid;
+            machine.duplicantOperated=true;
+            machine.outputOffset=new Vector3(1,1,0);
+            go.AddOrGet<FabricatorIngredientStatusManager>();
+            go.AddOrGet<CopyBuildingSettings>();
+            var work=go.AddOrGet<ComplexFabricatorWorkable>();
+            BuildingTemplates.CreateComplexFabricatorStorage(go,machine);
+            work.overrideAnims=new[]{Assets.GetAnim(Advanced?"anim_interacts_musher_kanim":"anim_interacts_egg_cracker_kanim")};
+            StationMotion.ConfigureWorker(work);
+            work.requiredSkillPerk=Db.Get().SkillPerks.CanUseRanchStation.Id;
+            // The building loader normally adds the controller after this callback.
+            if(!Advanced) go.AddOrGet<KBatchedAnimController>().SetSymbolVisiblity("snapto_egg",false);
+        }
+
+        public override void DoPostConfigureComplete(GameObject go)
+        {
+            if(Advanced) { go.AddOrGet<LogicOperationalController>(); go.AddOrGet<AlloyRepair>(); }
+            go.AddOrGet<StationMotion>();
+            go.GetComponent<KPrefabID>().prefabSpawnFn+=obj=>{
+                var work=obj.GetComponent<ComplexFabricatorWorkable>();
+                work.AttributeConverter=Db.Get().AttributeConverters.CapturableSpeed;
+                work.SkillExperienceSkillGroup=Db.Get().SkillGroups.Ranching.Id;
+            };
+        }
+
+        static string Register(string station,Item[] input,string output,float mass,float time,string desc,string tech=null,
+            ComplexRecipe.RecipeNameDisplay display=ComplexRecipe.RecipeNameDisplay.Result)
+        {
+            var result=new[]{new Item(output,mass,Item.TemperatureOperation.AverageTemperature)};
+            var id=ComplexRecipeManager.MakeRecipeID(station,input,result);
+            if(ComplexRecipeManager.Get().GetRecipe(id)!=null) return id;
+            new ComplexRecipe(id,input,result){time=time,description=desc,requiredTech=tech,
+                nameDisplay=display,fabricators=new List<Tag>{station}};
+            return id;
+        }
+        internal static void RegisterMetallurgy()
+        {
+            var fuels=GameTags.BasicWoods.Append(new[]{SimHashes.Carbon.CreateTag(),SimHashes.Peat.CreateTag()});
+            Register(KilnConfig.ID,new[]{new Item("Ceramic",100),new Item(Goods.Gel,50),new Item(fuels,25)},
+                Goods.GelCeramic,100,40,SlimeText.Pick("用 100 kg 陶瓷、50 kg 史莱姆凝胶与 25 kg 燃料二次烧制 100 kg 凝釉瓷。","Fire 100 kg of Ceramic again with 50 kg of Slime Gel and 25 kg of fuel to make 100 kg of Gel-Glazed Ceramic."));
+            // The two gel grades have different yields. Keep separate, identifiable orders.
+            const string lime="Lime";
+            Register(MetalRefineryConfig.ID,new[]{new Item("PuddingRefinedGel",10),new Item(lime,10)},
+                Goods.MetalAdhesive,10,40,SlimeText.Pick("10 kg 精炼合金凝胶与 10 kg 石灰制成 10 kg 复合熔剂。","Mix 10 kg of Refined Alloy Gel with 10 kg of Lime to make 10 kg of Composite Flux."),
+                display:ComplexRecipe.RecipeNameDisplay.IngredientToResult);
+            Register(MetalRefineryConfig.ID,new[]{new Item("PuddingPoorGel",30),new Item(lime,10)},
+                Goods.MetalAdhesive,10,40,SlimeText.Pick("30 kg 贫瘠合金凝胶与 10 kg 石灰制成 10 kg 复合熔剂。","Mix 30 kg of Low-Grade Alloy Gel with 10 kg of Lime to make 10 kg of Composite Flux."),
+                display:ComplexRecipe.RecipeNameDisplay.IngredientToResult);
+            Register(MetalRefineryConfig.ID,new[]{new Item("Steel",50),new Item("PuddingRefinedGel",40),
+                new Item(Goods.MetalAdhesive,10)},MemorySteel.Id,60,40,
+                SlimeText.Pick("将 50 kg 钢、40 kg 精炼合金凝胶和 10 kg 复合熔剂炼成 60 kg 记忆钢。加工损耗 40 kg。","Refine 50 kg of Steel, 40 kg of Refined Alloy Gel and 10 kg of Composite Flux into 60 kg of Memory Steel. Processing loss is 40 kg."));
+            Register(MetalRefineryConfig.ID,new[]{new Item("IronOre",50),new Item("Wolframite",50),
+                new Item(Goods.MetalAdhesive,10)},TungstenSteel.Id,100,40,TungstenSteel.Recipe);
+            const string furnace=SupermaterialRefineryConfig.ID;
+            const string alloy="PuddingRoyalAlloy";
+            // Cores are stored by mass. A steel core weighs 10 kg, as does the rainbow core.
+            var input=new[]{new Item("TempConductorSolid",2000),new Item("Isoresin",100),
+                new Item("Diamond",500),new Item("PuddingRainbowCore",10),
+                new Item(Goods.MetalAdhesive,300),new Item("PuddingSteelCore",100)};
+            var current=Register(furnace,input,alloy,3000,120,
+                SlimeText.Pick("每批消耗 300 kg 复合熔剂、10 枚钢化核心（100 kg）和 1 枚彩虹核心（10 kg）等原料，产出 3,000 kg 皇家合金。","Each batch produces 3,000 kg of Royal Alloy. Key ingredients include 300 kg of Composite Flux, 10 Tempered Cores (100 kg) and 1 Rainbow Core (10 kg)."),"PuddingRoyalMetallurgy");
+            // Preserve the old recipe ID for the game's obsolete-ID lookup, without
+            // registering a second recipe that could bypass the new ingredients.
+            var previous=ComplexRecipeManager.MakeRecipeID(furnace,
+                new[]{input[0],input[1],input[2],input[3],new Item("PuddingRefinedGel",400)},
+                new[]{new Item(alloy,3000)});
+            ComplexRecipeManager.Get().AddObsoleteIDMapping(previous,current);
+        }
+        public override void ConfigurePost(BuildingDef def)
+        {
+            base.ConfigurePost(def);
+            if(Assets.TryGetPrefab(Goods.Core)==null) return;
+            Register(Station,new[]{new Item(FossilLockerConfig.Egg,1),new Item(Goods.Gel,50),new Item("Water",100)},
+                "PuddingLightningSlimeCrystal",1,RevivalSeconds(Advanced),SlimeText.Pick("复苏尘封化石蛋，得到一枚闪电史莱姆蛋。","Revive a fossil to obtain a Lightning Slime Egg."));
+            void Feed(string core,Item ingredient,string product,string target)
+                =>Register(Station,new[]{new Item(core,10),ingredient},product,5,Advanced?30:60,SlimeText.Pick("每份 500 千卡。","Each serving provides 500 kcal. ")+target);
+            Feed(Goods.Core,new Item(BasicFabricConfig.ID,2),"PuddingFiberFeed",SlimeText.Pick("喂给初阶史莱姆以培育绒苔史莱姆。","Feed to a Basic Slime to breed Mossy Slimes."));
+            Feed(Goods.Core,new Item(new Tag[]{"Copper","Iron","Gold","Aluminum","Cobalt","Nickel","Zinc","Tungsten",FieldMinerals.Tin,BionicParts.Titanium},50),
+                "PuddingMetalFeed",SlimeText.Pick("喂给初阶史莱姆以培育光滑史莱姆。","Feed to a Basic Slime to breed Smooth Slimes."));
+            Feed("PuddingMidCore",new Item("Polypropylene",50),"PuddingPlasticFeed",SlimeText.Pick("喂给绒苔史莱姆以培育脂晶史莱姆。","Feed to a Mossy Slime to breed Resin Slimes."));
+            Feed("PuddingMidCore",new Item("PuddingRefinedGel",50),"PuddingSteelFeed",SlimeText.Pick("喂给光滑史莱姆以培育炽钢史莱姆。","Feed to a Smooth Slime to breed Blazing Steel Slimes."));
+            if(Advanced)
+            {
+                foreach(var kind in Species.All)
+                    if(kind.Ultimate)
+                        Register(Station,new[]{new Item(kind.Core,10),new Item("PuddingRoyalGel",100)},
+                            kind.Egg,1,300,SlimeText.Pick("培育一枚","Grow one ")+kind.Name+SlimeText.Pick("晶体，30 周期后孵出温顺幼体。"," Crystal. A tame hatchling will emerge after 30 cycles."),RoyalKnowledge.Bio);
+                Register(Station,new[]{new Item("PuddingRainbowCore",10),new Item(Goods.Plain,1)},
+                    "PuddingPuddingSlimeCrystal",1,150,SlimeText.Pick("培育一枚布丁史莱姆晶体，孵化出温顺幼体。","Grow a Pudding Slime Crystal that hatches into a tame baby."));
+                RegisterMetallurgy();
+            }
+        }
+    }
+
+    // Wildness normally starts at 100. Set it only on freshly cultured eggs, never on a loaded or laid egg.
+    [HarmonyPatch(typeof(ComplexFabricator),"SpawnOrderProduct")]
+    static class CulturedPudding
+    {
+        static void Postfix(ComplexFabricator __instance,ref List<GameObject> __result)
+        {
+            if(__result==null)return;
+            var station=__instance.gameObject.PrefabID();
+            if(station!="PuddingAdvancedDish" && station!="PuddingDish")return;
+            foreach(var egg in __result)
+            {
+                if(!egg)continue;
+                var s=Species.Lookup(egg.PrefabID().Name);
+                if(s==null || !(s.Lightning || (station=="PuddingAdvancedDish" && (s.IsPudding || s.Ultimate))) || egg.PrefabID()!=s.Egg)continue;
+                var wild=Db.Get().Amounts.Wildness.Lookup(egg);
+                if(wild!=null)wild.value=0;
+            }
+        }
+    }
+}
+
+

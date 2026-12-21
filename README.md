@@ -1,13 +1,33 @@
-# slime | 史莱姆
+# 史莱姆 · PuddingSlimes
 
-作者：布丁
+布丁制作的《缺氧》Windows 模组，需要《眼冒金星！》DLC。你可以在凝露星开局，饲养史莱姆，探索皇族航天，或为仿生史莱姆分配工作。
 
-《缺氧》Windows 试玩版，需要《眼冒金星！》DLC。
+**当前主分支为 0.6.1 R34 开发源码。** 已发布的 v0.6.1 试玩安装包早于 R34。要试玩 R34，请从本页源码构建。
 
-[查看开发进度与生态设计](PROGRESS.md) · [下载已发布的试玩版](https://github.com/Pudding-0101/PuddingSlimes/releases)
+| 用途 | 获取方式 |
+|---|---|
+| 参与开发 | 浏览 [C# 源码](src)、[测试](tests) 和 [构建说明](BUILD.md)，或克隆本仓库的 `main` 分支 |
+| 下载固定版本的源码 | [Slime-0.6.1-R34-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.6.1/Slime-0.6.1-R34-Source.zip) |
+| 直接安装原试玩版 | [Slime-0.6.1-Playtest.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.6.1/Slime-0.6.1-Playtest.zip) · [版本说明](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1) |
 
-## 安装
+## 构建 R34
 
-在 [Releases](https://github.com/Pudding-0101/PuddingSlimes/releases) 下载 **slime-0.5.25-Playtest.zip**，将其中的 PuddingSlimes 文件夹解压到文档目录下的 `Klei/OxygenNotIncluded/mods/local`。安装前请备份存档，详细说明见包内 INSTALL.txt。
+安装 .NET 8 SDK 和游戏本体及 DLC。在 PowerShell 中运行以下命令，将游戏路径改为自己的安装目录。
 
-进度页中的本地测试版和设计草案可能领先于已发布版本。
+```powershell
+git clone --branch main https://github.com/Pudding-0101/PuddingSlimes.git
+Set-Location PuddingSlimes
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Game "D:\SteamLibrary\steamapps\common\OxygenNotIncluded"
+```
+
+如果下载了 R34 源码压缩包，解压后进入包含 `build.ps1` 的 `Slime` 目录，只需运行最后一行。构建资源位于 [mod](mod) 和 [delivery](delivery)，游戏程序集从本机读取。
+
+## 安装与存档
+
+1. 退出游戏并备份存档。**R34 首次读档会重置旧仿生机体的成长经验与成长加点，保留已安装芯片及其配点。** 建议先用存档副本测试。
+2. 将旧模组目录移到游戏模组目录之外。将构建生成的 `build\PuddingSlimes` 或试玩包内的 `PuddingSlimes` 文件夹复制到 Windows 文档目录下的 `Klei\OxygenNotIncluded\mods\local\`。
+3. 确认 `PuddingSlimes` 内有 `mod.yaml` 和 `PuddingSlimes.dll`，启动游戏并在模组菜单中启用。
+
+R34 已通过独立构建，生成的 501 个文件与本机 R34 安装版逐一匹配。完整游玩流程和旧存档兼容性仍需实机验证。
+
+[开发进度与生态设计](PROGRESS.md) · [历史版本记录](README.history.md) · [English guide](README.en.md)
