@@ -1,15 +1,17 @@
 param(
   [string]$Game='D:\SteamLibrary\steamapps\common\OxygenNotIncluded',
   [string]$Art=$(if(Test-Path -LiteralPath "$PSScriptRoot/delivery/anim/assets"){"$PSScriptRoot/delivery"}else{"$HOME\ONI-BlueSlime\delivery"}),
-  [switch]$CodeOnly
+  [switch]$CodeOnly,
+  [switch]$OfflineChecks
 )
 $ErrorActionPreference='Stop'
-$managed=Join-Path $Game 'OxygenNotIncluded_Data\Managed'
+if ($OfflineChecks -and $CodeOnly) { throw 'Choose either OfflineChecks or CodeOnly.' }
 $dotnet=Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet\dotnet.exe'
 if (!(Test-Path -LiteralPath $dotnet)) { $dotnet=(Get-Command dotnet).Source }
 $compiler=Get-ChildItem -Path "$(Split-Path $dotnet)\sdk\*\Roslyn\bincore\csc.dll" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (!$compiler) { throw 'Install a .NET SDK with Roslyn.' }
 $base=Join-Path $PSScriptRoot 'build'
+if ($OfflineChecks) { $base=Join-Path $base 'offline' }
 New-Item -ItemType Directory -Path $base -Force | Out-Null
 $target=Join-Path $base 'PuddingSlimes'
 New-Item -ItemType Directory -Path $target -Force | Out-Null
@@ -67,11 +69,14 @@ if ($LASTEXITCODE) {throw 'Story timing tests failed.'}
 if ($LASTEXITCODE) {throw 'Chip tests failed to compile'}
 & "$base/ChipSpecTests.exe"
 if ($LASTEXITCODE) {throw 'Chip tests failed'}
+if (!$OfflineChecks) {
+$managed=Join-Path $Game 'OxygenNotIncluded_Data\Managed'
 $refs=@('mscorlib','System','System.Core','System.Runtime','netstandard','Assembly-CSharp','Assembly-CSharp-firstpass','0Harmony','UnityEngine','UnityEngine.CoreModule','UnityEngine.InputLegacyModule','UnityEngine.Physics2DModule','UnityEngine.UI','Unity.TextMeshPro','UnityEngine.UIModule','UnityEngine.VideoModule','UnityEngine.AudioModule','UnityEngine.ImageConversionModule','System.Memory','FMODUnity') | ForEach-Object {"/r:$managed\$_.dll"}
 $source=@(Get-ChildItem -LiteralPath "$PSScriptRoot\src" -Filter '*.cs' -Recurse | Sort-Object FullName | Select-Object -ExpandProperty FullName)
 $dll=Join-Path $target 'PuddingSlimes.dll'
 & $dotnet @opts -target:library "-out:$dll" @refs @source
 if ($LASTEXITCODE) {throw 'Mod build failed.'}
+}
 Copy-Item -LiteralPath "$PSScriptRoot\mod\mod.yaml","$PSScriptRoot\mod\mod_info.yaml" -Destination $target -Force
 $rooms=Join-Path $target 'templates/interiors'
 New-Item -ItemType Directory -Path $rooms -Force | Out-Null
@@ -92,6 +97,7 @@ Copy-Item -Path "$PSScriptRoot/mod/icons/*.png" -Destination $icons -Force
 $portraits=Join-Path $target 'portraits'
 New-Item -ItemType Directory -Path $portraits -Force | Out-Null
 Copy-Item -Path "$PSScriptRoot/mod/portraits/*.png" -Destination $portraits -Force
+if (!$OfflineChecks) {
 Write-Output "Built $dll"
 $api=Join-Path $base 'ApiTests.exe'
 & $dotnet @opts -target:exe "-out:$api" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\tests\ApiTests.cs"
@@ -102,6 +108,7 @@ if ($LASTEXITCODE) { throw 'API tests failed.' }
 & $dotnet $api $managed $dll en
 if($LASTEXITCODE) { throw 'English localization test failed.' }
 if($CodeOnly){return}
+}
 $inputDir=Join-Path $Art 'anim\assets'
 $flatDir=Join-Path $Art 'flat-jump\anim\assets'
 if (!(Test-Path -LiteralPath "$inputDir\pudding_blue_slime_baby")) {throw "No animation delivery under $inputDir"}
@@ -158,4 +165,5 @@ $assetsTest=Join-Path $base 'ArtTests.exe'
 if ($LASTEXITCODE) {throw 'Art test build failed'}
 & $assetsTest $dest
 if ($LASTEXITCODE) {throw 'Art test failed'}
-Write-Output "Package directory $target"
+if ($OfflineChecks) { Write-Output "Offline checks passed. No game API checks or mod compilation." }
+else { Write-Output "Package directory $target" }

@@ -2,7 +2,7 @@
 
 布丁制作的《缺氧》Windows 模组，需要《眼冒金星！》DLC。你可以在凝露星开局，饲养史莱姆，探索皇族航天，或为仿生史莱姆分配工作。
 
-**当前主分支为 0.6.1 R34 开发源码。** 已发布的 v0.6.1 试玩安装包早于 R34。要试玩 R34，请从本页源码构建。
+**当前主分支以 0.6.1 R34 为基础，包含后续修复。** 已发布的 v0.6.1 试玩安装包早于 R34。要试玩 R34，请从本页源码构建。
 
 | 用途 | 获取方式 |
 |---|---|
@@ -10,7 +10,13 @@
 | 下载固定版本的源码 | [Slime-0.6.1-R34-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.6.1/Slime-0.6.1-R34-Source.zip) |
 | 直接安装原试玩版 | [Slime-0.6.1-Playtest.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.6.1/Slime-0.6.1-Playtest.zip) · [版本说明](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1) |
 
-## 构建 R34
+## 协作与自动检查
+
+请从最新的 `main` 创建工作分支，向 `main` 提交 PR，等维护者审核并确认检查通过后再合并。请勿强制推送或删除主分支。当前这些约定由协作者执行，GitHub 未强制拦截。
+
+[Slime CI](https://github.com/Pudding-0101/PuddingSlimes/actions/workflows/ci.yml) 在针对 `main` 的 PR 和推送时运行。Windows 上可用 `.\build.ps1 -OfflineChecks` 复现规则、仿生调度及动画资源检查。完整模组编译、中英文 API 检查和实机测试需要本机游戏环境。CI 不会发布版本。
+
+## 构建源码
 
 安装 .NET 8 SDK 和游戏本体及 DLC。在 PowerShell 中运行以下命令，将游戏路径改为自己的安装目录。
 
