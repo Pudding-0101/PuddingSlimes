@@ -95,10 +95,26 @@ namespace Pudding.Slimes
         }
     }
 
-    [HarmonyPatch(typeof(HarvestablePOIConfig),"GenerateConfigs")]
+    // Patching HarvestablePOIConfig during Entry.OnLoad JITs GenerateConfigs and runs its
+    // static constructor, which calls Db.Get() before AsyncLoadManager<IGlobalAsyncLoader>
+    // has been populated. CreatePrefabs runs right after the loaders and immediately before
+    // the first Db.Get(), so install the POI patch there instead.
+    [HarmonyPatch(typeof(Assets),"CreatePrefabs")]
+    internal static class SlimeFieldPatch
+    {
+        static bool installed;
+        static void Prefix(){
+            if(installed)return;
+            installed=true;
+            Db.Get();
+            Entry.Patching.Patch(AccessTools.Method(typeof(HarvestablePOIConfig),"GenerateConfigs"),
+                postfix:new HarmonyMethod(typeof(SlimeFieldPrefabs),nameof(SlimeFieldPrefabs.Postfix)));
+        }
+    }
+
     internal static class SlimeFieldPrefabs
     {
-        static void Postfix(ref List<POI> __result){
+        internal static void Postfix(ref List<POI> __result){
             var model=__result.Find(p=>p.id==SlimeField.Prefix+"SandyOreField");
             if(model.poiType==null)throw new InvalidOperationException("Missing vanilla SandyOreField");
             var src=model.poiType;
