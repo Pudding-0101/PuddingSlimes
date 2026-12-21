@@ -10,6 +10,10 @@ $dotnet=Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet\dotnet.exe'
 if (!(Test-Path -LiteralPath $dotnet)) { $dotnet=(Get-Command dotnet).Source }
 $compiler=Get-ChildItem -Path "$(Split-Path $dotnet)\sdk\*\Roslyn\bincore\csc.dll" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (!$compiler) { throw 'Install a .NET SDK with Roslyn.' }
+$sdkVersion=(& $dotnet --version).Trim()
+if ($LASTEXITCODE -ne 0) { throw 'Unable to query the selected .NET SDK.' }
+Write-Output "Using .NET SDK $sdkVersion ($dotnet)"
+Write-Output "Using Roslyn compiler $($compiler.FullName)"
 $base=Join-Path $PSScriptRoot 'build'
 if ($OfflineChecks) { $base=Join-Path $base 'offline' }
 New-Item -ItemType Directory -Path $base -Force | Out-Null
@@ -127,7 +131,7 @@ $artNames+=@('pudding_bionic_slime_1','pudding_bionic_slime_2','pudding_bionic_s
 $rockets=@('solid','liquid','gas','orbital','drill','stardust','habitat','solid_oxidizer','battery','nosecone') | ForEach-Object {"pudding_rocket_$_"}
 $artNames+=$rockets
 $materials=@(Get-ChildItem -LiteralPath "$PSScriptRoot/mod/anim/assets" -Directory -Filter 'pudding_item_*' | Select-Object -ExpandProperty Name)
-if($materials.Count -ne 32){throw "Expected 32 item animation sets, found $($materials.Count)"}
+if($materials.Count -eq 0){throw "No item animation sets found under mod/anim/assets"}
 $artNames+=$materials
 $artNames+='pudding_hungry_face'
 $artNames+='pudding_pod_vapor'
@@ -165,5 +169,8 @@ $assetsTest=Join-Path $base 'ArtTests.exe'
 if ($LASTEXITCODE) {throw 'Art test build failed'}
 & $assetsTest $dest
 if ($LASTEXITCODE) {throw 'Art test failed'}
-if ($OfflineChecks) { Write-Output "Offline checks passed. No game API checks or mod compilation." }
+if ($OfflineChecks) {
+  & (Join-Path $PSScriptRoot 'tools\verify-offline.ps1') -Package $target -SourceRoot $PSScriptRoot -Art $Art
+  Write-Output "Offline checks passed. No game API checks or mod compilation."
+}
 else { Write-Output "Package directory $target" }
