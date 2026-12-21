@@ -8,10 +8,10 @@ $ErrorActionPreference='Stop'
 if ($OfflineChecks -and $CodeOnly) { throw 'Choose either OfflineChecks or CodeOnly.' }
 $dotnet=Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet\dotnet.exe'
 if (!(Test-Path -LiteralPath $dotnet)) { $dotnet=(Get-Command dotnet).Source }
-$compiler=Get-ChildItem -Path "$(Split-Path $dotnet)\sdk\*\Roslyn\bincore\csc.dll" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if (!$compiler) { throw 'Install a .NET SDK with Roslyn.' }
 $sdkVersion=(& $dotnet --version).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Unable to query the selected .NET SDK.' }
+$compiler=Get-Item -LiteralPath (Join-Path (Split-Path $dotnet) "sdk\$sdkVersion\Roslyn\bincore\csc.dll") -ErrorAction SilentlyContinue
+if (!$compiler) { throw "Install a .NET SDK with Roslyn ($sdkVersion)." }
 Write-Output "Using .NET SDK $sdkVersion ($dotnet)"
 Write-Output "Using Roslyn compiler $($compiler.FullName)"
 $base=Join-Path $PSScriptRoot 'build'
