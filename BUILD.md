@@ -1,4 +1,4 @@
-﻿# slime | 史莱姆 0.6.1 R34
+﻿# slime | 史莱姆 0.6.1 R37
 作者：布丁
 
 ## 从源码构建
@@ -13,4 +13,21 @@ src 包含模组 C# 源码，tests 包含测试，mod 和 delivery 合起来提�
 
 ## 地图
 
-src\Dewdrop.cs 在游戏加载地形配置时注册独立星群，无需覆盖游戏原文件。地图测试可单独用 .\TestMap.ps1 -Game "游戏路径" 运行，使用 .NET 8 和本机游戏配置。测试不包含 Unity 内实际开局。
+src\Worldgen\Dewdrop.cs 在游戏加载地形配置时注册独立星群，无需覆盖游戏原文件。地图测试可单独用 .\TestMap.ps1 -Game "游戏路径" 运行，使用 .NET 8 和本机游戏配置。测试不包含 Unity 内实际开局。
+
+## 源码与测试目录
+
+- 核心入口和共用规则在 src/Core，普通史莱姆在 src/Slime，王室剧情在 src/Royal，仿生机体在 src/Bionic。
+- 地图生成在 src/Worldgen，火箭和太空采集在 src/Space，建筑与材料在 src/Content。
+- 百科在 src/Codex，图标与动画绑定在 src/Presentation。跨功能的分部类随各自功能归档。
+- 单元测试按功能放在 tests 下，资源检查在 tests/Assets，游戏程序集相关检查在 tests/Game，世界列表在 tests/Data。MapTestEntry 仅供两个地图检查单独编译，正式构建使用 src/Core/Entities.cs 中的入口。
+
+在项目根目录运行以下命令。离线检查不依赖游戏安装，地图检查需要本机游戏文件。
+
+    ./build.ps1 -OfflineChecks
+    ./TestMap.ps1 -Game $Game
+    ./tests/TestDewdropTerrain.ps1 -Game $Game
+    ./TestStartFauna.ps1 -Game $Game
+    ./TestTitanium.ps1 -Game $Game
+
+将 $Game 设为上文的游戏目录。完整构建也会检查游戏 API。构建只从 src 递归收集源码，按文件名和路径排序，避免移动目录改变编译次序。

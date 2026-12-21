@@ -7,7 +7,7 @@ $dotnet="$env:LOCALAPPDATA/Microsoft/dotnet/dotnet.exe"
 if(!(Test-Path $dotnet)){$dotnet=(Get-Command dotnet).Source}
 $compiler=(Get-ChildItem "$(Split-Path $dotnet)/sdk/*/Roslyn/bincore/csc.dll"|Sort-Object -Property FullName -Descending|Select-Object -First 1).FullName
 $refs=@('mscorlib','System','System.Core','System.Runtime','netstandard','Assembly-CSharp','Assembly-CSharp-firstpass','0Harmony','UnityEngine','UnityEngine.CoreModule') | ForEach-Object {"/r:$managed/$_.dll"}
-& $dotnet $compiler -nologo -nostdlib+ -langversion:latest @refs "-out:$build/TitaniumTerrainTests.exe" "$PSScriptRoot/src/TitaniumTerrain.cs" "$PSScriptRoot/src/TitaniumOreBudget.cs" "$PSScriptRoot/tests/TitaniumTerrainTests.cs"
+& $dotnet $compiler -nologo -nostdlib+ -langversion:latest @refs "-out:$build/TitaniumTerrainTests.exe" "$PSScriptRoot/src/Worldgen/TitaniumTerrain.cs" "$PSScriptRoot/src/Worldgen/TitaniumOreBudget.cs" "$PSScriptRoot/tests/Game/TitaniumTerrainTests.cs"
 if($LASTEXITCODE){throw 'Titanium test compilation failed'}
 [IO.File]::WriteAllText("$build/TitaniumTerrainTests.runtimeconfig.json",'{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"},"rollForward":"LatestMajor"}}')
 $extra=@()

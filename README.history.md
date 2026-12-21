@@ -201,7 +201,7 @@
 
 ## 分线继续
 
-后续聊天以本工作区 work/Slime 为主工程。生物线读本文和 src/Variants.cs、SlimeLife.cs、Rules.cs，动画线由 picture 维护 delivery。建筑线读培养皿.md、Dish*.cs、Materials.cs。科技线读皇族科技.md、Royal*.cs。无需重新载入历史聊天全文。
+后续聊天以本工作区 work/Slime 为主工程。生物线读本文和 src/Slime/Variants.cs、SlimeLife.cs、Rules.cs，动画线由 picture 维护 delivery。建筑线读培养皿.md、Dish*.cs、Materials.cs。科技线读皇族科技.md、Royal*.cs。无需重新载入历史聊天全文。
 
 ## 构建
 
