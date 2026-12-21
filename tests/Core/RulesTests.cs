@@ -268,7 +268,12 @@ static class RulesTests
         Route("Smooth","Iron","BlazingSteel",.03f);
         Route("Smooth","PuddingSteelFeed","BlazingSteel",.10f);
         Route("Gamma","PuddingMetalFeed",null,0);
-        Assert(Species.Exposure(0,10000,600)==0,"dark");
+        foreach(int reference in new[]{Species.FireflyReferenceLux,Species.GammaReferenceRadsPerCycle}){
+            Assert(Species.Exposure(0,reference,600)==0,"zero exposure");
+            double weak=Species.Exposure(1,reference,600);
+            Assert(weak>0 && weak<.01,"even weak exposure accumulates");
+            Assert(Math.Abs(Species.Exposure(reference,reference,600)-.01)<1e-9,"one mutation step per cycle at reference");
+        }
         Assert(Math.Abs(Species.Exposure(10000,10000,600)-.01)<1e-9,"light");
         Assert(Math.Abs(Species.Exposure(300,100,300)-.01)<1e-9,"radiation");
         Assert(ReunionRules.Touching(2,2,1.5f,.2f,true),"first contact");

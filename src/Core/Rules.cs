@@ -447,6 +447,9 @@ namespace Pudding.Slimes
         public bool Edible(string id) => (Basic || IsCat || Key=="Firefly" || IsPudding) && (Prefers(id) || Array.IndexOf(Crops,id)>=0 || (Basic && Array.IndexOf(Forage,id)>=0));
         public string[] Targets => Basic ? new[]{"Mossy","Smooth","Firefly"} : Key=="Mossy" ? new[]{"Resin"} :
             Key=="Smooth" ? new[]{"BlazingSteel"} : Key=="Firefly" ? new[]{"Gamma"} : Array.Empty<string>();
+        // Each reference intensity accumulates one mutation step per cycle.
+        // Any positive exposure contributes, including values below the reference.
+        internal const int FireflyReferenceLux=10000, GammaReferenceRadsPerCycle=100;
         public static double Exposure(double intensity,double reference,double seconds) =>
             .01*Math.Log(1+Math.Max(0,intensity)/reference,2)*seconds/600;
         public float Mutation(string tag,float kcal,out string target)

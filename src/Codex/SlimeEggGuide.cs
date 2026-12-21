@@ -7,6 +7,15 @@ namespace Pudding.Slimes
 {
     internal static class SlimeEggGuide
     {
+        static readonly string Lux=Species.FireflyReferenceLux.ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
+        static readonly string Rads=Species.GammaReferenceRadsPerCycle.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        internal static readonly string LightHint=Pick(
+            $"光照高于 0 勒克斯即可累积。{Lux} 勒克斯下约每周期提升一次。",
+            $"Light above 0 lux contributes. At {Lux} lux, the chance increases about once per cycle.");
+        internal static readonly string RadiationHint=Pick(
+            $"辐射高于 0 拉德/周期即可累积。{Rads} 拉德/周期下约每周期提升一次。",
+            $"Radiation above 0 rads/cycle contributes. At {Rads} rads/cycle, the chance increases about once per cycle.");
+
         internal static string Name(Species s) => s.Name + (s.Lightning ? Pick("蛋"," Egg") : Pick("晶体"," Crystal"));
 
         internal static string Hatch(Species s)
@@ -34,10 +43,10 @@ namespace Pudding.Slimes
                 case "Cat": return Pick("野生圣诞猫猫栖息在[Frosting]的积雪冷层。","Wild Jinglepaws live in the snowy reaches of [Frosting]. ")+same;
                 case "Mossy": return same+Pick("给初阶亲代喂食[FiberFeed]也能提高产出这种晶体的概率。"," Feeding a [FiberFeed] to a basic Slime also improves the odds.");
                 case "Smooth": return same+Pick("给初阶亲代喂食[MetalFeed]也能提高产出这种晶体的概率。"," Feeding a [MetalFeed] to a basic Slime also improves the odds.");
-                case "Firefly": return same+Pick("让初阶亲代接受光照也能提高产出这种晶体的概率。"," Light exposure also raises the odds for basic Slimes.");
+                case "Firefly": return same+Pick("初阶成体受到的光照越强，产出流萤晶体的几率提升越快。"," For adult basic Slimes, brighter light speeds up progress toward a Firefly Crystal. ")+LightHint;
                 case "Resin": return same+Pick("给[MossySlime]喂食[PlasticFeed]也能提高产出这种晶体的概率。"," Feeding a [PlasticFeed] to a [MossySlime] also improves the odds.");
                 case "BlazingSteel": return same+Pick("给[SmoothSlime]喂食铁矿、铁或[SteelFeed]也能提高产出这种晶体的概率。"," Feeding Iron Ore, Iron or [SteelFeed] to a [SmoothSlime] also improves the odds.");
-                case "Gamma": return same+Pick("让[FireflySlime]接触辐射也能提高产出这种晶体的概率。"," Radiation exposure also raises the odds for a [FireflySlime].");
+                case "Gamma": return same+Pick("成年[FireflySlime]受到的辐射越强，产出伽马晶体的几率提升越快。"," For an adult [FireflySlime], stronger radiation speeds up progress toward a Gamma Crystal. ")+RadiationHint;
                 default: return same+Pick("想培育变种时，在亲代产下晶体前调整饲料或光照。已经产下的晶体不会改变品种。",
                     "To breed a variant, adjust the parents' diet or lighting before the Crystal is laid. Its species is fixed once laid.");
             }

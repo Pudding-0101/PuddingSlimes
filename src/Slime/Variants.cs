@@ -133,8 +133,8 @@ namespace Pudding.Slimes
             if(baby) return;
             if(species.Basic || key=="Firefly")
             {
-                exposure+=species.Basic ? Species.Exposure(Grid.LightIntensity[cell],10000,dt) :
-                    Species.Exposure(Grid.Radiation[cell],100,dt);
+                exposure+=species.Basic ? Species.Exposure(Grid.LightIntensity[cell],Species.FireflyReferenceLux,dt) :
+                    Species.Exposure(Grid.Radiation[cell],Species.GammaReferenceRadsPerCycle,dt);
                 while(exposure>=.01)
                 {
                     Increase(species.Basic?"Firefly":"Gamma",.01f);

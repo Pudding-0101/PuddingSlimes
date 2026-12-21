@@ -255,6 +255,31 @@ static class ApiTests
         }
         var species=(Array)Get("Species","All");
         Check(species.Length==17,"17 non-royal Slimes");
+        int mutationPairs=0;
+        foreach(var parent in species){
+            string parentId=(string)parent.GetType().GetProperty("Id").GetValue(parent);
+            var mutationTargets=(string[])parent.GetType().GetProperty("Targets").GetValue(parent);
+            foreach(var child in species){
+                string egg=(string)child.GetType().GetProperty("Egg").GetValue(child);
+                string hint=(string)Call("SlimeMutationHints","Hint",parentId,egg);
+                Check((hint!=null)==mutationTargets.Contains(Field(child,"Key")),"mutation hint scope "+parentId+" -> "+egg);
+                if(hint==null)continue;
+                mutationPairs++;
+                Text(hint,"mutation hint "+egg);
+                Check(!hint.Contains("%") && !hint.Contains("％"),"no hidden mutation rates "+egg);
+                string mutationKey=Field(child,"Key");
+                if(mutationKey=="Firefly" || mutationKey=="Gamma"){
+                    bool light=mutationKey=="Firefly";
+                    string unit=light?(english?"lux":"勒克斯"):(english?"rads/cycle":"拉德/周期");
+                    string start=english?"above 0 ":"高于 0 ";
+                    Check(hint.Contains(start+unit) && hint.Contains((light?"10,000 ":"100 ")+unit),"positive exposure and cycle reference "+egg);
+                    Check(((string)Call("SlimeEggGuide","Source",child)).Contains(hint),"same exposure rule in codex "+egg);
+                }else Check(!hint.Any(char.IsDigit),"food hints omit numbers "+egg);
+            }
+        }
+        Check(mutationPairs==21 && Call("SlimeMutationHints","Hint","Hatch","HatchHardEgg")==null,"slime-only mutation hints");
+        Check((string)Call("SlimeMutationHints","Hint","PuddingMossySlime","PuddingResinSlimeCrystal")==
+            (english?"Eats: Plastic Core":"食用：塑料核心"),"Mossy to Resin food hint");
         foreach(var actor in species)
             Check((string)Call("SlimeArticleTarget","NamedId",Field(actor,"Name"))=="Pudding"+Field(actor,"Key")+"Slime","localized critter "+Field(actor,"Name"));
         Check((string)Call("SlimeArticleTarget","NamedId",english?"SMOOTH SLIME":"光滑史莱姆")=="PuddingSmoothSlime","smooth target");
