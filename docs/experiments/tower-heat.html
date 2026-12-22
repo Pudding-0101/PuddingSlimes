@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>史莱姆·布丁｜分馏塔 · 塔内换热试算</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:#f2f6f4;color:#172f37;font:16px/1.79 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}main{max-width:970px;margin:20px auto;padding:22px 30px;background:white;border:1px solid #d6e2e3;border-radius:14px}
+h1{font-size:26px;line-height:1.4;margin:4px 0 8px}p{margin:9px 0 12px}small,.muted{color:#536976;font-size:14px}
+@media(max-width:680px){body{font-size:15px}main{margin:0;padding:16px 12px;border:none;border-radius:0}h1{font-size:22px}}
+</style></head>
+<body><main><small>史莱姆·布丁　/　分馏塔　/　开发试算</small>
+<h1 id="heat">塔内换热试算</h1>
+<p>各层直接用新进原浆、已有物料和本次可排出的冷却液计算平衡温度。每份物质按质量 × 比热加权，彼此只交换热量。冷却液原样排出，塔内物料同步变温。无需在塔外串联换热管。</p>
+<div class="demo">
+<style>
+.demo{background:#f1f8f7;padding:18px;border-radius:12px}.demo label{display:block;margin-bottom:6px}.demo select,.demo button{font:inherit;color:#154e50;padding:4px 10px;border:1px solid #9dbeb8;border-radius:5px;background:white}.demo button{cursor:pointer}.demo input{width:100%;margin:0;accent-color:#08766b}.dline{display:grid;grid-template-columns:minmax(118px,1fr) 2fr 100px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #d0e2df}.dline output{text-align:right;font-weight:bold}.dline[hidden]{display:none}.dline em{font-style:normal;color:#9e4b17}.dhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.dline label{margin:0}.dline small{display:block}.demo output{font-variant-numeric:tabular-nums}#met{color:#105e55;font-weight:bold}.demo [type=range]{cursor:pointer}
+@media(max-width:600px){.demo{padding:10px}.dline{grid-template-columns:1fr 90px;gap:4px}.dline input{grid-column:1/-1;grid-row:2}.dline small{display:inline;margin-left:6px}}
+</style>
+<div class="dhead"><label>演示塔级　<select id="level"><option value="1">一级</option><option value="3" selected>二级</option><option value="5">三级</option></select></label><button type="button" id="again">还原示例</button></div>
+<div id="met" aria-live="polite">3 个模块，9 个产物出口，16 个端点</div>
+<div class="dline"><label for="hot">进料温度</label><input id="hot" type="range" min="0" max="250" value="200"><output id="feed"></output></div>
+<div class="dline"><label for="d">净系数 d<small id="dv">0.00</small></label><input id="d" type="range" min="-100" max="100" value="0"><output id="baseT">200 ℃</output></div>
+<div class="dline"><label for="stock">每层已有物料</label><input id="stock" type="range" min="0" max="10" step=".25" value="3"><output id="stockv"></output></div>
+<div class="dline"><label for="stockT">物料初温</label><input id="stockT" type="range" min="-50" max="250" value="100"><output id="stockTv"></output></div>
+<div class="dline"><label for="coolKg">各路冷却液投入</label><input id="coolKg" type="range" min="0" max="10" step=".25" value="2"><output id="coolKgv"></output></div>
+<div class="dline"><label for="space">各路出口可接收</label><input id="space" type="range" min="0" max="10" step=".25" value="10"><output id="spacev"></output></div>
+<div class="dline"><label for="coolCp">冷却液比热<small>DTU/(g·K)</small></label><input id="coolCp" type="range" min=".5" max="10" step=".1" value="4"><output id="coolCpv"></output></div>
+<p id="heatResult" aria-live="polite"></p>
+<p class="muted">最下层先换热。滑块调入口温度，右侧为冷却液出口和物料的平衡温度。每层的原浆上行量取进料的一半。</p>
+<div class="dline" id="zone5"><label for="t5">模块 5<small id="in5"></small></label><input id="t5" type="range" min="-100" max="250" value="20"><output id="out5"></output></div>
+<div class="dline" id="zone4"><label for="t4">模块 4<small id="in4"></small></label><input id="t4" type="range" min="-100" max="250" value="20"><output id="out4"></output></div>
+<div class="dline" id="zone3"><label for="t3">模块 3<small id="in3"></small></label><input id="t3" type="range" min="-100" max="250" value="20"><output id="out3"></output></div>
+<div class="dline" id="zone2"><label for="t2">模块 2<small id="in2"></small></label><input id="t2" type="range" min="-100" max="250" value="20"><output id="out2"></output></div>
+<div class="dline" id="zone1"><label for="t1">模块 1<small id="in1"></small></label><input id="t1" type="range" min="-100" max="250" value="20"><output id="out1"></output></div>
+<small>示例每次进料 1 kg，原浆和已有物料比热均取 2 DTU/(g·K)。净系数 d 只调节底层进料温度。上层查配方时受下层有效温度限制，实际出液温度不截断。此处仅演示显热交换，未模拟沸腾或凝固。</small></div>
+<script>
+const el=id=>document.getElementById(id), deg=x=>Number(x.toFixed(1))+' ℃';
+function updateTower(){
+const n=+el('level').value,feed=+el('hot').value,d=+el('d').value/100;
+let below=(feed+273.15)*(1+d/(1+Math.abs(d)))-273.15,actual=below,kg=1;
+const stock=+el('stock').value,stockT=+el('stockT').value,offered=+el('coolKg').value,space=+el('space').value,cp=+el('coolCp').value;
+const coolant=Math.min(offered,space),capacity=coolant*cp;
+el('stockv').textContent=stock+' kg';el('stockTv').textContent=deg(stockT);
+el('coolKgv').textContent=offered+' kg';el('spacev').textContent=space+' kg';el('coolCpv').textContent=cp.toFixed(1);
+el('heatResult').textContent=!offered?'冷却液断流，换热待机。':!space?'出口堵塞，原料与冷却液均保留。':
+ '每路排出 '+coolant+' kg 冷却液，入口剩余 '+(offered-coolant)+' kg。';
+el('met').textContent=n+' 个模块，'+(3*n)+' 个产物出口，'+(5*n+1)+' 个端点';
+el('feed').textContent=deg(feed);el('dv').textContent=d.toFixed(2);el('baseT').textContent=deg(below);
+for(let k=1;k<=5;k++){el('zone'+k).hidden=k>n;
+const t=+el('t'+k).value,out=el('out'+k);
+el('in'+k).textContent='入口 '+deg(t);
+out.textContent='待机';out.style.color='#05675d';
+if(k>n||!coolant)continue;
+actual=(kg*2*actual+stock*2*stockT+capacity*t)/(kg*2+stock*2+capacity);
+kg*=.5;below=Math.min(actual,below);
+out.textContent=deg(actual);
+if(actual>below+1e-8){const note=document.createElement('small');note.textContent='查表 '+deg(below);out.appendChild(note)}
+}}
+document.querySelectorAll('.demo input,.demo select').forEach(x=>x.addEventListener('input',updateTower));
+function resetTower(){
+ el('level').value='3';
+ document.querySelectorAll('.demo input').forEach(x=>x.value=x.defaultValue);
+ updateTower();
+}
+el('again').addEventListener('click',resetTower);updateTower();
+</script>
+</main></body></html>
