@@ -166,7 +166,13 @@ public class Verify {
    var table=new NavTable();baby.validator.UpdateCell(42,table,baby.bounds);
    Check(!table.v[42,0] && table.v[42,1],"young surface");baby.validator.UpdateCell(17,table,baby.bounds);Check(table.v[17,0]&&!table.v[17,1],"young floor");
    var a=grids.grids[SlimeSurfaceGrids.Small];a.validator.UpdateCell(42,table,a.bounds);
-   Check(table.v[42,0],"adult shore"); a.validator.UpdateCell(18,table,a.bounds); Check(!table.v[18,0],"no diving");
+   Check(table.v[42,0],"adult shore");
+   foreach(var grid in grids.grids.Values){
+     grid.validator.UpdateCell(18,table,grid.bounds);
+     Check(table.v[18,0]&&!table.v[18,1],"submerged ground is floor "+grid.id);
+     grid.validator.UpdateCell(30,table,grid.bounds);
+     Check(!table.v[30,0]&&!table.v[30,1],"no unsupported underwater links "+grid.id);
+   }
    foreach(string id in grids.grids.Keys){
      var g=At(18);var n=g.GetComponent<Navigator>();n.NavGridName=id;n.moving=true;var s=g.Add(new SlimeSurface());s.Spawn();
      GameComps.Gravities.items.Add(g); Step(s,1);
@@ -182,6 +188,41 @@ public class Verify {
    }
    Fill(30,.3499f*full,full);Check(!SlimeSurface.Afloat(42),"below threshold");
   }
+  // Flooded floor at 17..19. A trapped walker must stay at the bottom under
+  // the ceiling at 41..43, even when there is a whole wet cell above its feet.
+  foreach(var grid in grids.grids.Values){
+    Array.Clear(Grid.Mass,0,144);
+    for(int x=17;x<=19;x++){
+      Fill(x,1000,1000);Fill(x+12,1000,1000);Grid.Solid[x+24]=true;
+    }
+    var table=new NavTable();
+    for(int x=17;x<=20;x++){
+      grid.validator.UpdateCell(x,table,grid.bounds);
+      Check(table.v[x,0] && !table.v[x,1],"connected flooded floor to dry exit "+grid.id);
+    }
+    var g=At(17);var n=g.GetComponent<Navigator>();n.NavGridName=grid.id;
+    if(grid==baby)n.CurrentNavType=NavType.Hover;
+    var surface=g.Add(new SlimeSurface());surface.Spawn();
+    Step(surface);
+    Check(Grid.PosToCell(g)==17 && n.CurrentNavType==NavType.Floor,"stay on escape floor "+grid.id);
+    n.moving=true;
+    for(int x=17;x<=20;x++){
+      g.transform.pos=Grid.CellToPosCBC(x);
+      Step(surface,2);
+      Check(n.moving && Grid.PosToCell(g)==x,"preserve native escape "+grid.id);
+    }
+    Grid.Solid[6]=false;
+    grid.validator.UpdateCell(18,table,grid.bounds);
+    Check(!table.v[18,0]&&!table.v[18,1],"a missing floor breaks the route "+grid.id);
+    Grid.Solid[6]=true;
+    for(int x=17;x<=19;x++)Grid.Solid[x+24]=false;
+    g.transform.pos=Grid.CellToPosCBC(18);
+    Step(surface,2);
+    Check(n.moving && Grid.PosToCell(g)==18,"open water does not cancel floor movement "+grid.id);
+    n.moving=false;Step(surface);
+    Check(Grid.PosToCell(g)==42,"free to rise after stopping "+grid.id);
+  }
+  Array.Clear(Grid.Mass,0,144);Fill(18,1000,1000);
   Grid.Solid[30]=true;var trapped=At(18);var stuck=trapped.Add(new SlimeSurface());stuck.Spawn();Step(stuck);
   Check(Grid.PosToCell(trapped)==18,"roof blocks rise");
   Grid.Solid[30]=false;Grid.Solid[42]=true;var wide=At(18);wide.GetComponent<Navigator>().NavGridName=SlimeSurfaceGrids.Large;

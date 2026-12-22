@@ -74,6 +74,7 @@ namespace Pudding.Slimes
             var cache=CodexCache.entries;
             int materials=Reveal(cache,SlimeBook.Category);
             int facilities=Reveal(cache,"PuddingSlimeFacilities");
+            Reveal(cache,SlimeBuildMenu.Chemistry);
             int eggs=Reveal(cache,"PuddingSlimeEggs");
             Debug.Log($"[PuddingSlimes] Codex navigation materials={materials} facilities={facilities} eggs={eggs}");
         }

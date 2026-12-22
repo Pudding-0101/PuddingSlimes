@@ -17,10 +17,13 @@ namespace Pudding.Slimes
         private string restraint;
         [Serialize] private float tiedTime;
         private float freeing;
-        internal bool InTransit => restraint!=null || freeing>0 ||
+        // A click rebuilds the menu before the next TransportTick, even while paused.
+        // Only actual capture/trussing and the release animation lock the power control.
+        private bool CaptureLocksPower => freeing>0 || restraint=="trussed" ||
             (capture!=null && (capture.IsMarkedForCapture || bag.wrangled ||
                 gameObject.HasTag(GameTags.Creatures.Bagged) ||
                 gameObject.HasTag(GameTags.Creatures.StunnedForCapture)));
+        internal bool InTransit => restraint!=null || CaptureLocksPower;
 
         void InitCapture()
         {
@@ -82,9 +85,12 @@ namespace Pudding.Slimes
                     anim.Queue(face,KAnim.PlayMode.Loop);
                     return true;
                 }else anim.Play(face,KAnim.PlayMode.Loop);
+                // Orders can also be cancelled with a tool, without clicking a menu button.
+                Game.Instance?.userMenu?.Refresh(gameObject);
             }
             if(freeing<=0)return false;
             freeing=Mathf.Max(0,freeing-dt);
+            if(freeing<=0)Game.Instance?.userMenu?.Refresh(gameObject);
             return true;
         }
     }

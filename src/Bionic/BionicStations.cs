@@ -40,6 +40,8 @@ namespace Pudding.Slimes
                 mod.GetComponent<Pickupable>().absorbable=false;
                 mod.AddOrGet<BiochipAllocation>();
                 mod.AddTag(BoostTag);
+                // Old saves still resolve the five legacy IDs and their allocations.
+                if(i>=0)mod.AddTag(GameTags.HideFromSpawnTool);
                 items.Add(mod);
             }
             for(int i=0;i<3;i++){

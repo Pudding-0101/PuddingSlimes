@@ -192,7 +192,8 @@ namespace Pudding.Slimes
             }
             GetComponent<KSelectable>().AddStatusItem(activity,this);
         }
-        bool CanSwitchPower()=>controller!=null && Visible && !gameObject.HasTag(GameTags.Stored);
+        bool CanSwitchPower()=>controller!=null && !CaptureLocksPower && anim!=null &&
+            anim.TintColour.a>0 && !gameObject.HasTag(GameTags.Stored);
         void PowerMenu(object data){
             if(!CanSwitchPower())return;
             bool off=PoweredOff;

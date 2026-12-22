@@ -75,10 +75,10 @@ namespace Pudding.Slimes
             pages.Add(page.id,page);
         }
 
-        internal static void Publish(Dictionary<string,CodexEntry> result,Dictionary<string,CodexEntry> pages,string key,string label,string parent)
+        internal static void Publish(Dictionary<string,CodexEntry> result,Dictionary<string,CodexEntry> pages,string key,string label,string parent,Sprite categoryIcon=null)
         {
             if(pages.Count==0)return;
-            var category=CodexEntryGenerator.GenerateCategoryEntry(key,label,pages);
+            var category=CodexEntryGenerator.GenerateCategoryEntry(key,label,pages,categoryIcon);
             category.parentId=category.category=parent;
             result.Add(key,category);
             CodexEntryGenerator.PopulateCategoryEntries(new List<CategoryEntry>{category});
@@ -140,7 +140,10 @@ namespace Pudding.Slimes
         static void Postfix(ref Dictionary<string,CodexEntry> __result)
         {
             var group=CodexCache.FormatLinkID("PuddingSlimeFacilities");
-            if(__result.ContainsKey(group)||CodexCache.entries.ContainsKey(group))return;
+            if(__result.ContainsKey(group)||CodexCache.entries.ContainsKey(group)){
+                PublishChemistry(__result);
+                return;
+            }
             var pages=new Dictionary<string,CodexEntry>();
             int expected=0, reused=0;
             foreach(string id in AllIds()){
@@ -165,7 +168,35 @@ namespace Pudding.Slimes
                 if(!pages.ContainsKey(key))Debug.LogWarning("[PuddingSlimes] Missing facility link "+id);
             }
             Debug.Log("[PuddingSlimes] Codex facilities "+pages.Count+"/"+expected+" native="+reused);
-            SlimePageGroup.Publish(__result,pages,group,Pick("史莱姆设施与遗迹","Slime Facilities and Ruins"),"BUILDINGS");
+            SlimePageGroup.Publish(__result,pages,group,Pick("史莱姆设施与遗迹","Slime Facilities and Ruins"),"BUILDINGS",
+                StationIcons.Get(SlimeBuildMenu.Icon));
+            PublishChemistry(__result);
+        }
+
+        // Reuse native chemical pages without adding them to the slime group.
+        private static void PublishChemistry(Dictionary<string,CodexEntry> result)
+        {
+            string group=CodexCache.FormatLinkID(SlimeBuildMenu.Chemistry);
+            if(result.ContainsKey(group) || CodexCache.entries.ContainsKey(group))return;
+            var pages=new Dictionary<string,CodexEntry>();
+            foreach(string id in SlimeBuildMenu.ChemicalIds){
+                string key=CodexCache.FormatLinkID(id);
+                if(CodexCache.entries.TryGetValue(key,out var page) && page!=null)
+                    pages[key]=page;
+            }
+            var title=Pick("化学","Chemistry");
+            var icon=StationIcons.Get(SlimeBuildMenu.ChemistryIcon);
+            if(pages.Count!=0){
+                SlimePageGroup.Publish(result,pages,group,title,"BUILDINGS",icon);
+                return;
+            }
+            // Native category, with a text body instead of a dummy building link.
+            var empty=CodexEntryGenerator.GenerateCategoryEntry(group,title,pages,icon);
+            empty.parentId=empty.category="BUILDINGS";
+            empty.contentContainers.Add(new ContentContainer(new List<ICodexWidget>{
+                new CodexText(SlimeBuildMenu.InDevelopment)
+            },ContentContainer.ContentLayout.Vertical));
+            result.Add(group,empty);
         }
     }
 }

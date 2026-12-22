@@ -328,6 +328,13 @@ static class ArtTests
         Validate(dir,"pudding_rocket_nosecone","nosecone");
         Validate(dir,"pudding_interstellar_phone","phone");
         var icons=Path.Combine(dir,"..","..","icons");
+        foreach(string name in new[]{"PuddingSlimeFacilitiesIcon","PuddingChemistryIcon"})
+        using(var file=new BinaryReader(File.OpenRead(Path.Combine(icons,name+".png"))))
+        {
+            Check(file.ReadUInt32()==0x474e5089u,"category PNG "+name);
+            file.BaseStream.Position=16;
+            Check(file.ReadUInt32()==0x00010000u && file.ReadUInt32()==0x00010000u,"256px category icon "+name);
+        }
         foreach(string name in new[]{"RoyalKnowledge","RoyalMetallurgy","RoyalBiology","RoyalSpace","RoyalResearch","RoyalLab","Dish","AdvancedDish","Nursery","InterstellarPhone"})
         using(var file=new BinaryReader(File.OpenRead(Path.Combine(icons,"Pudding"+name+".png"))))
         {

@@ -62,10 +62,12 @@ namespace Pudding.Slimes
                 // Retain the native WalkerGrid2x2 land bounds. At the waterline
                 // DrowningMonitor tests the full 2x2 OccupyArea instead.
                 bool large=bounds.Length==2;
-                bool clear=Grid.IsWorldValidCell(cell) && !Grid.IsNavigatableLiquid(cell) &&
-                    IsClear(cell,bounds,false) && (!large || !SlimeSurface.WetBody(cell,true));
-                bool land=clear && GameNavGrids.FloorValidator.IsWalkableCell(cell,Grid.CellBelow(cell),false);
-                bool water=clear && !land && SlimeSurface.SurfaceColumn(cell,large)>=0 &&
+                bool clear=Grid.IsWorldValidCell(cell) && IsClear(cell,bounds,false);
+                bool wet=clear && SlimeSurface.WetBody(cell,large);
+                // Give the native DrowningStates escape query real floor links under water.
+                // A wet cell with no footing is never a horizontal swimming link.
+                bool land=clear && SlimeSurface.Footing(cell,large,wet);
+                bool water=clear && !wet && !land && SlimeSurface.SurfaceColumn(cell,large)>=0 &&
                     (!large || IsClear(Grid.CellRight(cell),bounds,false));
                 table.SetValid(cell,NavType.Floor,land || (!young && water));
                 if(young) table.SetValid(cell,NavType.Hover,water);
@@ -108,6 +110,21 @@ namespace Pudding.Slimes
             if(!large || !Grid.IsWorldValidCell(c)) return false;
             int right=Grid.CellRight(c);
             return Wet(Grid.CellAbove(c)) || (Grid.IsWorldValidCell(right) && (Wet(right) || Wet(Grid.CellAbove(right))));
+        }
+        internal static bool Footing(int cell,bool large,bool wet) =>
+            GameNavGrids.FloorValidator.IsWalkableCell(cell,Grid.CellBelow(cell),false) &&
+            (!wet || !large || SlimeSurfaceGrids.SurfaceValidator.ClearBody(cell));
+
+        // A low submerged ceiling may be several cells above the floor. Don't float
+        // up into a sealed pocket and lose the only walkable route to air.
+        private bool CanSurface(int cell)
+        {
+            do {
+                cell=Grid.CellAbove(cell);
+                if(wide ? !SlimeSurfaceGrids.SurfaceValidator.ClearBody(cell)
+                        : !SlimeSurfaceGrids.SurfaceValidator.Passable(cell))return false;
+            } while(WetBody(cell,wide));
+            return true;
         }
         // Called only for a dry body. GenerateOffsets(2,2) extends to the right.
         internal static int SurfaceColumn(int c,bool large)
@@ -169,7 +186,8 @@ namespace Pudding.Slimes
 
             // Let FallStates turn off its own gravity. Never remove the original
             // drowning monitor: a submerged critter with a blocked head can drown.
-            if(GameComps.Gravities.Has(gameObject) && !rising)
+            bool landed=GameComps.Gravities.Has(gameObject) && !rising;
+            if(landed)
             {
                 gameObject.BoxingTrigger((int)GameHashes.Landed,Vector2.zero);
                 pos=transform.GetPosition();
@@ -181,6 +199,15 @@ namespace Pudding.Slimes
             if(wet)
             {
                 SetWaterline(0);
+                // Keep an active ground escape intact. When stationary and able to
+                // reach the waterline, retain the normal passive rise.
+                if(!rising && Footing(cell,wide,true) &&
+                   ((!landed && nav.IsMoving() && nav.CurrentNavType==NavType.Floor) || !CanSurface(cell)))
+                {
+                    if(baby && nav.CurrentNavType==NavType.Hover)nav.SetCurrentNavType(NavType.Floor);
+                    Rest(false);
+                    return;
+                }
                 if(nav.IsMoving()) nav.Stop(false,false);
                 int next=Grid.CellAbove(cell);
                 if(wide ? !SlimeSurfaceGrids.SurfaceValidator.ClearBody(cell) ||

@@ -50,7 +50,10 @@ class WideSurfaceTests
         Reset();Pool(c+1); Grid.Solid[c-12]=true;
         var g=Sim();
         Test("right immersion over left shore rises",Grid.PosToCell(g)==c+12);
-        Test("walk on right water and avoid soaked anchor",Walk(c+12)&&!Walk(c));
+        Test("waterline and supported flooded anchor",Walk(c+12)&&Walk(c));
+        Grid.Solid[c+13]=true;
+        Test("right headroom required for flooded ground",!Walk(c));
+        Grid.Solid[c+13]=false;
         Test("right support cancels fall",!ShouldFall(g));
         Test("right water controls animation offset",Math.Abs(g.GetComponent<KBatchedAnimController>().Offset.y+.2617)<.001);
         Test("single tile stays ashore",Grid.PosToCell(Sim(false))==c);
