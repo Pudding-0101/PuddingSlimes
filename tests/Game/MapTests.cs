@@ -191,6 +191,34 @@ class MapTests
            !classic.clusterTags.SequenceEqual(large.clusterTags.Concat(blocked)))throw new Exception("Unrelated mixing tags");
         Console.WriteLine("PASS mixed field lock: both Dewdrop starts, both original starts and return");
         var big=worlds[Dewdrop.ClassicHome];
+        if(map.clusterCategory.ToString()!="SpacedOutStyle" || classic.clusterCategory.ToString()!="SpacedOutVanillaStyle")
+            throw new Exception("Dewdrop start categories");
+        if(planet.nameTables.Single()!="SWAMP" || forest.nameTables.Single()!="FOREST" ||
+           worlds[Dewdrop.MoonBase].nameTables.Single()!="MAGMA")throw new Exception("altered vanilla table");
+        var titanium=worlds[Dewdrop.Moon];
+        if(home.nameTables.Single()!="PUDDING_DEWDROP" || big.nameTables.Single()!=home.nameTables.Single() ||
+           titanium.nameTables.Single()!="PUDDING_TITANIUM")throw new Exception("wrong planet roots");
+        foreach(var lang in new[]{"en","zh_klei"}){
+            SlimeText.Select(lang);
+            Dewdrop.Names();
+            bool zh=lang=="zh_klei";
+            string smallTitle=zh?"小凝露星":"Little Dewdrop";
+            string classicTitle=zh?"凝露星（经典）":"Dewdrop (Classic)";
+            if(Strings.Get(map.name).String!=smallTitle || Strings.Get(home.name).String!=smallTitle ||
+               Strings.Get(classic.name).String!=classicTitle || Strings.Get(big.name).String!=classicTitle ||
+               Strings.Get(titanium.name).String!=(zh?"富钛星":"Titanium Asteroid"))
+                throw new Exception("menu and world mismatch "+lang);
+            var used=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(var namePool in new[]{home.nameTables.Single(),titanium.nameTables.Single()}){
+                string text=Strings.Get("STRINGS.NAMEGEN.WORLD.ROOTS."+namePool).String;
+                if(!text.EndsWith("\n",StringComparison.Ordinal))throw new Exception("unreachable final root "+namePool);
+                var values=text.TrimEnd('\n').Split('\n');
+                if(values.Length<2 || values.Any(v=>string.IsNullOrWhiteSpace(v) || v!=v.Trim() ||
+                    !used.Add(v) || v.EndsWith("星",StringComparison.Ordinal) || v=="木头"))
+                    throw new Exception("invalid or overlapping root "+namePool);
+            }
+            Console.WriteLine("PASS "+lang+" menu labels, two name pools, "+used.Count+" unique roots and vanilla isolation");
+        }
         if(home.asteroidIcon!=Dewdrop.HomeArt || big.asteroidIcon!=Dewdrop.ClassicArt ||
             home.asteroidIcon==big.asteroidIcon || worlds[w].asteroidIcon==home.asteroidIcon)
             throw new Exception("Dewdrop destination icons");
@@ -248,6 +276,7 @@ class MapTests
                 stockTraits.Add(trait.filePath,trait);
             }
         }
+        TitaniumMixTests.Run(root,classic,map);
         var satellite=worlds[Dewdrop.Moon];
         foreach(var cluster in new[]{classic,map}){
             CheckMoonOrbit(cluster);

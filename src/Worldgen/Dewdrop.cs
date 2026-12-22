@@ -35,18 +35,42 @@ namespace Pudding.Slimes
         const string Title="STRINGS.CLUSTER_NAMES.PUDDING_DEWDROP.";
         const string PlanetText="STRINGS.WORLDS.PUDDING_DEWDROP.";
         const string ValleyText="STRINGS.SUBWORLDS.PUDDING_VALLEY.";
+        const string DewNames="PUDDING_DEWDROP", TitaniumNames="PUDDING_TITANIUM";
+        const string RootKeys="STRINGS.NAMEGEN.WORLD.ROOTS.";
+
+        // The menu uses the localized title. The native world generator draws
+        // a root and a localized suffix separately, counting only newline-ended roots.
+        static void RegisterPlanetNames()
+        {
+            string small=SlimeText.Pick("小凝露星","Little Dewdrop");
+            string classic=SlimeText.Pick("凝露星（经典）","Dewdrop (Classic)");
+            Strings.Add(Title+"NAME",small);
+            Strings.Add(Title+"CLASSIC_NAME",classic);
+            Strings.Add(PlanetText+"SMALL_NAME",small);
+            Strings.Add(PlanetText+"CLASSIC_NAME",classic);
+            Strings.Add(MoonText+"NAME",SlimeText.Pick("富钛星","Titanium Asteroid"));
+            Strings.Add(RootKeys+DewNames,SlimeText.Pick(
+                "凝露\n晨露\n甘露\n露珠\n露华\n晶露\n凝珠\n碧潭\n清涟\n滴翠\n"+
+                "苔泉\n雾溪\n浅湾\n蓝泉\n水镜\n泡泡\n布丁\n果冻\n软糖\n团子\n",
+                "Dew\nMistr\nNect\nPearl\nDewl\nGliss\nDropl\nLagoon\nRippl\nJad\n"+
+                "Moss\nBrook\nCove\nAzur\nMirr\nBubbl\nPudd\nJell\nGumm\nGlob\n"));
+            Strings.Add(RootKeys+TitaniumNames,SlimeText.Pick(
+                "富钛\n钛晶\n钛辉\n钛核\n钛脉\n金红石\n灰岚\n钛锋\n银砂\n板钛\n"+
+                "孤峰\n钛棱\n银霜\n灰砾\n钛盾\n玄钛\n青钛\n寒钛\n锐钛\n银钛\n",
+                "Titan\nRutil\nIlmen\nSphen\nVein\nArgent\nAlloy\nFerr\nGrav\nLith\n"+
+                "Crag\nPrism\nFrost\nShard\nAeg\nUmbrit\nCyan\nCryot\nGlint\nSilv\n"));
+        }
+
         internal static void Names()
         {
             RegionNames();
-            Strings.Add(MoonText+"NAME",SlimeText.Pick("富钛星","Titanium Asteroid"));
+            RegisterPlanetNames();
             Strings.Add(MoonText+"DESCRIPTION",SlimeText.Pick("这颗没有生命的小行星富含钛矿。氮气腔之间埋着一座废弃的组构实验室。","A lifeless asteroid rich in Titanium Ore. An abandoned assembly lab lies between pockets of nitrogen."));
             const string index="STRINGS.SUBWORLDS.SLIME.";
             Strings.Add(index+"NAME",SlimeText.Pick("凝露星","Dewdrop"));
             Strings.Add(index+"DESC",SlimeText.Pick("蓝绿色的凝胶岩沿着清水潭露出地面。","Blue-green Gelstone lines the freshwater pools."));
             Strings.Add(index+"UTILITY",SlimeText.Pick("在湿谷收集食物和建材，也可派火箭开采矿带。","Find food and materials in Slime Vale or send a rocket to the ore fields."));
-            Strings.Add(Title+"CLASSIC_NAME",SlimeText.Pick("凝露星（经典）","Dewdrop (Classic)"));
             Strings.Add(Title+"CLASSIC_DESCRIPTION",SlimeText.Pick("广阔的史莱姆湿谷环绕着打印舱。向下开掘，可以找到原油区。","The Printing Pod lies in a wide Slime Vale. Dig down to find oil pockets."));
-            Strings.Add(Title+"NAME",SlimeText.Pick("凝露星","Dewdrop"));
             Strings.Add(Title+"DESCRIPTION",SlimeText.Pick(
                 "打印舱落在了史莱姆湿谷。清水池间长着米虱木和毛刺花，大群野生史莱姆也盯上了第一季收成。",
                 "The Printing Pod sits in Slime Vale. Mealwood and Bristle Blossoms grow between freshwater pools. Wild Slimes have their eyes on the first harvest."));
@@ -112,6 +136,7 @@ namespace Pudding.Slimes
             moon.filePath=Moon;
             Set(moon,"asteroidIcon",MoonArt);
             Set(moon,"name",MoonText+"NAME");
+            Set(moon,"nameTables",new[]{TitaniumNames});
             Set(moon,"description",MoonText+"DESCRIPTION");
             moon.seasons.Clear();
             moon.worldTemplateRules.Clear();
@@ -163,7 +188,8 @@ namespace Pudding.Slimes
             start.world=classic?ClassicHome:Home;
             planet.filePath=start.world;
             Set(planet,"asteroidIcon",classic?ClassicArt:HomeArt);
-            Set(planet,"name",PlanetText+"NAME");
+            Set(planet,"name",PlanetText+(classic?"CLASSIC_NAME":"SMALL_NAME"));
+            Set(planet,"nameTables",new[]{DewNames});
             Set(planet,"description",PlanetText+"DESCRIPTION");
             Set(planet,"startSubworldName",Valley+"Start");
             // Preserve the parent world's counts, start weights, warp rules and trait exclusions.

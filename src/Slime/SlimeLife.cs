@@ -145,6 +145,7 @@ namespace Pudding.Slimes
             mood=gameObject.GetAttributes().Add(Db.Get().CritterAttributes.Happiness);
             anim=GetComponent<KBatchedAnimController>();
             stomach=gameObject.GetSMI<CreatureCalorieMonitor.Instance>();
+            SlimeDigestion.Clean(stomach?.stomach);
             PreferredMeal.Sync(gameObject,preferredKcal);
             string comfortName=species.Key=="Mossy" ? SlimeText.Pick("叶绿素","Chlorophyll") :
                 species.Key=="Smooth" ? SlimeText.Pick("金属美餐","Metallic Treat") :
@@ -224,6 +225,7 @@ namespace Pudding.Slimes
             var child=(data as GameObject)?.GetComponent<SlimeLife>();
             if(child==null || !child.baby) return;
             // BabyMonitor copies the amounts (including age) just before SpawnedFrom.
+            SlimeDigestion.Mature(child.stomach?.stomach,stomach?.stomach);
             lastAge=age.value;
             lightningDay=child.lightningDay;grumpy=child.grumpy;
             metalKcal=child.metalKcal;
