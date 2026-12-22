@@ -3,66 +3,923 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>史莱姆·布丁｜分馏塔 · 塔内换热试算</title>
+<title>史莱姆·布丁｜分馏塔 v6 · 整塔演算台</title>
 <style>
-*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;background:#f2f6f4;color:#172f37;font:16px/1.79 "Microsoft YaHei UI","Microsoft YaHei",sans-serif}main{max-width:970px;margin:20px auto;padding:22px 30px;background:white;border:1px solid #d6e2e3;border-radius:14px}
-h1{font-size:26px;line-height:1.4;margin:4px 0 8px}p{margin:9px 0 12px}small,.muted{color:#536976;font-size:14px}
-@media(max-width:680px){body{font-size:15px}main{margin:0;padding:16px 12px;border:none;border-radius:0}h1{font-size:22px}}
-</style></head>
-<body><main><small>史莱姆·布丁　/　分馏塔　/　开发试算</small>
-<h1 id="heat">塔内换热试算</h1>
-<p>各层直接用新进原浆、已有物料和本次可排出的冷却液计算平衡温度。每份物质按质量 × 比热加权，彼此只交换热量。冷却液原样排出，塔内物料同步变温。无需在塔外串联换热管。</p>
-<div class="demo">
-<style>
-.demo{background:#f1f8f7;padding:18px;border-radius:12px}.demo label{display:block;margin-bottom:6px}.demo select,.demo button{font:inherit;color:#154e50;padding:4px 10px;border:1px solid #9dbeb8;border-radius:5px;background:white}.demo button{cursor:pointer}.demo input{width:100%;margin:0;accent-color:#08766b}.dline{display:grid;grid-template-columns:minmax(118px,1fr) 2fr 100px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #d0e2df}.dline output{text-align:right;font-weight:bold}.dline[hidden]{display:none}.dline em{font-style:normal;color:#9e4b17}.dhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.dline label{margin:0}.dline small{display:block}.demo output{font-variant-numeric:tabular-nums}#met{color:#105e55;font-weight:bold}.demo [type=range]{cursor:pointer}
-@media(max-width:600px){.demo{padding:10px}.dline{grid-template-columns:1fr 90px;gap:4px}.dline input{grid-column:1/-1;grid-row:2}.dline small{display:inline;margin-left:6px}}
-</style>
-<div class="dhead"><label>演示塔级　<select id="level"><option value="1">一级</option><option value="3" selected>二级</option><option value="5">三级</option></select></label><button type="button" id="again">还原示例</button></div>
-<div id="met" aria-live="polite">3 个模块，9 个产物出口，16 个端点</div>
-<div class="dline"><label for="hot">进料温度</label><input id="hot" type="range" min="0" max="250" value="200"><output id="feed"></output></div>
-<div class="dline"><label for="d">净系数 d<small id="dv">0.00</small></label><input id="d" type="range" min="-100" max="100" value="0"><output id="baseT">200 ℃</output></div>
-<div class="dline"><label for="stock">每层已有物料</label><input id="stock" type="range" min="0" max="10" step=".25" value="3"><output id="stockv"></output></div>
-<div class="dline"><label for="stockT">物料初温</label><input id="stockT" type="range" min="-50" max="250" value="100"><output id="stockTv"></output></div>
-<div class="dline"><label for="coolKg">各路冷却液投入</label><input id="coolKg" type="range" min="0" max="10" step=".25" value="2"><output id="coolKgv"></output></div>
-<div class="dline"><label for="space">各路出口可接收</label><input id="space" type="range" min="0" max="10" step=".25" value="10"><output id="spacev"></output></div>
-<div class="dline"><label for="coolCp">冷却液比热<small>DTU/(g·K)</small></label><input id="coolCp" type="range" min=".5" max="10" step=".1" value="4"><output id="coolCpv"></output></div>
-<p id="heatResult" aria-live="polite"></p>
-<p class="muted">最下层先换热。滑块调入口温度，右侧为冷却液出口和物料的平衡温度。每层的原浆上行量取进料的一半。</p>
-<div class="dline" id="zone5"><label for="t5">模块 5<small id="in5"></small></label><input id="t5" type="range" min="-100" max="250" value="20"><output id="out5"></output></div>
-<div class="dline" id="zone4"><label for="t4">模块 4<small id="in4"></small></label><input id="t4" type="range" min="-100" max="250" value="20"><output id="out4"></output></div>
-<div class="dline" id="zone3"><label for="t3">模块 3<small id="in3"></small></label><input id="t3" type="range" min="-100" max="250" value="20"><output id="out3"></output></div>
-<div class="dline" id="zone2"><label for="t2">模块 2<small id="in2"></small></label><input id="t2" type="range" min="-100" max="250" value="20"><output id="out2"></output></div>
-<div class="dline" id="zone1"><label for="t1">模块 1<small id="in1"></small></label><input id="t1" type="range" min="-100" max="250" value="20"><output id="out1"></output></div>
-<small>示例每次进料 1 kg，原浆和已有物料比热均取 2 DTU/(g·K)。净系数 d 只调节底层进料温度。上层查配方时受下层有效温度限制，实际出液温度不截断。此处仅演示显热交换，未模拟沸腾或凝固。</small></div>
-<script>
-const el=id=>document.getElementById(id), deg=x=>Number(x.toFixed(1))+' ℃';
-function updateTower(){
-const n=+el('level').value,feed=+el('hot').value,d=+el('d').value/100;
-let below=(feed+273.15)*(1+d/(1+Math.abs(d)))-273.15,actual=below,kg=1;
-const stock=+el('stock').value,stockT=+el('stockT').value,offered=+el('coolKg').value,space=+el('space').value,cp=+el('coolCp').value;
-const coolant=Math.min(offered,space),capacity=coolant*cp;
-el('stockv').textContent=stock+' kg';el('stockTv').textContent=deg(stockT);
-el('coolKgv').textContent=offered+' kg';el('spacev').textContent=space+' kg';el('coolCpv').textContent=cp.toFixed(1);
-el('heatResult').textContent=!offered?'冷却液断流，换热待机。':!space?'出口堵塞，原料与冷却液均保留。':
- '每路排出 '+coolant+' kg 冷却液，入口剩余 '+(offered-coolant)+' kg。';
-el('met').textContent=n+' 个模块，'+(3*n)+' 个产物出口，'+(5*n+1)+' 个端点';
-el('feed').textContent=deg(feed);el('dv').textContent=d.toFixed(2);el('baseT').textContent=deg(below);
-for(let k=1;k<=5;k++){el('zone'+k).hidden=k>n;
-const t=+el('t'+k).value,out=el('out'+k);
-el('in'+k).textContent='入口 '+deg(t);
-out.textContent='待机';out.style.color='#05675d';
-if(k>n||!coolant)continue;
-actual=(kg*2*actual+stock*2*stockT+capacity*t)/(kg*2+stock*2+capacity);
-kg*=.5;below=Math.min(actual,below);
-out.textContent=deg(actual);
-if(actual>below+1e-8){const note=document.createElement('small');note.textContent='查表 '+deg(below);out.appendChild(note)}
-}}
-document.querySelectorAll('.demo input,.demo select').forEach(x=>x.addEventListener('input',updateTower));
-function resetTower(){
- el('level').value='3';
- document.querySelectorAll('.demo input').forEach(x=>x.value=x.defaultValue);
- updateTower();
+:root{
+  --ink:#123039;--muted:#5d7379;--line:#d3e2df;--paper:#fbfdfb;--teal:#08766b;--teal2:#0fa08e;
+  --mint:#e9f6f2;--amber:#ba6c18;--red:#b33f45;--blue:#2e65a0;--violet:#6d5bad;
+  --shadow:0 14px 36px rgba(20,64,64,.09);--mono:"Cascadia Code","SFMono-Regular",Consolas,monospace;
 }
-el('again').addEventListener('click',resetTower);updateTower();
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:15px/1.62 "Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;
+  background:radial-gradient(circle at 12% 0,#e1f4ee 0,transparent 33rem),radial-gradient(circle at 100% 12%,#f7ebd8 0,transparent 30rem),#f1f6f3}
+button,select,input{font:inherit}button{cursor:pointer}
+.page{width:min(1420px,100%);margin:0 auto;padding:26px 24px 42px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:18px 6px 22px}
+.eyebrow{font-size:12px;letter-spacing:.16em;color:var(--teal);font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(27px,3.4vw,44px);line-height:1.18;letter-spacing:-.02em;margin:8px 0 10px;font-weight:850}
+.hero p{margin:0;color:var(--muted);max-width:780px}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.v6{background:var(--ink);color:#dff8f1;border-color:var(--ink)}
+.card{background:rgba(255,255,255,.88);border:1px solid rgba(190,216,211,.86);border-radius:18px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.control-bar{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.control-group{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:4px}
+.field>span,.lbl{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.04em}
+select{appearance:none;padding:8px 32px 8px 11px;border:1px solid #bfd5d1;border-radius:9px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2308766b' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--ink);font-weight:700;min-height:37px}
+.segmented{display:flex;padding:3px;border-radius:10px;background:#e4efec;border:1px solid #cbdcd8;gap:2px}
+.segmented button{border:0;background:transparent;border-radius:7px;padding:6px 10px;color:#496569;line-height:1.2;text-align:center;font-weight:700}
+.segmented button small{display:block;font-size:9px;font-weight:500;opacity:.75}
+.segmented button[aria-pressed=true]{background:#fff;color:var(--teal);box-shadow:0 1px 5px rgba(15,80,73,.18)}
+.toggle-u{border:1px solid #9fd5c8;background:#e6f7f0;color:#056557;border-radius:9px;padding:8px 12px;font-weight:850;min-height:37px}
+.toggle-u[data-on="false"]{border-color:#e9b9b9;background:#fff0ef;color:#a1353d}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid #b7d5cf;background:#fff;color:var(--ink);padding:8px 12px;border-radius:9px;font-weight:750;min-height:37px}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:#065f56;color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.running{background:#173e46;border-color:#173e46;color:#eafff8}
+.check{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:650;color:#3d5d62;white-space:nowrap}
+.check input{accent-color:var(--teal)}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.metric{padding:12px 14px;min-height:95px;position:relative;overflow:hidden}
+.metric::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent,var(--teal));opacity:.85}
+.metric .k{font-size:11px;color:var(--muted);font-weight:750;letter-spacing:.04em}
+.metric .v{font-size:25px;line-height:1.25;font-weight:850;font-variant-numeric:tabular-nums;margin:3px 0 1px;color:var(--ink)}
+.metric .v small{font-size:12px;font-weight:650;color:var(--muted)}
+.metric .note{font-size:10.5px;color:var(--muted);line-height:1.4}
+.metric.good{--accent:#0a9a83}.metric.blue{--accent:#397ab8}.metric.amber{--accent:#c37a22}.metric.red{--accent:#bd4c52}.metric.violet{--accent:#7a69b8}
+.meter{height:5px;border-radius:99px;background:#e3efec;overflow:hidden;margin-top:3px}
+.meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#45b9a0,#d28a2a 62%,#c34249);border-radius:inherit;transition:width .25s}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start;margin-bottom:14px}
+.tower-card{background:radial-gradient(ellipse at 52% -10%,#23525b 0,#102f38 46%,#0a2028 100%);color:#e9f8f4;border-color:#143d46;padding:16px 16px 13px;box-shadow:0 18px 38px rgba(7,36,44,.25)}
+.tower-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tower-head h2{font-size:17px;margin:0;letter-spacing:.01em}
+.tower-head p{margin:2px 0 0;color:#9dc8c4;font-size:11.5px}
+.port-tally{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tally{font-size:10.5px;border:1px solid rgba(139,218,204,.25);background:rgba(146,224,208,.08);border-radius:999px;padding:3px 8px;color:#b8e4db;white-space:nowrap}
+.tally b{color:#fff;font-variant-numeric:tabular-nums}
+.tally.total{border-color:#6fd5ba;background:rgba(70,202,171,.17);color:#d9fff6}
+.global-banner{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;margin-bottom:9px;font-size:11.5px;font-weight:650;background:rgba(95,210,185,.1);border:1px solid rgba(110,214,194,.23);color:#b8ebe0;min-height:33px}
+.global-banner::before{content:"";width:7px;height:7px;border-radius:50%;background:#4fd3b3;box-shadow:0 0 0 3px rgba(79,211,179,.13);flex:none}
+.global-banner[data-mode=hold]{background:rgba(240,172,66,.13);border-color:rgba(250,183,86,.33);color:#ffe1ab}
+.global-banner[data-mode=hold]::before{background:#f7af4d;box-shadow:0 0 0 3px rgba(247,175,77,.15)}
+.global-banner[data-mode=exploded]{background:rgba(243,92,102,.17);border-color:rgba(255,125,132,.4);color:#ffd0d1}
+.global-banner[data-mode=exploded]::before{background:#ff6c76;box-shadow:0 0 0 3px rgba(255,108,118,.16)}
+.tower-scroll{overflow-x:auto;padding-bottom:2px}
+.tower{min-width:780px;display:flex;flex-direction:column;gap:9px}
+.segment{border:1px solid rgba(137,205,194,.21);background:linear-gradient(180deg,rgba(115,190,183,.055),rgba(255,255,255,.018));border-radius:14px;padding:8px 8px 9px}
+.segment-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 6px;color:#a5d4cc;font-size:10.5px;letter-spacing:.04em}
+.segment-cap b{color:#d8f5ee;font-size:11px;letter-spacing:.08em}
+.feature-row{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 7px 118px;align-items:center}
+.feature-row span{font-size:9.5px;border:1px dashed rgba(131,207,194,.33);color:#93cbc1;border-radius:5px;padding:2px 6px}
+.feature-row span:first-child{border:0;padding-left:0;color:#6ca79f}
+.layer-row{display:grid;grid-template-columns:126px minmax(250px,1fr) 126px;gap:7px;align-items:stretch;padding:4px 0}
+.ports{display:flex;flex-direction:column;gap:5px;justify-content:center}
+.ports-right{gap:5px}
+.port{position:relative;border:1px solid rgba(171,224,216,.22);background:rgba(231,251,246,.065);border-radius:8px;padding:4px 8px 5px;line-height:1.25;min-height:42px;display:flex;flex-direction:column;justify-content:center;font-variant-numeric:tabular-nums}
+.port::after{content:"";position:absolute;top:50%;height:1px;width:8px;background:rgba(142,215,204,.43);pointer-events:none}
+.ports-left .port::after{right:-9px}.ports-right .port::after{left:-9px}
+.port .pk{font-size:9px;line-height:1.1;color:#9bc9c3;letter-spacing:.04em;font-weight:600}
+.port strong{font-size:11px;letter-spacing:.02em;font-weight:800;color:#ecfbf7}
+.port sub{font-size:8px;line-height:0}
+.port-value{font-family:var(--mono);font-size:10.5px;color:#b7eadf;white-space:nowrap}
+.port[data-kind=cin]{border-left:3px solid #4e9fdb}.port[data-kind=cout]{border-left:3px solid #33c3ad}
+.port[data-kind=ps]{border-left:3px solid #c89159}.port[data-kind=pl]{border-left:3px solid #5fa5d9}.port[data-kind=pg]{border-left:3px solid #9a8dd9}
+.port[data-kind=feed]{border-left:3px solid #4ecfb1;background:rgba(62,179,155,.13)}
+.port[data-kind=auto]{border-left:3px solid #58d397}.port[data-kind=auto][data-on=false]{border-left-color:#e0767d;background:rgba(194,79,88,.15)}
+.port[data-kind=power]{border-left:3px solid #dfaf5a}.port[data-kind=power][data-hold=true]{border-left-color:#f0707a;background:rgba(196,75,86,.16)}
+.port[data-kind=product]{min-width:0}
+.chamber{position:relative;border-radius:10px;border:1px solid rgba(155,215,205,.22);background:linear-gradient(135deg,rgba(19,59,68,.88),rgba(26,76,82,.62));padding:5px 10px 6px;min-width:0;transition:border-color .2s,background .2s}
+.chamber::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:10px 0 0 10px;background:var(--sc,#32b8a0)}
+.chamber[data-status=gas]{--sc:#f2a64c;background:linear-gradient(135deg,rgba(86,57,22,.82),rgba(49,62,64,.76))}
+.chamber[data-status=solid]{--sc:#dd865a;background:linear-gradient(135deg,rgba(74,49,39,.82),rgba(28,62,66,.78))}
+.chamber[data-status=liquid]{--sc:#62aee3;background:linear-gradient(135deg,rgba(26,64,89,.88),rgba(22,65,72,.76))}
+.chamber[data-status=liquidgravity]{--sc:#a49ee9;background:linear-gradient(135deg,rgba(54,51,96,.88),rgba(24,62,74,.78))}
+.chamber[data-status=recovering]{--sc:#a3b6b3;background:rgba(61,74,74,.72)}
+.ch-head{display:flex;align-items:center;gap:6px;min-width:0}
+.layer-id{font-family:var(--mono);font-size:11px;font-weight:800;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);padding:0 5px;border-radius:4px;color:#d4fbf3}
+.ch-name{font-weight:800;font-size:11px;color:#e6fbf6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-role{font-size:9px;color:#9ccfc7;border:1px solid rgba(159,220,209,.23);padding:0 4px;border-radius:4px;white-space:nowrap}
+.status-chip{margin-left:auto;font-size:10px;font-weight:750;white-space:nowrap;color:#eafff9;background:rgba(38,167,139,.23);padding:1px 6px;border-radius:999px;border:1px solid rgba(90,208,183,.3)}
+.status-chip[data-code=gas]{background:rgba(245,162,68,.21);border-color:rgba(247,174,88,.45);color:#ffe1b1}
+.status-chip[data-code=solid]{background:rgba(221,130,84,.22);border-color:rgba(234,144,103,.43);color:#ffd6c0}
+.status-chip[data-code=liquid]{background:rgba(79,149,218,.24);border-color:rgba(112,180,237,.43);color:#d5ecff}
+.status-chip[data-code=liquidgravity]{background:rgba(139,129,224,.23);border-color:rgba(164,155,238,.43);color:#e2deff}
+.status-chip[data-code=recovering]{background:rgba(162,183,179,.18);border-color:rgba(177,199,194,.35);color:#d8e8e4}
+.ch-stats{display:flex;gap:11px;flex-wrap:wrap;margin-top:2px;color:#9fc9c4;font-size:10px;line-height:1.45}
+.ch-stats b{font-family:var(--mono);font-weight:550;color:#e6fbf5;font-size:10.5px}
+.ch-stats .warn{color:#ffd293}
+.mini-bufs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:3px}
+.mb{display:flex;align-items:center;gap:3px;font-size:8px;color:#8fc2ba;font-family:var(--mono)}
+.mb i{height:3px;flex:1;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;display:block}
+.mb i b{display:block;height:100%;width:0;background:#56d2b3;border-radius:inherit;transition:width .2s}
+.mb[data-p=L] i b{background:#67b4ee}.mb[data-p=G] i b{background:#dbb06c}.mb[data-p=F] i b{background:#ae9be9}
+.controller-row{display:grid;grid-template-columns:126px minmax(250px,1fr) 126px;gap:7px;align-items:stretch;padding:4px 0 1px}
+.controller{border-radius:10px;border:1px dashed rgba(149,215,203,.27);background:rgba(8,30,36,.46);padding:5px 10px 6px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.controller .ch-head .layer-id{background:rgba(64,214,180,.18);color:#c9fff2}
+.controller .ch-stats{color:#8cb9b4}
+.tower-legend{display:flex;flex-wrap:wrap;gap:5px 12px;padding-top:9px;color:#8dbab6;font-size:10px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:var(--dc,#55d5b8);vertical-align:0}
+.side{padding:15px 15px 14px}
+.side h2,.layers-head h2{font-size:16px;margin:0}
+.side .sub{margin:2px 0 10px;color:var(--muted);font-size:11px}
+.control{display:grid;grid-template-columns:1fr auto;gap:1px 10px;align-items:center;margin:8px 0}
+.control label{font-size:11.5px;font-weight:700;color:#38585d}
+.control output{font:700 11px var(--mono);color:var(--teal);white-space:nowrap}
+.control input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--teal);height:18px;margin:0}
+.assume{margin:11px 0 0;padding:9px 10px;background:#f0f7f3;border:1px solid #d7e8df;border-radius:9px;font-size:10.5px;line-height:1.62;color:#55716f}
+.assume b{color:#2d5453}
+.assume code{font:10px var(--mono);background:#e3efea;padding:1px 4px;border-radius:4px;color:#0b665d}
+.assume ul{margin:4px 0 0;padding-left:15px}
+.assume li{margin:1px 0}
+details.ref{border-top:1px solid var(--line);margin-top:11px;padding-top:8px}
+details.ref summary{cursor:pointer;font-size:11.5px;font-weight:750;color:#326267}
+details.ref .refbody{font-size:10.5px;color:#577074;line-height:1.65;margin-top:5px}
+details.ref code{font:10px var(--mono);background:#edf5f2;padding:1px 4px;border-radius:4px}
+.layers-card{padding:15px 16px 16px;margin-bottom:14px}
+.layers-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.layers-head p{margin:2px 0 0;color:var(--muted);font-size:11.5px}
+.legend-small{display:flex;gap:9px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+.layer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.layer-card{border:1px solid #d5e5e0;border-radius:12px;background:linear-gradient(180deg,#fbfefc,#f4faf7);padding:11px 12px;min-width:0}
+.layer-card[data-status=gas]{border-color:#e7b06f;background:linear-gradient(180deg,#fffaf3,#fff4e7)}
+.layer-card[data-status=solid]{border-color:#dfad92;background:linear-gradient(180deg,#fffaf7,#fff1e8)}
+.layer-card[data-status=liquid]{border-color:#9ec9e9;background:linear-gradient(180deg,#f8fcff,#eef7ff)}
+.layer-card[data-status=liquidgravity]{border-color:#bcb5e8;background:linear-gradient(180deg,#fbfaff,#f1efff)}
+.layer-card[data-status=recovering]{border-style:dashed;background:#f4f8f6}
+.lc-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.lc-no{font:800 11px var(--mono);color:#fff;background:var(--teal);border-radius:5px;padding:1px 6px}
+.lc-title{font-size:13px;font-weight:800}
+.lc-role{font-size:9.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.lc-head .status-chip{margin-left:auto;color:#0a6459;background:#e0f3ec;border-color:#c4e3d7}
+.lc-head .status-chip[data-code=gas]{color:#9a590f;background:#fff0db;border-color:#efd1a6}.lc-head .status-chip[data-code=solid]{color:#914518;background:#ffeadf;border-color:#edc8b4}.lc-head .status-chip[data-code=liquid]{color:#225e94;background:#e7f3ff;border-color:#c5dff4}.lc-head .status-chip[data-code=liquidgravity]{color:#51459b;background:#eeebff;border-color:#d4cdf6}.lc-head .status-chip[data-code=recovering]{color:#536865}
+.lc-temps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+.lc-temps div{background:#fff;border:1px solid #e1ece8;border-radius:7px;padding:4px 5px;min-width:0}
+.lc-temps span{display:block;font-size:8.5px;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-temps b{display:block;font:10.5px var(--mono);color:#17454a;white-space:nowrap}
+.tin-control{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin:4px 0 7px;font-size:10px;color:var(--muted);font-weight:650}
+.tin-control input{width:100%;accent-color:var(--teal);min-width:0}
+.tin-control output{font:700 10px var(--mono);color:var(--teal)}
+.lc-products{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 4px;min-height:21px}
+.prod-chip{font-size:9.5px;line-height:1.4;padding:1px 5px;border-radius:5px;background:#edf5f2;color:#315a5b;font-family:var(--mono);white-space:nowrap}
+.prod-chip.S{background:#fbeadf;color:#8b481c}.prod-chip.L{background:#e5f1fc;color:#235c8d}.prod-chip.G{background:#f7ecd3;color:#845811}.prod-chip.C{background:#efebfa;color:#584795}
+.lc-bufs{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px}
+.buf{display:grid;grid-template-columns:30px 1fr auto;gap:5px;align-items:center;font-size:9.5px;color:#49686a;min-width:0}
+.buf .bname{font-weight:750;white-space:nowrap}
+.buf .btrack{height:4px;background:#dfebe8;border-radius:99px;overflow:hidden}.buf .bfill{display:block;height:100%;width:0;border-radius:inherit;background:#299f8a;transition:width .2s}
+.buf[data-p=S] .bfill{background:#cc8056}.buf[data-p=L] .bfill{background:#4f9cd6}.buf[data-p=G] .bfill{background:#c89a4e}.buf[data-p=F] .bfill{background:#8e7bce}
+.buf .bval{font:9.5px var(--mono);color:#375a5c;white-space:nowrap}
+.lamp{display:inline-block;width:5px;height:5px;border-radius:50%;background:#c9d8d4;margin-right:3px;vertical-align:1px}.lamp.on{background:#d5753f;box-shadow:0 0 0 2px rgba(213,117,63,.15)}
+.lc-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px dashed #dae9e4;margin-top:7px;padding-top:5px;font-size:9.5px;color:var(--muted)}
+.lc-foot b{font-family:var(--mono);color:#31585a}
+.footnote{margin:12px 2px 0;color:var(--muted);font-size:10.5px;line-height:1.65}
+.footnote b{color:#365d61}
+footer{margin-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#6e8584;font-size:10.5px}
+@media(max-width:1130px){.metrics{grid-template-columns:repeat(3,1fr)}.workspace{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}.side .sub,.side h2{grid-column:1/-1}.side .assume{grid-column:1}.side details.ref{grid-column:2;border-top:0;margin-top:0;padding-top:0}}
+@media(max-width:700px){.page{padding:14px 10px 28px}.hero{padding:8px 2px 14px;align-items:flex-start;flex-direction:column}.hero-tags{justify-content:flex-start}.metrics{grid-template-columns:repeat(2,1fr)}.metric{padding:10px 11px;min-height:88px}.metric .v{font-size:22px}.side{display:block}.control-bar{padding:11px}.control-group{gap:9px}.tower-card{padding:12px 9px 11px}.tower{min-width:760px}.tower-head{margin-left:2px}.layer-card{padding:10px}.actions{width:100%}.actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">PuddingSlimes · Fractionation Lab</div>
+      <h1>分馏塔 v6 · 整塔演算台</h1>
+      <p>三级整塔的外部接口一张图看全：主进料、五层冷却液、十五路产物出口、<code>u</code> 自动化与电力。下方同步演示 v6 的温度链、分馏/Carry、分相缓冲、滞回 Stop 与阻塞信号。</p>
+    </div>
+    <div class="hero-tags">
+      <span class="pill v6">Draft v6 · 闭包修订</span>
+      <span class="pill">离线单文件</span>
+      <span class="pill">v6 规则演示 · 参数非标定值</span>
+    </div>
+  </header>
+
+  <section class="card control-bar" aria-label="主控">
+    <div class="control-group">
+      <div class="field"><span class="lbl">塔级</span>
+        <div class="segmented" id="levelGroup" role="group" aria-label="选择塔级">
+          <button type="button" data-level="1" aria-pressed="false">一级<small>1 分馏层</small></button>
+          <button type="button" data-level="2" aria-pressed="false">二级<small>3 分馏层</small></button>
+          <button type="button" data-level="3" aria-pressed="true">三级<small>5 分馏层</small></button>
+        </div>
+      </div>
+      <label class="field"><span class="lbl">底液 FeedId</span><select id="feedSel" aria-label="底液"></select></label>
+      <label class="field"><span class="lbl">effectiveEffect</span><select id="effectSel" aria-label="生效效果"></select></label>
+      <div class="field"><span class="lbl">ForwardUp 自动端口</span><button type="button" id="uToggle" class="toggle-u" data-on="true" aria-pressed="true" title="点击在绿色/未连接 u=1 与红色/信号关闭 u=0 间切换">● 绿 / 未连接 · u=1</button></div>
+      <label class="check" title="取消勾选模拟 P_core 不足，进入 PowerHold"><input type="checkbox" id="powerOk" checked> P_core 正常</label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="stepBtn" title="执行一个同步逻辑周期">▶ 单步</button>
+      <button type="button" class="btn primary" id="runBtn" title="按演示节奏连续执行逻辑周期">连续运行</button>
+      <button type="button" class="btn" id="resetBtn">重置演示</button>
+    </div>
+  </section>
+
+  <section class="metrics" aria-label="状态总览">
+    <div class="metric good"><div class="k">塔级 / 分层</div><div class="v" id="mLevel">三级</div><div class="note" id="mLevelNote">K=6 · 1 送料层 + 5 分馏层</div></div>
+    <div class="metric blue"><div class="k">外接口全部展现</div><div class="v" id="mPorts">28 <small>个</small></div><div class="note" id="mPortNote">1 + 2×5 + 3×5 + 1 + 1</div></div>
+    <div class="metric"><div class="k">逻辑周期 tick</div><div class="v" id="mTick">1</div><div class="note">同步：快照 → 预检 → 处理 → 提交</div></div>
+    <div class="metric violet"><div class="k">累计进料 / 本拍 F₂</div><div class="v" id="mFeed">0.000 <small>kg</small></div><div class="note" id="mFeedNote">F₂ = 1.000 kg/tick</div></div>
+    <div class="metric amber"><div class="k">整塔过程质量账</div><div class="v" id="mMass">0.000 <small>kg</small></div><div class="note" id="mMassNote">总进料 −（外排 + 四类缓冲）</div></div>
+    <div class="metric red"><div class="k">阻塞爆炸进度</div><div class="v" id="mHazard">0%</div><div class="meter"><i id="mHazardBar"></i></div><div class="note" id="mHazardNote">∅Empty 时暂停；Stop₂ ∧ GasFull₂ 时累计</div></div>
+  </section>
+
+  <div class="workspace">
+    <section class="card tower-card" aria-labelledby="towerTitle">
+      <div class="tower-head">
+        <div><h2 id="towerTitle">整塔外接口图 <span style="font-weight:500;color:#8bc6bc;font-size:11px">· 位置为逻辑示意，非 CellOffset 施工图</span></h2><p>每个高亮卡片都是实际接口实例；塔级切换后只显示已建塔段的接口。</p></div>
+        <div class="port-tally" aria-live="polite">
+          <span class="tally">主进料 <b>1</b></span><span class="tally">冷却液 <b id="tallyCool">10</b></span><span class="tally">固/液/气出料 <b id="tallyProd">15</b></span><span class="tally">自动 u <b>1</b></span><span class="tally">电力 <b>1</b></span><span class="tally total">合计 <b id="tallyTotal">28</b></span>
+        </div>
+      </div>
+      <div class="global-banner" id="globalBanner" data-mode="run" role="status" aria-live="polite">准备就绪</div>
+      <div class="tower-scroll"><div id="towerCanvas" class="tower" aria-label="三级分馏塔外接口示意"></div></div>
+      <div class="tower-legend">
+        <span><i class="dot" style="--dc:#4e9fdb"></i>冷却液入口</span><span><i class="dot" style="--dc:#33c3ad"></i>冷却液出口</span>
+        <span><i class="dot" style="--dc:#c89159"></i>固相出料 S</span><span><i class="dot" style="--dc:#5fa5d9"></i>液相出料 L</span><span><i class="dot" style="--dc:#9a8dd9"></i>气相出料 G</span>
+        <span><i class="dot" style="--dc:#58d397"></i>u 自动端口</span><span><i class="dot" style="--dc:#dfaf5a"></i>电力 P</span>
+      </div>
+    </section>
+
+    <aside class="card side" aria-label="演示参数">
+      <h2>演示参数</h2><p class="sub">温控输入与管道工况；修改后从空缓冲重新单步。</p>
+      <div class="control"><label for="tfeed">进料温度 T_feed</label><output id="tfeedOut"></output><input id="tfeed" type="range" min="0" max="1000" step="1" value="335"></div>
+      <div class="control"><label for="dnet">净作用差 d = Σh − Σc</label><output id="dnetOut"></output><input id="dnet" type="range" min="-25" max="25" step="0.5" value="0"></div>
+      <div class="control"><label for="feedRate">外部进料 F_feed</label><output id="feedRateOut"></output><input id="feedRate" type="range" min="0.25" max="2" step="0.05" value="1"></div>
+      <div class="control"><label for="mCool">每层冷却液循环质量 m_cool</label><output id="mCoolOut"></output><input id="mCool" type="range" min="0.5" max="5" step="0.25" value="1.5"></div>
+      <div class="control"><label for="cp">示例冷却液比热 c_p</label><output id="cpOut"></output><input id="cp" type="range" min="1000" max="8000" step="250" value="4000"></div>
+      <label class="field" style="margin-top:10px"><span>产物出口工况（每层同相共用一个演示上限）</span>
+        <select id="scenarioSel" aria-label="管道工况">
+          <option value="open">全部畅通 · S/L/G 上限充足</option>
+          <option value="gasBlocked">气相出口受阻 · G=0</option>
+          <option value="liquidBlocked">液相出口受阻 · L=0</option>
+          <option value="solidBlocked">固相出口受阻 · S=0</option>
+          <option value="allBlocked">S/L/G 全部受阻</option>
+        </select>
+      </label>
+      <div class="assume" aria-label="演示假设">
+        <b>演示假设 · 不是标定值</b>（§12 仍待定）
+        <ul>
+          <li><code>ε=0.05</code> · <code>ε_edge=0.05</code> · <code>k_L=0.35,k_G=0.25</code></li>
+          <li><code>V</code>：S/L=0.90，G/F=0.80 kg；<code>R=0.5V</code></li>
+          <li><code>q</code>：固 12k / 液 5k / 气 18k / Carry 10k J·kg⁻¹</li>
+          <li>电力：P_core=80 W，P_forward=40 W；r_exp=2/tick，上限100</li>
+          <li>每 tick 记为 1 个时间单位；出口上限为合成演示边界，不是原版管道流量。</li>
+        </ul>
+      </div>
+      <details class="ref"><summary>公式口径速查</summary><div class="refbody">
+        <code>T_bottom=clamp(T_feed·clamp(1+d/(1+|d|),ε,2−ε),0,10000)</code><br>
+        <code>T_eff,i=min(T_in,i,T_eff,i−1)</code>；<code>T_table=clamp(T_eff,ValidMin,10000)</code><br>
+        <code>T_out=clamp(T_in+Q/(m_cool·c_p),0,10000)</code><br>
+        <code>Q=Σ G_final·q + C·q_C</code>，不含旧缓冲排空。<br>
+        全部温度为 K；仅界面附 ℃。Triangle 闭区间 + ε_edge；纯水 Step 左闭右开、权重 1。
+      </div></details>
+    </aside>
+  </div>
+
+  <section class="card layers-card" aria-labelledby="layersTitle">
+    <div class="layers-head">
+      <div><h2 id="layersTitle">分馏层局部状态</h2><p>每层独立持有四个缓冲与滞回锁存；`u=0` 且 B_L 实际满仓显示“液体重力阻塞”，不再混称固体阻塞。调参后点“单步”看转移。</p></div>
+      <div class="legend-small"><span><i class="lamp on"></i>锁存置位</span><span><i class="lamp"></i>未置位/已恢复</span><span>状态按 Gas &gt; Solid &gt; LiquidGravity &gt; Liquid 显示</span></div>
+    </div>
+    <div id="layerCards" class="layer-grid"></div>
+    <p class="footnote"><b>范围说明：</b>本页完整展示基础外部接口 <b>5n+3</b>（n=1/3/5，三级为28个）：主进料1、冷却液2×n、产物出料3×n、自动 u 端口1、电力1。三级顶段的高级功能挂点（耗电加热/制冷、电解通电、高级史莱姆互动）只作为功能标识显示，不计入这28个基础外接口；可选的待标定固相行、热安全爆炸/遗骸清空动画、真实管道相变与史莱姆个体爬塔不在本离线演示的数值精度内。</p>
+  </section>
+
+  <footer>
+    <span>史莱姆·布丁 · 分馏塔 v6 规则演示 · 无外部依赖</span>
+    <span>规则依据：上游 Issue #1《[Epic] 史莱姆分馏工业》Draft v6 规则闭包修订 · 数值为演示假设</span>
+  </footer>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* ==========================================================================
+   Pure rule/data layer — mirrors upstream Issue #1, Draft v6 closure revision.
+   All tuning numbers in DEMO are illustrative UI assumptions, not calibrated data.
+   ========================================================================== */
+const PHASES=['S','L','G','F'];
+const PRODUCT_PHASES=['S','L','G'];
+const LEVELS={
+  1:{label:'一级',K:2,n:1,tiers:['bottom']},
+  2:{label:'二级',K:4,n:3,tiers:['bottom','middle']},
+  3:{label:'三级',K:6,n:5,tiers:['bottom','middle','top']}
+};
+const DEMO={
+  eps:0.05,epsEdge:0.05,kL:0.35,kG:0.25,
+  V:{S:0.90,L:0.90,G:0.80,F:0.80},
+  R:{S:0.45,L:0.45,G:0.40,F:0.40},
+  qPhase:{S:12000,L:5000,G:18000},qCarry:10000,
+  pCore:80,pForward:40,expRate:2,expLimit:100
+};
+const SCENARIOS={
+  open:{S:10,L:10,G:10},
+  gasBlocked:{S:10,L:10,G:0},
+  liquidBlocked:{S:10,L:0,G:10},
+  solidBlocked:{S:0,L:10,G:10},
+  allBlocked:{S:0,L:0,G:0}
+};
+const SCENARIO_LABELS={
+  open:'全部畅通',gasBlocked:'气相出口受阻',liquidBlocked:'液相出口受阻',
+  solidBlocked:'固相出口受阻',allBlocked:'S/L/G 全部受阻'
+};
+const EFFECTS=[
+  {id:'',label:'无（普通分馏）'},
+  {id:'Dissolution',label:'Dissolution · 溶解（潮汐）'},
+  {id:'Crystallization',label:'Crystallization · 析晶（琥珀）'},
+  {id:'Irradiation',label:'Irradiation · 辐照（伽马）'},
+  {id:'Foodification',label:'Foodification · 食品化（布丁）'},
+  {id:'ExperimentWeird',label:'ExperimentWeird · %^!&@（实验体）'},
+  {id:'Cracking',label:'Cracking · 裂化（脂晶）'},
+  {id:'Electrolysis',label:'Electrolysis · 电解（闪电/虚拟闪电）'}
+];
+const STATUS_LABEL={working:'工作中',gas:'气体阻塞',solid:'固体阻塞',liquid:'液体阻塞',liquidgravity:'液体重力阻塞',recovering:'恢复中'};
+const PHASE_LABEL={S:'固相',L:'液相',G:'气相',F:'冻结 Carry'};
+const PHASE_SHORT={S:'固',L:'液',G:'气',F:'F'};
+
+/* Active Product rows from §5.7. Rows explicitly marked optional/待标定 are not
+   enabled here; the active values are the current draft's concrete rows. */
+const FEEDS={
+  Water:{label:'纯水',mode:'Step',validMin:0,
+    bands:[
+      {id:'W0',L:0,U:273.15,products:[{el:'Ice',phase:'S',a:1}]},
+      {id:'W1',L:273.15,U:373.15,products:[{el:'Water',phase:'L',a:1}]},
+      {id:'W2',L:373.15,U:10000,products:[{el:'Steam',phase:'G',a:1}]}
+    ],carryWeights:[[0,10000,0]],terminal:null},
+  Brine:{label:'浓盐水',mode:'Triangle',validMin:315,
+    bands:[
+      {id:'S0',L:315,U:375,products:[{el:'Brine',phase:'L',a:1}]},
+      {id:'S1',L:375,U:475,products:[{el:'Steam',phase:'G',a:1},{el:'Salt',phase:'S',a:1}]},
+      {id:'S2',L:475,U:10000,products:[{el:'Steam',phase:'G',a:1},{el:'Salt',phase:'S',a:1},{el:'Lime',phase:'S',a:1}]}
+    ],carryWeights:[[315,375,0],[375,10000,1]],terminal:'Salt'},
+  SaltWater:{label:'盐水',mode:'Triangle',validMin:315,
+    bands:[
+      {id:'SW0',L:315,U:375,products:[{el:'Brine',phase:'L',a:1},{el:'Water',phase:'L',a:1}]},
+      {id:'SW1',L:375,U:475,products:[{el:'Steam',phase:'G',a:2},{el:'Salt',phase:'S',a:1}]},
+      {id:'SW2',L:475,U:10000,products:[{el:'Steam',phase:'G',a:2},{el:'Salt',phase:'S',a:1},{el:'Lime',phase:'S',a:1}]}
+    ],carryWeights:[[315,375,0],[375,10000,1]],terminal:'Salt'},
+  DirtyWater:{label:'污染水',mode:'Triangle',validMin:310,
+    bands:[
+      {id:'D0',L:310,U:340,products:[{el:'Methane',phase:'G',a:1},{el:'CarbonDioxide',phase:'G',a:1},{el:'Water',phase:'L',a:1},{el:'PuddingSewageSludge',phase:'S',a:1}]},
+      {id:'D1',L:340,U:575,products:[{el:'Steam',phase:'G',a:1},{el:'PuddingSewageSludge',phase:'S',a:1}]},
+      {id:'D2',L:575,U:10000,products:[{el:'Steam',phase:'G',a:1},{el:'PuddingBiochar',phase:'S',a:1},{el:'Phosphorite',phase:'S',a:1}]}
+    ],carryWeights:[[310,10000,1]],terminal:'PuddingBiochar'},
+  Petroleum:{label:'石油',mode:'Triangle',validMin:325,
+    bands:[
+      {id:'PB0',L:325,U:395,products:[{el:'Methane',phase:'G',a:1},{el:'Hydrogen',phase:'G',a:1}]},
+      {id:'PB1',L:395,U:495,products:[{el:'Naphtha',phase:'L',a:1}]},
+      {id:'PB2',L:495,U:625,products:[{el:'Petroleum',phase:'L',a:1,hide:'Cracking'}]},
+      {id:'PB3',L:625,U:10000,products:[{el:'Petroleum',phase:'L',a:1},{el:'PuddingPetroleumCoke',phase:'S',a:1}]}
+    ],carryWeights:[[325,495,1],[495,625,0],[625,10000,1]],terminal:'PuddingPetroleumCoke'},
+  CrudeOil:{label:'原油',mode:'Triangle',validMin:0,
+    bands:[
+      {id:'CB0',L:0,U:325,products:[{el:'SulfurGas',phase:'G',a:1},{el:'CarbonDioxide',phase:'G',a:1}]},
+      {id:'CB1',L:325,U:395,products:[{el:'Methane',phase:'G',a:1},{el:'Hydrogen',phase:'G',a:1},{el:'SulfurGas',phase:'G',a:1}]},
+      {id:'CB2',L:395,U:495,products:[{el:'Naphtha',phase:'L',a:1}]},
+      {id:'CB3',L:495,U:625,products:[{el:'Petroleum',phase:'L',a:1,hide:'Cracking'},{el:'PuddingPetroleumCoke',phase:'S',a:1}]},
+      {id:'CB4',L:625,U:10000,products:[{el:'Petroleum',phase:'L',a:1},{el:'PuddingPetroleumCoke',phase:'S',a:1}]}
+    ],carryWeights:[[0,495,1],[495,625,0],[625,10000,1]],terminal:'PuddingPetroleumCoke'},
+  Magma:{label:'岩浆',mode:'Triangle',validMin:575,
+    bands:[
+      {id:'M0',L:575,U:975,products:[{el:'Steam',phase:'G',a:1},{el:'CarbonDioxide',phase:'G',a:1},{el:'SulfurGas',phase:'G',a:1}]},
+      {id:'M1',L:975,U:1475,products:[{el:'Sulfur',phase:'S',a:1},{el:'Basalt',phase:'S',a:1},{el:'Obsidian',phase:'S',a:1},{el:'PuddingFluorite',phase:'S',a:1}]},
+      {id:'M2',L:1475,U:10000,products:[{el:'Obsidian',phase:'S',a:1},{el:'Granite',phase:'S',a:1},{el:'IgneousRock',phase:'S',a:1}]}
+    ],carryWeights:[[575,10000,1]],terminal:'IgneousRock'}
+};
+
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+function bandWeight(feed,band,index,T){
+  if(feed.mode==='Step'){
+    if(T<band.L) return 0;
+    const isLast=index===feed.bands.length-1;
+    return (T<band.U || (isLast && T<=band.U)) ? 1 : 0;
+  }
+  if(T<band.L || T>band.U) return 0;
+  const M=(band.L+band.U)/2;
+  const tri=T<=M ? (T-band.L)/(M-band.L) : (band.U-T)/(band.U-M);
+  return Math.max(tri,DEMO.epsEdge);
+}
+
+function carryWeight(feed,T){
+  for(const [a,b,w] of feed.carryWeights){
+    if(T>=a && (T<b || (b===10000 && T<=b))) return w;
+  }
+  return 0;
+}
+
+/* Applies condition tags and Dissolution, then returns effective external rows. */
+function evaluateTable(feedId,T,effect){
+  const feed=FEEDS[feedId];
+  if(!feed) throw new Error('unknown feed '+feedId);
+  const rows=[];
+  feed.bands.forEach((band,idx)=>{
+    const bw=bandWeight(feed,band,idx,T);
+    if(!(bw>0)) return;
+    for(const p of band.products){
+      if(p.show && p.show!==effect) continue;
+      if(p.hide && p.hide===effect) continue;
+      if(effect==='Dissolution' && p.phase==='S') continue;
+      const a=p.a==null?1:p.a;
+      rows.push({el:p.el,phase:p.phase,a,bandId:band.id,bandWeight:bw,weight:bw*a});
+    }
+  });
+  const wExt=sum(rows.map(r=>r.weight));
+  const wC=carryWeight(feed,T);
+  const S=wExt+wC;
+  return {feedId,rows,wExt,wC,S,empty:!(wExt>0)||!(S>0)};
+}
+
+/* Nominal G/C plus the Crystallization (Amber) mass-preserving transform. */
+function allocate(feedId,T,effect,F){
+  const ev=evaluateTable(feedId,T,effect);
+  if(ev.empty) return {...ev,empty:true,C:0,Q:0,rows:[]};
+  const C=F*ev.wC/ev.S;
+  const rows=ev.rows.map(r=>{
+    const mass=F*r.weight/ev.S;
+    return {...r,mass,finalMass:mass};
+  });
+  if(effect==='Crystallization'){
+    const solids=rows.filter(r=>r.phase==='S');
+    const baseSolid=sum(solids.map(r=>r.mass));
+    const Ltot=sum(rows.filter(r=>r.phase==='L').map(r=>r.mass));
+    const Gtot=sum(rows.filter(r=>r.phase==='G').map(r=>r.mass));
+    if(baseSolid>0 && (Ltot+Gtot)>0){
+      const kL=clamp(DEMO.kL,0,1),kG=clamp(DEMO.kG,0,1);
+      const plus=Ltot*kL+Gtot*kG;
+      for(const r of rows){
+        if(r.phase==='S') r.finalMass=r.mass+plus*r.mass/baseSolid;
+        else if(r.phase==='L') r.finalMass=r.mass*(1-kL);
+        else if(r.phase==='G') r.finalMass=r.mass*(1-kG);
+      }
+    }
+  }
+  let Q=0;
+  for(const r of rows) Q+=r.finalMass*DEMO.qPhase[r.phase];
+  Q+=C*DEMO.qCarry;
+  return {...ev,empty:false,C,Q,rows};
+}
+
+function computeBottomK(Tfeed,d){
+  const T=clamp(Tfeed,0,10000);
+  const raw=1+d/(1+Math.abs(d));
+  const f=clamp(raw,DEMO.eps,2-DEMO.eps);
+  return {Tfeed:T,raw,f,Tbottom:clamp(T*f,0,10000)};
+}
+
+/* ==========================================================================
+   Stateful layer model: synchronous bottom-up tick, latches, routing, ledger.
+   ========================================================================== */
+let ui={level:3,feedId:'DirtyWater',effect:'',u:true,powerOk:true,scenario:'open',
+  tfeed:335,d:0,feedRate:1,mCool:1.5,cp:4000,tin:[335,334,332,330,315]};
+let state=null;
+let runTimer=null;
+
+function freshLast(){
+  return {Tin:0,Teff:0,Ttable:0,Tout:0,Q:0,C:0,U:0,terminalCarry:0,
+    et:false,empty:false,hold:false,stopAtStart:false,worked:false,canUp:false,
+    E:{S:0,L:0,G:0},G:{S:0,L:0,G:0},rows:[]};
+}
+function freshLayer(i){
+  return {i,buffers:{S:0,L:0,G:0,F:0},latches:{S:false,L:false,G:false,F:false},
+    stop:false,gasFull:false,status:'working',
+    emitted:{S:0,L:0,G:0},last:freshLast()};
+}
+function resetSim(){
+  const K=LEVELS[ui.level].K;
+  state={tick:0,layers:{},totalFeed:0,totalOut:{S:0,L:0,G:0},expProgress:0,exploded:false,last:null};
+  for(let i=2;i<=K;i++) state.layers[i]=freshLayer(i);
+  tickOnce();
+  return state;
+}
+
+function serveExternal(oldMass,newMass,cap){
+  const oldOut=Math.min(oldMass,Math.max(0,cap));
+  const left=Math.max(0,cap-oldOut);
+  const newOut=Math.min(newMass,left);
+  return {out:oldOut+newOut,remOld:oldMass-oldOut,remNew:newMass-newOut};
+}
+function statusOf(layer,u){
+  const B=layer.buffers,V=DEMO.V;
+  let kind=null;
+  if(B.G>=V.G) kind='gas';
+  else if(B.S>=V.S || B.F>=V.F) kind='solid';
+  else if(B.L>=V.L) kind=u?'liquid':'liquidgravity';
+  return layer.stop ? (kind||'recovering') : (kind||'working');
+}
+
+function tickOnce(){
+  if(!state || state.exploded) return state;
+  const level=LEVELS[ui.level],K=level.K;
+  const feed=FEEDS[ui.feedId];
+  if(!feed) throw new Error('unknown feed '+ui.feedId);
+  const u=!!ui.u;
+  const bottom=computeBottomK(ui.tfeed,ui.d);
+  const caps=SCENARIOS[ui.scenario]||SCENARIOS.open;
+  const snap={};
+  for(let i=2;i<=K;i++) snap[i]=state.layers[i].stop;
+
+  /* Preflight: pure T_eff chain and pure Empty predicates. */
+  const active=[];
+  let prevT=bottom.Tbottom,anyEmpty=false;
+  for(let i=2;i<=K;i++){
+    const Tin=ui.tin[i-2];
+    const Teff=Math.min(Tin,prevT);
+    const Ttable=clamp(Teff,feed.validMin,10000);
+    const ev=evaluateTable(ui.feedId,Ttable,ui.effect);
+    const empty=ev.empty;
+    active.push({i,Tin,Teff,Ttable,empty});
+    prevT=Teff;
+    if(empty) anyEmpty=true;
+  }
+  const powerHold=!ui.powerOk;
+  const hold=anyEmpty||powerHold;
+  const last={hold,anyEmpty,powerHold,u,Tbottom:bottom.Tbottom,rawFactor:bottom.raw,factor:bottom.f,
+    feedRequested:ui.feedRate,feedAccepted:0,emptyLayers:active.filter(x=>x.empty).map(x=>x.i),
+    stop2:false,gasFull2:false,exploded:false};
+
+  let prevU=0;
+  for(const info of active){
+    const i=info.i,layer=state.layers[i],B=layer.buffers,old={...B};
+    const stopSnap=snap[i];
+    const et=(i===K)||(snap[i+1]===true);
+    const L=layer.last;
+    L.Tin=info.Tin;L.Teff=info.Teff;L.Ttable=info.Ttable;L.Tout=info.Tin;
+    L.Q=0;L.C=0;L.U=0;L.terminalCarry=0;L.et=et;L.empty=info.empty;L.hold=hold;
+    L.stopAtStart=stopSnap;L.worked=false;L.canUp=false;L.rows=[];
+    L.E={S:0,L:0,G:0};L.G={S:0,L:0,G:0};
+
+    let F=0;
+    if(!hold && !stopSnap){
+      F=(i===2)?ui.feedRate:prevU;
+    }
+    if(i===2){
+      L.input=F;
+      state.totalFeed+=F;
+      last.feedAccepted=F;
+    } else {
+      L.input=F;
+    }
+
+    let newS=0,newL=0,newG=0,newC=0;
+    if(F>0 && !hold && !stopSnap){
+      const calc=allocate(ui.feedId,info.Ttable,ui.effect,F);
+      L.worked=true;L.C=calc.C;L.Q=calc.Q;L.rows=calc.rows;
+      for(const r of calc.rows){
+        L.G[r.phase]+=r.finalMass;
+      }
+      newS=L.G.S;newL=L.G.L;newG=L.G.G;newC=calc.C;
+    }
+
+    /* Carry: EffectiveTop > u, and Hold overrides both (freeze, no terminalize). */
+    let terminal=0,bfNext=old.F,U=0;
+    if(!hold){
+      if(et){terminal=newC+old.F;bfNext=0;}
+      else if(u){U+=newC+old.F;bfNext=0;}
+      else {bfNext=old.F+newC;}
+    }
+
+    /* External outlet service: old buffered mass first, then new nominal mass. */
+    const sS=serveExternal(old.S,newS+terminal,caps.S);
+    B.S=sS.remOld+sS.remNew;
+    const sL=serveExternal(old.L,newL,caps.L);
+    const sG=serveExternal(old.G,newG,caps.G);
+    const canUp=!hold && !et && u;
+    if(canUp){
+      U+=sL.remOld+sL.remNew+sG.remOld+sG.remNew;
+      B.L=0;B.G=0;
+    } else {
+      B.L=sL.remOld+sL.remNew;
+      B.G=sG.remOld+sG.remNew;
+    }
+    B.F=bfNext;
+
+    layer.emitted.S+=sS.out;layer.emitted.L+=sL.out;layer.emitted.G+=sG.out;
+    state.totalOut.S+=sS.out;state.totalOut.L+=sL.out;state.totalOut.G+=sG.out;
+    L.E={S:sS.out,L:sL.out,G:sG.out};
+    L.U=U;L.canUp=canUp;L.terminalCarry=terminal;
+    L.Tout=clamp(info.Tin+L.Q/(ui.mCool*ui.cp),0,10000);
+    prevU=U;
+  }
+
+  /* Commit: per-buffer hysteresis latches, raw GasFull, display state. */
+  for(const info of active){
+    const layer=state.layers[info.i];
+    for(const p of PHASES){
+      const value=layer.buffers[p];
+      layer.latches[p]=(layer.latches[p]||value>=DEMO.V[p])&&value>DEMO.R[p];
+    }
+    layer.stop=PHASES.some(p=>layer.latches[p]);
+    layer.gasFull=layer.buffers.G>=DEMO.V.G;
+    layer.status=statusOf(layer,u);
+  }
+  state.tick++;
+  last.stop2=state.layers[2].stop;
+  last.gasFull2=state.layers[2].gasFull;
+
+  /* Safety meter: raw physical hazard, independent of UI BlockType. */
+  if(!anyEmpty && last.stop2 && last.gasFull2){
+    state.expProgress+=DEMO.expRate;
+    if(state.expProgress>=DEMO.expLimit){
+      state.expProgress=DEMO.expLimit;
+      state.exploded=true;last.exploded=true;
+    }
+  }
+  state.last=last;
+  return state;
+}
+
+function ledger(){
+  const lv=LEVELS[ui.level];
+  let stored=0;
+  for(let i=2;i<=lv.K;i++){
+    const b=state.layers[i].buffers;
+    stored+=b.S+b.L+b.G+b.F;
+  }
+  const out=state.totalOut.S+state.totalOut.L+state.totalOut.G;
+  return {feed:state.totalFeed,out,stored,error:state.totalFeed-out-stored};
+}
+
+/* ==========================================================================
+   UI — all HTML is generated locally; no network or storage is used.
+   ========================================================================== */
+const fmt=(x,d=3)=>Number.isFinite(x)?x.toFixed(d):'—';
+const fmtK=(x,d=1)=>fmt(x,d)+' K';
+const escapeHtml=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function portHtml(id,kind,label,code,title,attrs=''){
+  return `<div class="port" data-port="${id}" data-kind="${kind}" ${attrs} title="${escapeHtml(title)}"><span class="pk">${escapeHtml(label)}</span><strong>${code}</strong><span class="port-value">—</span></div>`;
+}
+function miniBufHtml(i){
+  return `<div class="mini-bufs">${PHASES.map(p=>`<span class="mb" data-p="${p}" title="${PHASE_LABEL[p]} B_${p}"><span>${p}</span><i><b data-mini="${i}-${p}"></b></i></span>`).join('')}</div>`;
+}
+function fractionRowHtml(i,K){
+  const role=i===K?'顶层':'分馏层';
+  return `<div class="layer-row" data-layer="${i}">
+    <div class="ports ports-left">
+      ${portHtml('cool-in-'+i,'cin','冷却液入口','C<sub>'+i+'</sub> 进',`第${i}层冷却液入口 T_${i}^in（本层闭式回路入口）`)}
+      ${portHtml('cool-out-'+i,'cout','冷却液出口','C<sub>'+i+'</sub> 出',`第${i}层冷却液出口 T_out，按 T_in + Q/(m_cool·c_p) 计算`)}
+    </div>
+    <div class="chamber" data-chamber="${i}" data-status="working">
+      <div class="ch-head"><span class="layer-id">L${i}</span><span class="ch-name">分馏层</span><span class="ch-role" data-lf="role">${role}</span><span class="status-chip" data-lf="status" data-code="working">工作中</span></div>
+      <div class="ch-stats"><span>T_eff <b data-lf="eff">—</b></span><span>T_out <b data-lf="tout">—</b></span><span>U <b data-lf="u">0.000</b> kg</span></div>
+      ${miniBufHtml(i)}
+    </div>
+    <div class="ports ports-right">
+      ${portHtml('out-s-'+i,'ps','固相出料','S<sub>'+i+'</sub>',`第${i}层固相产物出口 E_S；累计外排量`)}
+      ${portHtml('out-l-'+i,'pl','液相出料','L<sub>'+i+'</sub>',`第${i}层液相产物出口 E_L；累计外排量`)}
+      ${portHtml('out-g-'+i,'pg','气相出料','G<sub>'+i+'</sub>',`第${i}层气相产物出口 E_G；累计外排量`)}
+    </div>
+  </div>`;
+}
+function controllerRowHtml(level){
+  const L=LEVELS[level];
+  return `<div class="controller-row">
+    <div class="ports ports-left">${portHtml('feed-in','feed','主进料入口','F<sub>2</sub> 进',`全塔唯一主进料口：底段进料；本拍进入第2层的质量（kg/tick）`)}</div>
+    <div class="controller">
+      <div class="ch-head"><span class="layer-id">L1</span><span class="ch-name">送料层 · 全局控制器</span><span class="status-chip" data-role="mode">Feed</span></div>
+      <div class="ch-stats"><span>塔级 <b>${L.label}</b></span><span>1 送料 + ${L.n} 分馏 = <b>K=${L.K}</b> 层</span><span>T_bottom <b data-role="bottom">—</b></span><span>f(d) <b data-role="factor">—</b></span></div>
+    </div>
+    <div class="ports ports-right">
+      ${portHtml('auto-u','auto','u 自动化','AUTO u',`ForwardUp 自动端口：绿色/未连接=u1，红色=u0；只读广播给所有分馏层`, 'data-on="true"')}
+      ${portHtml('power','power','电力','P<sub>core</sub> + u·P<sub>fwd</sub>',`整塔供电入口由第1层管理：P_total = P_core + u·P_forward`, 'data-hold="false"')}
+    </div>
+  </div>`;
+}
+function buildTower(){
+  const L=LEVELS[ui.level],K=L.K;
+  const groups=[];
+  if(ui.level===3){
+    groups.push(`<section class="segment segment-top"><div class="segment-cap"><b>顶段 · 5×6</b><span>第5–6层 · 三级高级功能</span></div>
+      <div class="feature-row"><span>功能挂点（不计入28）</span><span>耗电加热</span><span>耗电制冷</span><span>电解通电</span><span>高级史莱姆互动</span></div>
+      ${fractionRowHtml(6,K)}${fractionRowHtml(5,K)}</section>`);
+  }
+  if(ui.level>=2){
+    groups.push(`<section class="segment segment-middle"><div class="segment-cap"><b>中段 · 5×6</b><span>第3–4层 · 2组冷却液 + 6路产物出口</span></div>
+      ${fractionRowHtml(4,K)}${fractionRowHtml(3,K)}</section>`);
+  }
+  groups.push(`<section class="segment segment-bottom"><div class="segment-cap"><b>底段 · 5×6</b><span>第1–2层 · 主进料 / 基础供电 / 全局控制</span></div>
+    ${fractionRowHtml(2,K)}${controllerRowHtml(ui.level)}</section>`);
+  document.getElementById('towerCanvas').innerHTML=groups.join('');
+}
+
+function cardHtml(i,K){
+  const tin=ui.tin[i-2];
+  return `<article class="layer-card" data-card="${i}" data-status="working">
+    <div class="lc-head"><span class="lc-no">L${i}</span><span class="lc-title">第${i}层</span><span class="lc-role">${i===K?'结构顶层':'分馏层'}</span><span class="status-chip" data-cf="status" data-code="working">工作中</span></div>
+    <div class="lc-temps">
+      <div><span>T_in 入口</span><b data-cf="tin"></b></div><div><span>T_eff 有效</span><b data-cf="eff"></b></div><div><span>T_out 冷却液出口</span><b data-cf="tout"></b></div><div><span>T_table 查表</span><b data-cf="table"></b></div>
+    </div>
+    <label class="tin-control">本层冷却液入口 T_in<input type="range" data-tin-index="${i-2}" min="0" max="1000" step="1" value="${tin}" aria-label="第${i}层冷却液入口温度 K"><output data-tin-out="${i}">${tin} K</output></label>
+    <div class="lc-products" data-cf="products"></div>
+    <div class="lc-bufs">${PHASES.map(p=>`<div class="buf" data-p="${p}" data-buf-p="${p}"><span class="bname"><i class="lamp" data-latch="${p}"></i>${PHASE_SHORT[p]}<small style="font-weight:400;color:#78908c"> ${p==='F'?'Carry':PHASE_LABEL[p]}</small></span><span class="btrack"><i class="bfill" data-buf="${p}"></i></span><span class="bval" data-bf="${p}"></span></div>`).join('')}</div>
+    <div class="lc-foot"><span>本拍输入 <b data-cf="input"></b></span><span>名义 Carry <b data-cf="carry"></b></span><span>Q <b data-cf="q"></b></span><span>外排 E <b data-cf="emitted"></b></span></div>
+  </article>`;
+}
+function buildCards(){
+  const K=LEVELS[ui.level].K;
+  const parts=[];
+  for(let i=2;i<=K;i++) parts.push(cardHtml(i,K));
+  document.getElementById('layerCards').innerHTML=parts.join('');
+}
+function buildStructure(){
+  buildTower();buildCards();
+}
+
+function setText(node,text){if(node)node.textContent=text;}
+function updatePorts(){
+  const K=LEVELS[ui.level].K,last=state.last;
+  const set=(id,text)=>{const root=document.querySelector('[data-port="'+id+'"]');if(root)setText(root.querySelector('.port-value'),text);};
+  set('feed-in',fmt(last.feedAccepted,3)+' kg/拍');
+  for(let i=2;i<=K;i++){
+    const layer=state.layers[i];
+    set('cool-in-'+i,fmtK(layer.last.Tin,1));
+    set('cool-out-'+i,fmtK(layer.last.Tout,1));
+    set('out-s-'+i,fmt(layer.emitted.S,3)+' kg累计');
+    set('out-l-'+i,fmt(layer.emitted.L,3)+' kg累计');
+    set('out-g-'+i,fmt(layer.emitted.G,3)+' kg累计');
+  }
+  const auto=document.querySelector('[data-port="auto-u"]');
+  if(auto){auto.dataset.on=String(ui.u);setText(auto.querySelector('.port-value'),ui.u?'u=1 · 绿色许可':'u=0 · 红色关闭');}
+  const power=document.querySelector('[data-port="power"]');
+  if(power){power.dataset.hold=String(!ui.powerOk);setText(power.querySelector('.port-value'),ui.powerOk?`${DEMO.pCore}${ui.u?'+'+DEMO.pForward:''} = ${DEMO.pCore+(ui.u?DEMO.pForward:0)} W`:'P_core 不足 → PowerHold');}
+}
+
+function render(){
+  if(!state) return;
+  const L=LEVELS[ui.level],K=L.K,last=state.last;
+  document.getElementById('feedSel').value=ui.feedId;
+  document.getElementById('effectSel').value=ui.effect;
+  document.getElementById('scenarioSel').value=ui.scenario;
+  document.getElementById('tfeed').value=ui.tfeed;
+  document.getElementById('dnet').value=ui.d;
+  document.getElementById('feedRate').value=ui.feedRate;
+  document.getElementById('mCool').value=ui.mCool;
+  document.getElementById('cp').value=ui.cp;
+  document.getElementById('powerOk').checked=ui.powerOk;
+  const bottom=computeBottomK(ui.tfeed,ui.d);
+  setText(document.getElementById('tfeedOut'),`${ui.tfeed} K · ${(ui.tfeed-273.15).toFixed(1)} ℃`);
+  setText(document.getElementById('dnetOut'),`d=${ui.d.toFixed(1)} · f=${bottom.f.toFixed(3)}`);
+  setText(document.getElementById('feedRateOut'),`${ui.feedRate.toFixed(2)} kg/tick`);
+  setText(document.getElementById('mCoolOut'),`${ui.mCool.toFixed(2)} kg/tick`);
+  setText(document.getElementById('cpOut'),`${ui.cp} J/(kg·K)`);
+  const uBtn=document.getElementById('uToggle');
+  uBtn.dataset.on=String(ui.u);uBtn.setAttribute('aria-pressed',String(ui.u));
+  uBtn.textContent=ui.u?'● 绿 / 未连接 · u=1':'● 红 / 信号关闭 · u=0';
+  document.querySelectorAll('#levelGroup button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.level===ui.level)));
+
+  const n=L.n,counts=document.querySelectorAll('#towerCanvas [data-port]').length;
+  setText(document.getElementById('mLevel'),L.label);
+  setText(document.getElementById('mLevelNote'),`K=${K} · 1 送料层 + ${n} 分馏层`);
+  setText(document.getElementById('mPorts'),counts+' 个');
+  document.getElementById('mPorts').innerHTML=counts+' <small>个</small>';
+  setText(document.getElementById('mPortNote'),`1 + 2×${n} + 3×${n} + 1 + 1 = ${counts}`);
+  setText(document.getElementById('tallyCool'),String(2*n));setText(document.getElementById('tallyProd'),String(3*n));setText(document.getElementById('tallyTotal'),String(counts));
+  setText(document.getElementById('mTick'),String(state.tick));
+  const ledgerNow=ledger();
+  document.getElementById('mFeed').innerHTML=fmt(state.totalFeed,3)+' <small>kg</small>';
+  setText(document.getElementById('mFeedNote'),`本拍 F₂ = ${fmt(last.feedAccepted,3)} kg/tick`);
+  const err=Math.abs(ledgerNow.error)<5e-10?0:ledgerNow.error;
+  document.getElementById('mMass').innerHTML=fmt(Math.abs(err),3)+' <small>kg</small>';
+  setText(document.getElementById('mMassNote'),`进料 ${fmt(ledgerNow.feed,3)} = 外排 ${fmt(ledgerNow.out,3)} + 缓冲 ${fmt(ledgerNow.stored,3)}；误差 ${err.toExponential(1)}`);
+  const pct=clamp(state.expProgress/DEMO.expLimit*100,0,100);
+  setText(document.getElementById('mHazard'),pct.toFixed(0)+'%');
+  document.getElementById('mHazardBar').style.width=pct+'%';
+  setText(document.getElementById('mHazardNote'),state.exploded?'爆炸阈值已达到 · 演示停止':`进度 ${fmt(state.expProgress,0)} / ${DEMO.expLimit} · ${last.anyEmpty?'Empty 暂停':last.stop2?(last.gasFull2?'Stop₂ ∧ GasFull₂ 累计中':'Stop₂ 已锁存，气相未满'):'无气相危险'}`);
+
+  let bannerMode='run',bannerText='';
+  if(state.exploded){
+    bannerMode='exploded';bannerText='整塔爆炸触发 · 演示停止。重置演示可重新从空缓冲开始（遗骸/实际释放动画不在本页）。';
+  } else if(last.hold){
+    bannerMode='hold';
+    if(last.anyEmpty) bannerText=`TowerHoldStop · Empty_i∈{${last.emptyLayers.join(', ')}}：不取料、不分馏、Q=0、全部 U_i=0；旧 B_S/B_L/B_G 只外排，已有 B_F 冻结。`;
+    else bannerText='PowerHold · P_core 不足：按 TowerHoldStop 停止新分馏与层间上行，Q=0；仅旧缓冲可外部外排。';
+  } else if(last.stop2){
+    bannerMode='hold';bannerText=`GlobalStopFromSecond · Stop₂ 已锁存：本拍起关闭送料层新进料；上层仍按各自局部规则运行/排空。u=${last.u?1:0}。`;
+  } else {
+    bannerText=`运行许可正常 · tick ${state.tick} · u=${last.u?1:0} · T_bottom=${fmtK(last.Tbottom,1)} · 自下而上单趟处理完成`;
+  }
+  const banner=document.getElementById('globalBanner');banner.dataset.mode=bannerMode;setText(banner,bannerText);
+
+  /* Controller and per-layer tower chambers. */
+  document.querySelectorAll('[data-role="bottom"]').forEach(el=>setText(el,fmtK(last.Tbottom,1)));
+  document.querySelectorAll('[data-role="factor"]').forEach(el=>setText(el,bottom.f.toFixed(3)));
+  for(let i=2;i<=K;i++){
+    const layer=state.layers[i],l=layer.last,ch=document.querySelector('[data-chamber="'+i+'"]');
+    if(!ch) continue;
+    ch.dataset.status=layer.status;
+    setText(ch.querySelector('[data-lf="status"]'),STATUS_LABEL[layer.status]||layer.status);
+    ch.querySelector('[data-lf="status"]').dataset.code=layer.status;
+    setText(ch.querySelector('[data-lf="role"]'),i===K?'结构顶层':(l.et?'有效顶层':'分馏层'));
+    setText(ch.querySelector('[data-lf="eff"]'),fmtK(l.Teff,1));
+    setText(ch.querySelector('[data-lf="tout"]'),fmtK(l.Tout,1));
+    setText(ch.querySelector('[data-lf="u"]'),fmt(l.U,3));
+    for(const p of PHASES){
+      const bar=ch.querySelector('[data-mini="'+i+'-'+p+'"]');
+      if(bar) bar.style.width=Math.min(100,layer.buffers[p]/DEMO.V[p]*100)+'%';
+    }
+  }
+
+  /* Detailed local cards. */
+  for(let i=2;i<=K;i++){
+    const layer=state.layers[i],l=layer.last,card=document.querySelector('[data-card="'+i+'"]');
+    if(!card) continue;
+    card.dataset.status=layer.status;
+    const chip=card.querySelector('[data-cf="status"]');chip.textContent=STATUS_LABEL[layer.status];chip.dataset.code=layer.status;
+    const setCf=(name,val)=>setText(card.querySelector('[data-cf="'+name+'"]'),val);
+    setCf('tin',fmtK(l.Tin,1));setCf('eff',fmtK(l.Teff,1));setCf('tout',fmtK(l.Tout,1));setCf('table',fmtK(l.Ttable,1));
+    setCf('input',fmt(l.input,3)+' kg');setCf('carry',fmt(l.C,3)+' kg');setCf('q',fmt(l.Q,0)+' J');
+    setCf('emitted',`${fmt(l.E.S,3)} / ${fmt(l.E.L,3)} / ${fmt(l.E.G,3)} kg`);
+    const tinSlider=card.querySelector('[data-tin-index]');if(tinSlider && document.activeElement!==tinSlider) tinSlider.value=ui.tin[i-2];
+    setText(card.querySelector('[data-tin-out]'),`${ui.tin[i-2]} K`);
+    const prods=card.querySelector('[data-cf="products"]');
+    prods.innerHTML=PRODUCT_PHASES.map(p=>`<span class="prod-chip ${p}">${PHASE_LABEL[p]} ${fmt(l.G[p],3)}</span>`).join('')+`<span class="prod-chip C">Carry ${fmt(l.C,3)}</span>`;
+    for(const p of PHASES){
+      const b=layer.buffers[p],fill=card.querySelector('[data-buf="'+p+'"]');
+      if(fill) fill.style.width=Math.min(100,b/DEMO.V[p]*100)+'%';
+      setText(card.querySelector('[data-bf="'+p+'"]'),`${fmt(b,3)}/${DEMO.V[p].toFixed(2)}${layer.latches[p]?' ●':''}`);
+      const lamp=card.querySelector('[data-latch="'+p+'"]');if(lamp)lamp.classList.toggle('on',layer.latches[p]);
+    }
+  }
+  updatePorts();
+  const runBtn=document.getElementById('runBtn');
+  runBtn.classList.toggle('running',!!runTimer);
+  runBtn.textContent=runTimer?'⏸ 暂停运行':'连续运行';
+  document.getElementById('stepBtn').disabled=state.exploded;
+  runBtn.disabled=state.exploded;
+}
+
+function stopTimer(){if(runTimer){clearInterval(runTimer);runTimer=null;}}
+function resetUI(){stopTimer();resetSim();render();}
+function setRunning(on){
+  stopTimer();
+  if(on && state && !state.exploded){
+    runTimer=setInterval(()=>{
+      if(!state||state.exploded){stopTimer();render();return;}
+      tickOnce();
+      if(state.exploded) stopTimer();
+      render();
+    },650);
+  }
+  render();
+}
+
+function init(){
+  const feedSel=document.getElementById('feedSel'),effectSel=document.getElementById('effectSel');
+  feedSel.innerHTML=Object.entries(FEEDS).map(([id,f])=>`<option value="${id}">${escapeHtml(f.label)} · ${id}</option>`).join('');
+  effectSel.innerHTML=EFFECTS.map(e=>`<option value="${e.id}">${escapeHtml(e.label)}</option>`).join('');
+  feedSel.value=ui.feedId;effectSel.value=ui.effect;
+  buildStructure();
+
+  document.getElementById('levelGroup').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-level]');if(!btn)return;
+    const next=+btn.dataset.level;if(next===ui.level)return;
+    ui.level=next;stopTimer();buildStructure();resetSim();render();
+  });
+  feedSel.addEventListener('change',()=>{ui.feedId=feedSel.value;resetUI();});
+  effectSel.addEventListener('change',()=>{ui.effect=effectSel.value;resetUI();});
+  document.getElementById('scenarioSel').addEventListener('change',e=>{ui.scenario=e.target.value;resetUI();});
+  const bindRange=(id,key,parse=x=>Number(x))=>{
+    document.getElementById(id).addEventListener('input',e=>{ui[key]=parse(e.target.value);resetUI();});
+  };
+  bindRange('tfeed','tfeed');bindRange('dnet','d');bindRange('feedRate','feedRate');
+  bindRange('mCool','mCool');bindRange('cp','cp');
+  document.getElementById('uToggle').addEventListener('click',()=>{
+    ui.u=!ui.u;
+    if(!runTimer && state && !state.exploded) tickOnce();
+    render();
+  });
+  document.getElementById('powerOk').addEventListener('change',e=>{
+    ui.powerOk=e.target.checked;
+    if(!runTimer && state && !state.exploded) tickOnce();
+    render();
+  });
+  document.getElementById('layerCards').addEventListener('input',e=>{
+    const input=e.target.closest('[data-tin-index]');if(!input)return;
+    ui.tin[+input.dataset.tinIndex]=+input.value;
+    resetUI();
+  });
+  document.getElementById('stepBtn').addEventListener('click',()=>{if(state&&!state.exploded){tickOnce();render();}});
+  document.getElementById('runBtn').addEventListener('click',()=>setRunning(!runTimer));
+  document.getElementById('resetBtn').addEventListener('click',resetUI);
+  resetUI();
+}
+
+/* Exposed for deterministic offline tests; harmless in the standalone page. */
+const api={
+  get ui(){return ui;},get state(){return state;},DEMO,LEVELS,FEEDS,SCENARIOS,STATUS_LABEL,
+  reset:resetSim,tick:tickOnce,ledger,computeBottomK,evaluateTable,allocate,bandWeight,carryWeight,statusOf,
+  _test:{resetSim,tickOnce,render}
+};
+if(typeof window!=='undefined') window.TowerV6Demo=api;
+if(typeof document!=='undefined') init();
+})();
 </script>
-</main></body></html>
+</body>
+</html>
