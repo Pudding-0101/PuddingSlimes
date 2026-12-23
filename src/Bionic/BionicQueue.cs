@@ -7,6 +7,23 @@ namespace Pudding.Slimes
         internal const int MaxUnits=3;
         private readonly List<BionicLeash> members=new List<BionicLeash>(MaxUnits);
         private readonly List<BionicLeash> line=new List<BionicLeash>(MaxUnits);
+        // Only idle, eligible units poll this queue. Pending requests expire after
+        // two missed simulation ticks, so an unavailable unit cannot block its peers.
+        private readonly List<BionicLeash> searches=new List<BionicLeash>(MaxUnits);
+        private double nextSearch;
+        internal bool TryIdleSearch(BionicLeash unit,double now){
+            if(members.Count<=1){searches.Clear();return true;}
+            for(int i=searches.Count-1;i>=0;i--){
+                var pending=searches[i];
+                if(pending==null || now-pending.LastIdleRequest>.45)searches.RemoveAt(i);
+            }
+            unit.LastIdleRequest=now;
+            if(!searches.Contains(unit))searches.Add(unit);
+            if(now+.0001<nextSearch || searches[0]!=unit)return false;
+            searches.RemoveAt(0);
+            nextSearch=now+BionicLeash.IdleSearchInterval;
+            return true;
+        }
         internal bool HasSpace=>members.Count<MaxUnits;
         internal bool Admit(BionicLeash unit){
             if(members.Contains(unit))return true;
@@ -16,6 +33,7 @@ namespace Pudding.Slimes
         }
         internal void Forget(BionicLeash unit){
             LeaveLine(unit);
+            searches.Remove(unit);
             members.Remove(unit);
         }
         internal void LeaveLine(BionicLeash unit){

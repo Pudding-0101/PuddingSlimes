@@ -172,6 +172,9 @@ namespace Pudding.Slimes
             Route(stand);
             return true;
         }
+        internal const float IdleSearchInterval=2f;
+        internal double LastIdleRequest;
+        internal int IdleSearchCount {get;private set;}
         void RunCycle(int c,float dt){
             if(cargo==null)cargo=GetComponent<BionicCargo>();
             // Only the assigned post's base accepts freight. Storage remains passive
@@ -236,6 +239,13 @@ namespace Pudding.Slimes
                 }
             }else{
                 if(kind<0 && path.Count==0){
+                    bool atPost=c==anchor || c==waitingCell;
+                    if(atPost && !red && !Home.TryIdleSearch(this,GameClock.Instance.GetTimeAsDouble())){
+                        idleAtPost=true;
+                        battery.Travel(dt,idle:true);
+                        return;
+                    }
+                    IdleSearchCount++;
                     Explore(c);
                     if(!parent.ContainsKey(anchor)){Strand();return;}
                     if(Choose()){Home.LeaveLine(this);Route(stand);}
@@ -243,7 +253,7 @@ namespace Pudding.Slimes
                     // Routing through the occupied front cell would bounce a rear unit
                     // forward and back every tick. An actual charging turn clears it.
                     else if(c!=anchor && c!=waitingCell)Route(anchor);
-                    else {idleAtPost=true;pause=1.4f;battery.Travel(dt,idle:true);return;}
+                    else {idleAtPost=true;pause=IdleSearchInterval;battery.Travel(dt,idle:true);return;}
                 }
                 if(kind>=0 && !Valid()){
                     if(CarryingSeed && Priority(3)>0)NextPlot(c);

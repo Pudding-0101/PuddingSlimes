@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+public sealed class GameClock {
+ public static readonly GameClock Instance=new GameClock();
+ public double now;
+ public double GetTimeAsDouble()=>now;
+}
 namespace UnityEngine {
  public class Component {
   public GameObject gameObject;
@@ -724,7 +729,7 @@ namespace Pudding.Slimes{
     var pb=b.GetComponent<BionicCharge>();var pc=c.GetComponent<BionicCharge>();
     pb.j=35100;pc.j=34967; // 97%: the third unit is parking, not asking for power.
     if(mode=="lockerQueue")pb.j=pc.j=18000;
-    void Tick(){a.Sim200ms(.2f);b.Sim200ms(.2f);c.Sim200ms(.2f);}
+    void Tick(){GameClock.Instance.now+=.2;a.Sim200ms(.2f);b.Sim200ms(.2f);c.Sim200ms(.2f);}
     for(int i=0;i<8;i++)Tick();
     int front=right-(mode=="stepRear"?w:0)+(post.HasLockerBay?1:0);
     int other=blocked?front+1:left+(mode=="up"?w:mode=="down"?-w:0);
@@ -739,7 +744,7 @@ namespace Pudding.Slimes{
     Check(Math.Abs(before-pc.j-new[]{40,48,60}[tier-1])<.5f,"idle draw "+mode);
     if(mode=="work" && tier==3){
      var dig=Dig(h+6);
-     for(int n=0;n<16 && c.waitingCell>=0;n++)c.Sim200ms(.2f);
+     for(int n=0;n<16 && c.waitingCell>=0;n++){GameClock.Instance.now+=.2;c.Sim200ms(.2f);}
      Check(c.waitingCell<0 && !dig.chore.Available(),"parked rear takes new work");
      c.Assign(null);Diggable.map.Remove(h+6);Grid.Solid[h+6]=false;
     }else{
@@ -759,6 +764,34 @@ namespace Pudding.Slimes{
     Grid.Solid[left-w]=Grid.Solid[right-w]=Grid.Solid[right+1-w]=true;
     Grid.Solid[left-2*w]=Grid.Solid[right-2*w]=Grid.Solid[right+1-2*w]=false;
    }
+   BionicParts.TestTier=1;
+  }
+  static void IdleSearchThrottle(int h){
+   BionicParts.TestTier=3;
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   var a=NewUnit(h);var b=NewUnit(h);var c=NewUnit(h);
+   foreach(var u in new[]{a,b,c}){u.Assign(post);u.GetComponent<BionicCharge>().j=36000;}
+   void TickAll(){GameClock.Instance.now+=.2;a.Sim200ms(.2f);b.Sim200ms(.2f);c.Sim200ms(.2f);}
+   for(int i=0;i<12;i++)TickAll();
+   int ac=a.IdleSearchCount,bc=b.IdleSearchCount,cc=c.IdleSearchCount;
+   int Searches()=>a.IdleSearchCount+b.IdleSearchCount+c.IdleSearchCount;
+   int total=0,lastEvent=-99,minGap=999;
+   for(int tick=0;tick<60;tick++){
+    int before=Searches();
+    TickAll();
+    int delta=Searches()-before;
+    Check(delta<=1,"idle searches at one stationary batch are serialized");
+    if(delta>0){minGap=Math.Min(minGap,tick-lastEvent);lastEvent=tick;}
+    total+=delta;
+   }
+   Check(minGap>=10,"station idle searches share a single 2 s cadence");
+   Check(total>=5 && total<=6,"station idle search load bounded "+total);
+   Check(a.IdleSearchCount>ac && b.IdleSearchCount>bc && c.IdleSearchCount>cc,"no starvation in fixed update order");
+   int prior=c.IdleSearchCount;
+   a.Assign(null);b.SetPoweredOff(true);
+   for(int i=0;i<16;i++)TickAll();
+   Check(c.IdleSearchCount>prior,"unbound and sleeping siblings cannot stall a search");
+   a.Assign(null);b.Assign(null);c.Assign(null);
    BionicParts.TestTier=1;
   }
   static void SingleSide(int h){
@@ -2054,7 +2087,7 @@ namespace Pudding.Slimes{
     Check(BionicSchedule.Better(BionicSchedule.Score(null,r,a),BionicSchedule.Score(null,old,b))==(r!=0 && (r*100-a>old*100-b)),"ranking");
    int h=288;
    for(int x=0;x<64;x++)Grid.Solid[192+x]=true;
-   AutoCollectTest(h);IdleParking(h);ChargeHandoff(h);MultiStop(h);
+   AutoCollectTest(h);IdleParking(h);IdleSearchThrottle(h);ChargeHandoff(h);MultiStop(h);
    BaseRangeTest();UprootTest(h);GrowthTest(h);SaveNormalizationTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);MachineRules(h);SkilledMachines(h);
    PriorityTest(h);PressAlertTest(h);DockAlertTest(h);ShutdownTest(h);QueueTest(h);IndependentDockTest(h);
    Check(BionicRules.Face(false,1,true)=="queue_loop" && BionicRules.Face(false,0,true)=="sleep_loop","queue keeps display awake only with power");
