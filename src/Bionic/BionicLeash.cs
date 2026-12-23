@@ -47,6 +47,7 @@ namespace Pudding.Slimes
         protected override void OnSpawn()
         {
             base.OnSpawn();
+            NormalizeSave();
             tier=BionicParts.Tier(gameObject.PrefabID());
             battery=GetComponent<BionicCharge>();
             motion=GetComponent<BionicMotion>();

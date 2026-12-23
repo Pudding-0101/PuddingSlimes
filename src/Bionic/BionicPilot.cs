@@ -13,6 +13,15 @@ namespace Pudding.Slimes
         [Serialize] private double totalWorkSeconds;
         [Serialize] private bool returning;
         internal const int MaxLevel=10;
+        // Old or edited saves may contain null/short/out-of-range progress arrays.
+        private void NormalizeSave(){
+            if(ranks==null || ranks.Length!=5)ranks=new[]{3,3,3,3,3};
+            if(spentLevelPoints==null || spentLevelPoints.Length!=5)spentLevelPoints=new int[5];
+            for(int i=0;i<5;i++){
+                ranks[i]=BionicSchedule.Shift(ranks[i],0);
+                spentLevelPoints[i]=System.Math.Max(0,System.Math.Min(MaxLevel,spentLevelPoints[i]));
+            }
+        }
         internal static int Threshold(int level)=>150*level*(level+3);
         internal int Level{
             get{
