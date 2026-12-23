@@ -107,10 +107,13 @@ static class RulesTests
             for(int i=0;i<375;i++)Step(true,true,true,0,.2);
             Assert((pct==1)==(d==9),"ten full nights");
         }
+        foreach(var name in new[]{null,"","0","Water","Oxygen","Tungsten, Diamond","Unknown"})
+            Assert(!UltimateRules.ValidMeteorElement(name),"invalid saved meteor payload");
         foreach(bool dlc in new[]{false,true}){
             var totals=new Dictionary<string,int>();double kg=0;
             for(int i=0;i<100;i++){
                 var g=UltimateRules.Meteor(i,dlc);kg+=g.Kg;
+                Assert(g.Material=="PuddingStarDust" || UltimateRules.ValidMeteorElement(g.Material),"valid meteor payload");
                 totals.TryGetValue(g.Material,out int old);totals[g.Material]=old+1;
             }
             Assert(totals["PuddingStarDust"]==5 && totals["Niobium"]==(dlc?15:25) && totals.ContainsKey("Iridium")==dlc,"DLC pool");

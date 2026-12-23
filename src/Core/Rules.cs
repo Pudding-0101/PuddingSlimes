@@ -328,6 +328,16 @@ namespace Pudding.Slimes
             if(progress>=.99999999)progress=1;
             kcal=Math.Max(0,kcal-used);
         }
+        // Only solid payloads from the loot table may be spawned by a saved comet.
+        public static bool ValidMeteorElement(string material)
+        {
+            switch(material)
+            {
+                case "Tungsten": case "Diamond": case "Graphite": case "Niobium":
+                case "Fullerene": case "Iridium": return true;
+                default: return false;
+            }
+        }
         public static Gift Meteor(int roll,bool prehistoric)
         {
             if(roll<0 || roll>=100)throw new ArgumentOutOfRangeException(nameof(roll));

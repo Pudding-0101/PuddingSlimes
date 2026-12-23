@@ -48,6 +48,7 @@ namespace Pudding.Slimes
         {
             base.OnSpawn();
             tier=BionicParts.Tier(gameObject.PrefabID());
+            NormalizeSave();
             battery=GetComponent<BionicCharge>();
             motion=GetComponent<BionicMotion>();
             notifier=gameObject.AddOrGet<Notifier>();

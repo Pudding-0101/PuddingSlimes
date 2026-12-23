@@ -13,6 +13,23 @@ namespace Pudding.Slimes
         [Serialize] private double totalWorkSeconds;
         [Serialize] private bool returning;
         internal const int MaxLevel=10;
+        // Preserve every available slot. Only missing priorities start at 3.
+        private void NormalizeSave(){
+            int known=ranks?.Length??0;
+            System.Array.Resize(ref ranks,5);
+            System.Array.Resize(ref spentLevelPoints,5);
+            if(double.IsNaN(totalWorkSeconds) || double.IsInfinity(totalWorkSeconds) || totalWorkSeconds<0)
+                totalWorkSeconds=0;
+            int budget=Level;
+            for(int i=0;i<5;i++){
+                ranks[i]=i<known?BionicSchedule.Shift(ranks[i],0):3;
+                int amount=spentLevelPoints[i];
+                // A corrupt slot must not consume points from later valid slots.
+                if(amount<0 || amount>Level || BionicRules.Initial(tier,i)<0)amount=0;
+                spentLevelPoints[i]=System.Math.Min(budget,amount);
+                budget-=spentLevelPoints[i];
+            }
+        }
         internal static int Threshold(int level)=>150*level*(level+3);
         internal int Level{
             get{

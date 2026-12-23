@@ -69,13 +69,25 @@ namespace Pudding.Slimes
         }
         private void Land()
         {
-            if(delivered || kg<=0 || string.IsNullOrEmpty(material))return;
-            delivered=true;
+            if(delivered || !(kg>0) || float.IsInfinity(kg))return;
             var pos=transform.GetPosition()+Vector3.up*1.03f;
             pos.z=Grid.GetLayerZ(Grid.SceneLayer.Ore);
-            if(material=="PuddingStarDust")Goods.Drop(material,pos,kg,293.15f);
-            else ElementLoader.FindElementByHash((SimHashes)Enum.Parse(typeof(SimHashes),material)).substance
-                .SpawnResource(pos,kg,293.15f,byte.MaxValue,0);
+            if(material=="PuddingStarDust"){
+                delivered=Goods.Drop(material,pos,kg,293.15f)!=null;
+                return;
+            }
+            var element=UltimateRules.ValidMeteorElement(material) && Enum.TryParse<SimHashes>(material,out var hash)
+                ?ElementLoader.FindElementByHash(hash):null;
+            if(element==null || element.substance==null){
+                Debug.LogWarning("[PuddingSlimes] Starfall material '"+material+"' is unavailable; dropping Regolith instead");
+                element=ElementLoader.FindElementByHash(SimHashes.Regolith);
+            }
+            if(element==null || element.substance==null){
+                Debug.LogWarning("[PuddingSlimes] Starfall fallback element Regolith is unavailable; leaving meteor undelivered");
+                return;
+            }
+            element.substance.SpawnResource(pos,kg,293.15f,byte.MaxValue,0);
+            delivered=true;
         }
     }
 }

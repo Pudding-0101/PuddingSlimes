@@ -668,6 +668,41 @@ namespace Pudding.Slimes{
    BionicParts.TestTier=1;
   }
 
+  static void SaveNormalizationTest(int h){
+   var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+   var ranksField=typeof(BionicLeash).GetField("ranks",flags);
+   var spentField=typeof(BionicLeash).GetField("spentLevelPoints",flags);
+   Check(ranksField!=null && spentField!=null,"growth array fields");
+   Check(ranksField.IsDefined(typeof(KSerialization.Serialize),false) && spentField.IsDefined(typeof(KSerialization.Serialize),false),"growth arrays saved");
+   BionicParts.TestTier=3;
+   BionicLeash Load(int[] ranks,int[] spent,int level=0){
+    var o=new GameObject{cell=h};var u=o.Add<BionicLeash>();o.Add<KPrefabID>();o.Add<BionicCharge>();o.Add<BionicMotion>();o.Add<BionicSlots>();o.Add<BionicCargo>();
+    ranksField.SetValue(u,ranks);spentField.SetValue(u,spent);
+    typeof(BionicLeash).GetField("totalWorkSeconds",flags).SetValue(u,(double)BionicLeash.Threshold(level));
+    u.Init();
+    return u;
+   }
+   var unit=Load(null,null);
+   var ranks=(int[])ranksField.GetValue(unit);var spent=(int[])spentField.GetValue(unit);
+   Check(ranks.Length==5 && ranks[0]==3 && ranks[4]==3 && spent.Length==5 && spent[0]==0 && spent[4]==0,"null arrays reset");
+   Check(unit.Learned(0)==BionicRules.Initial(3,0) && unit.Points==0 && unit.Priority(0)==3,"null arrays usable");
+   unit=Load(new[]{5,5},new[]{1},2);
+   ranks=(int[])ranksField.GetValue(unit);spent=(int[])spentField.GetValue(unit);
+   Check(ranks.Length==5 && ranks[0]==5 && ranks[1]==5 && ranks[4]==3 && spent.Length==5 && spent[0]==1 && spent[4]==0 && unit.Points==1,"short arrays preserve existing values");
+   unit=Load(new[]{2,0,4,5,1,3},new[]{1,0,2,0,1,6},5);
+   Check(unit.Priority(0)==2 && unit.Priority(4)==1 && unit.Points==1,"extra fields ignored without erasing progress");
+   unit=Load(new[]{-1,6,0,5,2},new[]{-3,99,10,11,4},10);
+   ranks=(int[])ranksField.GetValue(unit);spent=(int[])spentField.GetValue(unit);
+   Check(ranks[0]==0 && ranks[1]==5 && ranks[2]==0 && ranks[3]==5 && ranks[4]==2,"rank clamp");
+   Check(spent[0]==0 && spent[1]==0 && spent[2]==10 && spent[3]==0 && spent[4]==0,"spent clamp");
+   Check(unit.Learned(0)==BionicRules.Initial(3,0) && unit.Priority(1)==5 && unit.Points==0,"clamped arrays usable");
+   unit=Load(new[]{3,2,1,0,5},new[]{1,0,2,0,0},3);
+   ranks=(int[])ranksField.GetValue(unit);spent=(int[])spentField.GetValue(unit);
+   Check(ranks[0]==3 && ranks[4]==5 && spent[0]==1 && spent[2]==2,"valid arrays kept");
+   Check(unit.Learned(0)==BionicRules.Initial(3,0)+1 && unit.Priority(4)==5,"valid progress kept");
+   BionicParts.TestTier=1;
+  }
+
   static void IdleParking(int h){
    int w=Grid.WidthInCells;
    foreach(int tier in new[]{1,2,3})foreach(string mode in new[]{"flat","down","up","blocked","stepRear","work","locker","lockerQueue"}){
@@ -2020,7 +2055,7 @@ namespace Pudding.Slimes{
    int h=288;
    for(int x=0;x<64;x++)Grid.Solid[192+x]=true;
    AutoCollectTest(h);IdleParking(h);ChargeHandoff(h);MultiStop(h);
-   BaseRangeTest();UprootTest(h);GrowthTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);MachineRules(h);SkilledMachines(h);
+   BaseRangeTest();UprootTest(h);GrowthTest(h);SaveNormalizationTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);MachineRules(h);SkilledMachines(h);
    PriorityTest(h);PressAlertTest(h);DockAlertTest(h);ShutdownTest(h);QueueTest(h);IndependentDockTest(h);
    Check(BionicRules.Face(false,1,true)=="queue_loop" && BionicRules.Face(false,0,true)=="sleep_loop","queue keeps display awake only with power");
    Check(BionicRules.Transition("queue_loop","charging_loop")=="charge_pre" && BionicRules.Transition("queue_loop","idle_loop")==null,"queue hands off directly");
