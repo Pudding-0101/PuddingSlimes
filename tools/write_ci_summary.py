@@ -60,7 +60,8 @@ def main():
                 ("packageFiles", "离线包资源文件"),
                 ("icons", "图标"),
                 ("portraits", "肖像"),
-                ("movies", "过场文件（movies）"),
+                ("movies", "过场文件（movies，离线包内）"),
+                ("movieSources", "源过场文件（仅离线核对，不复制）"),
             ]
             lines += ["", "### 资源统计", "", "| 项目 | 数量 |", "|---|---:|"]
             for key, label in labels:

@@ -1,7 +1,11 @@
 param(
   [Parameter(Mandatory=$true)][string]$Package,
   [Parameter(Mandatory=$true)][string]$SourceRoot,
-  [string]$Art=''
+  [string]$Art='',
+  # Skip the packaged movies (build.ps1 -OfflineChecks does not copy them).
+  # The source movie list and files are still validated below; without this
+  # switch the package must contain every movie and match it by SHA-256.
+  [switch]$SkipMovies
 )
 
 $ErrorActionPreference='Stop'
@@ -89,19 +93,35 @@ foreach ($file in Get-ChildItem -LiteralPath $mod -File) {
   Add-Expected $file.Name $file.FullName
 }
 
-$groups=@{
-  'icons'='icons'
-  'portraits'='portraits'
-  'movies'='movies'
-}
-foreach ($group in $groups.Keys) {
-  $dir=Join-Path $mod $groups[$group]
+$groups=@('icons','portraits')
+foreach ($group in $groups) {
+  $dir=Join-Path $mod $group
   $files=@(Get-ChildItem -LiteralPath $dir -File -ErrorAction SilentlyContinue)
   if ($files.Count -eq 0) { Fail "required resource group '$group' is empty or missing: $dir" }
   foreach ($file in $files) {
-    if ($group -in @('icons','portraits') -and $file.Extension -ne '.png') { continue }
+    if ($file.Extension -ne '.png') { continue }
     Add-Expected "$group/$($file.Name)" $file.FullName
   }
+}
+
+# Keep this list in sync with the movie copy list in build.ps1. Full builds
+# package every movie; -OfflineChecks skips the copy, so -SkipMovies only
+# checks that the source movie set is complete and non-empty instead of
+# requiring those files (and hashing ~107 MB twice) inside the package.
+$movieNames=@('Anomaly.webm','Anomaly_loop.webm','Anomaly.frames','Anomaly.wav','Anomaly_en.webm','Anomaly_loop_en.webm','Anomaly_en.frames')
+$movieDir=Join-Path $mod 'movies'
+$movieFiles=@(Get-ChildItem -LiteralPath $movieDir -File -ErrorAction SilentlyContinue)
+if ($movieFiles.Count -eq 0) { Fail "required resource group 'movies' is empty or missing: $movieDir" }
+$absentMovies=@($movieNames | Where-Object { $_ -notin $movieFiles.Name })
+$extraMovies=@($movieFiles.Name | Where-Object { $_ -notin $movieNames } | Sort-Object)
+if ($absentMovies.Count -gt 0 -or $extraMovies.Count -gt 0) {
+  Fail ("source movie set mismatch: missing [{0}], unexpected [{1}]" -f ($absentMovies -join ', '), ($extraMovies -join ', '))
+}
+foreach ($name in $movieNames) {
+  $path=Join-Path $movieDir $name
+  if (!(Test-Path -LiteralPath $path -PathType Leaf)) { Fail "required source movie is missing: movies/$name" }
+  if ((Get-Item -LiteralPath $path).Length -le 0) { Fail "required source movie is empty: movies/$name" }
+  if (!$SkipMovies) { Add-Expected "movies/$name" $path }
 }
 
 $templates=Join-Path $mod 'templates'
@@ -168,6 +188,9 @@ if ($unexpected.Count -gt 0) {
   Fail ("unexpected packaged files: " + (($unexpected | Select-Object -First 15) -join ', '))
 }
 
+# The single authoritative source↔package content check. Offline builds verify
+# only lengths after copying (full builds keep their original copy hash); do not
+# add another full hash pass to the offline path.
 foreach ($rel in $expected.Keys) {
   $sourceHash=(Get-FileHash -LiteralPath $expected[$rel] -Algorithm SHA256).Hash
   $packageHash=(Get-FileHash -LiteralPath $actual[$rel] -Algorithm SHA256).Hash
@@ -181,9 +204,12 @@ if (Compare-Object $sourceSets $packageSets) {
 }
 
 $kanimReferences=New-Object System.Collections.Generic.HashSet[string]
+$kanimReferencePattern=[regex]'pudding_[A-Za-z0-9_]+_kanim'
 foreach ($file in Get-ChildItem -LiteralPath (Join-Path $SourceRoot 'src') -Recurse -File -Filter '*.cs') {
-  $text=Get-Content -Raw -LiteralPath $file.FullName
-  foreach ($match in [regex]::Matches($text,'pudding_[A-Za-z0-9_]+_kanim')) {
+  # Read each source once with the same UTF-8 encoding as the build; the
+  # pattern is shared across files instead of being rebuilt by regex::Matches.
+  $text=[IO.File]::ReadAllText($file.FullName,[Text.Encoding]::UTF8)
+  foreach ($match in $kanimReferencePattern.Matches($text)) {
     [void]$kanimReferences.Add($match.Value)
   }
 }
@@ -196,4 +222,5 @@ if ($missingReferences.Count -gt 0) {
   Fail ("source references missing packaged KAnim sets: " + (($missingReferences | Sort-Object) -join ', '))
 }
 
-Write-Output ("Offline package verified: staticID={0}, version={1}, DLC={2}; KAnim sets={3}, resource files={4}, source KAnim references={5}" -f $manifest['staticID'],$modInfo['version'],'EXPANSION1_ID',$sourceSets.Count,$expected.Count,$kanimReferences.Count)
+$movieNote=if ($SkipMovies){'; movies=source-only (not packaged)'}else{''}
+Write-Output ("Offline package verified: staticID={0}, version={1}, DLC={2}; KAnim sets={3}, resource files={4}, source KAnim references={5}{6}" -f $manifest['staticID'],$modInfo['version'],'EXPANSION1_ID',$sourceSets.Count,$expected.Count,$kanimReferences.Count,$movieNote)
