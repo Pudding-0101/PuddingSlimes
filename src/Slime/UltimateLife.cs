@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using KSerialization;
 using UnityEngine;
 
@@ -14,6 +15,9 @@ namespace Pudding.Slimes
         private Pickupable mealTarget;
         private int standCell=-1;
         private bool skyVisible, sunny, dark, doingTask, asked;
+        private List<FeederSpot> feederSpots;
+        private float feederReachIn;
+        private int feederWorld=-1, missedMeals;
         internal enum Task { Free, Sun, Night, Vent, Rest, Feed }
         internal bool Calling => !baby && summon>=1 && skyVisible && !Held && !Splitting;
         internal bool Meditating => dark && !Held && !Splitting;
@@ -87,6 +91,7 @@ namespace Pudding.Slimes
             else if(!Venting)
             {
                 scanIn-=dt;
+                feederReachIn=Mathf.Max(0f,feederReachIn-dt);
                 if(!ValidFood(mealTarget) || !UnderFoot(mealTarget,standCell)) {mealTarget=null;standCell=-1;}
                 if(scanIn<=0)
                 {
@@ -142,6 +147,7 @@ namespace Pudding.Slimes
             public SlimeLife owner;
             public Navigator nav;
             public int cost,origin;
+            public int cachedCell,cachedCost,cachedCell2,cachedCost2;
         }
         static Util.IterationInstruction VisitFood(object obj,ref Search search)
         {
@@ -153,50 +159,98 @@ namespace Pudding.Slimes
             {
                 int foot=i==0?food:Grid.CellLeft(food);
                 if(!life.UnderFoot(item,foot) || Grid.Solid[foot])continue;
-                int cost=foot==search.origin ? 0 : search.nav.GetNavigationCost(foot);
+                int cost;
+                if(foot==search.origin) cost=0;
+                // Two recent foot cells: the food cell and its left neighbour alternate
+                // for every item in a stack/store, so both reuse one navigation query.
+                else if(foot==search.cachedCell) cost=search.cachedCost;
+                else if(foot==search.cachedCell2) cost=search.cachedCost2;
+                else
+                {
+                    cost=search.nav.GetNavigationCost(foot);
+                    search.cachedCell2=search.cachedCell;search.cachedCost2=search.cachedCost;
+                    search.cachedCell=foot;search.cachedCost=cost;
+                }
                 if(cost<0 || cost>=search.cost)continue;
                 search.cost=cost;life.standCell=foot;life.mealTarget=item;
                 if(cost==0)return Util.IterationInstruction.Halt;
             }
             return Util.IterationInstruction.Continue;
         }
+        struct FeederSpot
+        {
+            public CreatureFeeder feeder;
+            public int x, y;
+        }
+        static Util.IterationInstruction VisitFeeder(CreatureFeeder feeder, ref Search search)
+        {
+            if(!feeder || feeder.storages==null)return Util.IterationInstruction.Continue;
+            foreach(var storage in feeder.storages)
+            {
+                if(!storage)continue;
+                foreach(var stored in storage.items)
+                {
+                    if(!stored)continue;
+                    var item=stored.GetComponent<Pickupable>();
+                    if(!item || item.storage!=storage)continue;
+                    if(VisitFood(item,ref search)==Util.IterationInstruction.Halt)return Util.IterationInstruction.Halt;
+                }
+            }
+            return Util.IterationInstruction.Continue;
+        }
+        void RefreshFeederSpots()
+        {
+            if(feederSpots==null)feederSpots=new List<FeederSpot>();
+            else feederSpots.Clear();
+            feederWorld=gameObject.GetMyWorldId();
+            foreach(var feeder in Components.CreatureFeeders.GetItems(feederWorld))
+            {
+                // Snapshot feeder target cells so a search only walks nearby feeders
+                // instead of re-reading every feeder's components and storage lists.
+                if(!feeder || feeder.gameObject.PrefabID().Name!=CreatureFeederConfig.ID || feeder.storages==null)continue;
+                var target=feeder.GetTargetFeederCell();
+                feederSpots.Add(new FeederSpot{feeder=feeder,x=target.x,y=target.y});
+            }
+        }
         void FindMeal(int cell)
         {
             mealTarget=null;standCell=-1;
-            if(UltimateRules.Bite(5,eaten,baby)<=0)return;
-            var search=new Search{owner=this,nav=GetComponent<Navigator>(),origin=cell,cost=int.MaxValue};
+            if(UltimateRules.Bite(5,eaten,baby)<=0){missedMeals=0;return;}
+            var search=new Search{owner=this,nav=GetComponent<Navigator>(),origin=cell,cost=int.MaxValue,cachedCell=Grid.InvalidCell,cachedCell2=Grid.InvalidCell};
             var p=Grid.PosToXY(transform.GetPosition());
+            if(feederSpots==null || feederReachIn<=0f || feederWorld!=gameObject.GetMyWorldId())
+            {
+                RefreshFeederSpots();
+                feederReachIn=resting?1f:5f+(GetInstanceID()&7)*0.125f;
+            }
+            // Check feeders before loose items, even if loose food is directly below.
             // Stored food isn't on the loose-pickupables layer. Prefer reachable feeders
             // just as SolidConsumerMonitor does. Never search lockers or fetch inventories.
-            foreach(var feeder in Components.CreatureFeeders.GetItems(gameObject.GetMyWorldId()))
+            for(int i=0;i<feederSpots.Count;i++)
             {
-                if(!feeder || feeder.gameObject.PrefabID().Name!=CreatureFeederConfig.ID || feeder.storages==null)continue;
-                var target=feeder.GetTargetFeederCell();
+                var spot=feederSpots[i];
+                if(!spot.feeder || Math.Abs(spot.x-p.x)>32 || Math.Abs(spot.y-p.y)>32)continue;
+                var target=spot.feeder.GetTargetFeederCell();
                 if(Math.Abs(target.x-p.x)>32 || Math.Abs(target.y-p.y)>32)continue;
-                foreach(var storage in feeder.storages)
-                {
-                    if(!storage)continue;
-                    foreach(var stored in storage.items)
-                    {
-                        if(!stored)continue;
-                        var item=stored.GetComponent<Pickupable>();
-                        if(!item || item.storage!=storage)continue;
-                        if(VisitFood(item,ref search)==Util.IterationInstruction.Halt)return;
-                    }
-                }
+                if(VisitFeeder(spot.feeder,ref search)==Util.IterationInstruction.Halt){missedMeals=0;return;}
             }
-            if(mealTarget)return;
+            if(mealTarget){missedMeals=0;return;}
             var g=GameScenePartitioner.Instance;
             int x=Math.Max(0,p.x-32),y=Math.Max(0,p.y-32);
             g.VisitEntries(x,y,Math.Min(p.x+33,Grid.WidthInCells)-x,Math.Min(p.y+33,Grid.HeightInCells)-y,
                 g.pickupablesLayer,VisitFood,ref search);
+            if(mealTarget){missedMeals=0;return;}
+            // Nothing in reach: back off a little (staggered per critter) instead of
+            // rescanning the same area for every hungry critter every second.
+            if(missedMeals<8)missedMeals++;
+            if(!resting)scanIn=Mathf.Min(1f+missedMeals,3f)+(GetInstanceID()&3)*0.125f;
         }
         internal bool AtFood => !Held && !Splitting && ValidFood(mealTarget) && UnderFoot(mealTarget,Grid.PosToCell(this));
         internal void Bite()
         {
             if(!AtFood)return;
             var food=mealTarget;
-            mealTarget=null;standCell=-1;scanIn=.2f;
+            mealTarget=null;standCell=-1;scanIn=.2f;missedMeals=0;
             float kg=UltimateRules.Bite(food.UnreservedFetchAmount,eaten,baby);
             var source=food.storage;
             var portion=food.Take(kg);
