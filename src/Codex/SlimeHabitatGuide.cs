@@ -140,11 +140,11 @@ namespace Pudding.Slimes
                 "每批需 5 kg [Water]，基础工时 30 秒。加入 40 kg [SlimeGel]可压制 1 份[SlimeJelly]。改用 40 kg [TenderGel]和 1 kg [Tin]可制成 1 份[TenderCan]。",
                 "Both recipes take 5 kg of [Water] and 30 s. Add 40 kg of [SlimeGel] for one [SlimeJelly], or 40 kg of [TenderGel] and 1 kg of [Tin] for one [TenderCan].")},
             {"CookingStation",Pick(
-                "研究食物制备后可建造。以下三种甜点每份 40 秒。1 份[SlimeJelly]配 1 颗毛刺浆果制成[BerryJelly]。40 kg [SlimeGel]配 2 kg [Sucrose]制成[SlimeGummy]。10 kg 咸乳、2 kg 蔗糖、1 份生蛋和 1 粒冰霜麦粒可制成[PlainCustard]。\n也可将 1 份[GlowcapCrown]制成 1 份煎蘑菇。",
-                "Research Meal Preparation. These desserts each take 40 s. Combine one [SlimeJelly] with a Bristle Berry for [BerryJelly], or 40 kg of [SlimeGel] with 2 kg of [Sucrose] for [SlimeGummy]. Make [PlainCustard] with 10 kg of Brackene, 2 kg of Sucrose, one Raw Egg and one Sleet Wheat Grain.\nOne [GlowcapCrown] also makes one Fried Mushroom.")},
+                "研究食物制备后可建造。以下三种甜点每份 40 秒。1 份[SlimeJelly]配 1 串[Bubbleberry]制成[BerryJelly]。40 kg [SlimeGel]配 2 kg [Sucrose]制成[SlimeGummy]。10 kg 咸乳、2 kg 蔗糖、1 份生蛋和 1 粒冰霜麦粒可制成[PlainCustard]。\n也可将 1 份[GlowcapCrown]制成 1 份煎蘑菇。",
+                "Research Meal Preparation. These desserts each take 40 s. Combine one [SlimeJelly] with one [Bubbleberry] cluster for [BerryJelly], or 40 kg of [SlimeGel] with 2 kg of [Sucrose] for [SlimeGummy]. Make [PlainCustard] with 10 kg of Brackene, 2 kg of Sucrose, one Raw Egg and one Sleet Wheat Grain.\nOne [GlowcapCrown] also makes one Fried Mushroom.")},
             {"GourmetCookingStation",Pick(
-                "研究美食制备后可建造。用 1 份[BerryJelly]、3 粒冰霜麦粒、1 颗火椒粒、1 颗毛刺浆果、2 粒小吃豆、1 个虫果和 2 kg [Sucrose]制作 1 份[RainbowJelly]，需 50 秒。\n用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制作 1 份[CaramelCustard]，需 30 秒。",
-                "Research Gourmet Meal Preparation. Make one [RainbowJelly] in 50 s with one [BerryJelly], 3 Sleet Wheat Grains, one Pincha Peppernut, one Bristle Berry, 2 Nosh Beans, one Grubfruit and 2 kg of [Sucrose].\nOne [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt make one [CaramelCustard] in 30 s.")},
+                "研究美食制备后可建造。用 1 份[BerryJelly]、3 粒冰霜麦粒、1 颗火椒粒、1 串[Bubbleberry]、2 粒小吃豆、1 个虫果和 2 kg [Sucrose]制作 1 份[RainbowJelly]，需 50 秒。\n用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制作 1 份[CaramelCustard]，需 30 秒。",
+                "Research Gourmet Meal Preparation. Make one [RainbowJelly] in 50 s with one [BerryJelly], 3 Sleet Wheat Grains, one Pincha Peppernut, one [Bubbleberry] cluster, 2 Nosh Beans, one Grubfruit and 2 kg of [Sucrose].\nOne [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt make one [CaramelCustard] in 30 s.")},
             {"EggCracker",Pick(
                 "研究食物制备后可建造。每枚可打破的史莱姆蛋或晶体需 5 秒，产出 5 kg 生蛋和 5 kg [SlimeGel]。打破[PuddingSlimeCrystal]时，凝胶改为[CaramelGel]。要留种的蛋可存入[Nursery]。",
                 "Research Meal Preparation. Cracking an eligible Slime Egg or Crystal takes 5 s and yields 5 kg of Raw Egg and 5 kg of [SlimeGel]. A [PuddingSlimeCrystal] yields [CaramelGel] instead of regular gel. Store eggs reserved for breeding in a [Nursery].")},

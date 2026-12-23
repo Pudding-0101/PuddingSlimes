@@ -459,6 +459,9 @@ namespace Pudding.Slimes
             var counts=new int[6];var seen=new bool[core.Length];
             // Native features can paint additional rock after the biome bands are applied.
             var granite=ElementLoader.GetElementIndex(SimHashes.Granite);
+            var soil=ElementLoader.FindElementByHash(Chemistry.ValeSoil.SoilHash);
+            var naturalDirt=ElementLoader.GetElementIndex(SimHashes.Dirt);
+            var pockets=new List<int>();
             var igneous=ElementLoader.GetElementIndex(SimHashes.IgneousRock);
             var fluorite=ElementLoader.FindElementByHash((SimHashes)Hash.SDBMLower(Dewdrop.Fluorite));
             var frostRock=ElementLoader.FindElementByHash((SimHashes)Hash.SDBMLower(Dewdrop.FrostRock));
@@ -476,10 +479,14 @@ namespace Pudding.Slimes
                             simData.cells[i].elementIdx=fluorite.idx;
                         else if(kind==3 && simData.cells[i].elementIdx==igneous && frostRock!=null)
                             simData.cells[i].elementIdx=frostRock.idx;
+                        if(kind==1 && soil!=null && simData.cells[i].elementIdx==naturalDirt)pockets.Add(i);
                         counts[kind+2]++;
                         if(kind==-1)core[i]=true;
                     }
             }
+            if(soil!=null && Chemistry.ValeSoil.DirtFraction.HasValue)
+                foreach(int index in Chemistry.ValeSoil.SelectSoil(pockets,width,Chemistry.ValeSoil.DirtFraction.Value))
+                    simData.cells[index].elementIdx=soil.idx;
             int custom=counts[3]+counts[4]+counts[5],usable=custom+counts[2];
             Debug.Log($"[PuddingSlimes] Dewdrop terrain {world.filePath} {width}x{height} Vale={counts[3]} Grotto={counts[4]} Frosting={counts[5]} Other={counts[2]} Habitat={custom}/{usable} ({100d*custom/Math.Max(1,usable):F2}%) Core={counts[1]} Surface={counts[0]}");
             var slots=Chambers(core,width,height);

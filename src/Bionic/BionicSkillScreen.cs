@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,28 +7,6 @@ using static Pudding.Slimes.SlimeText;
 
 namespace Pudding.Slimes
 {
-    [HarmonyPatch(typeof(DetailsScreen),"OnPrefabInit")]
-    internal static class RegisterBionicSkillScreen
-    {
-        static void Postfix(DetailsScreen __instance,List<DetailsScreen.SideScreenRef> ___sideScreens)
-        {
-            if (___sideScreens==null || ___sideScreens.Exists(r=>r.screenPrefab is BionicSkillScreen)) return;
-            Register<BionicSkillScreen>(__instance,___sideScreens,"PuddingBionicSkills");
-            Register<BionicPostScreen>(__instance,___sideScreens,"PuddingBionicRoster");
-        }
-        static void Register<T>(DetailsScreen details,List<DetailsScreen.SideScreenRef> screens,string id) where T:SideScreenContent
-        {
-            var root=new GameObject(id,typeof(RectTransform));
-            root.SetActive(false);root.layer=details.gameObject.layer;
-            root.transform.SetParent(details.transform,false);
-            var screen=root.AddComponent<T>();
-            screen.ContentContainer=root;
-            screens.Add(new DetailsScreen.SideScreenRef {
-                name=root.name,tab=DetailsScreen.SidescreenTabTypes.Config,screenPrefab=screen
-            });
-        }
-    }
-
     // Klei and Unity dispatch mouse-up separately. Only the Unity click changes priority.
     [HarmonyPatch(typeof(DetailsScreen),nameof(DetailsScreen.OnKeyUp))]
     internal static class BionicPriorityInput

@@ -79,7 +79,7 @@ static class ArtTests
         }
         // BuildingLoader requests place for both the build cursor and the
         // construction site. Never silently fall back to the finished art.
-        bool building=kind=="station" || kind=="phone" || kind=="rocket" ||
+        bool building=kind=="valeBuilding" || kind=="station" || kind=="phone" || kind=="rocket" ||
             kind=="habitat" || kind=="nosecone" || id=="pudding_big_button";
         if(building){
             Check(symbols.Count(h=>names[h]=="place")==1,"missing construction line art");
@@ -342,8 +342,13 @@ static class ArtTests
             file.BaseStream.Position=16;
             Check(file.ReadUInt32()==0x90010000u && file.ReadUInt32()==0x90010000u,"icon size "+name);
         }
+        var valeBuildings=new HashSet<string>{"pudding_advanced_chemical_station","pudding_basic_chemical_station","pudding_settling_tank","pudding_distiller","pudding_crystal_bed","pudding_royal_crystal_bed","pudding_extractor","pudding_fractionator_base","pudding_fractionator_tier","pudding_fractionator_cap","pudding_gelstone_statue"};
+        var banks=File.ReadAllLines(args[1]);
+        Check(banks.Distinct().Count()==76 && banks.Length==76,"Vale bank manifest");
+        foreach (var bank in banks)
+            Validate(dir,bank,valeBuildings.Contains(bank)?"valeBuilding":"valeArt");
         Check(Directory.GetDirectories(dir).Length==count,"unexpected folders");
-        Check(blueprints==20,"building and rocket blueprint coverage");
+        Check(blueprints==20+valeBuildings.Count,"building and rocket blueprint coverage");
         Console.WriteLine("PASS: "+blueprints+" building blueprints, "+placeFrames+" isolated placement frames");
         Console.WriteLine("PASS: "+count+" KAnim sets, "+actions+" clips, "+frames+" frames");
     }

@@ -28,7 +28,7 @@ namespace Pudding.Slimes
         }
         internal static ElementEntry Entry()=>new ElementEntry {
             elementId=Dewdrop.Rock,localizationID=Key+"NAME",description=Key+"DESC",dlcId="",
-            state=Element.State.Solid,materialCategory="BuildableRaw",tags=new[]{"BuildableAny","Plumbable","Crushable"},
+            state=Element.State.Solid,materialCategory="BuildableRaw",tags=new[]{"BuildableAny","Plumbable"},
             specificHeatCapacity=.91f,thermalConductivity=1.1f,
             solidSurfaceAreaMultiplier=1,liquidSurfaceAreaMultiplier=1,gasSurfaceAreaMultiplier=1,
             highTemp=1483f,highTempTransitionTarget="Magma",
@@ -124,9 +124,16 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(GroundRenderer),"InitOpaqueMaterial")]
     internal static class RockSurface
     {
-        static Texture2D rock,fluorite;
+        static Texture2D rock,fluorite,gelSoil;
         static void Postfix(Material material, Element element)
         {
+            if(element.id==Chemistry.ValeSoil.SoilHash && material!=null && material!=element.substance.material){
+                if(gelSoil==null)gelSoil=ValleyArt.Load("PuddingGelSoil.png");
+                material.mainTexture=gelSoil;
+                material.SetColor("_Color",Color.white);
+                material.SetColor("_ColourTint",Color.white);
+                return;
+            }
             if(element.id==(SimHashes)Hash.SDBMLower(SlimeField.Fluorite)){
                 if(fluorite==null)fluorite=ValleyArt.Load("Fluorite.png");
                 material.mainTexture=fluorite;

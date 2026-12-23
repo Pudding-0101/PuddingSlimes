@@ -291,6 +291,49 @@ namespace Pudding.Slimes
                 }
                 wetlands.Add(zone);
             }
+#if PUDDING_VALE_LOCAL
+            // The starter band has food and flowers. Keep full trees away from the pod.
+            AddLife(fauna,extra,"PuddingLemonTree","ForestTree","PuddingLemonTree",.025f,.05f);
+            AddLife(fauna,extra,"PuddingPuffpod","BasicFabricPlant","PuddingPuffpod",.045f,.075f);
+
+            foreach(var zone in wetlands){
+                var tags=zone.biomes.First().tags;
+                foreach(var key in new[]{"BasicForagePlant","BasicForagePlantPlanted","PrickleGrass","PrickleFlower","PuddingPuffpod"})
+                    if(!tags.Contains(key))tags.Add(key);
+                if(zone.name!=Valley+"Start" && !tags.Contains("PuddingLemonTree"))tags.Add("PuddingLemonTree");
+            }
+#endif
+            // Only rewrite cloned wetland biome references. Keep global mobs and
+            // the original spawn density, placement and other ecosystems intact.
+            // World settings can be loaded on a worker before the element table.
+#if PUDDING_VALE_LOCAL
+            bool valeBerry=ValeRules.BerryReady;
+#else
+            bool valeBerry=Chemistry.ValeSoil.CanBerry;
+#endif
+            if(valeBerry || ValeRules.BellReady || ValeRules.TuberReady){
+                foreach(var wetland in wetlands)
+                foreach(var biome in wetland.biomes){
+                    for(int i=0;i<biome.tags.Count;i++){
+                        string key=biome.tags[i];
+                        if(!fauna.HasMob(key))continue;
+                        var sourceMob=fauna.GetMob(key);
+                        if(sourceMob==null)continue;
+                        string native=string.IsNullOrEmpty(sourceMob.prefabName)?key:sourceMob.prefabName;
+                        string replacement=ValeRules.Replacement(native,valeBerry,ValeRules.BellReady,ValeRules.TuberReady);
+                        if(replacement==null)continue;
+                        string cloneKey="PuddingVale_"+key;
+                        if(fauna.HasMob(cloneKey))continue;
+                        if(!extra.HasMob(cloneKey)){
+                            var copy=SerializingCloner.Copy(sourceMob);
+                            copy.name=cloneKey;
+                            Set(copy,"prefabName",replacement);
+                            extra.MobLookupTable.Add(cloneKey,copy);
+                        }
+                        biome.tags[i]=cloneKey;
+                    }
+                }
+            }
             if(!Regions(planet,zones,bands,fauna,extra,features,wetlands,out var strata,out var pockets))return false;
             PlaceRegions(planet,false);
             PlaceRegions(classicPlanet,true);

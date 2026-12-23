@@ -99,7 +99,6 @@ namespace Pudding.Slimes
             string pref=fav==null || Assets.TryGetPrefab(species.Favourite)==null ? "" :
                 SlimeText.Pick("\n偏爱","\nPrefers ")+fav.Name+(species.Key=="Firefly"?SlimeText.Pick("和虫果果酱"," and Grubfruit Preserve"):"")+SlimeText.Pick("，幸福度 +2。剩余偏好热量 ",". +2 Happiness for the next ")+preferredKcal.ToString("0")+SlimeText.Pick(" 千卡。"," kcal of favorite food.");
             string extra=species.Key=="Smooth" ? SlimeText.Pick("\n优质精炼金属剩余热量 ","\nRefined metal calories left ")+metalKcal.ToString("0.0")+SlimeText.Pick(" 千卡"," kcal") :
-                species.Key=="Mossy" ? SlimeText.Pick("\n含水量 ","\nStored Water ")+water.ToString("0.0")+" / 200 kg" :
                 species.Key=="Gamma" ? SlimeText.Pick("\n铀矿 / 浓缩铀剩余热量 ","\nUranium Ore / Enriched Uranium remaining ")+oreFuel.ToString("0")+" / "+richFuel.ToString("0")+SlimeText.Pick(" 千卡"," kcal") :
                 species.Key=="Firefly" ? SlimeText.Pick("\n日照达标 ","\nTime in adequate light ")+litSeconds.ToString("0.0")+" / "+daySeconds.ToString("0.0")+SlimeText.Pick(" 秒"," s") :
                 species.Key=="BlazingSteel" && !baby && batch>0 ? SlimeText.Pick("\n炼钢进度 ","\nSteel production ")+ForgeProgress.ToString("P0")+
@@ -107,6 +106,7 @@ namespace Pudding.Slimes
             return SplitOutlook()+SlimeText.Pick("\n当前取食目标　","\nFood target  ")+meal+pref+extra;
         }
         private static StatusItem electricOutlook;
+        private static StatusItem mossWaterStatus;
         private void InstallStatus()
         {
             if(outlook==null)
@@ -123,7 +123,17 @@ namespace Pudding.Slimes
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 electricOutlook.resolveTooltipCallback=(_,data)=>((SlimeLife)data).Details();
             }
-            GetComponent<KSelectable>().AddStatusItem(species.Lightning?electricOutlook:outlook,this);
+            var selectable=GetComponent<KSelectable>();
+            selectable.AddStatusItem(species.Lightning?electricOutlook:outlook,this);
+            if(species.Key!="Mossy") return;
+            if(mossWaterStatus==null)
+            {
+                mossWaterStatus=new StatusItem("PuddingMossWaterStatus",MossWater.Label,"","",
+                    StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
+                mossWaterStatus.resolveStringCallback=(_,data)=>MossWater.Label+" "+MossWater.Value(((SlimeLife)data).water);
+                mossWaterStatus.resolveTooltipCallback=(_,data)=>MossWater.Hint(((SlimeLife)data).baby);
+            }
+            selectable.AddStatusItem(mossWaterStatus,this);
         }
         protected override void OnSpawn()
         {

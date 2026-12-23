@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using static Pudding.Slimes.SlimeText;
+using Item = ComplexRecipe.RecipeElement;
+
+namespace Pudding.Slimes.Chemistry
+{
+    internal static class ValeGoods
+    {
+        internal static readonly string[] GradesZh = {"劣质","普通","精良","完美"};
+        internal static readonly string[] GradesEn = {"Poor","Common","Refined","Perfect"};
+        internal static readonly string[] Tiers = {"Ⅰ","Ⅱ","Ⅲ"};
+        internal static void AddItems(List<GameObject> items)
+        {
+            void Add(string id,string zh,string en,string bank,string description)
+            {
+                var name = Pick(zh,en);
+                var prefab = Goods.Loose(id,name,description,"pudding_"+bank+"_kanim",1f);
+                Strings.Add("STRINGS.MISC.TAGS."+id.ToUpperInvariant(),name);
+                TagManager.Create(id,name);
+                items.Add(prefab);
+            }
+            Add("PuddingFlux","助焊剂","Soldering Flux","flux",Pick("用精炼锡和史莱姆凝胶调配的助焊剂。","A flux blended from refined Tin and Slime Gel."));
+            Add(WetIds.Dust,"污浊凝胶粉尘","Dirty Gel Dust","dirtygeldust",
+                Pick("粉碎凝胶岩得到的粉尘。用瓶装清水或乙醇调配对应的稀释凝胶液。","Ground Gelstone. Mix with bottled Water or Ethanol to prepare the corresponding gel."));
+            Add(WetIds.Floc,"絮凝剂","Flocculant","flocculant",
+                Pick("与稀释凝胶液一同放入沉降桶，能加速分层。","Speeds up the settling of Diluted Gel."));
+            Add(WetIds.Mud,"凝胶底泥","Gel Sediment","gelsediment",
+                Pick("稀释凝胶液分层后沉在桶底的固体。","Solids left behind when Diluted Gel settles."));
+            for(int i=1;i<=3;i++)
+                Add(CoreProcessing.Powder(i),Tiers[i-1]+"级史莱姆核心粉末","Slime Core Powder "+Tiers[i-1],"corepowder_"+i,
+                    Pick("每千克粉末配 9 千克瓶装清水，制成 10 千克同级核心溶液。","Combine 1 kg of powder with 9 kg of bottled Water for 10 kg of Core Solution of the same grade."));
+            for(int raw=1;raw<=6;raw++)
+                foreach(bool royal in new[]{false,true})
+                {
+                    int grade=Extraction.Compact(raw);
+                    string bonus = (Extraction.BonusHundredths(royal,grade) / 100m)
+                        .ToString("0.##",System.Globalization.CultureInfo.InvariantCulture);
+                    Add(Extraction.Prefab(royal,raw),(royal?"皇家结晶":"史莱姆结晶")+" · "+GradesZh[grade-1],
+                        GradesEn[grade-1]+(royal?" Royal":" Slime")+" Crystal",
+                        (royal?"royalcrystal_":"slimecrystal_")+raw,
+                        Pick("采收时定级。装入萃取器可使萃取率提高 "+bonus+" 个百分点。",
+                            "Graded at harvest. Increases the extraction rate by "+bonus+
+                            (bonus=="1"?" percentage point.":" percentage points.")));
+                    if(raw!=Extraction.PrefabGrade(grade)){
+                        // Old stock still satisfies the corresponding catalyst order.
+                        var prefab=items[items.Count-1].GetComponent<KPrefabID>();
+                        prefab.AddTag(Extraction.Crystal(royal,grade));
+                        prefab.AddTag(GameTags.HideFromSpawnTool);
+                        prefab.AddTag(GameTags.HideFromCodex);
+                    }
+                }
+        }
+
+        static Item Product(string tag,int mass,bool pipe=false) =>
+            new Item(tag,mass,Item.TemperatureOperation.AverageTemperature,pipe);
+
+        internal static void CrushingAndSeparation()
+        {
+            // Match the existing rock crushing and native Sludge Press cycle times.
+            void Order(string station,string material,int kg,List<Item> output,float seconds,string desc,int sort)
+            {
+                var input = new[]{new Item(material,kg)};
+                var products = output.ToArray();
+                string id = ComplexRecipeManager.MakeRecipeID(station,input,products);
+                if(ComplexRecipeManager.Get().GetRecipe(id)!=null)return;
+                new ComplexRecipe(id,input,products) {
+                    time=seconds,description=desc,nameDisplay=ComplexRecipe.RecipeNameDisplay.Result,
+                    fabricators=new List<Tag>{station},sortOrder=sort
+                };
+            }
+            Order("SludgePress",ValeSoil.Soil,100,new List<Item>{Product("Dirt",90),Product(ValeMatter.Dirty,10,true)},20f,
+                Pick("将 100 千克凝胶土分离成 90 千克泥土和 10 千克污浊凝胶。","Separate 100 kg of Gel Soil into 90 kg of Dirt and 10 kg of Dirty Gel."),875);
+            Order("RockCrusher",Dewdrop.Rock,100,new List<Item>{Product(WetIds.Dust,5),Product("Sand",95)},40f,
+                Pick("每 100 千克凝胶岩可磨出 5 千克污浊凝胶粉尘与 95 千克沙子。","Crush 100 kg of Gelstone into 5 kg of Dirty Gel Dust and 95 kg of Sand."),876);
+            for(int i=0;i<=3;i++)
+            {
+                int powder=CoreProcessing.Dust(i),sand=CoreProcessing.Sand(i);
+                var output=new List<Item>();
+                if(powder>0)output.Add(Product(CoreProcessing.Powder(i),powder));
+                if(sand>0)output.Add(Product("Sand",sand));
+                string desc=i==0?Pick("初阶史莱姆核心只能磨成沙子。","Basic Slime Cores yield only Sand."):
+                    Pick("将一枚完整的史莱姆核心磨成"+Tiers[i-1]+"级核心粉末。","Grind a whole Slime Core into Core Powder "+Tiers[i-1]+".");
+                Order("RockCrusher",CoreProcessing.Input(i),CoreProcessing.CoreKg,output,40f,desc,877+i);
+            }
+        }
+    }
+}

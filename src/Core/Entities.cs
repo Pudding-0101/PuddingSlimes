@@ -33,11 +33,12 @@ namespace Pudding.Slimes
             Construction.Register("PuddingAlloyMaterial",SlimeText.Pick("皇家合金","Royal Alloy"));
             Construction.Register("PuddingGelMaterial",SlimeText.Pick("精炼合金凝胶","Refined Alloy Gel"));
             Construction.Register(RocketSpecs.DustMaterial,SlimeText.Pick("星尘","Stardust"));
+            Construction.Register(Chemistry.TrialFacilities.Seed,SlimeText.Pick("高阶核心","Advanced Core"));
             Construction.Register(RocketSpecs.CoreMaterial,SlimeText.Pick("彩虹核心","Rainbow Core"));
             Construction.Register(RocketSpecs.CeramicMaterial,SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"));
             SlimeFamily.RegisterNames();
             Strings.Add("STRINGS.CREATURES.SPECIES.PUDDINGCATSLIME.NAME",SlimeText.Pick("圣诞猫猫","Jinglepaws"));
-            Debug.Log("[PuddingSlimes] 0.6.1 loaded (R42)");
+            Debug.Log("[PuddingSlimes] 0.6.1 loaded (R42-Dev ValeNext Playtest 2.9 - solvent heat exchange and two-stage escape)");
         }
     }
 

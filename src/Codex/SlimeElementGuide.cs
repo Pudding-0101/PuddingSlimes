@@ -33,6 +33,7 @@ namespace Pudding.Slimes
         {
             string key=CodexCache.FormatLinkID(target.id.ToString());
             if(target.id==FluxMaterial.HashId)key=CodexCache.FormatLinkID(FluxMaterial.Id);
+            else if(target.id==SlimeGelMaterial.HashId)key=CodexCache.FormatLinkID(Goods.Gel);
             else if(target.id==GelCeramicMaterial.HashId)key=CodexCache.FormatLinkID(Goods.GelCeramic);
             else if(target.id==RoyalMaterial.HashId)key=CodexCache.FormatLinkID(RoyalMaterial.Id);
             else if(target.id==TungstenSteel.HashId)key=CodexCache.FormatLinkID(TungstenSteel.Id);

@@ -384,7 +384,7 @@ namespace Pudding.Slimes
         public static readonly string[] Forage = { "BasicForagePlant", "ForestForagePlant",
             "SwampForagePlant", "IceCavesForagePlant", "GardenForagePlant", "MusselTongue" };
         public static readonly Species[] All = {
-            new Species("Blue",SlimeText.Pick("蓝史莱姆","Blue Slime"),"PickledMeal","BasicPlantFood","PrickleFruit"),
+            new Species("Blue",SlimeText.Pick("蓝史莱姆","Blue Slime"),"PickledMeal","BasicPlantFood","PrickleFruit","PuddingBubbleberry"),
             new Species("Verdant",SlimeText.Pick("翠绿史莱姆","Verdant Slime"),"PickledMeal","BasicPlantFood"),
             new Species("Mud",SlimeText.Pick("淤泥史莱姆","Mud Slime"),"SwampDelights","SwampFruit"),
             new Species("Frost",SlimeText.Pick("霜晶史莱姆","Frost Slime"),"CookedPikeapple","HardSkinBerry"),
@@ -392,7 +392,7 @@ namespace Pudding.Slimes
             new Species("Tidal",SlimeText.Pick("潮汐史莱姆","Tidal Slime"),"Edamame","SaltySticksFood"),
             new Species("Mossy",SlimeText.Pick("绒苔史莱姆","Mossy Slime"),"","Dirt","PuddingPlasticFeed"),
             new Species("Smooth",SlimeText.Pick("光滑史莱姆","Smooth Slime"),"","IronOre","Iron","PuddingSteelFeed"),
-            new Species("Firefly",SlimeText.Pick("流萤史莱姆","Firefly Slime"),"FruitCake","PrickleFruit","WormSuperFood","GrilledPrickleFruit","Phosphorite"),
+            new Species("Firefly",SlimeText.Pick("流萤史莱姆","Firefly Slime"),"FruitCake","PrickleFruit","PuddingBubbleberry","WormSuperFood","GrilledPrickleFruit","Phosphorite"),
             new Species("Resin",SlimeText.Pick("脂晶史莱姆","Resin Slime"),"","PhytoOil","SugarWater","NaturalResin"),
             new Species("BlazingSteel",SlimeText.Pick("炽钢史莱姆","Blazing Steel Slime"),"","IronOre"),
             new Species("Gamma",SlimeText.Pick("伽马史莱姆","Gamma Slime"),"","UraniumOre","EnrichedUranium"),

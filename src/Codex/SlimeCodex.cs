@@ -24,6 +24,7 @@ namespace Pudding.Slimes
             var cache=CodexCache.entries;
             if(cache==null || string.IsNullOrEmpty(id) || cache.ContainsKey(id))return;
             string label=STRINGS.UI.StripLinkFormatting(id).Trim();
+            if(ValeChemBook.Resolve(label,out var chemistry)){id=chemistry;return;}
             string target=NamedId(label);
             if(target!=null){
                 string key=CodexCache.FormatLinkID(target);
@@ -218,10 +219,11 @@ namespace Pudding.Slimes
                 if(!__result.TryGetValue(item.Key,out var page) && !__result.TryGetValue(CodexCache.FormatLinkID(item.Key),out page)) continue;
                 string source=item.Value;
                 if(DewBook.HasFrost && (item.Key==Goods.Gummy || item.Key==Goods.Plain || item.Key==Goods.RoyalFood))source+=SlimeText.Pick("在[RockCrusher]中粉碎 100 kg [FrostRock]可获得 5 kg 蔗糖和 95 kg 沙子。"," A [RockCrusher] turns 100 kg of [FrostRock] into 5 kg of Sucrose and 95 kg of Sand.");
-                bool feed=item.Key!=Goods.TenderCan && item.Key!=Goods.Cap;
+                bool harvest=item.Key==Goods.Cap || item.Key==Goods.Bubbleberry;
+                bool feed=item.Key!=Goods.TenderCan && !harvest;
                 if(feed && item.Key!=Goods.Caramel)
                     source+=SlimeText.Pick("\n[PuddingSlime]也可以食用。","\nA [PuddingSlime] can also eat this food.");
-                string title=item.Key==Goods.Cap ? SlimeText.Pick("收获与烹饪","Harvesting and Cooking") :
+                string title=harvest ? SlimeText.Pick("收获与烹饪","Harvesting and Cooking") :
                     feed ? SlimeText.Pick("制作与喂养","Cooking and Feeding") : SlimeText.Pick("制作与保存","Preparation and Storage");
                 page.contentContainers.Add(SlimeBook.Section(title,source));
                 count++;
@@ -263,6 +265,7 @@ namespace Pudding.Slimes
                 var element=m.Id==RoyalMaterial.Id ? ElementLoader.FindElementByHash(RoyalMaterial.HashId) :
                     m.Id==TungstenSteel.Id ? ElementLoader.FindElementByHash(TungstenSteel.HashId) :
                     m.Id==MemorySteel.Id ? ElementLoader.FindElementByHash(MemorySteel.HashId) :
+                    m.Id==Goods.Gel ? ElementLoader.FindElementByHash(SlimeGelMaterial.HashId) :
                     m.Id==Goods.GelCeramic ? ElementLoader.FindElementByHash(GelCeramicMaterial.HashId) :
                     m.Id==FluxMaterial.Id ? ElementLoader.FindElementByHash(FluxMaterial.HashId) : null;
                 SlimeElementGuide.Phases(rows,element);
@@ -278,12 +281,14 @@ namespace Pudding.Slimes
                 string pageId=SlimeElementGuide.Page(id);
                 if(CodexCache.entries.TryGetValue(pageId,out var native))pages[pageId]=native;
             }
+            int original=pages.Count;
+            ValeChemBook.Attach(pages);
             if(pages.Count==0) return;
             var category=CodexEntryGenerator.GenerateCategoryEntry(key,SlimeText.Pick("史莱姆材料","Slime Materials"),pages);
             category.parentId=category.category=CodexEntryGenerator_Elements.ELEMENTS_ID;
             __result.Add(key,category);
             CodexEntryGenerator.PopulateCategoryEntries(new List<CategoryEntry>{category});
-            Debug.Log("[PuddingSlimes] Codex materials "+custom+"/"+SlimeGuide.Materials.Length+" native="+(pages.Count-custom)+"/"+SlimeElementGuide.Ids.Length);
+            Debug.Log("[PuddingSlimes] Codex materials "+custom+"/"+SlimeGuide.Materials.Length+" native="+(original-custom)+"/"+SlimeElementGuide.Ids.Length);
         }
     }
 }

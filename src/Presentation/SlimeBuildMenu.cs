@@ -6,8 +6,8 @@ using ToggleInfo = KIconToggleMenu.ToggleInfo;
 
 namespace Pudding.Slimes
 {
-    // One native plan owner per prefab. The two top-level tabs reuse its button,
-    // so search, placement, copy-building and material selection stay native.
+    // Chemistry owns its native buttons. The Slime tab is a shortcut to
+    // facilities that are still available in the ordinary build categories.
     [HarmonyPatch(typeof(KIconToggleMenu),nameof(KIconToggleMenu.Setup),new[]{typeof(List<ToggleInfo>)})]
     internal static class SlimeBuildMenu
     {
@@ -18,30 +18,59 @@ namespace Pudding.Slimes
         private static readonly HashedString Slimes=HashCache.Get().Add("PuddingSlimeFacilities");
         private static readonly HashedString Chemicals=HashCache.Get().Add(Chemistry);
         private static readonly HashSet<string> Registered=new HashSet<string>(StringComparer.Ordinal);
-        private static readonly Dictionary<string,HashedString> Tabs=new Dictionary<string,HashedString>(StringComparer.Ordinal);
+        private static readonly HashSet<string> Shortcuts=new HashSet<string>(StringComparer.Ordinal);
         internal static IEnumerable<string> ChemicalIds => Registered;
 
-        // Call for each real device at GeneratedBuildings registration. Existing
-        // owners are retained, otherwise Refining supplies the native button.
+        // PlanScreen uses PLANORDER directly for search, copied buildings,
+        // research highlights and button ownership. All need the same owner.
         internal static void AddChemical(string id)
         {
             if(string.IsNullOrEmpty(id) || Array.IndexOf(SlimeFacilityPages.Fixtures,id)>=0 ||
                id==LegacyBionicChargerConfig.ID || Array.Exists(RocketSpecs.Parts,p=>p.Id==id)) return;
-            Registered.Add(id);
-            foreach(var plan in TUNING.BUILDINGS.PLANORDER)
-                foreach(var row in plan.buildingAndSubcategoryData)
-                    if(row.Key==id) return;
-            string label=SlimeText.Pick("化学","Chemistry");
-            const string prefix="STRINGS.UI.NEWBUILDCATEGORIES.PUDDINGCHEMISTRY.";
-            if(!Strings.TryGet(prefix+"NAME",out _)) Strings.Add(prefix+"NAME",label);
-            if(!Strings.TryGet(prefix+"BUILDMENUTITLE",out _)) Strings.Add(prefix+"BUILDMENUTITLE",label);
-            ModUtil.AddBuildingToPlanScreen("Refining",id,Chemistry);
+            var plans=TUNING.BUILDINGS.PLANORDER;
+            if(!plans.Exists(plan=>plan.category==Chemicals))
+            {
+                string label=SlimeText.Pick("化学","Chemistry");
+                const string category="STRINGS.UI.BUILDCATEGORIES.PUDDINGCHEMISTRY.";
+                const string section="STRINGS.UI.NEWBUILDCATEGORIES.PUDDINGCHEMISTRY.";
+                AddText(category+"NAME",label);
+                AddText(category+"TOOLTIP",SlimeText.Pick("建造化学设备。","Build chemical processing equipment."));
+                AddText(section+"NAME",label);
+                AddText(section+"BUILDMENUTITLE",label);
+                PlanScreen.IconNameMap[Chemicals]=ChemistryIcon;
+                plans.Add(new PlanScreen.PlanInfo(Chemicals,false,new List<string>()));
+            }
+            foreach(var plan in plans)
+            {
+                plan.buildingAndSubcategoryData.RemoveAll(row=>row.Key==id);
+                // GeneratedBuildings re-adds entries that exist only in the legacy list.
+#pragma warning disable CS0618
+                plan.data?.RemoveAll(item=>item==id);
+#pragma warning restore CS0618
+            }
             TUNING.BUILDINGS.PLANSUBCATEGORYSORTING[id]=Chemistry;
+            ModUtil.AddBuildingToPlanScreen(Chemicals,id,Chemistry);
+            Registered.Add(id);
+
+            void AddText(string key,string text)
+            {
+                if(!Strings.TryGet(key,out _)) Strings.Add(key,text);
+            }
+        }
+
+        static string PrepareIcon(string icon)
+        {
+            var sprite=StationIcons.Get(icon);
+            if(sprite==null) return null;
+            if(!Assets.Sprites.ContainsKey(sprite.name+"_disabled"))
+                Assets.Sprites[sprite.name+"_disabled"]=sprite;
+            return sprite.name;
         }
 
         private static void Prefix(KIconToggleMenu __instance,List<ToggleInfo> __0)
         {
             if(!(__instance is PlanScreen screen) || __0==null) return;
+            if(Registered.Count!=0) PrepareIcon(ChemistryIcon);
             var entries=AccessTools.Field(typeof(PlanScreen),"toggleEntries")?.GetValue(screen) as IList;
             if(entries==null || entries.Count!=__0.Count || entries.Count==0) return;
             var ctor=AccessTools.Constructor(entries[0].GetType(),
@@ -49,23 +78,21 @@ namespace Pudding.Slimes
             if(ctor==null) return;
 
             var facilities=new List<BuildingDef>();
-            var chemistry=new List<BuildingDef>();
-            Tabs.Clear();
+            Shortcuts.Clear();
             foreach(var plan in TUNING.BUILDINGS.PLANORDER)
             {
                 if(!Game.IsCorrectDlcActiveForCurrentSave(plan)) continue;
                 foreach(var row in plan.buildingAndSubcategoryData)
                 {
                     string id=row.Key;
-                    bool chemical=Registered.Contains(id);
-                    if(!chemical && Array.IndexOf(SlimeFacilityPages.Fixtures,id)<0) continue;
+                    if(Array.IndexOf(SlimeFacilityPages.Fixtures,id)<0) continue;
                     if(id==BionicParts.Ruin || id==FossilLockerConfig.ID || id==LegacyBionicChargerConfig.ID ||
-                       Tabs.ContainsKey(id)) continue;
+                       Shortcuts.Contains(id)) continue;
                     var def=Assets.GetBuildingDef(id);
                     if(def==null || !def.IsAvailable() || !def.ShouldShowInBuildMenu() ||
                        !Game.IsCorrectDlcActiveForCurrentSave(def)) continue;
-                    Tabs.Add(id,chemical ? Chemicals : Slimes);
-                    (chemical ? chemistry : facilities).Add(def);
+                    Shortcuts.Add(id);
+                    facilities.Add(def);
                 }
             }
 
@@ -73,19 +100,17 @@ namespace Pudding.Slimes
             // lock, inventory state and button selection of each tab.
             AddTab(Slimes,facilities,Icon,SlimeText.Pick("史莱姆","Slimes"),
                 SlimeText.Pick("建造史莱姆设施。","Build slime facilities."));
-            AddTab(Chemicals,chemistry,ChemistryIcon,SlimeText.Pick("化学","Chemistry"),
-                chemistry.Count==0 ? InDevelopment : SlimeText.Pick("建造化学设备。","Build chemical processing equipment."));
+            if(Registered.Count==0)
+                AddTab(Chemicals,new List<BuildingDef>(),ChemistryIcon,SlimeText.Pick("化学","Chemistry"),InDevelopment);
 
             void AddTab(HashedString category,List<BuildingDef> defs,string icon,string label,string tooltip)
             {
                 if(defs.Count==0 && category!=Chemicals) return;
                 foreach(var info in __0)
                     if(info.userData is HashedString key && key==category) return;
-                var sprite=StationIcons.Get(icon);
-                if(sprite==null) return;
-                if(!Assets.Sprites.ContainsKey(sprite.name+"_disabled"))
-                    Assets.Sprites[sprite.name+"_disabled"]=sprite;
-                var tab=new ToggleInfo(label,sprite.name,category,global::Action.NumActions,tooltip);
+                string name=PrepareIcon(icon);
+                if(name==null) return;
+                var tab=new ToggleInfo(label,name,category,global::Action.NumActions,tooltip);
                 entries.Add(ctor.Invoke(new object[]{tab,category,defs,false}));
                 __0.Add(tab);
             }
@@ -99,7 +124,7 @@ namespace Pudding.Slimes
             private static void Postfix(PlanScreen __instance)
             {
                 if(__instance.ActiveCategoryToggleInfo?.userData is HashedString active &&
-                   active==Chemicals && !Tabs.ContainsValue(Chemicals) && BuildingGroupScreen.SearchIsEmpty)
+                   active==Chemicals && Registered.Count==0 && BuildingGroupScreen.SearchIsEmpty)
                     __instance.PlanCategoryLabel.text=InDevelopment;
             }
         }
@@ -112,8 +137,7 @@ namespace Pudding.Slimes
                 bool ___researchComplete,ref bool __result)
             {
                 if(__result || !(___planScreen.ActiveCategoryToggleInfo?.userData is HashedString active) ||
-                   (active!=Slimes && active!=Chemicals) || !Tabs.TryGetValue(___def.PrefabID,out var owner) ||
-                   active!=owner) return;
+                   active!=Slimes || !Shortcuts.Contains(___def.PrefabID)) return;
                 __result=___researchComplete || DebugHandler.InstantBuildMode || Game.Instance.SandboxModeActive;
             }
         }

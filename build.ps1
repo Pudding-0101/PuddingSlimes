@@ -133,7 +133,7 @@ $managed=Join-Path $Game 'OxygenNotIncluded_Data\Managed'
 $refs=@('mscorlib','System','System.Core','System.Runtime','netstandard','Assembly-CSharp','Assembly-CSharp-firstpass','0Harmony','UnityEngine','UnityEngine.CoreModule','UnityEngine.InputLegacyModule','UnityEngine.Physics2DModule','UnityEngine.UI','Unity.TextMeshPro','UnityEngine.UIModule','UnityEngine.VideoModule','UnityEngine.AudioModule','UnityEngine.ImageConversionModule','System.Memory','FMODUnity') | ForEach-Object {"/r:$managed\$_.dll"}
 $source=@(Get-ChildItem -LiteralPath "$PSScriptRoot\src" -Filter '*.cs' -Recurse | Sort-Object Name,FullName | Select-Object -ExpandProperty FullName)
 $dll=Join-Path $target 'PuddingSlimes.dll'
-& $dotnet @opts -target:library "-out:$dll" @refs @source
+& $dotnet @opts "-define:PUDDING_LEMON_CULTIVATION,PUDDING_VALE_STATUE,PUDDING_VALE_LOCAL" -target:library "-out:$dll" @refs @source
 if ($LASTEXITCODE) {throw 'Mod build failed.'}
 }
 Copy-Item -LiteralPath "$PSScriptRoot\mod\mod.yaml","$PSScriptRoot\mod\mod_info.yaml" -Destination $target -Force
@@ -199,6 +199,14 @@ foreach($metal in 'TinOre','TitaniumOre','Tin','Titanium'){
 }
 $artNames+='pudding_lightning_grumpy'
 $artNames+=@('pudding_cat_slime','pudding_cat_slime_baby','pudding_cat_slime_crystal','pudding_glowcap','pudding_glowcap_seed','pudding_big_button','pudding_fossil_locker','pudding_gel_ore_field','pudding_glow_ore_field','pudding_molten_ore_field','pudding_titanium_ore_field','pudding_mixed_ore_field')
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingGelSoil.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingSlimeGel.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenBasicNutrient.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenConcentratedNutrient.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenDilutedGel.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenDirtyGel.png" -Destination $target -Force
+$valeBanks=Get-Content -LiteralPath "$PSScriptRoot/tools/vale-banks.txt" -Encoding ASCII
+foreach($bank in $valeBanks) { if($bank -notin $artNames) { $artNames+=$bank } }
 foreach($artName in $artNames) {
     $root=if($artName -in $stations -or $artName -in $materials -or $artName -in $rockets){Join-Path $PSScriptRoot 'mod/anim/assets'}elseif($artName -eq 'pudding_family_hug'){Join-Path $PSScriptRoot 'mod/family'}elseif($artName -match '^pudding_item_(custard|caramel|caramelgel)$'){Join-Path $PSScriptRoot 'mod/desserts'}else{$inputDir}
     # The live delivery holds the 17 adult replacements separately. Source
@@ -223,7 +231,7 @@ $assetsTest=Join-Path $base 'ArtTests.exe'
 Invoke-OfflineTest 'Art assets' {
 & $dotnet @opts -target:exe "-out:$assetsTest" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Core\Rules.cs" "$PSScriptRoot\src\Royal\RoyalGift.cs" "$PSScriptRoot\tests\Assets\ArtTests.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
   if ($LASTEXITCODE) {throw 'Art test build failed'}
-  & $assetsTest $dest | ForEach-Object {
+  & $assetsTest $dest "$PSScriptRoot/tools/vale-banks.txt" | ForEach-Object {
     $line="$($_)"
     Write-Output $line
     if ($line -match 'PASS: (\d+) KAnim sets, (\d+) clips, (\d+) frames') {

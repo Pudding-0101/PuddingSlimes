@@ -32,7 +32,9 @@ namespace Pudding.Slimes
             // RockSurface and DewMaterials already own their terrain textures.
             Bind(DewMaterials.Crust, "pudding_frostrock_kanim");
             Bind(DewMaterials.Crystal, "pudding_fluorite_kanim");
+            Bind(Chemistry.ValeSoil.SoilHash, "pudding_gelsoil_kanim");
             Bind(Gelstone.Id, "pudding_gelstone_kanim");
+            Chemistry.ValeMatter.BindArt();
         }
 
         static void Bind(SimHashes id, string key)

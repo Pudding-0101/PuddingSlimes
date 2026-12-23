@@ -1,0 +1,287 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+using static Pudding.Slimes.SlimeText;
+
+namespace Pudding.Slimes.Chemistry
+{
+    internal enum LiquidDevice { Bed, Extractor, Settler, NutrientStill, EssenceStill }
+
+    internal static class LiquidControlLabels
+    {
+        internal static string Caption(LiquidDevice device,LiquidOutlet outlet,int slot)
+        {
+            bool essence=device==LiquidDevice.EssenceStill;
+            switch(outlet){
+                case LiquidOutlet.None:
+                    if(device==LiquidDevice.Extractor)
+                        return slot==EssenceRecipe.Solvent?Pick("萃取剂","Solvent"):Pick("核心溶液","Core solution");
+                    if(device==LiquidDevice.Bed)return Pick("浓缩营养液","Concentrate");
+                    return essence?Pick("精华萃取液","Essence extract"):Pick("初级营养液","Basic nutrient");
+                case LiquidOutlet.Concentrate:
+                    return essence?Pick("精华原浆","Essence slurry"):Pick("浓缩营养液","Concentrate");
+                case LiquidOutlet.Condensate:
+                    return essence?Pick("回收溶剂","Recovered solvent"):Pick("清水","Water");
+                case LiquidOutlet.Nutrient:return Pick("初级营养液","Basic nutrient");
+                default:return LiquidOutletHover.Product(outlet,null,false);
+            }
+        }
+    }
+
+    // One native Config screen, reused as the player changes selection. The
+    // saved route mask and the settling controller remain the sole authorities.
+    public sealed partial class LiquidControlScreen:SideScreenContent
+    {
+        sealed class Row
+        {
+            internal RectTransform root;
+            internal ChemLine line;
+            internal TextMeshProUGUI badge,label,bottleText,pipeText,locked;
+            internal Image bottle,pipe;
+        }
+        readonly List<Row> rows=new List<Row>();
+        ChemPorts ports;
+        WetSeparation separator;
+        LiquidDevice device;
+        LayoutElement layout;
+        TMP_FontAsset font;
+        RectTransform floc,solventBar;
+        readonly Image[] solventButtons=new Image[2];
+        readonly TextMeshProUGUI[] solventLabels=new TextMeshProUGUI[2];
+        bool shownAlcohol,shownBaseEditable;
+        Image mark;
+        const int Pitch=37;
+        static readonly Color Ink=new Color32(54,53,66,255);
+        static readonly Color Accent=new Color32(140,59,95,255);
+
+        public override string GetTitle()=>Pick("进出料控制","Liquid Routing");
+        public override int GetSideScreenSortOrder()=>10;
+        public override bool IsValidForTarget(GameObject target)
+            =>target!=null && target.GetComponent<ChemPorts>()?.CanConfigure==true;
+
+        public override void ClearTarget()
+        {
+            extractor=null;
+            ports=null;
+            separator=null;
+            foreach(var row in rows)row.line=null;
+        }
+
+        public override void SetTarget(GameObject target)
+        {
+            ClearTarget();
+            ports=target==null?null:target.GetComponent<ChemPorts>();
+            if(ports==null || !ports.CanConfigure)return;
+            separator=target.GetComponent<WetSeparation>();
+            extractor=target.GetComponent<LocalExtraction>();
+            if(layout==null){
+                var sample=DetailsScreen.Instance.GetComponentInChildren<LocText>(true);
+                if(sample!=null)font=sample.font;
+                layout=gameObject.AddOrGet<LayoutElement>();
+                layout.flexibleWidth=1;
+            }
+            int offset=RefreshSolvent(RefreshRecipe());
+            int count=0,inputs=0;
+            var lines=ports.ControlLines;
+            for(int i=0;i<lines.Count;i++){
+                var line=lines[i];
+                // The coolant inlet and return form one fixed pipe circuit.
+                if(line.input && line.pipeOnly)continue;
+                if(count==rows.Count)rows.Add(MakeRow(count));
+                var row=rows[count++];
+                var pos=row.root.anchoredPosition;
+                pos.y=-offset-5-(count-1)*Pitch-17;
+                row.root.anchoredPosition=pos;
+                row.line=line;
+                row.root.gameObject.SetActive(true);
+                row.badge.text=line.input?Pick("进 ","IN ")+(++inputs):Pick("出 ","OUT ")+line.outletNumber;
+                row.badge.color=line.input?Color.white:LiquidOutletIcons.Tint(line.outletNumber,true);
+                row.bottle.gameObject.SetActive(!line.pipeOnly);
+                row.pipe.gameObject.SetActive(!line.pipeOnly);
+                row.locked.gameObject.SetActive(line.pipeOnly);
+                if(!line.pipeOnly)ShowRoute(row);
+            }
+            for(int i=count;i<rows.Count;i++)rows[i].root.gameObject.SetActive(false);
+            bool settling=separator!=null && separator.IsSettler;
+            if(settling){
+                if(floc==null)MakeFloc();
+                float top=offset+5+count*Pitch;
+                floc.offsetMin=new Vector2(5,-top-57);
+                floc.offsetMax=new Vector2(-5,-top);
+                mark.gameObject.SetActive(separator.PreferFloc);
+            }
+            if(floc!=null)floc.gameObject.SetActive(settling);
+            layout.minHeight=layout.preferredHeight=offset+7+count*Pitch+(settling?60:0);
+            RefreshCaptions();
+        }
+
+        void RefreshCaptions()
+        {
+            if(separator!=null)
+                device=separator.IsSettler?LiquidDevice.Settler:
+                    separator.EssenceMode?LiquidDevice.EssenceStill:LiquidDevice.NutrientStill;
+            else device=extractor!=null?LiquidDevice.Extractor:LiquidDevice.Bed;
+            foreach(var row in rows){
+                var line=row.line;
+                if(line==null)continue;
+                bool ethanol=separator!=null && separator.EthanolBase;
+                row.label.text=ethanol && (line.outlet==LiquidOutlet.None || line.outlet==LiquidOutlet.Nutrient)
+                    ?Pick("醇基营养液","Ethanol nutrient"):
+                    ethanol && line.outlet==LiquidOutlet.Condensate?Pick("回收乙醇","Ethanol"):
+                    LiquidControlLabels.Caption(device,line.outlet,line.slot);
+            }
+        }
+
+        // Pipe detection can change the distiller's assay. Batch transitions
+        // lock the recipe buttons without locking the routing controls.
+        private void Update()
+        {
+            if(ports==null || !ports.CanConfigure)return;
+            if((HasRecipe && (!shownOrder.Same(CurrentOrder) || shownEditable!=Editable)) ||
+                (separator!=null && !separator.EssenceMode &&
+                 (shownAlcohol!=separator.EthanolBase || shownBaseEditable!=separator.BaseEditable)))
+                SetTarget(ports.gameObject);
+        }
+
+        void Choose(Row row,Route mode)
+        {
+            var line=row.line;
+            if(!isActiveAndEnabled || ports==null || !ports.CanConfigure || line==null || line.pipeOnly)return;
+            if(ports.Mode(line.slot)!=mode)ports.Select(line.slot,mode);
+            ShowRoute(row);
+        }
+
+        void ShowRoute(Row row)
+        {
+            bool pipe=ports.Mode(row.line.slot)==Route.Pipe;
+            var idle=new Color32(223,223,230,255);
+            row.bottle.color=pipe?idle:Accent;
+            row.pipe.color=pipe?Accent:idle;
+            row.bottleText.color=pipe?Ink:Color.white;
+            row.pipeText.color=pipe?Color.white:Ink;
+        }
+
+        void ToggleFloc()
+        {
+            if(!isActiveAndEnabled || ports==null || !ports.CanConfigure || separator==null || !separator.IsSettler)return;
+            separator.PreferFloc=!separator.PreferFloc;
+            mark.gameObject.SetActive(separator.PreferFloc);
+        }
+
+        Row MakeRow(int n)
+        {
+            var row=new Row();
+            var r=row.root=Rect(transform,"Port"+n,5,-5,5+n*Pitch,34);
+            r.gameObject.AddComponent<Image>().color=new Color32(247,247,250,255);
+            var badge=Rect(r,"Direction",4,50,4,26,0);
+            badge.gameObject.AddComponent<Image>().color=new Color32(56,61,79,255);
+            row.badge=Label(badge,"Number","",0,0,0,26,12,true);
+            row.label=Label(r,"Material","",56,-118,0,34,14);
+            row.label.enableAutoSizing=true;
+            row.label.fontSizeMin=11;
+            row.label.fontSizeMax=14;
+            var left=Rect(r,"Bottle",-114,-60,3,28,1);
+            var right=Rect(r,"Pipe",-58,-4,3,28,1);
+            row.bottle=Clickable(left,()=>Choose(row,Route.Bottle));
+            row.pipe=Clickable(right,()=>Choose(row,Route.Pipe));
+            row.bottleText=Label(left,"Name",Pick("瓶装","Bottle"),0,0,0,28,14,true);
+            row.pipeText=Label(right,"Name",Pick("管道","Pipe"),0,0,0,28,14,true);
+            row.locked=Label(Rect(r,"Fixed",-114,-4,0,34,1),"Route",Pick("仅管道","Pipe only"),0,0,0,34,13,true);
+            return row;
+        }
+
+        int RefreshSolvent(int top)
+        {
+            if(separator==null || separator.EssenceMode){
+                if(solventBar!=null)solventBar.gameObject.SetActive(false);
+                return top;
+            }
+            if(solventBar==null){
+                solventBar=Rect(transform,"NutrientSolvent",5,-5,0,32);
+                for(int i=0;i<2;i++){
+                    bool alcohol=i==1;
+                    var r=Rect(solventBar,alcohol?"Ethanol":"Water",0,0,0,28);
+                    r.anchorMin=new Vector2(i*.5f,1);
+                    r.anchorMax=new Vector2((i+1)*.5f,1);
+                    r.offsetMin=new Vector2(1,-28);
+                    r.offsetMax=new Vector2(-1,0);
+                    solventButtons[i]=Clickable(r,()=>{
+                        if(!isActiveAndEnabled || ports==null || !ports.CanConfigure || separator==null)return;
+                        separator.ChooseBase(alcohol);
+                        SetTarget(ports.gameObject);
+                    });
+                    var label=solventLabels[i]=Label(r,"Solvent","",2,-2,0,28,13,true);
+                    label.enableAutoSizing=true;label.fontSizeMin=10;label.fontSizeMax=13;
+                }
+            }
+            solventBar.gameObject.SetActive(true);
+            solventBar.offsetMin=new Vector2(5,-top-35);
+            solventBar.offsetMax=new Vector2(-5,-top-3);
+            shownAlcohol=separator.EthanolBase;
+            shownBaseEditable=separator.BaseEditable;
+            for(int i=0;i<2;i++){
+                bool selected=shownAlcohol==(i==1);
+                solventLabels[i].text=(i==0?Pick("水基","Water"):Pick("醇基","Ethanol"))+
+                    (separator.IsSettler?"":i==0?" · 105 °C":" · 84 °C");
+                solventButtons[i].GetComponent<Button>().interactable=shownBaseEditable;
+                solventButtons[i].color=selected?Accent:new Color32(225,225,232,255);
+                solventLabels[i].color=selected?Color.white:Ink;
+            }
+            return top+35;
+        }
+
+        void MakeFloc()
+        {
+            floc=Rect(transform,"Flocculant",5,-5,0,57);
+            Clickable(floc,ToggleFloc).color=new Color32(247,247,250,255);
+            var box=Rect(floc,"Check",10,30,6,20,0);
+            box.gameObject.AddComponent<Image>().color=Ink;
+            Rect(box,"Inside",2,-2,2,16).gameObject.AddComponent<Image>().raycastTarget=false;
+            mark=Rect(box,"Mark",4,-4,4,12).gameObject.AddComponent<Image>();
+            mark.color=Accent;
+            mark.raycastTarget=false;
+            Label(floc,"Use",Pick("下批优先使用絮凝剂","Prefer flocculant next batch"),38,-4,1,29,14);
+            Label(floc,"Hint",Pick("每批用 1 kg，缺料时自动自然沉淀。","Uses 1 kg if available, else settles naturally."),10,-3,29,23,12);
+        }
+
+        static Image Clickable(RectTransform rect,UnityAction action)
+        {
+            var image=rect.gameObject.AddComponent<Image>();
+            var button=rect.gameObject.AddComponent<Button>();
+            button.targetGraphic=image;
+            button.navigation=new Navigation{mode=Navigation.Mode.None};
+            button.onClick.AddListener(action);
+            return image;
+        }
+
+        // Side is -1 to stretch, 0 for fixed-width left, 1 for fixed-width right.
+        RectTransform Rect(Transform parent,string id,float left,float right,float top,float height,int side=-1)
+        {
+            var go=new GameObject(id,typeof(RectTransform));
+            go.layer=gameObject.layer;
+            var r=(RectTransform)go.transform;
+            r.SetParent(parent,false);
+            r.anchorMin=new Vector2(side==1?1:0,1);
+            r.anchorMax=new Vector2(side==0?0:1,1);
+            r.offsetMin=new Vector2(left,-top-height);
+            r.offsetMax=new Vector2(right,-top);
+            return r;
+        }
+
+        TextMeshProUGUI Label(Transform parent,string id,string value,float left,float right,float top,float height,float size,bool center=false)
+        {
+            var t=Rect(parent,id,left,right,top,height).gameObject.AddComponent<TextMeshProUGUI>();
+            if(font!=null)t.font=font;
+            t.raycastTarget=false;
+            t.fontSize=size;
+            t.textWrappingMode=TextWrappingModes.NoWrap;
+            t.overflowMode=TextOverflowModes.Ellipsis;
+            t.alignment=center?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft;
+            t.color=Ink;
+            t.text=value;
+            return t;
+        }
+    }
+}

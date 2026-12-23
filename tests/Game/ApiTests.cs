@@ -13,6 +13,173 @@ static class ApiTests
         checks++;
         if(!ok) throw new Exception(label);
     }
+    static string BranchRange<T>(T tag,float value,bool continuous)=>"120–600";
+    static void CheckSolventArt(Assembly mod, Type entry, System.Collections.IList liquids)
+    {
+        const string solvent="PuddingExtractionSolvent";
+        var id=entry.GetProperty("elementId");
+        var tags=entry.GetProperty("tags");
+        var tagged=new List<string>();
+        foreach(object row in liquids)
+        {
+            string key=(string)id.GetValue(row);
+            var labels=(string[])tags.GetValue(row)??Array.Empty<string>();
+            if(labels.Contains(solvent))tagged.AddRange(labels.Where(x=>x==solvent).Select(x=>key));
+            if(key=="Water")Check(labels.Contains("Water"),"water keeps native tag");
+            if(key=="Ethanol")Check(labels.Contains("CombustibleLiquid"),"ethanol remains combustible");
+            if(key=="Petroleum")Check(labels.SequenceEqual(new[]{"CombustibleLiquid","PlastifiableLiquid"}),"petroleum unaffected");
+        }
+        Check(tagged.Count==4 && new HashSet<string>(tagged).SetEquals(new[]{"Water","Ethanol","PuddingPlantOil","PuddingRoyalSolvent"}),
+            "four chemical solvents exactly once after repeated registration");
+        const BindingFlags fields=BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance;
+        var all=(Array)mod.GetType("Pudding.Slimes.Chemistry.ValeMatter",true).GetField("All",fields).GetValue(null);
+        string Read(object m,string name)=>(string)m.GetType().GetField(name,fields).GetValue(m);
+        var fluids=liquids.Cast<object>().Where(row=>((string)id.GetValue(row)).StartsWith("Pudding",StringComparison.Ordinal))
+            .ToDictionary(row=>(string)id.GetValue(row));
+        double Value(string key,string prop)=>Convert.ToDouble(entry.GetProperty(prop).GetValue(fluids[key]));
+        double Cp(string key)=>Value(key,"specificHeatCapacity");
+        var custom=all.Cast<object>().Select(m=>Read(m,"Id")).Where(key=>key!="PuddingGelSoil").ToArray();
+        Check(custom.Length==309 && fluids.Count==custom.Length,"all physical chemistry liquids registered once");
+        foreach(var key in custom){
+            Check(Cp(key)>0 && Cp(key)<4.17 && Value(key,"thermalConductivity")>0 &&
+                Value(key,"molarMass")>0 && Value(key,"defaultMass")==Value(key,"maxMass") &&
+                Value(key,"defaultMass")>0 && Value(key,"speed")>0 && Value(key,"minHorizontalFlow")>0 &&
+                Value(key,"minVerticalFlow")>0 && Value(key,"lightAbsorptionFactor")>0 &&
+                Math.Abs(Value(key,"defaultTemperature")-293.15)<.001,"custom fluid properties "+key);
+        }
+        foreach(bool alcohol in new[]{false,true}){
+            string key=alcohol?"PuddingEthanolNutrient":"PuddingBasicNutrient";
+            Check(Math.Abs(Value(key,"highTemp")-(alcohol?357.15:378.15))<.001 &&
+                (string)entry.GetProperty("highTempTransitionTarget").GetValue(fluids[key])==(alcohol?"EthanolGas":"Steam") &&
+                (string)entry.GetProperty("highTempTransitionOreId").GetValue(fluids[key])=="PuddingConcentratedNutrient" &&
+                Math.Abs(Value(key,"highTempTransitionOreMassConversion")-.05)<.00001,"nutrient direct evaporation "+key);
+        }
+        var icons=all.Cast<object>().Where(m=>Read(m,"Id").StartsWith("PuddingRichExtract",StringComparison.Ordinal))
+            .ToDictionary(m=>Read(m,"Id"),m=>Read(m,"Bank")+"/"+Read(m,"IconSymbol"));
+        var visible=new HashSet<string>();
+        foreach(var row in liquids){
+            string key=(string)id.GetValue(row);
+            if(!icons.ContainsKey(key))continue;
+            var labels=(string[])tags.GetValue(row)??Array.Empty<string>();
+            Check(labels.Contains("HideFromSpawnTool")==labels.Contains("HideFromCodex"),"matching visibility "+key);
+            if(!labels.Contains("HideFromCodex"))visible.Add(key);
+        }
+        Check(visible.SetEquals(Enumerable.Range(1,3).Select(t=>"PuddingRichExtractGrade"+t+"S0C3000")),
+            "one visible extract for each of three core tiers");
+        var recipe=mod.GetType("Pudding.Slimes.Chemistry.ExtractOrder",true);
+        var guard=mod.GetType("Pudding.Slimes.Chemistry.ExtractBottle",true).GetMethod("CanCombine",fields);
+        var variants=((System.Collections.IEnumerable)recipe.GetMethod("AllOrders",fields).Invoke(null,null)).Cast<object>()
+            .Select(o=>new{
+                Id=(string)recipe.GetProperty("Id",fields).GetValue(o),
+                Hash=recipe.GetProperty("RichId",fields).GetValue(o),
+                Tier=(int)recipe.GetField("Tier",fields).GetValue(o),
+                Solvent=(int)recipe.GetField("Solvent",fields).GetValue(o),
+                Legacy=(bool)recipe.GetField("Legacy",fields).GetValue(o),
+                Active=(double)recipe.GetProperty("EssenceKg",fields).GetValue(o),
+                Assay=(int)recipe.GetProperty("Concentration",fields).GetValue(o)
+            }).ToArray();
+        Check(variants.Length==315 && variants.All(v=>icons.ContainsKey(v.Id)),"all recipes registered");
+        foreach(var v in variants){
+            double kg=v.Legacy?2:50;
+            double agent=v.Solvent==0?2.46:Cp(v.Solvent==1?"PuddingPlantOil":"PuddingRoyalSolvent");
+            double outCapacity=v.Active*Cp("PuddingSlimeEssence"+v.Tier)+kg*.5*(agent+Cp("PuddingRaffinate"));
+            Check(Math.Abs(Cp(v.Id)*(kg+v.Active)-outCapacity)<.0001,"heat capacity at solvent recovery "+v.Id);
+        }
+        Console.WriteLine("PASS 309 liquid profiles, 315 historical/current recovery heat balances, water and ethanol evaporation");
+        int pairs=0;
+        foreach(var first in variants)foreach(var second in variants){
+            bool compatible=first.Tier==second.Tier && first.Solvent==second.Solvent &&
+                first.Legacy==second.Legacy && first.Assay==second.Assay;
+            if((first.Id==second.Id)!=compatible ||
+                (bool)guard.Invoke(null,new[]{first.Hash,second.Hash})!=compatible)
+                throw new Exception("mismatching inventory identities "+first.Id+" "+second.Id);
+            pairs++;
+        }
+        var vanilla=Enum.Parse(variants[0].Hash.GetType(),"Water");
+        var oil=Enum.Parse(variants[0].Hash.GetType(),"Petroleum");
+        Check((bool)guard.Invoke(null,new[]{vanilla,oil}) &&
+            !(bool)guard.Invoke(null,new[]{vanilla,variants[0].Hash}),"defer vanilla stacking to game");
+        Console.WriteLine("PASS 3 public tiers, "+pairs+" extract stack decisions across new and historical ratios");
+        Check(icons.Count==294 && icons.Values.Distinct().Count()==117,"legacy and current extract icon pairs");
+        for(int t=1;t<=3;t++)for(int s=0;s<3;s++)for(int q=0;q<13;q++)
+        {
+            string suffix=t+"S"+s+"Q"+q;
+            string expected="pudding_extract_"+t+"_s"+s+"_kanim/ui"+(q==0?"":"_q"+q);
+            Check(icons["PuddingRichExtract"+suffix]==expected && icons["PuddingRichExtractBatch"+suffix]==expected,
+                "solvent, tier and catalyst icon "+suffix);
+        }
+        Console.WriteLine("PASS 4 chemical solvent tags, preserved fuel tags, 117 icon variants across 294 physical extracts");
+    }
+    static void CheckLemonCard(Assembly game,Assembly mod)
+    {
+        var c=game.GetType("CodexEntryGenerator_Elements",true);
+        var map=c.GetNestedType("CodexElementMap");
+        var entry=c.GetNestedType("ConversionEntry");
+        var usage=game.GetType("ElementUsage",true);
+        var tag=usage.GetField("tag").FieldType;
+        object TagOf(string s)=>Activator.CreateInstance(tag,new object[]{s});
+        var output=TagOf("PuddingLemon");
+        var trunk=TagOf("PuddingLemonTree");
+        var water=TagOf("Water");
+        var dirt=TagOf("Dirt");
+        var used=Activator.CreateInstance(map);
+        var made=Activator.CreateInstance(map);
+        var one=Activator.CreateInstance(entry);
+        var whole=Activator.CreateInstance(entry);
+        var other=Activator.CreateInstance(entry);
+        var fn=Delegate.CreateDelegate(usage.GetField("customFormating").FieldType,
+            typeof(ApiTests).GetMethod("BranchRange",BindingFlags.Static|BindingFlags.NonPublic).MakeGenericMethod(tag));
+        object Set(object e)=>entry.GetField("outSet").GetValue(e);
+        foreach(var e in new[]{one,whole}){
+            var u=Activator.CreateInstance(usage,new object[]{output,1f/3000,true,e==whole?fn:null});
+            Set(e).GetType().GetMethod("Add").Invoke(Set(e),new[]{u});
+            map.GetMethod("Add").Invoke(used,new[]{trunk,e});
+            map.GetMethod("Add").Invoke(made,new[]{output,e});
+        }
+        foreach(var input in new[]{water,dirt})map.GetMethod("Add").Invoke(used,new[]{input,one});
+        map.GetMethod("Add").Invoke(made,new[]{output,other});
+        var merge=mod.GetType("Pudding.Slimes.LemonCodex",true).GetMethod("Merge",BindingFlags.NonPublic|BindingFlags.Static);
+        for(int i=0;i<2;i++)merge.Invoke(null,new[]{used,made,null});
+        System.Collections.IList Rows(object ctx,object key)=>(System.Collections.IList)((System.Collections.IDictionary)map.GetField("map").GetValue(ctx))[key];
+        Check(Rows(used,trunk).Count==1 && Rows(made,output).Count==2 && Rows(made,output).Contains(other),"one lemon card, other sources intact");
+        Check(new[]{trunk,water,dirt}.All(k=>Rows(used,k)[0]==one) && Rows(made,output).Contains(one) &&
+              Set(one)==Set(whole),"lemon, water, soil and trunk share canopy range");
+    }
+    static void CheckLiquidOutletColours(Assembly game,Assembly mod)
+    {
+        const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Static;
+        var icons=mod.GetType("Pudding.Slimes.Chemistry.LiquidOutletIcons",true);
+        var tint=icons.GetMethod("Tint",flags);
+        var colour=tint.ReturnType;
+        var visualizer=game.GetType("EntityCellVisualizer",true);
+        var prefix=icons.GetMethod("Prefix",flags).GetParameters();
+        var offset=prefix[2].ParameterType;
+        Check(offset.Name=="CellOffset" && colour.FullName=="UnityEngine.Color","native offset and colour");
+        var args=new[]{visualizer.GetNestedType("Ports"),offset,
+            colour,colour,typeof(float),typeof(bool)};
+        Check(visualizer.GetMethod("AddPort",args)!=null,"native connected/disconnected port registration");
+        Check(prefix.Select(p=>p.ParameterType).SequenceEqual(new[]{visualizer,args[0],args[1],
+            colour.MakeByRefType(),colour.MakeByRefType()}),"outlet prefix signature");
+        int[] palette={0,0x58DC80,0x54C5FF,0xC995FF};
+        for(int number=1;number<=3;number++)
+        {
+            var bright=tint.Invoke(null,new object[]{number,true});
+            var dim=tint.Invoke(null,new object[]{number,false});
+            int actual=0;
+            foreach(string channel in new[]{"r","g","b"})
+            {
+                var field=colour.GetField(channel);
+                float v=(float)field.GetValue(bright);
+                Check(v>0 && v<=1 && Math.Abs((float)field.GetValue(dim)-0.82f*v)<0.0001f,"unconnected tint "+number);
+                actual=(actual<<8)+(int)Math.Round(v*255);
+            }
+            Check(palette[number]==actual && (float)colour.GetField("a").GetValue(bright)==1f &&
+                (float)colour.GetField("a").GetValue(dim)==1f,"visible outlet "+number);
+        }
+        Check((int)icons.GetMethod("Palette",flags).Invoke(null,new object[]{0})==0 &&
+            (int)icons.GetMethod("Palette",flags).Invoke(null,new object[]{4})==0,"unknown outlet keeps native tint");
+        Console.WriteLine("PASS liquid outlets: 1 green, 2 blue, 3 purple, both connection states");
+    }
     static void CheckMetalElectrobank(Assembly game,Assembly mod)
     {
         const BindingFlags f=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static;
@@ -236,6 +403,66 @@ static class ApiTests
                 !=code.StartsWith("zh",StringComparison.OrdinalIgnoreCase),"locale "+code);
         }
         Call("SlimeText","Select",language);
+        {
+            const string hover="Chemistry.LiquidOutletHover";
+            string Caption(string machine,string port,int slot=0)=>
+                (string)Call("Chemistry.LiquidControlLabels","Caption",Enum.Parse(T("Chemistry.LiquidDevice"),machine),
+                    Enum.Parse(T("Chemistry.LiquidOutlet"),port),slot);
+            Check(T("Chemistry.LiquidControlScreen").BaseType.Name=="SideScreenContent","native Config side screen");
+            Check(Caption("Extractor","None")== (english?"Core solution":"核心溶液") &&
+                Caption("Extractor","None",1)== (english?"Solvent":"萃取剂"),"extractor inlet switches");
+            Check(Caption("Extractor","Extract")== (english?"Essence Extract":"精华萃取液") &&
+                Caption("Extractor","Raffinate")== (english?"Raffinate":"萃余液"),"extractor outlet switches");
+            Check(Caption("NutrientStill","None")==Caption("Settler","Nutrient") &&
+                Caption("NutrientStill","Concentrate")==Caption("Bed","None") &&
+                Caption("NutrientStill","Condensate")== (english?"Water":"清水"),"nutrient route labels");
+            Check(Caption("EssenceStill","None")== (english?"Essence extract":"精华萃取液") &&
+                Caption("EssenceStill","Concentrate")== (english?"Essence slurry":"精华原浆") &&
+                Caption("EssenceStill","Condensate")== (english?"Recovered solvent":"回收溶剂"),"essence route labels");
+            Check(Caption("EssenceStill","CoolantReturn")== (english?"Coolant return":"冷却液回流"),"fixed coolant route");
+            var recipe=T("Chemistry.ExtractOrder");
+            object Read(object o,string member)=>recipe.GetProperty(member,flags).GetValue(o);
+            var extractIds=new HashSet<string>();
+            for(int tier=1;tier<=3;tier++)for(int solvent=0;solvent<3;solvent++)foreach(bool legacy in new[]{false,true}){
+                var seed=Activator.CreateInstance(recipe,flags,null,new object[]{tier,solvent,0,legacy},null);
+                foreach(int q in new[]{12,1,7,4,5,3,8,2,6,10,11,9,0}){
+                    if(!legacy && q>8)continue;
+                    var selected=recipe.GetMethod("With",flags).Invoke(seed,new object[]{Enum.Parse(T("Chemistry.RecipeField"),"Catalyst"),q});
+                    Check((int)recipe.GetField("Quality",flags).GetValue(selected)==q && extractIds.Add((string)Read(selected,"Id")),"direct catalyst selectors and unique materials");
+                    double rate=(double)Read(selected,"Rate");
+                    if(!legacy)Check((int)Read(selected,"Concentration")==3000+2500*solvent+250*q,"fixed-point grade bonus");
+                    Check((rate==1)==(solvent==2 && q==(legacy?12:8)) && Math.Abs((float)Read(selected,"Charge")-
+                        (legacy?2+rate:50+10*rate))<.00001 && (double)Read(selected,"RecoveredKg")== (legacy?1:25),"assay and 50 percent recovery");
+                    seed=selected;
+                }
+            }
+            string Product(string name,string material=null,bool water=false)=>
+                (string)Call(hover,"Product",Enum.Parse(T("Chemistry.LiquidOutlet"),name),material,water);
+            Check((string)Call(hover,"Heading",1,"X")== (english?"Liquid outlet 1 · X":"出液口 1 · X"),"outlet number");
+            Check(Product("Extract","III · 85%")=="III · 85%" &&
+                Product("Raffinate")== (english?"Raffinate":"萃余液") &&
+                Product("Nutrient")== (english?"Basic Nutrient Solution":"初级营养液"),"extractor and settling outlets");
+            Check(Product("Condensate","Water",true)==(english?"Water":"清水") &&
+                Product("Condensate","X")== (english?"Recovered solvent · X":"回收溶剂 · X") &&
+                Product("Concentrate","Y")=="Y","distiller switches products");
+            Check(Product("CoolantReturn")== (english?"Coolant return":"冷却液回流") &&
+                Product("CoolantReturn","Z").EndsWith(" · Z"),"no wildcard coolant name");
+            foreach(bool present in new[]{false,true})foreach(bool use in new[]{false,true}){
+                string note=(string)Call(hover,"Routing",use,present,0f);
+                Check(note.Contains(use?(english?"Pipe output":"管道输出"):(english?"Bottling":"瓶装")) &&
+                    note.Contains(present?(english?"onnected":"已接管"):(english?"No pipe":"未接管")) &&
+                    !note.Contains(" kg") && ((string)Call(hover,"Routing",use,present,7f)).Contains("7 kg"),"outlet switch and pending mass");
+            }
+        }
+        Check((string)Get("MossWater","Label")==(english?"Water Content":"含水量"),"Mossy hydration label");
+        foreach(float kg in new[]{0f,160f,179.5f,200f})
+            Check((string)Call("MossWater","Value",kg)==kg.ToString("0.0")+" / 200 kg","Mossy hydration "+kg);
+        foreach(bool baby in new[]{false,true}){
+            string tip=(string)Call("MossWater","Hint",baby);
+            Check(tip.Contains(english?"need clean Water":"需要喝清水") && tip.Contains("180 kg") &&
+                tip.Contains("4 kg") && tip.Contains(baby?"2 kg":"20 kg"),"Mossy drinking hint "+baby);
+            Check(tip.Contains("170 kg")==!baby && tip.Contains("4,250")==!baby,"adult fleece conditions "+baby);
+        }
         for(int tier=1;tier<=3;tier++)for(int stat=0;stat<5;stat++){
             int initial=(int)Call("BionicRules","Initial",tier,stat);
             float factor=new[]{0f,.25f,.25f,.05f,.1f}[stat];
@@ -561,7 +788,9 @@ static class ApiTests
         }),"loose materials include sandbox industrial ingredient field");
         var fluxEntry=items.GetValue(materialIds.IndexOf("PuddingMetalAdhesive"));
         Check((string)fluxEntry.GetType().GetField("Name",find).GetValue(fluxEntry)==(language=="en"?"Composite Flux":"复合熔剂"),"flux display name");
-        Check(foods.Count==8 && foods.ContainsKey("PuddingGlowcapCrown") && foods.ContainsKey("PuddingTenderCan") && !foods.Keys.Intersect(materialIds).Any(),"eight separate food pages");
+        Check(foods.Count==9 && foods.ContainsKey("PuddingBubbleberry") && foods.ContainsKey("PuddingGlowcapCrown") && foods.ContainsKey("PuddingTenderCan") && !foods.Keys.Intersect(materialIds).Any(),"nine separate food pages");
+        foreach(string id in new[]{"PuddingSlimeJelly","PuddingBerryJelly","PuddingRainbowJelly"})
+            Check(foods[id].Contains("[Bubbleberry]") && !foods[id].Contains("毛刺浆果") && !foods[id].Contains("Bristle Berry"),"Bubbleberry dessert link "+id);
         Check(materialIds.Concat(foods.Keys).All(id=>!id.EndsWith("Crystal") && (!id.EndsWith("Egg") || id=="PuddingFossilEgg")),"no incubatable eggs duplicated in food or materials");
         Check(items.Cast<object>().Count(m=>guide.GetMethod("GiftText",find).Invoke(null,new[]{m})!=null)==13,"13 gifts in codex");
         var sizing=mod.GetType("Pudding.Slimes.StationButtonSize",true).GetMethod("Fit",find);
@@ -625,6 +854,88 @@ static class ApiTests
             .ToDictionary(x=>Read(x,"material").ToString(),x=>(float)x.GetType().GetProperty("amount",find).GetValue(x));
         var orders=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>().ToArray();
         Check(orders.Length==6,"six distinct recipes even after repeat registration");
+        // Exercise both inputs in the native manager without enabling the unconfigured building.
+        var dilutions=mod.GetType("Pudding.Slimes.Chemistry.BasicChemicalStationConfig",true).GetMethod("RegisterDilutions",find);
+        dilutions.Invoke(null,new object[]{12f});
+        dilutions.Invoke(null,new object[]{12f});
+        var batches=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>()
+            .Where(x=>Tags(x,"fabricators").Contains("PuddingBasicChemicalStation") &&
+                Materials(x,"results").ContainsKey("PuddingDilutedGel")).ToArray();
+        Check(batches.Length==2 && batches.Select(x=>Read(x,"id")).Distinct().Count()==2,
+            "liquid and powder dilution orders have distinct stable IDs");
+        var alcoholBatches=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>()
+            .Where(x=>Tags(x,"fabricators").Contains("PuddingBasicChemicalStation") &&
+                Materials(x,"results").ContainsKey("PuddingEthanolDilutedGel")).ToArray();
+        Check(alcoholBatches.Length==2,"two distinct basic ethanol orders");
+        foreach(var batch in alcoholBatches){
+            var ins=Materials(batch,"ingredients");
+            Check(ins.Count==2 && ins["Ethanol"]==(ins.ContainsKey("PuddingDirtyGel")?92:97) &&
+                ins.Values.Sum()==102 && Materials(batch,"results").Single().Value==102,"basic ethanol dilution");
+        }
+        foreach(var batch in batches){
+            var firstReagent=((Array)Read(batch,"ingredients")).GetValue(0);
+            string source=Read(firstReagent,"material").ToString();
+            var reagents=Materials(batch,"ingredients");
+            var product=((Array)Read(batch,"results")).Cast<object>().Single();
+            Check(reagents.Count==2 && (source=="PuddingDirtyGel" && reagents[source]==10 && reagents["Water"]==92 ||
+                source=="PuddingDirtyGelDust" && reagents[source]==5 && reagents["Water"]==97),"dilution input "+source);
+            Check(reagents.Values.Sum()==102 && Materials(batch,"results").Single().Value==102 &&
+                !(bool)Read(product,"storeElement") && Read(product,"temperatureOperation").ToString()=="AverageTemperature",
+                "one bottled settling batch "+source);
+            Check((float)Read(batch,"time")==12 && Read(batch,"nameDisplay").ToString()=="IngredientToResult" &&
+                Tags(batch,"fabricators").Length==1,"dilution source visible, station and duration "+source);
+        }
+        // Independent registration twice, native IDs, unchanged basic orders.
+        {
+            const string bench="PuddingAdvancedChemicalStation";
+            var station=mod.GetType("Pudding.Slimes.Chemistry.AdvancedMix",true);
+            var install=station.GetMethod("Register",find);
+            for(int pass=0;pass<2;pass++)install.Invoke(null,new object[]{12f,10f,30f});
+            var chem=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>()
+                .Where(x=>Tags(x,"fabricators").Contains(bench)).ToArray();
+            Check(chem.Length==11 && chem.Select(r=>Read(r,"id")).Distinct().Count()==11,"eleven distinct advanced mixes");
+            var expectedTime=new[]{6f,6f,5f,15f,15f,15f,6f,7f,7f,6f,6f};
+            var comboNames=new HashSet<string>();
+            foreach(var r in chem){
+                int rank=(int)Read(r,"sortOrder");
+                var ins=Materials(r,"ingredients");
+                var outs=Materials(r,"results");
+                Check(Tags(r,"fabricators").Length==1 && (float)Read(r,"time")==expectedTime[rank-1],"dedicated faster recipe "+rank);
+                Check(Math.Abs(ins.Values.Sum()-outs.Values.Sum())<.0001f,"mix conservation "+rank);
+                Check(((Array)Read(r,"results")).Cast<object>().All(o=>!(bool)Read(o,"storeElement") &&
+                    Read(o,"temperatureOperation").ToString()=="AverageTemperature"),"outputs leave station "+rank);
+                if(rank==10 || rank==11){
+                    Check(outs.Single().Key=="PuddingEthanolDilutedGel" && outs.Single().Value==102 &&
+                        ins["Ethanol"]==(rank==10?97:92) && !ins.ContainsKey("Water"),"alcohol route "+rank);
+                    continue;
+                }
+                if(rank==1 || rank==8)Check(ins["PuddingDirtyGelDust"]==5 && ins["Water"]==97,"dry charge");
+                if(rank==2 || rank==9)Check(ins["PuddingDirtyGel"]==10 && ins["Water"]==92,"liquid charge");
+                if(rank==3)Check(ins["PuddingSlimeGel"]==1 && ins["Sand"]==4 && outs["PuddingFlocculant"]==5,"normal flocculant");
+                if(rank>=4 && rank<=6)Check(ins["PuddingCorePowder"+(rank-3)]==1 && ins["Water"]==9 &&
+                    outs["PuddingCoreSolution"+(rank-3)]==10,"solution grade "+rank);
+                if(rank==7)Check(ins["PuddingDirtyGelDust"]==2.5f && ins["PuddingDirtyGel"]==5 && ins["Water"]==94.5f,"mixed dilution");
+                if(rank==1 || rank==2 || rank>=7)Check(outs["PuddingDilutedGel"]==102,"one settling batch");
+                if(rank>=7)Check(comboNames.Add((string)Read(r,"customName")) && Read(r,"nameDisplay").ToString()=="Custom","separate labels");
+                if(rank>=8)Check(outs.Count==2 && outs["PuddingFlocculant"]==1 && ins["PuddingSlimeGel"]==.2f && ins["Sand"]==.8f,"separate flocculant");
+            }
+            Check(batches.All(r=>(float)Read(r,"time")==12 && Tags(r,"fabricators").Length==1),"basic orders unchanged");
+            var inlets=mod.GetType("Pudding.Slimes.Chemistry.AdvancedInlets",true);
+            var ports=(Array)inlets.GetField("Ports",find).GetValue(null);
+            Check(ports.Length==3 && ports.Cast<object>().Select(p=>Read(p,"x")+","+Read(p,"y"))
+                .SequenceEqual(new[]{"-1,2","-1,1","2,2"}),"advanced inlets");
+            float Take(float need,float have,float room,float kg,float amount)=>
+                (float)inlets.GetMethod("Limit",find).Invoke(null,new object[]{need,have,room,kg,amount});
+            Check(Take(97,94,20,1,10)==3 && Take(97,97,20,1,7)==0,"only 3 kg from 10 kg");
+            Check(Take(.2f,0,1,1,20)==.2f && Take(0,0,100,1,20)==0,"solid fractions, no order");
+            Check(Take(7,1,4,2,13)==2 && Take(5,0,0,1,4)==0,"mass capacity");
+            var nativeFabricator=game.GetType("ComplexFabricator",true);
+            foreach(var h in new[]{"UpdateFetches","UpdateMaterialNeeds"}){
+                var arg=nativeFabricator.GetMethod(h,find).GetParameters()[0].ParameterType;
+                var tagDict=typeof(Dictionary<,>).MakeGenericType(Read(chem[0],"fabricators").GetType().GetGenericArguments()[0],typeof(float));
+                Check(tagDict.IsAssignableFrom(arg),"fetch hook ABI "+h);
+            }
+        }
         var br=mod.GetType("Pudding.Slimes.BionicParts",true).GetMethod("Recipes",find);
         br.Invoke(null,null);br.Invoke(null,null);
         var machines=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>().ToArray();
@@ -676,7 +987,7 @@ static class ApiTests
         Check((string)RockProp("elementId")=="PuddingGelstone" && RockProp("state").ToString()=="Solid","solid gelstone");
         Check((float)RockProp("lightAbsorptionFactor")==.35f && (float)RockProp("defaultMass")==600f,"gelstone optics and mass");
         Check((string)RockProp("materialCategory")=="BuildableRaw" && (string)RockProp("highTempTransitionTarget")=="Magma","gelstone category and melt");
-        Check(((string[])RockProp("tags")).Contains("Crushable"),"gelstone crusher");
+        Check(!((string[])RockProp("tags")).Contains("Crushable"),"dedicated gelstone recipe only");
         var mineralEntries=(System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(gelRock.GetType()));
         mineralEntries.Add(gelRock);
         foreach(string baseId in new[]{"IronOre","Iron","MoltenIron","IronGas","Granite"}){
@@ -692,6 +1003,31 @@ static class ApiTests
             Check((float)MineralProp(mineral,"highTemp")==rock.Item2 && (string)MineralProp(mineral,"highTempTransitionTarget")=="Magma","melting point "+rock.Item1);
         }
         Console.WriteLine("PASS rock transitions: gelstone 1483 K, frosting stone 883 K, fluorite 1883 K -> magma");
+        var gelType=mod.GetType("Pudding.Slimes.SlimeGelMaterial",true);
+        var gelDef=gelType.GetMethod("Entry",find).Invoke(null,null);
+        object GelValue(string name)=>gelDef.GetType().GetProperty(name,find).GetValue(gelDef);
+        var slimeGelHash=gelType.GetField("HashId",find).GetValue(null);
+        var gelConfig=Activator.CreateInstance(mod.GetType("Pudding.Slimes.SlimeGelOre",true));
+        Check((string)GelValue("elementId")=="PuddingSlimeGel" && GelValue("state").ToString()=="Solid" &&
+            (string)GelValue("materialCategory")=="Organics","Slime Gel identity and category");
+        Check(!Enum.IsDefined(slimeGelHash.GetType(),slimeGelHash) && game.GetType("IOreConfig").IsInstanceOfType(gelConfig) &&
+            gelConfig.GetType().GetProperty("ElementID").GetValue(gelConfig).Equals(slimeGelHash),"Slime Gel distinct ore");
+        Check((string)gelType.GetProperty("Title",find).GetValue(null)==(language=="en"?"Slime Gel":"史莱姆凝胶"),"Slime Gel localized name");
+        Check((float)GelValue("specificHeatCapacity")==3.25f && (float)GelValue("thermalConductivity")==.6f &&
+            GelValue("highTemp")==null && GelValue("lowTemp")==null,"no competing bulk phase change");
+        Check(((string[])GelValue("tags")).Contains("IndustrialIngredient") && ((string[])GelValue("tags")).Contains("HideFromCodex"),"storage and single custom page");
+        var legacyMethod=gelType.GetMethod("IsLegacy",find);
+        bool OldGel(object hash,string id)=>(bool)legacyMethod.Invoke(null,new[]{hash,
+            Activator.CreateInstance(legacyMethod.GetParameters()[1].ParameterType,new object[]{id})});
+        var oldBody=Enum.Parse(slimeGelHash.GetType(),"Creature");
+        Check(OldGel(oldBody,"PuddingSlimeGel"),"legacy gel accepted");
+        foreach(string other in new[]{"PuddingCaramelGel","PuddingRoyalGel","PuddingDirtyGel","PuddingBasicCore","PuddingRoyalAlloy","SlimeMold"})
+            Check(!OldGel(oldBody,other),"preserve "+other);
+        Check(!OldGel(Enum.Parse(slimeGelHash.GetType(),"SlimeMold"),"PuddingSlimeGel") &&
+            !OldGel(slimeGelHash,"PuddingSlimeGel"),"only legacy backing, idempotent");
+        var gelBank=mod.GetType("Pudding.Slimes.Goods",true).GetMethod("MaterialArt",find).Invoke(null,new object[]{"PuddingSlimeGel"});
+        Check((string)gelBank=="pudding_item_slimegel_kanim","original gel bank");
+        Console.WriteLine("PASS Slime Gel: "+slimeGelHash+", IOreConfig, thermal fields, storage, art and legacy selection");
         var glazeType=mod.GetType("Pudding.Slimes.GelCeramicMaterial",true);
         var glazeDef=glazeType.GetMethod("Entry",find).Invoke(null,null);
         object GlazeProp(string field)=>glazeDef.GetType().GetProperty(field,find).GetValue(glazeDef);
@@ -844,6 +1180,46 @@ static class ApiTests
             Console.WriteLine("PASS vent: 600 tuned outcomes, temperature, mass preservation, round stability");
         }
         var entryClass=game.GetType("ElementData.ElementEntry",true);
+        {
+            var liquids=(System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(entryClass));
+            object waterEntry=Activator.CreateInstance(entryClass);
+            entryClass.GetProperty("elementId").SetValue(waterEntry,"Water");
+            var phase=entryClass.GetProperty("state");
+            phase.SetValue(waterEntry,Enum.Parse(phase.PropertyType,"Liquid"));
+            entryClass.GetProperty("tags").SetValue(waterEntry,new[]{"Water"});
+            entryClass.GetProperty("highTempTransitionTarget").SetValue(waterEntry,"Steam");
+            liquids.Add(waterEntry);
+            foreach(string name in new[]{"Ethanol","Petroleum"})
+            {
+                object sample=Activator.CreateInstance(entryClass);
+                entryClass.GetProperty("elementId").SetValue(sample,name);
+                phase.SetValue(sample,Enum.Parse(phase.PropertyType,"Liquid"));
+                entryClass.GetProperty("tags").SetValue(sample,name=="Ethanol"
+                    ?new[]{"CombustibleLiquid"}:new[]{"CombustibleLiquid","PlastifiableLiquid"});
+                liquids.Add(sample);
+            }
+            var addValeLiquids=mod.GetType("Pudding.Slimes.Chemistry.ValeMatter",true).GetMethod("Entries",find);
+            addValeLiquids.Invoke(null,new object[]{liquids});
+            addValeLiquids.Invoke(null,new object[]{liquids});
+            CheckLiquidOutletColours(game,mod);
+            CheckLemonCard(game,mod);
+            CheckSolventArt(mod,entryClass,liquids);
+            var identity=mod.GetType("Pudding.Slimes.Chemistry.EssenceRecipe",true);
+            var unique=new HashSet<int>();
+            for(int tier=1;tier<=3;tier++)
+            {
+                var id="PuddingSlimeEssence"+tier;
+                var entry=liquids.Cast<object>().Single(r=>(string)entryClass.GetProperty("elementId").GetValue(r)==id);
+                Check(phase.GetValue(entry).ToString()=="Liquid" && entryClass.GetProperty("composition").GetValue(entry)==null,
+                    id+" liquid, no fixed composition");
+                Check(((string[])entryClass.GetProperty("tags").GetValue(entry)).Length==0 &&
+                    entryClass.GetProperty("highTempTransitionTarget").GetValue(entry)==null,id+" isolated from water");
+                object hash=identity.GetMethod("SlurryHash",find).Invoke(null,new object[]{tier});
+                Check(unique.Add(Convert.ToInt32(hash)) &&
+                    (int)identity.GetMethod("SlurryTier",find).Invoke(null,new[]{hash})==tier,id+" distinct liquid");
+            }
+            Console.WriteLine("PASS three distinct essence liquids, tier IDs, no preset product ratios");
+        }
         var entrySet=(System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(entryClass));
         foreach(var basis in new[]{"SolidOxygen","LiquidOxygen","Oxygen","Iron","MoltenIron","IronGas"}){
             object sample=Activator.CreateInstance(entryClass);
@@ -1106,7 +1482,8 @@ static class ApiTests
             for(int i=0;i<30;i++)
                 Check(F("_pre",i/30f)<=F("_pre",(i+1)/30f) && F("_pst",i/30f)>=F("_pst",(i+1)/30f),"blend "+stem);
         }
-        Check(all.Count(t=>t.GetInterfaces().Any(i=>i.Name=="IMultiEntityConfig"))==3,"loaders");
+        Check(all.Where(t=>t.GetInterfaces().Any(i=>i.Name=="IMultiEntityConfig")).Select(t=>t.Name).OrderBy(n=>n)
+                .SequenceEqual(new[]{"Adults","Babies","Goods","PuddingPuffpodConfig","ValePlants"}),"entity loader identities");
         Console.WriteLine("PASS: "+checks+" API checks, "+hooks+" patch targets, "+samples+" real Diet.Info conversions");
     }
 }

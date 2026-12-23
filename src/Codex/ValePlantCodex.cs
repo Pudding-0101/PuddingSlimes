@@ -1,0 +1,100 @@
+﻿using System.Collections.Generic;
+using HarmonyLib;
+using UnityEngine;
+using static Pudding.Slimes.SlimeText;
+using static Pudding.Slimes.ValeChemBook;
+using V=Pudding.Slimes.ValeRules;
+using L=Pudding.Slimes.LemonRules;
+using P=Pudding.Slimes.PuddingPuffpodConfig;
+
+namespace Pudding.Slimes
+{
+    // Native plants generate the image, details, requirements, effects, recipes
+    // and seed subentry. Supply only the introductory material normally in YAML.
+    [HarmonyPatch(typeof(CodexEntryGenerator_Plants),nameof(CodexEntryGenerator_Plants.GenerateEntries))]
+    internal static class ValePlantPages
+    {
+        static void Postfix(ref Dictionary<string,CodexEntry> __result)
+        {
+            var entries=__result;
+            int count=0;
+            void Plant(string id,string category,string intro,string heading,string care)
+            {
+                if(!entries.TryGetValue(id,out var page) && !entries.TryGetValue(CodexCache.FormatLinkID(id),out page))return;
+                var rows=page.contentContainers;
+                if(rows==null || page.disabled || page.subtitle==category)return;
+                page.subtitle=category;
+                var first=new List<ICodexWidget>{
+                    new CodexText(STRINGS.UI.StripLinkFormatting(page.name),CodexTextStyle.Title),
+                    new CodexText(category,CodexTextStyle.Subtitle),new CodexDividerLine(),new CodexText(intro)
+                };
+                rows.Insert(0,new ContentContainer(first,ContentContainer.ContentLayout.Vertical));
+                rows.Add(SlimeBook.Section(heading,care));
+                count++;
+            }
+
+            var edible=Pick("可食用植物","Food Plant");
+            var berry=Link(V.Fruit);
+            var feed=Link(V.Nutrient);
+            Plant(V.Berry,edible,
+                Pick($"泡泡莓植株把一串串{berry}藏在宽大的叶片下。果子轻轻一捏就会破，收获时最好整串摘下。",
+                     $"Broad leaves shelter clusters of {berry}. The berries burst at the slightest squeeze, so pick them by the stem."),
+                Pick("遮光与灌溉","Light and Irrigation"),
+                Pick($"在完全黑暗中，每株人工种植的泡泡莓每周期消耗 {V.NormalKg} kg {feed}，每 {V.BerryCycles} 周期结 {V.BerryYield} 串果实。\n1～500 勒克斯时，生长速度减半，每周期消耗 {V.ShadeKg} kg。超过 500 勒克斯会萎蔫。浓缩营养液不能直接灌溉。",
+                     $"In darkness, a farmed bush uses {V.NormalKg} kg of {feed} per cycle and yields {V.BerryYield} cluster every {V.BerryCycles} cycles.\nAt 1–500 lux, it grows at half speed and uses {V.ShadeKg} kg per cycle. It wilts above 500 lux. Concentrated solution cannot be used directly."));
+
+            Plant(V.Bell,Pick("装饰性植物","Decorative Plant"),
+                Pick("垂露铃的花瓣向下弯曲，花尖总挂着一滴露水。史莱姆一靠近，低垂的花朵便会一齐张开。",
+                     "A bead of dew hangs from the tip of each bell. The drooping flowers open together when a Slime draws near."),
+                Pick("开花与装饰度","Bloom and Decor"),
+                Pick($"在 {V.TriggerRadius} 格内放置雕刻完成的{Link(V.Statue)}，也能让健康的垂露铃开花。花朵合拢时提供 +{V.BellDecor} 装饰度，开放时提高到 +{V.BloomDecor}，范围为 {V.DecorRadius} 格。\n史莱姆离开且附近没有成品雕像时，花朵会在 {V.CloseDelaySeconds} 秒后合拢。",
+                     $"A finished {Link(V.Statue)} within {V.TriggerRadius} tiles also triggers blooming. A healthy Dewbell provides +{V.BellDecor} Decor within {V.DecorRadius} tiles, rising to +{V.BloomDecor} in bloom.\nThe flowers close {V.CloseDelaySeconds} seconds after the last Slime or finished sculpture leaves range."));
+
+            Plant(V.Root,Pick("野生采集植物","Forage Plant"),
+                Pick("糯泥薯植株把养分储存在泥土下。地面上只露出一小簇叶子，顺着叶柄就能摸到饱满的块茎。",
+                     "Sticky Tuber Plants store food underground. Follow the small tuft of leaves down to find a plump tuber."),
+                Pick("采集与食用","Foraging"),
+                Pick($"仅在野外生长。采集后可获得{Link(V.Tuber)}，植株不会再次结果，也不留下可栽种的种子。每份提供 {V.TuberKcal} 千卡，可以直接食用。",
+                     $"Grows only in the wild. Harvesting yields a {Link(V.Tuber)} worth {V.TuberKcal} kcal. The plant does not regrow or leave a plantable seed."));
+
+            Plant(P.PlantId,Pick("纺织植物","Fiber Plant"),
+                Pick($"成熟的绒囊蒲把柔软的{Link(P.FiberId)}裹在薄薄的果囊里。果囊一裂开，白绒便会蓬松起来。",
+                     $"A thin husk wraps the soft {Link(P.FiberId)} of a Puffpod. When the pod splits, the tuft fluffs up."),
+                Pick("种植与采收","Cultivation and Harvest"),
+                Pick($"留出 1×3 格空间。人工种植每周期需要 40 kg 污染水，每 4 周期可收获 80 kg 植物纤维。叶丛会留在原地继续生长。\n在基础化学调配台将 1 kg 植物纤维和 1 kg 乙醇调配成 2 kg {Link(Chemistry.Solvents.PlantOil)}。",
+                     $"Allow 1×3 tiles. A farmed Puffpod uses 40 kg of Polluted Water per cycle and yields 80 kg of Plant Fiber every 4 cycles. The leaves regrow after harvest.\nCombine 1 kg of Plant Fiber with 1 kg of Ethanol at a Basic Chemical Station to make 2 kg of {Link(Chemistry.Solvents.PlantOil)}."));
+
+#if PUDDING_LEMON_CULTIVATION
+            Plant(L.Tree,Pick("果树","Fruit Tree"),
+                Pick($"柠檬树的枝条各有自己的花期。同一棵树上，一根枝条可能刚刚开花，另一根已经结出了{Link(L.Fruit)}。",
+                     $"Each branch flowers on its own schedule. One may be in bloom while its neighbor already bears a ripe {Link(L.Fruit)}."),
+                Pick("摘果与砍枝","Picking Fruit and Cutting Branches"),
+                Pick($"主干占 1×2 格，树冠完全展开需要 3×3 格。整棵树每周期合计消耗 {L.Water} kg 清水和 {L.Dirt} kg 泥土。\n收割只摘果，每根枝条每 {L.FruitTime/L.Cycle} 周期结 1 颗柠檬。用挖掘命令砍下生长满 {L.WoodyTime/L.Cycle} 周期的枝条，可得到 {L.WoodKg} kg 木材。幼枝不出木材，砍枝会损失未摘的果实。",
+                     $"The trunk occupies 1×2 tiles. Reserve 3×3 for the full canopy. The entire farmed tree uses {L.Water} kg of Water and {L.Dirt} kg of Dirt per cycle.\nHarvest picks fruit only. Each branch yields one lemon every {L.FruitTime/L.Cycle} cycles. Dig a branch at least {L.WoodyTime/L.Cycle} cycles old for {L.WoodKg} kg of Lumber. Younger branches yield no wood. Cutting loses any unpicked fruit."));
+#endif
+            Plant(Dewdrop.Glowcap,edible,
+                Pick("荧光菇生长在幽暗的洞窟里。成熟的菌伞透出柔光，成片的荧光菇能照亮脚下的岩石。",
+                     "Glowcaps grow in dark caverns. Ripe caps cast a soft light across the rocks below."),
+                Pick("采收与照明","Harvest and Light"),
+                Pick($"每株人工种植的荧光菇每周期需要 4 kg 菌泥，每 7.5 周期长出 1 份{Link(Goods.Cap)}。采收会熄灭光源。若要持续照明，可让部分成熟植株保留菌伞。",
+                     $"Each farmed plant uses 4 kg of Slime per cycle and grows one {Link(Goods.Cap)} every 7.5 cycles. Leave some ripe caps unharvested to keep the cave lit."));
+            Debug.Log("[PuddingSlimes] Plant introductions "+count);
+        }
+    }
+
+    // DigOnly describes how the seed is returned. It does not make the farmable
+    // tree forage-only. Adjust the codex index without changing gameplay tags.
+    [HarmonyPatch(typeof(CodexEntryGenerator_Plants),"GenerateEntryForPlantCategory")]
+    internal static class ValeTreeIndex
+    {
+        static void Prefix(string __0,Dictionary<string,List<GameObject>> __3)
+        {
+            if((__0!="WOOD" && __0!="FORAGE_ONLY") || !__3.TryGetValue(__0,out var group) ||
+                !__3.TryGetValue("FARMABLE",out var farmable))return;
+            var tree=farmable.Find(go=>go!=null && go.PrefabID()==(Tag)L.Tree);
+            if(tree==null)return;
+            if(__0=="FORAGE_ONLY")group.Remove(tree);
+            else if(!group.Contains(tree))group.Add(tree);
+        }
+    }
+}

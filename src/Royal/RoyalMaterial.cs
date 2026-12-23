@@ -58,7 +58,9 @@ namespace Pudding.Slimes
                 table.GetList().Add(ModUtil.CreateSubstance(Goods.GelCeramic,Element.State.Solid,
                     ceramic.anim,ceramic.material,glaze,glaze,glaze));
             }
+            SlimeGelMaterial.Register(table,map);
             Gelstone.Register(table,map);
+            Chemistry.ValeMatter.Register(table,map);
             VentMatter.Register(table,map);
             FieldMinerals.Register(table,map);
             DewMaterials.Register(table,map);
@@ -87,6 +89,8 @@ namespace Pudding.Slimes
         {
             if(!__result.Exists(e=>e.elementId==Dewdrop.Rock)) __result.Add(Gelstone.Entry());
             if(!__result.Exists(e=>e.elementId==Goods.GelCeramic)) __result.Add(GelCeramicMaterial.Entry());
+            if(!__result.Exists(e=>e.elementId==Goods.Gel)) __result.Add(SlimeGelMaterial.Entry());
+            Chemistry.ValeMatter.Entries(__result);
             VentMatter.Entries(__result);
             FieldMinerals.Entries(__result);
             DewMaterials.Entries(__result);
@@ -144,7 +148,8 @@ namespace Pudding.Slimes
             else if(old==SimHashes.Steel && g.PrefabID()==FluxMaterial.Id) replacement=FluxMaterial.HashId;
             else if(old==SimHashes.Creature)
             {
-                if(g.PrefabID()!=RoyalMaterial.Id) return;
+                if(SlimeGelMaterial.IsLegacy(old,g.PrefabID())) replacement=SlimeGelMaterial.HashId;
+                else if(g.PrefabID()!=RoyalMaterial.Id) return;
             }
             else
             {
