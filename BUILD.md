@@ -22,7 +22,7 @@ src\Worldgen\Dewdrop.cs 在游戏加载地形配置时注册独立星群，无�
 - 百科在 src/Codex，图标与动画绑定在 src/Presentation。跨功能的分部类随各自功能归档。
 - 单元测试按功能放在 tests 下，资源检查在 tests/Assets，游戏程序集相关检查在 tests/Game，世界列表在 tests/Data。MapTestEntry 仅供两个地图检查单独编译，正式构建使用 src/Core/Entities.cs 中的入口。
 
-在项目根目录运行以下命令。离线检查不依赖游戏安装，地图检查需要本机游戏文件。
+在项目根目录运行以下命令。离线检查不依赖游戏安装，地图检查需要本机游戏文件。离线检查不复制 `mod/movies` 下约 107 MB 的过场影片，只核对源影片清单；因此 `build/offline/PuddingSlimes` 不含 `movies`，仅用于检查，不能直接装入游戏。KAnim、图标/头像、模板与清单仍完整校验（`verify-offline.ps1` 做一次源↔包 SHA-256 比对）。完整构建仍复制全部影片并保留原有的逐文件 SHA-256 复制校验。
 
     ./build.ps1 -OfflineChecks
     ./TestMap.ps1 -Game $Game
