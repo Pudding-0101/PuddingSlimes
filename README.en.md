@@ -4,7 +4,7 @@ Author: Pudding
 
 slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
 
-**Current development status (2026-12-23):** `main` is the 0.6.1 R41 development source (`2c4c96c`), not a new release. The latest GitHub release is [v0.6.1](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1). Offline checks pass, but a full mod build, API checks and in-game testing are still required before release; see [README.md](README.md) and [PROGRESS.md](PROGRESS.md).
+**Current development status (2026-12-23):** `main` is the 0.6.1 R42-Dev development source (`112497e`, Wet Valley chemistry test build 2.9), not a new release. The latest GitHub release is [v0.6.1](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1). Offline checks pass, but a full mod build, API checks and in-game testing are still required before release; see [README.md](README.md) and [PROGRESS.md](PROGRESS.md).
 
 ## Your first ranch
 

@@ -1,8 +1,8 @@
-﻿# 史莱姆历史版本记录（0.3.x 至 0.5.26；0.6.1 见 Release）
+# 史莱姆历史版本记录（0.3.x 至 0.5.26；0.6.1 见 Release）
 
 作者：布丁
 
-本文件保留 0.5.26 及更早版本的记录。GitHub 最新 Release 为 [v0.6.1](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1)，含 Playtest 与 R34 源码归档；`main` 当前为 0.6.1 R41 开发源码，当前状态见 [README.md](README.md) 与 [PROGRESS.md](PROGRESS.md)。
+本文件保留 0.5.26 及更早版本的记录。GitHub 最新 Release 为 [v0.6.1](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1)，含 Playtest 与 R34 源码归档；`main` 当前为 0.6.1 R42-Dev 开发源码，当前状态见 [README.md](README.md) 与 [PROGRESS.md](PROGRESS.md)。
 
 以下 0.5.26 段落用于《缺氧》766861《眼冒金星！》，为当时版本的发布说明；游戏内行为和旧存档兼容性仍待实机验证，建议先用独立沙盒测试。预览包内的 PuddingSlimes 是完整模组目录。
 
