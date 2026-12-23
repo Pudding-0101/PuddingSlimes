@@ -4,10 +4,12 @@ Author: Pudding
 
 slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
 
+**Development build 0.6.1 R42-Dev** · Wet Valley chemistry test build 2.9, based on `112497e`. The latest [GitHub release](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1) predates this build. Offline checks, local compilation and both API language suites passed. In-game and existing-save tests are pending. The [art archive](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next) is optional. See [BUILD.md](BUILD.md) and [PROGRESS.md](PROGRESS.md).
+
 ## Your first ranch
 
 1. In Sandbox Mode, search for **Blue Slime**. Give it Meal Lice or Bristle Berries.
-2. Leave room above the waterline. Slimes float straight up. An overhang can trap one below the surface even if the next tile is clear. Large Slimes need two clear tiles side by side.
+2. Leave room above the waterline. If an overhang blocks the way, Slimes can walk along a supported floor to find a clear path to the surface. Large Slimes need two clear tiles side by side.
 3. A Basic Slime produces 10 kg of Slime Gel for every 500 kcal it eats. Combine 40 kg of Gel with 5 kg of Water at a Microbe Musher for Slime Jelly.
 4. Keep adult Slimes happy. A tame Slime that eats enough near the end of its life can split into 2 to 4 Crystals. Hatchlings mature after 5 cycles.
 5. Use the **Culture Dish** to make Mutagenic Cores. Feed them to the right parent to improve the odds of a new variety during normal breeding.

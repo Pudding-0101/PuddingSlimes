@@ -1,4 +1,4 @@
-﻿# slime | 史莱姆 0.6.1 R37
+# slime | 史莱姆 0.6.1 R42-Dev
 作者：布丁
 
 ## 从源码构建
@@ -31,3 +31,15 @@ src\Worldgen\Dewdrop.cs 在游戏加载地形配置时注册独立星群，无�
     ./TestTitanium.ps1 -Game $Game
 
 将 $Game 设为上文的游戏目录。完整构建也会检查游戏 API。构建只从 src 递归收集源码，按文件名和路径排序，避免移动目录改变编译次序。
+
+本轮验证的资源计数和测试范围见[开发进度](PROGRESS.md)。
+
+## 只下载当前源码
+
+```powershell
+git clone --depth 1 --single-branch --branch main https://github.com/Pudding-0101/PuddingSlimes.git
+```
+
+`mod/` 与 `delivery/` 已包含构建所需的全部素材。`archive/vale-next` 保存[独立美术包](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next)，共 203 个文件，67,696,005 字节。它保留了 `112497e` 中 `art/vale-next/` 的原始路径、演示、动画及校验文件。预览材料与游戏内实际使用的素材可独立演进。
+
+只需要当前版本时使用上面的浅克隆命令。完整克隆仍包含早期历史，已有克隆也会保留先前下载的对象。

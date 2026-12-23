@@ -2,10 +2,12 @@
 
 布丁制作的《缺氧》Windows 模组，需要《眼冒金星！》DLC。你可以在凝露星开局，饲养史莱姆，探索皇族航天，或为仿生史莱姆分配工作。
 
-**主分支当前为 0.6.1 R37 开发源码。** 请从 `main` 构建 R37。下方的试玩安装包和 R34 源码归档均为较早版本。
+**主分支为 0.6.1 R42-Dev 湿谷化学测试版 2.9，开发基线为 `112497e`。** 下方的试玩安装包和 R34 源码归档均为较早版本。
 
-## R35 至 R37 更新
+## R35 至 R42 更新
 
+- R42：更新两阶段逃生、伽马流萤条件、实验体休眠表情与百科；R42-Dev 2.9 新增湿谷植物、化学设备、元素与溶剂换热，分馏暂未开放。
+- R41：新增史莱姆与化学建造菜单和百科；修复捕捉取消后的电源按钮、沙盒芯片显示与淹水逃生。
 - 仿生史莱姆支持批量供应，修复排队问题，更新建筑的白边蓝图。
 - 新增 2×2 仿生史莱姆充电站，支持储存筛选和自动收集，保留旧充电桩兼容逻辑。
 - [固态氧化剂舱](皇家航天.md)只显示一个建造按钮。新舱需要 500 kg 皇家合金，另选 100 kg 隔热质或 100 kg 凝釉瓷。旧凝釉瓷舱和在建旧订单保留原有 200 kg 规则，拆除按旧配方返还。
@@ -21,16 +23,16 @@
 
 ## 协作与自动检查
 
-请从最新的 `main` 创建工作分支，向 `main` 提交 PR，等维护者审核并确认检查通过后再合并。请勿强制推送或删除主分支。当前这些约定由协作者执行，GitHub 未强制拦截。
+参与开发请阅读[贡献指南](CONTRIBUTING.md)。外部贡献者先在 Issue 中确认分工。每个 PR 由另一位协作者或维护者评审。
 
-[Slime CI](https://github.com/Pudding-0101/PuddingSlimes/actions/workflows/ci.yml) 在针对 `main` 的 PR 和推送时运行。Windows 上可用 `.\build.ps1 -OfflineChecks` 复现规则、仿生调度及动画资源检查。完整模组编译、中英文 API 检查和实机测试需要本机游戏环境。CI 不会发布版本。
+[Slime CI](https://github.com/Pudding-0101/PuddingSlimes/actions/workflows/ci.yml) 检查发往 `main` 的 PR 及主分支推送。Windows 上可用 `.\build.ps1 -OfflineChecks` 复现离线检查。发布时另按[发布清单](docs/RELEASING.md)完成游戏 API、实机和包体核验。
 
 ## 构建源码
 
 安装 .NET 8 SDK 和游戏本体及 DLC。在 PowerShell 中运行以下命令，将游戏路径改为自己的安装目录。
 
 ```powershell
-git clone --branch main https://github.com/Pudding-0101/PuddingSlimes.git
+git clone --depth 1 --single-branch --branch main https://github.com/Pudding-0101/PuddingSlimes.git
 Set-Location PuddingSlimes
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Game "D:\SteamLibrary\steamapps\common\OxygenNotIncluded"
 ```
@@ -43,6 +45,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Game "D:\SteamL
 2. 将旧模组目录移到游戏模组目录之外。将构建生成的 `build\PuddingSlimes` 或试玩包内的 `PuddingSlimes` 文件夹复制到 Windows 文档目录下的 `Klei\OxygenNotIncluded\mods\local\`。
 3. 确认 `PuddingSlimes` 内有 `mod.yaml` 和 `PuddingSlimes.dll`，启动游戏并在模组菜单中启用。
 
-本地 R37 已完成启动验证。此分支额外保留了远端的加载修复。完整游玩流程和旧存档兼容性仍需实机验证。
+本轮维护通过离线检查、完整构建和中英文 API 检查。实机游玩和旧档回归待验证。独立的[湿谷美术归档](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next)含演示和预览，构建时无需下载。
 
 [开发进度与生态设计](PROGRESS.md) · [历史版本记录](README.history.md) · [English guide](README.en.md)
