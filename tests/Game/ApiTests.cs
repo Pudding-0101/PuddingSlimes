@@ -201,8 +201,8 @@ static class ApiTests
         var body=Widgets(1);
         string intro=string.Concat(body.Select(Text));
         Check(body.All(w=>Style(w)=="Body") && intro==(english?
-              "These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!":
-              "来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！"),"approved three-line family introduction");
+              "These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!\nFavorite foods and comfortable surroundings can make them even happier.\nA happy, tame adult may become Overjoyed, hug a passing Duplicant and leave a mystery gift.":
+              "来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！\n喂食它们偏爱的食物，或为它们营造舒适的环境，都能进一步提升幸福度。\n幸福度足够高时，驯服的成年史莱姆有机会变得雀跃，主动拥抱路过的复制人，留下一份神秘礼物。"),"five-line family introduction with happiness, joy and gift");
         var book=mod.GetType("Pudding.Slimes.SlimeBook",true);
         var heading=book.GetMethod("AddCreatureHeading",BindingFlags.NonPublic|BindingFlags.Static);
         var all=(Array)mod.GetType("Pudding.Slimes.Species",true).GetField("All").GetValue(null);
@@ -302,6 +302,16 @@ static class ApiTests
             int life=(int)kind.GetType().GetProperty("Life").GetValue(kind);
             Check(hatch.Contains("["+key+"Slime]") && hatch.Contains((life/5).ToString()+(english?" cycles":" 周期")),"incubation "+key);
             Check(((string)Call("SlimeEggGuide","Handling",kind)).Contains(key=="Pudding"?"[CaramelGel]":"[SlimeGel]"),"egg output "+key);
+            if(key=="Firefly" || key=="Gamma"){
+                string help=(string)kind.GetType().GetMethod("NightInfo",flags).Invoke(kind,null);
+                Text(help,"night conditions "+key);
+                Check(help.Contains("4,250") && help.Contains("−10"),"adult health gates "+key);
+                if(key=="Firefly")Check(help.Contains("90%") && help.Contains("1,000") && help.Contains("10,000") &&
+                    help.Contains("12,000") && help.Contains(english?"Berry Sludge":"浆果糕") &&
+                    help.Contains(english?"Grubfruit Preserve":"虫果果酱"),"firefly light and food bonus");
+                else Check(help.Contains(english?"Enriched Uranium":"浓缩铀") &&
+                    help.Contains(english?"three nights":"3 晚") && help.Contains(english?"one night off":"1 晚"),"gamma fuel and recovery");
+            }
             if(key=="Experiment"||key=="Starlight")foreach(bool baby in new[]{false,true})
                 Text((string)kind.GetType().GetMethod("UltimateSummary").Invoke(kind,new object[]{true,baby}),"growth");
         }

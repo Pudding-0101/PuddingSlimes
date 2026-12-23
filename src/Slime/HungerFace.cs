@@ -5,7 +5,8 @@ namespace Pudding.Slimes
         bool hungryFace;
         void UpdateHungerFace()
         {
-            bool next=!deathStarted && Comfort.Hungry(energy.value,energy.GetMax());
+            // Keep the native eyes and mouth until the wake animation has finished.
+            bool next=Comfort.HungryExpression(energy.value,energy.GetMax(),deathStarted,resting,anim?.CurrentAnim?.name);
             if(next==hungryFace) return;
             var controller=GetComponent<SymbolOverrideController>();
             if(controller==null) return;

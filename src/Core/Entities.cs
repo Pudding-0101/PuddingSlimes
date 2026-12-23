@@ -37,7 +37,7 @@ namespace Pudding.Slimes
             Construction.Register(RocketSpecs.CeramicMaterial,SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"));
             SlimeFamily.RegisterNames();
             Strings.Add("STRINGS.CREATURES.SPECIES.PUDDINGCATSLIME.NAME",SlimeText.Pick("圣诞猫猫","Jinglepaws"));
-            Debug.Log("[PuddingSlimes] 0.6.1 loaded (R41)");
+            Debug.Log("[PuddingSlimes] 0.6.1 loaded (R42)");
         }
     }
 
@@ -85,6 +85,8 @@ namespace Pudding.Slimes
             string name = s.Name + (baby ? SlimeText.Pick("幼体"," Hatchling") : "");
             string desc = baby ? SlimeText.Pick("幼年史莱姆会贴着地面移动，满 5 周期后长大。","Young Slimes scoot along the floor. They reach adulthood at 5 cycles.") :
                 SlimeText.Pick("友善的凝胶生物，吃下食物后排出凝胶。成年后保持快乐，并在寿终前备足食物，有助于分裂出更多晶体。","A friendly blob that turns food into Gel. Keep it happy throughout adulthood and well fed in its final days to help it split into more Crystals.");
+            if(!baby && (s.Key=="Firefly" || s.Key=="Gamma"))
+                desc+="\n"+s.NightInfo();
             if(s.IsPudding) desc=SlimeText.Pick("披着焦糖的甜品爱好者。偏爱焦糖布丁，喜欢 0 至 5 °C 的凉爽环境。进食后产出焦糖凝胶。","A dessert lover in a caramel coat. It prefers Caramel Pudding, thrives at 0 to 5 °C and produces Caramel Gel after eating.");
             if(s.IsCat) desc=SlimeText.Pick("爱吃鱼片的耐寒史莱姆。成年后会在雀跃拥抱时送出圣诞帽。","A cold-loving Slime that loves Fish Fillets. Overjoyed adults give Santa Hats after hugs.");
             if(s.Lightning) desc=SlimeBook.Special(s);

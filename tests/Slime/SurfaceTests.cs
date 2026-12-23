@@ -26,7 +26,7 @@ namespace UnityEngine {
 public struct Tag {public string s;public static implicit operator Tag(string t)=>new Tag{s=t};}
 public static class GameTags {public static Tag Stored="stored";public static Tag Trapped="trapped";public static class Creatures{public static Tag Bagged="bagged";}}
 public static class SlimeFactory{public static Tag Marker="slime";}
-public enum GameHashes {Landed,CaloriesConsumed}
+public enum GameHashes {Landed,CaloriesConsumed,DestinationReached,NavigationFailed}
 public class KMonoBehaviour {
  public static implicit operator bool(KMonoBehaviour k)=>k!=null;
  public GameObject gameObject;public Transform transform=>gameObject.transform;
@@ -34,6 +34,10 @@ public class KMonoBehaviour {
  public bool TryGetComponent<T>(out T v) where T:class {v=GetComponent<T>();return v!=null;}
  protected virtual void OnSpawn(){} protected virtual void OnCleanUp(){}
  public void Spawn()=>OnSpawn();
+ public Dictionary<int,Action<object>> listeners=new Dictionary<int,Action<object>>();
+ public int Subscribe(int key,Action<object> callback){listeners.Add(key,callback);return key;}
+ public void Unsubscribe(ref int key){listeners.Remove(key);key=-1;}
+ public void Emit(GameHashes key){if(listeners.TryGetValue((int)key,out var callback))callback(null);}
 }
 public interface ISim33ms{}
 public enum ObjectLayer {Pickupables}
@@ -79,8 +83,25 @@ public class NavGrid {
  public NavGrid(){}public NavGrid(string id,Transition[] t,NavTypeData[] td,CellOffset[] b,NavTableValidator[] validators,int dx,int dy,int cap){this.id=id;transitions=t;navTypeData=td;validator=validators[0];bounds=b;}
 }
 public class Pathfinding {public Dictionary<string,NavGrid> grids=new Dictionary<string,NavGrid>();public void AddNavGrid(NavGrid n){grids[n.id]=n;}}
-public class Navigator:KMonoBehaviour {public int[] reachable={};public void RunQuery(PathFinderQuery q){foreach(int c in reachable)if(q.IsMatch(c,-1,0))return;}public bool moving; public string NavGridName;public NavType CurrentNavType;
- public bool IsMoving()=>moving; public void Stop(bool a,bool b)=>moving=false;public void SetCurrentNavType(NavType t)=>CurrentNavType=t;
+public class Navigator:KMonoBehaviour {
+ public int[] reachable={};public int queries,reserved=Grid.InvalidCell;
+ public void RunQuery(PathFinderQuery q){
+   queries++;q.ClearResult();
+   int parent=Grid.InvalidCell,cost=0;
+   foreach(int c in reachable){
+     if(q.IsMatch(c,parent,cost)){q.SetResult(c,cost,NavType.Floor);break;}
+     parent=c;cost++;
+   }
+ }
+ public bool moving; public string NavGridName;public NavType CurrentNavType;
+ public bool IsMoving()=>moving;
+ public int GetReservedCell()=>reserved;
+ public void GoTo(int cell){reserved=cell;moving=true;}
+ public void Stop(bool success,bool idle){
+   moving=false;reserved=Grid.InvalidCell;
+   GetComponent<SlimeSurface>()?.Emit(success?GameHashes.DestinationReached:GameHashes.NavigationFailed);
+ }
+ public void SetCurrentNavType(NavType t)=>CurrentNavType=t;
  public int GetNavigationCost(int c)=>Grid.Solid[c]?-1:Math.Abs(Grid.PosToCell(this)-c);public bool CanReach(int c)=>GetNavigationCost(c)>=0;
 }
 public class CreatureFallMonitor{public class Instance:KMonoBehaviour{}}
@@ -115,7 +136,33 @@ namespace Pudding.Slimes{
  }
 }
 public enum SimHashes {PhytoOil,SaltWater,Water,Resin,NaturalResin,SugarWater,DirtyWater,Oxygen,Steel,Iron,CarbonDioxide}
-public class PathFinderQuery { public virtual bool IsMatch(int cell,int parent,int cost)=>false; }
+public class PathFinderQuery {
+ int result;
+ public virtual bool IsMatch(int cell,int parent,int cost)=>false;
+ public void ClearResult()=>result=Grid.InvalidCell;
+ public void SetResult(int cell,int cost,NavType type)=>result=cell;
+ public virtual int GetResultCell()=>result;
+}
+public class DrowningMonitor:KMonoBehaviour {
+ public bool wide; public float remaining=75;
+ public bool IsCellSafe(int cell)=>!Grid.IsNavigatableLiquid(cell) &&
+   (!wide||(!Grid.IsNavigatableLiquid(cell+1)&&!Grid.IsNavigatableLiquid(cell+12)&&!Grid.IsNavigatableLiquid(cell+13)));
+ public void Tick(float dt)=>remaining=IsCellSafe(Grid.PosToCell(this))?Math.Min(75,remaining+5*dt):remaining-dt;
+}
+public class DrowningStates {
+ public class Instance:KMonoBehaviour {public int safeCell=Grid.InvalidCell;}
+ public class EscapeCellQuery:PathFinderQuery {
+   readonly DrowningMonitor monitor;
+   public EscapeCellQuery(DrowningMonitor m){monitor=m;}
+   public override bool IsMatch(int cell,int parent,int cost)=>monitor.IsCellSafe(cell);
+ }
+ public bool UpdateSafeCell(Instance smi){
+   var query=new EscapeCellQuery(smi.GetComponent<DrowningMonitor>());
+   smi.GetComponent<Navigator>().RunQuery(query);
+   smi.safeCell=query.GetResultCell();
+   return smi.safeCell!=Grid.InvalidCell;
+ }
+}
 public class CreatureCalorieMonitor { public struct CaloriesConsumedEvent { public Tag tag;public float calories; } }
 public class Callbacks {
  public Action<Result,object> cb;
@@ -352,5 +399,198 @@ public class Verify {
   }
   Console.WriteLine("PASS "+(checks-start)+" feeding checks (mock pickups, real search and swallow methods)");
   WideSurfaceTests.Run();
+  FloodEscapeTests.Run(grids);
  }
+}
+// One-dimensional floor links from the real validator, with a four-deep shaft
+// beyond a two-high tunnel. The fixture drives the chore's callbacks explicitly.
+class FloodEscapeTests
+{
+    static readonly MethodInfo prefix=typeof(SlimeEscape).GetMethod("Prefix",BindingFlags.NonPublic|BindingFlags.Static);
+    static readonly FieldInfo rising=typeof(SlimeSurface).GetField("rising",BindingFlags.NonPublic|BindingFlags.Instance);
+    static int passed;
+    readonly NavGrid grid;
+    readonly int dir,origin,exit;
+    readonly bool wide;
+    readonly GameObject go=new GameObject();
+    readonly SlimeSurface surface;
+    readonly Navigator nav;
+    readonly DrowningMonitor monitor;
+    readonly DrowningStates.Instance state;
+    int Cell=>Grid.PosToCell(go);
+
+    FloodEscapeTests(NavGrid grid,int dir)
+    {
+        this.grid=grid;this.dir=dir;
+        wide=grid.id==SlimeSurfaceGrids.Large;
+        origin=dir>0?14:(wide?20:21);
+        exit=dir>0?18:(wide?16:17);
+        Array.Clear(Grid.Solid,0,144);Array.Clear(Grid.Mass,0,144);Array.Clear(Grid.FakeFloor,0,144);
+        for(int x=2;x<=9;x++){
+            Grid.Solid[x]=true;
+            bool tunnel=dir>0?x<6:x>5;
+            if(tunnel)Grid.Solid[x+36]=true;
+            for(int y=1;y<=(tunnel?2:4);y++){
+                Grid.Element[x+12*y].defaultValues.mass=Grid.Mass[x+12*y]=1000;
+            }
+        }
+        go.transform.pos=Grid.CellToPosCBC(origin);
+        go.AddTag(SlimeFactory.Marker);
+        nav=go.Add(new Navigator{NavGridName=grid.id,CurrentNavType=grid.id==SlimeSurfaceGrids.Young?NavType.Hover:NavType.Floor});
+        go.Add(new KBatchedAnimController());
+        monitor=go.Add(new DrowningMonitor{wide=wide});
+        state=go.Add(new DrowningStates.Instance());
+        surface=go.Add(new SlimeSurface());surface.Spawn();
+        Tick(2);
+        Check(Cell==origin && nav.CurrentNavType==NavType.Floor,"keep footing");
+    }
+    void Check(bool ok,string msg){if(!ok)throw new Exception(grid.id+" "+dir+" "+msg);}
+    void Tick(int n){for(int i=0;i<n;i++)surface.Sim33ms(1f/30);}
+    void Route()
+    {
+        var table=new NavTable();
+        var nodes=new List<int>();
+        for(int c=Cell;c>=14&&c<=(wide?20:21);c+=dir){
+            grid.validator.UpdateCell(c,table,grid.bounds);
+            if(!table.v[c,0])break;
+            nodes.Add(c);
+        }
+        nav.reachable=nodes.ToArray();
+    }
+    bool Query()
+    {
+        Route();
+        object[] args={state,false};
+        bool vanilla=(bool)prefix.Invoke(null,args);
+        return vanilla?new DrowningStates().UpdateSafeCell(state):(bool)args[1];
+    }
+    void Start()
+    {
+        int count=nav.queries;
+        Check(Query() && state.safeCell==exit && !monitor.IsCellSafe(exit),"select submerged shaft");
+        Check(nav.queries==count+1,"one search");
+        Tick(10);
+        Check(!nav.moving && Cell!=exit,"wait for post-animation");
+        nav.GoTo(state.safeCell);
+    }
+    void Walk()
+    {
+        int count=nav.queries;
+        while(Cell!=nav.reserved){
+            int next=Cell+dir;
+            go.transform.pos=Grid.CellToPosCBC(next);
+            Tick(15);
+            Check(Cell==next && nav.moving && nav.queries==count,"finish native transition");
+            monitor.Tick(.5f);
+        }
+    }
+    void Finish()
+    {
+        int count=nav.queries;
+        nav.Stop(true,true);
+        Check(surface.listeners.Count==0 && (bool)rising.GetValue(surface),"arrival arms ascent");
+        Tick(11);
+        Check(Cell==exit+12 && !monitor.IsCellSafe(Cell),"bounded vertical rise");
+        float left=monitor.remaining;
+        monitor.Tick(1);
+        Check(monitor.remaining==left-1 && !Query() && nav.queries==count,"still drowning, no new route");
+        Tick(38);
+        Check(Cell==exit+48 && monitor.IsCellSafe(Cell) && !nav.moving,"clear entire body");
+        monitor.Tick(1);
+        Check(monitor.remaining>left-1,"recover only in air");
+    }
+    void Case(int scenario)
+    {
+        switch(scenario){
+        case 0:
+            Route();
+            Check(!new DrowningStates().UpdateSafeCell(state),"native query has no dry goal");
+            Start();Walk();Finish();
+            break;
+        case 1:
+            for(int x=dir>0?8:2;x<=(dir>0?9:3);x++)
+                for(int y=1;y<=4;y++)Grid.Mass[x+y*12]=0;
+            Check(Query() && state.safeCell==(dir>0?20:(wide?14:15)) && nav.queries==1,"dry bank beyond shaft wins");
+            nav.GoTo(state.safeCell);Walk();nav.Stop(true,true);Tick(4);
+            Check(Cell==state.safeCell && monitor.IsCellSafe(Cell) && surface.listeners.Count==0,"bank arrival");
+            break;
+        case 2:
+            for(int x=2;x<=9;x++) Grid.Solid[x+60]=true;
+            for(int i=0;i<75;i++){
+                Check(!Query() && state.safeCell==Grid.InvalidCell,"sealed");
+                Tick(30);monitor.Tick(1);
+            }
+            Check(nav.queries==75 && monitor.remaining<=0 && Cell==origin,"no extra retries or timer reset");
+            break;
+        case 3:
+            for(int x=4;x<=7;x++)Grid.Solid[x]=false;
+            Check(!Query(),"unreachable shaft");Tick(90);Check(Cell==origin,"no horizontal swim");
+            break;
+        case 4:
+            Start();
+            Grid.Solid[origin+2*dir]=true;
+            nav.Stop(false,true);Tick(30);
+            Check(surface.listeners.Count==0 && !Query() && Cell==origin,"blocked route releases target");
+            Grid.Solid[origin+2*dir]=false;
+            Start();Walk();Finish();
+            break;
+        case 5:
+            Start();
+            for(int x=2;x<=9;x++)Grid.Solid[x+60]=true;
+            Walk();nav.Stop(true,true);Tick(30);
+            Check(!(bool)rising.GetValue(surface) && Cell==exit && !Query(),"shaft capped during walk");
+            for(int x=2;x<=9;x++)Grid.Solid[x+60]=false;
+            Tick(50);Check(Cell==exit+48,"resumes when reopened");
+            break;
+        case 6:
+            Start();Walk();nav.Stop(true,true);Tick(11);
+            Grid.Solid[exit+36]=true;Tick(45);
+            Check(Cell==exit+(wide?12:24) && !monitor.IsCellSafe(Cell),"solid tile interrupts rise");
+            Grid.Solid[exit+36]=false;Tick(50);
+            Check(Cell==exit+48,"resume ascent");
+            break;
+        case 7:
+            for(int x=2;x<=9;x++)Grid.Solid[x+36]=false;
+            Check(!Query() && nav.queries==0,"open column");Tick(35);
+            Check(Cell==origin+24,"rise at origin");
+            break;
+        case 8:
+            Start();go.AddTag(GameTags.Stored);Tick(1);nav.Stop(true,true);Tick(35);
+            Check(Cell==origin && surface.listeners.Count==0 && !Query(),"capture clears pending handoff");
+            break;
+        case 9:
+            for(int x=2;x<=9;x++)Grid.Solid[x+60]=x!=exit%12;
+            Check(Query()!=wide,"one-cell opening excludes large body");
+            break;
+        case 10:
+            Start();Walk();nav.Stop(true,true);
+            Grid.Solid[exit+48]=true;Tick(50);
+            Check(Cell==exit && !(bool)rising.GetValue(surface),"roof closes before first ascent tick");
+            Grid.Solid[exit+48]=false;Tick(50);
+            Check(Cell==exit+48,"reopened after arrival");
+            break;
+        case 11:
+            Start();Walk();
+            Grid.Solid[exit+48+(wide&&dir<0?1:0)]=true;
+            nav.Stop(true,true);Tick(15);
+            Check(Query() && state.safeCell==exit+dir,"next reachable column replaces blocked shaft");
+            nav.GoTo(state.safeCell);Walk();nav.Stop(true,true);Tick(50);
+            Check(Cell==exit+dir+48 && surface.listeners.Count==0,"alternate arrival");
+            break;
+        }
+        passed++;
+    }
+    public static void Run(Pathfinding paths)
+    {
+        object[] args={new GameObject().Add(new DrowningStates.Instance()),false};
+        if(!(bool)prefix.Invoke(null,args))throw new Exception("intercepted non-slime");
+        foreach(string name in new[]{"baby","adult","large","princess","queen"}){
+            string id=name=="baby"?SlimeSurfaceGrids.Young:
+              (name=="large"||name=="queen")?SlimeSurfaceGrids.Large:SlimeSurfaceGrids.Small;
+            foreach(int direction in new[]{-1,1})
+                for(int i=0;i<12;i++)new FloodEscapeTests(paths.grids[id],direction).Case(i);
+            Console.WriteLine("RESULT "+name+" "+id+" 12 cases x 2 directions passed");
+        }
+        Console.WriteLine("PASS "+passed+" escape scenarios (5 profiles on 3 grids, simulated navigation)");
+    }
 }

@@ -58,6 +58,9 @@ namespace Pudding.Slimes
         public static bool Bright(int lux,bool night) => !night && lux>=DayLux*3/2;
         public static bool Irradiated(float rads) => rads>=500;
         public static bool Hungry(float calories,float max) => max>0 && calories<max*.9f;
+        internal static bool HungryExpression(float calories,float max,bool dying,bool dormant,string clip) =>
+            !dying && !dormant && clip!="sleep_pre" && clip!="sleep_loop" && clip!="sleep_pst" &&
+            Hungry(calories,max);
         public static bool Refined(string tag) =>
             tag=="Copper" || tag=="Iron" || tag=="Gold" || tag=="Aluminum" ||
             tag=="Cobalt" || tag=="Nickel" || tag=="Zinc" || tag=="Tungsten" || tag=="PuddingTin" || tag=="PuddingTitanium";
@@ -419,6 +422,19 @@ namespace Pudding.Slimes
         public static float PlasticMealKg(bool phytoOil) => phytoOil ? 300f : 60f;
         public bool Lightning=>Key=="Lightning";
         public bool Star => Key=="Starlight";
+        internal string NightInfo()
+        {
+            string condition=SlimeText.Pick(
+                "成年后，热量需高于 4,250 千卡，幸福度需高于 −10。被捕获、收纳或正在分裂时，夜间能力暂停。\n",
+                "Adults need more than 4,250 kcal and Happiness above −10. They must be free, outside storage and not splitting. ");
+            if(Key=="Firefly")return condition+SlimeText.Pick(
+                "白天至少 90% 的时间光照达到 1,000 勒克斯，夜晚就会发出 10,000 勒克斯的光。\n吃下偏爱的浆果糕或虫果果酱后，在这份热量耗尽前，亮度会提高到 12,000 勒克斯。",
+                "With at least 1,000 lux for 90% or more of the day, they glow at 10,000 lux at night.\nThey shine at 12,000 lux while they still have calories from their favorites, Berry Sludge or Grubfruit Preserve.");
+            if(Key=="Gamma")return condition+SlimeText.Pick(
+                "只要体内还有铀矿或浓缩铀提供的热量，夜晚就会释放辐射。\n累计工作 3 晚后，会休息 1 晚。",
+                "They emit radiation at night while they still have calories from Uranium Ore or Enriched Uranium.\nAfter three nights of emitting radiation, they take one night off.");
+            return "";
+        }
         public bool Experiment => Key=="Experiment";
         public bool Ultimate => Star || Experiment;
         public string UltimateSummary(bool wild,bool baby)

@@ -180,6 +180,12 @@ static class RulesTests
         Assert(!Comfort.Bright(1499,false) && Comfort.Bright(1500,false) && !Comfort.Bright(10000,true),"daylight");
         Assert(!Comfort.Irradiated(499) && Comfort.Irradiated(500),"gamma comfort");
         Assert(Comfort.Hungry(899,1000) && !Comfort.Hungry(900,1000) && !Comfort.Hungry(1000,1000),"drool threshold");
+        foreach(var clip in new[]{"sleep_pre","sleep_loop","sleep_pst"})
+            Assert(!Comfort.HungryExpression(0,1000,false,false,clip),"native dormant face "+clip);
+        Assert(!Comfort.HungryExpression(0,1000,false,true,null),"saved dormancy before animation");
+        Assert(!Comfort.HungryExpression(0,1000,false,true,"idle_loop"),"enter dormancy immediately");
+        Assert(Comfort.HungryExpression(0,1000,false,false,"idle_loop"),"wake restores hunger");
+        Assert(!Comfort.HungryExpression(0,1000,true,false,"death"),"death clears hunger");
         foreach(string tag in new[]{"Copper","Iron","Gold","Aluminum","Cobalt","Nickel","Zinc","Tungsten","PuddingTin","PuddingTitanium"}) Assert(Comfort.Refined(tag),tag);
         foreach(string tag in new[]{"Lead","SolidMercury","DepletedUranium","IronOre","PuddingTinOre","PuddingTitaniumOre","PuddingSteelFeed"}) Assert(!Comfort.Refined(tag),tag);
         int Land(int[] ground,bool[] wet,int size,int prefer=0) =>

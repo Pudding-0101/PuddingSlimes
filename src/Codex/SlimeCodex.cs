@@ -167,7 +167,7 @@ namespace Pudding.Slimes
                 new CodexDividerLine()
             },ContentContainer.ContentLayout.Vertical));
             rows.Insert(1,new ContentContainer(new List<ICodexWidget>{
-                new CodexText(SlimeText.Pick("来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！","These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!"))
+                new CodexText(SlimeText.Pick("来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！\n喂食它们偏爱的食物，或为它们营造舒适的环境，都能进一步提升幸福度。\n幸福度足够高时，驯服的成年史莱姆有机会变得雀跃，主动拥抱路过的复制人，留下一份神秘礼物。","These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!\nFavorite foods and comfortable surroundings can make them even happier.\nA happy, tame adult may become Overjoyed, hug a passing Duplicant and leave a mystery gift."))
             },ContentContainer.ContentLayout.Vertical));
         }
 

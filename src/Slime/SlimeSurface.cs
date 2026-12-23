@@ -96,6 +96,21 @@ namespace Pudding.Slimes
         }
     }
 
+    // Keep Klei's drowning chore, animation, MoveTo and timeout. Only its route
+    // choice changes, and only for submerged slimes with a surface component.
+    [HarmonyPatch(typeof(DrowningStates),nameof(DrowningStates.UpdateSafeCell))]
+    internal static class SlimeEscape
+    {
+        private static bool Prefix(DrowningStates.Instance __0,ref bool __result)
+        {
+            var surface=__0.GetComponent<SlimeSurface>();
+            if(!surface || !surface.TryEscape(__0,out int goal)) return true;
+            __0.safeCell=goal;
+            __result=goal!=Grid.InvalidCell;
+            return false;
+        }
+    }
+
     public sealed class SlimeSurface : KMonoBehaviour, ISim33ms
     {
         private Navigator nav;
@@ -126,6 +141,74 @@ namespace Pudding.Slimes
             } while(WetBody(cell,wide));
             return true;
         }
+        // RunQuery visits reachable nodes in cost order. Remember the first
+        // shaft, but only a genuinely safe cell may terminate the search.
+        private sealed class EscapeQuery : DrowningStates.EscapeCellQuery
+        {
+            private readonly SlimeSurface owner;
+            internal int shaft=Grid.InvalidCell;
+            internal EscapeQuery(SlimeSurface owner,DrowningMonitor monitor) : base(monitor)
+            {
+                this.owner=owner;
+            }
+            public override bool IsMatch(int cell,int parent,int cost)
+            {
+                if(base.IsMatch(cell,parent,cost)) return true;
+                if(shaft==Grid.InvalidCell && parent!=Grid.InvalidCell &&
+                   Footing(cell,owner.wide,true) && owner.CanSurface(cell))
+                    shaft=cell;
+                return false;
+            }
+        }
+
+        private int shaftGoal=Grid.InvalidCell,arrived=-1,failed=-1;
+        private bool Held => gameObject.HasTag(GameTags.Stored) || gameObject.HasTag(GameTags.Creatures.Bagged) ||
+                             gameObject.HasTag(GameTags.Trapped);
+
+        internal bool TryEscape(DrowningStates.Instance smi,out int goal)
+        {
+            goal=Grid.InvalidCell;
+            if(!nav) return false;
+            if(Held) { ClearShaft(); return true; }
+            int cell=Grid.PosToCell(gameObject);
+            if(!WetBody(cell,wide)) return false;
+            // Do not send a rising critter back to the bottom. A new call in
+            // the drown state also supersedes any interrupted pre-move clip.
+            if(rising || nav.IsMoving()) return true;
+            ClearShaft();
+            if(CanSurface(cell)) return true;
+            if(!Footing(cell,wide,true)) return false;
+            if(baby && nav.CurrentNavType==NavType.Hover) nav.SetCurrentNavType(NavType.Floor);
+            var query=new EscapeQuery(this,smi.GetComponent<DrowningMonitor>());
+            nav.RunQuery(query);
+            goal=query.GetResultCell();
+            if(goal==Grid.InvalidCell && query.shaft!=Grid.InvalidCell)
+            {
+                goal=shaftGoal=query.shaft;
+                arrived=Subscribe((int)GameHashes.DestinationReached,OnArrival);
+                failed=Subscribe((int)GameHashes.NavigationFailed,OnFailure);
+            }
+            return true;
+        }
+
+        // Entering the destination tile mid-stride is not an arrival. Wait for
+        // Navigator.Stop(true), then recheck the entire shaft against live tiles.
+        private void OnArrival(object data)
+        {
+            int goal=shaftGoal;
+            ClearShaft();
+            if(!Held && Grid.PosToCell(gameObject)==goal && WetBody(goal,wide) &&
+               Footing(goal,wide,true) && CanSurface(goal)) rising=true;
+        }
+        private void OnFailure(object data) => ClearShaft();
+        private void ClearShaft()
+        {
+            if(shaftGoal==Grid.InvalidCell) return;
+            shaftGoal=Grid.InvalidCell;
+            Unsubscribe(ref arrived);
+            Unsubscribe(ref failed);
+        }
+
         // Called only for a dry body. GenerateOffsets(2,2) extends to the right.
         internal static int SurfaceColumn(int c,bool large)
         {
@@ -170,13 +253,13 @@ namespace Pudding.Slimes
         }
         public void Sim33ms(float dt)
         {
-            if(!nav || gameObject.HasTag(GameTags.Stored) || gameObject.HasTag(GameTags.Creatures.Bagged) ||
-               gameObject.HasTag(GameTags.Trapped))
-            { SetWaterline(0); rising=false; return; }
+            if(!nav || Held)
+            { ClearShaft(); SetWaterline(0); rising=false; return; }
             var pos=transform.GetPosition();
             int cell=Grid.PosToCell(pos);
-            if(!Grid.IsWorldValidCell(cell) || Grid.Solid[cell]) { SetWaterline(0); rising=false; return; }
+            if(!Grid.IsWorldValidCell(cell) || Grid.Solid[cell]) { ClearShaft(); SetWaterline(0); rising=false; return; }
             bool wet=WetBody(cell,wide);
+            if(!wet) ClearShaft();
             int column=wet ? -1 : SurfaceColumn(cell,wide);
             if(!wet && column<0)
             {
@@ -199,11 +282,15 @@ namespace Pudding.Slimes
             if(wet)
             {
                 SetWaterline(0);
+                // Keep native steps (including their in-between frames) intact.
+                if(shaftGoal!=Grid.InvalidCell && nav.IsMoving() && nav.GetReservedCell()==shaftGoal) return;
                 // Keep an active ground escape intact. When stationary and able to
                 // reach the waterline, retain the normal passive rise.
-                if(!rising && Footing(cell,wide,true) &&
-                   ((!landed && nav.IsMoving() && nav.CurrentNavType==NavType.Floor) || !CanSurface(cell)))
+                // Terrain can change between DestinationReached and this tick.
+                if(Footing(cell,wide,true) &&
+                   ((!rising && !landed && nav.IsMoving() && nav.CurrentNavType==NavType.Floor) || !CanSurface(cell)))
                 {
+                    rising=false;
                     if(baby && nav.CurrentNavType==NavType.Hover)nav.SetCurrentNavType(NavType.Floor);
                     Rest(false);
                     return;
@@ -252,6 +339,7 @@ namespace Pudding.Slimes
         protected override void OnCleanUp()
         {
             SetWaterline(0);
+            ClearShaft();
             base.OnCleanUp();
         }
     }

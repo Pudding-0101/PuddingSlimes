@@ -349,8 +349,11 @@ namespace Pudding.Slimes
             }
             RefreshMood(dt);
             if(species.Lightning) TickLightning(dt);
-            if(species.Experiment) UpdateHungerFace();
-            if(species.Ultimate) TickUltimate(dt);
+            if(species.Ultimate)
+            {
+                TickUltimate(dt);
+                if(species.Experiment) UpdateHungerFace();
+            }
             else if(!Splitting && !Held) Adapt(dt);
             if(!Splitting && !Held && Grid.IsValidCell(Grid.PosToCell(gameObject))) SpecialReaction();
             if(baby) return;
