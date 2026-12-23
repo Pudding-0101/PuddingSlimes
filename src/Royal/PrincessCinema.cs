@@ -157,7 +157,7 @@ namespace Pudding.Slimes
             {
                 try
                 {
-                    if(frames.Tick() && !ending)
+                    if(!ending && frames.Tick())
                     {
                         ending=true;
                         proceed.gameObject.SetActive(true);

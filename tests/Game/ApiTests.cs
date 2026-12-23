@@ -1097,8 +1097,8 @@ static class ApiTests
             Check(seen.Add(art) && art=="pudding_item_"+other.Substring(7).ToLowerInvariant()+"_kanim","material art "+other);
         }
         var frame=mod.GetType("Pudding.Slimes.FramePlayback",true).GetMethod("Frame",find);
-        foreach(var pair in new[]{(0,0),(431,431),(432,432),(623,623),(624,432),(815,623),(816,432)})
-            Check((int)frame.Invoke(null,new object[]{pair.Item1,624,432})==pair.Item2,"anomaly loop");
+        foreach(var pair in new[]{(0,0),(431,431),(432,432),(623,623),(624,623),(815,623),(816,623)})
+            Check((int)frame.Invoke(null,new object[]{pair.Item1,624})==pair.Item2,"compatibility playback holds last frame");
         var vent=mod.GetType("Pudding.Slimes.TitaniumVent",true);
         var selectMetal=vent.GetMethod("PickMetal",find);
         int hits=0;
