@@ -155,6 +155,37 @@ namespace Pudding.Slimes
             Route(stand);
             return true;
         }
+        // Units bound to one station share its idle-search cadence: a search by
+        // any sibling is visible to the others, which wait one interval instead
+        // of repeating the same Explore/Search in the same tick. A fresh unit
+        // still gets one look immediately, so newly arrived work is not delayed.
+        sealed class IdleSearchGate { public long key; public int version; }
+        static readonly Dictionary<long,IdleSearchGate> idleSearchGates=new Dictionary<long,IdleSearchGate>();
+        const float IdleSearchInterval=2f;
+        IdleSearchGate idleGate;
+        int idleSeen;
+        internal static int IdleSearchCount;
+        long IdleGateKey()=>((long)(uint)world<<32)|(uint)anchor;
+        // Returns true when this station has been searched since this unit's
+        // last check; the caller waits one interval instead of searching again.
+        bool GateIdleSearch(){
+            long key=IdleGateKey();
+            if(idleGate==null || idleGate.key!=key){
+                if(!idleSearchGates.TryGetValue(key,out idleGate)){
+                    idleGate=new IdleSearchGate{key=key};
+                    idleSearchGates[key]=idleGate;
+                }
+                idleSeen=idleGate.version;
+            }
+            if(idleGate.version!=idleSeen){
+                idleSeen=idleGate.version;
+                pause=IdleSearchInterval;
+                return true;
+            }
+            idleGate.version++;
+            idleSeen=idleGate.version;
+            return false;
+        }
         void RunCycle(int c,float dt){
             if(cargo==null)cargo=GetComponent<BionicCargo>();
             // Only the assigned post's base accepts freight. Storage remains passive
@@ -219,6 +250,13 @@ namespace Pudding.Slimes
                 }
             }else{
                 if(kind<0 && path.Count==0){
+                    bool atPost=c==anchor || c==waitingCell;
+                    if(atPost && GateIdleSearch()){
+                        idleAtPost=true;
+                        battery.Travel(dt,idle:true);
+                        return;
+                    }
+                    IdleSearchCount++;
                     Explore(c);
                     if(!parent.ContainsKey(anchor)){Strand();return;}
                     if(Choose()){Home.LeaveLine(this);Route(stand);}
@@ -226,7 +264,7 @@ namespace Pudding.Slimes
                     // Routing through the occupied front cell would bounce a rear unit
                     // forward and back every tick. An actual charging turn clears it.
                     else if(c!=anchor && c!=waitingCell)Route(anchor);
-                    else {idleAtPost=true;pause=1.4f;battery.Travel(dt,idle:true);return;}
+                    else {idleAtPost=true;pause=IdleSearchInterval;battery.Travel(dt,idle:true);return;}
                 }
                 if(kind>=0 && !Valid()){
                     if(CarryingSeed && Priority(3)>0)NextPlot(c);

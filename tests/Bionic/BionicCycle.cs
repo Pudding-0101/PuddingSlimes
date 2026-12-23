@@ -726,6 +726,28 @@ namespace Pudding.Slimes{
    }
    BionicParts.TestTier=1;
   }
+  static void IdleSearchThrottle(int h){
+   BionicParts.TestTier=3;
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   var a=NewUnit(h);var b=NewUnit(h);var c=NewUnit(h);
+   foreach(var u in new[]{a,b,c}){u.Assign(post);u.GetComponent<BionicCharge>().j=36000;}
+   void TickAll(){a.Sim200ms(.2f);b.Sim200ms(.2f);c.Sim200ms(.2f);}
+   for(int i=0;i<12;i++)TickAll();
+   BionicLeash.IdleSearchCount=0;
+   int total=0,lastEvent=-99,minGap=999;
+   for(int tick=0;tick<60;tick++){
+    int before=BionicLeash.IdleSearchCount;
+    TickAll();
+    int delta=BionicLeash.IdleSearchCount-before;
+    Check(delta<=1,"idle searches at one stationary batch are serialized");
+    if(delta>0){minGap=Math.Min(minGap,tick-lastEvent);lastEvent=tick;}
+    total+=delta;
+   }
+   Check(minGap>=5,"station idle searches share a single 2 s cadence");
+   Check(total>=6 && total<=10,"station idle search load bounded "+total);
+   a.Assign(null);b.Assign(null);c.Assign(null);
+   BionicParts.TestTier=1;
+  }
   static void SingleSide(int h){
    for(int tier=1;tier<=3;tier++)foreach(int dir in new[]{-1,1}){
     BionicParts.TestTier=tier;Grid.HasDoor[h-dir]=true;
@@ -2019,7 +2041,7 @@ namespace Pudding.Slimes{
     Check(BionicSchedule.Better(BionicSchedule.Score(null,r,a),BionicSchedule.Score(null,old,b))==(r!=0 && (r*100-a>old*100-b)),"ranking");
    int h=288;
    for(int x=0;x<64;x++)Grid.Solid[192+x]=true;
-   AutoCollectTest(h);IdleParking(h);ChargeHandoff(h);MultiStop(h);
+   AutoCollectTest(h);IdleParking(h);IdleSearchThrottle(h);ChargeHandoff(h);MultiStop(h);
    BaseRangeTest();UprootTest(h);GrowthTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);MachineRules(h);SkilledMachines(h);
    PriorityTest(h);PressAlertTest(h);DockAlertTest(h);ShutdownTest(h);QueueTest(h);IndependentDockTest(h);
    Check(BionicRules.Face(false,1,true)=="queue_loop" && BionicRules.Face(false,0,true)=="sleep_loop","queue keeps display awake only with power");

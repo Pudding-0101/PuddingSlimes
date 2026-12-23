@@ -1068,7 +1068,9 @@ namespace Pudding.Slimes
                             }else PlanPlant(plot,at,t);
                         }
                     }
-                    if(b!=null && weights[3]>0 && b.TryGetComponent<TinkerStation>(out var station))PlanStation(station,at);
+                    TinkerStation station=null;
+                    if(b!=null && (weights[3]>0 || weights[4]>0))b.TryGetComponent<TinkerStation>(out station);
+                    if(station!=null && weights[3]>0)PlanStation(station,at);
                     if(weights[2]>0){
                         PlanSite(b,at,t);
                         PlanSite(foundation,at,t);
@@ -1076,9 +1078,9 @@ namespace Pudding.Slimes
                         PlanUtilities(at,t);
                     }
                     if(b!=null && weights[4]>0){
-                        if(b.TryGetComponent<TinkerStation>(out var desk) && !claimed.Contains(desk) &&
-                            desk.gameObject.PrefabID()=="PowerControlStation" && Inside(Grid.PosToCell(b)) &&
-                            CanMakeTools(desk,at))Select(4,desk,at,Grid.PosToCell(b));
+                        if(station!=null && !claimed.Contains(station) &&
+                            station.gameObject.PrefabID()=="PowerControlStation" && Inside(Grid.PosToCell(b)) &&
+                            CanMakeTools(station,at))Select(4,station,at,Grid.PosToCell(b));
                         else if(b.TryGetComponent<Tinkerable>(out var generator))PlanTend(generator,at,4);
                     }
                     if(weights[0]>0 && !cargo.Loaded){
