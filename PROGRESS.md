@@ -1,11 +1,23 @@
 # 史莱姆开发进度
 
-## 2026-12-20 · 凝露星生态分布修订
+## 2026-12-23 · main 当前状态（0.6.1 R41）
 
-| 阶段 | 当前进度 |
+| 项目 | 状态 |
 |---|---|
-| GitHub 已发布 | [v0.5.25 试玩版](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.5.25) |
-| 本地已构建 | 0.5.26，尚未在 GitHub 发布 |
+| 源码主线 | `main` = 0.6.1 R41（`2c4c96c`）；这是开发源码，不等同于已发布安装包 |
+| GitHub 最新 Release | [v0.6.1](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1)（Playtest 与 R34 源码归档；tag 指向的提交早于 R34 源码提交，不能直接从 tag 复现） |
+| 离线检查（2026-12-23 实测） | `.\build.ps1 -OfflineChecks` 通过：142 套 KAnim、8922 段动作、256378 帧、505 个资源文件、57 处源码 KAnim 引用；不编译模组、不跑游戏 API |
+| 实机与完整构建 | 本轮审计未实机、未完成模组编译（本机未配置游戏程序集）；R41 的完整游玩与旧档兼容仍需实机验证 |
+| 发布流程 | 见 [docs/RELEASING.md](docs/RELEASING.md)；当前为人工清单，未自动化 |
+
+> 下方“2026-12-20”及更早的章节是历史设计与验收记录，其中的版本号、资源数、“已构建/已发布”只代表当时状态，不代表当前 `main`。最新状态以本表及 [README.md](README.md)、[BUILD.md](BUILD.md) 为准。
+
+## 历史记录 · 2026-12-20 凝露星生态分布修订
+
+| 阶段 | 当时进度 |
+|---|---|
+| GitHub 当时已发布 | [v0.5.25 试玩版](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.5.25) |
+| 当时本地已构建 | 0.5.26，尚未在 GitHub 发布 |
 | 设计讨论 | 凝露星四种生态、经典与小星球布局、生态混搭 |
 
 ### 本地 0.5.26
