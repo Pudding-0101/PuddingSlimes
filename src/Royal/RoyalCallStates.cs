@@ -88,7 +88,7 @@ namespace Pudding.Slimes
             speaking=false;
             if(!Free) return;
             var anim=GetComponent<KBatchedAnimController>();
-            if(anim!=null) anim.Play("hug_pst");
+            if(anim!=null && anim.AnimFiles!=null) anim.Play("hug_pst");
         }
 
         internal void FinishCall()

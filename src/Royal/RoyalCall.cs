@@ -103,6 +103,7 @@ namespace Pudding.Slimes
         }
         protected override void OnCleanUp()
         {
+            speaking=false; // Do not queue hug_pst on a departing Princess.
             ClearCore();
             StopCall();
             base.OnCleanUp();

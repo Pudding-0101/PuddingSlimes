@@ -110,7 +110,12 @@ namespace Pudding.Slimes
         protected override void OnCleanUp()
         {
             All.Remove(this);
-            if(guest!=null) guest.StopCall(); else Release(guest);
+            // Sibling components can already be torn down. StopCall may re-enter Release.
+            art=null;
+            power=null;
+            if(guest!=null) guest.StopCall();
+            // A destroyed booth can compare equal to null in the guest's callback.
+            if(guest!=null || task!=null || helper!=null) Release(guest);
             base.OnCleanUp();
         }
         internal bool Reserve(RoyalCall owner)
@@ -128,7 +133,7 @@ namespace Pudding.Slimes
             guest=null;
             helper=null;
             if(power!=null) power.SetActive(false);
-            if(art!=null) art.Play("off",KAnim.PlayMode.Loop);
+            if(art!=null && art.AnimFiles!=null) art.Play("off",KAnim.PlayMode.Loop);
             if(!stopping) old?.Cancel("Princess left booth");
         }
         private bool Present(WorkerBase w) => w!=null && worker==w && !w.gameObject.HasTag(GameTags.Dead) &&
