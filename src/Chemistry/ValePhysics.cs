@@ -115,9 +115,8 @@ namespace Pudding.Slimes.Chemistry
         {
             var carrier=Carriers[order.Solvent];
             var essence=Slurries[order.Tier-1];
-            // Use the actual charge, including legacy 10+2 batches. Match the
-            // total heat capacity of the three recovered streams at the split.
-            double active=order.EssenceKg,solvent=order.SolventKg,recover=order.RecoveredKg;
+            // Match the total heat capacity of the three streams at the split.
+            double active=Extraction.SlurryKg,solvent=Extraction.ExtractCapacity-active,recover=Extraction.RecoveredKg;
             double charge=active+solvent;
             double capacity=active*essence.Cp+recover*carrier.Cp+(solvent-recover)*Raffinate.Cp;
             float mean(float solventValue,float activeValue)=>(float)((solvent*solventValue+active*activeValue)/charge);

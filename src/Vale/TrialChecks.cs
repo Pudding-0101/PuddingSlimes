@@ -22,8 +22,8 @@ namespace Pudding.Slimes
                 string id=Extraction.Crystal(royal,i);
                 if(Assets.TryGetPrefab(id)!=null)items++;else missing.Add(id);
             }
-            for(int i=1;i<=3;i++)for(int j=0;j<3;j++)for(int q=0;q<=8;q++){
-                var r=new ExtractOrder(i,j,q);
+            for(int i=1;i<=3;i++)for(int j=0;j<3;j++){
+                var r=new ExtractOrder(i,j,0);
                 if(ElementLoader.FindElementByHash(r.RichId)?.IsLiquid==true)liquids++;else missing.Add(r.Id);
             }
             foreach(var id in new[]{ValeSoil.Soil,ValeMatter.Dirty,WetIds.Diluted,WetIds.Nutrient,WetIds.Rich,
@@ -31,7 +31,7 @@ namespace Pudding.Slimes
                 "PuddingFrozenDirtyGel","PuddingFrozenDilutedGel","PuddingFrozenBasicNutrient","PuddingFrozenConcentratedNutrient",
                 Solvents.PlantOil,Solvents.Royal,ExtractOrder.Spent,"PuddingSlimeGel"})
                 if(ElementLoader.FindElementByHash(WetIds.HashOf(id))==null)missing.Add(id);
-            Debug.Log($"[PuddingSlimes] Playtest registry: plants {p}/5, items {items}/19, extract assays {liquids}/81, missing: "+string.Join(",",missing));
+            Debug.Log($"[PuddingSlimes] Playtest registry: plants {p}/5, items {items}/19, extract liquids {liquids}/9, missing: "+string.Join(",",missing));
         }
     }
     // Count the final derived orders only after ComplexRecipeManager.PostProcess.

@@ -39,7 +39,7 @@ static class ApiTests
         double Value(string key,string prop)=>Convert.ToDouble(entry.GetProperty(prop).GetValue(fluids[key]));
         double Cp(string key)=>Value(key,"specificHeatCapacity");
         var custom=all.Cast<object>().Select(m=>Read(m,"Id")).Where(key=>key!="PuddingGelSoil").ToArray();
-        Check(custom.Length==309 && fluids.Count==custom.Length,"all physical chemistry liquids registered once");
+        Check(custom.Length==24 && fluids.Count==custom.Length,"all physical chemistry liquids registered once");
         foreach(var key in custom){
             Check(Cp(key)>0 && Cp(key)<4.17 && Value(key,"thermalConductivity")>0 &&
                 Value(key,"molarMass")>0 && Value(key,"defaultMass")==Value(key,"maxMass") &&
@@ -64,7 +64,7 @@ static class ApiTests
             Check(labels.Contains("HideFromSpawnTool")==labels.Contains("HideFromCodex"),"matching visibility "+key);
             if(!labels.Contains("HideFromCodex"))visible.Add(key);
         }
-        Check(visible.SetEquals(Enumerable.Range(1,3).Select(t=>"PuddingRichExtractGrade"+t+"S0C3000")),
+        Check(visible.SetEquals(Enumerable.Range(1,3).Select(t=>"PuddingRichExtract"+t+"S0")),
             "one visible extract for each of three core tiers");
         var recipe=mod.GetType("Pudding.Slimes.Chemistry.ExtractOrder",true);
         var guard=mod.GetType("Pudding.Slimes.Chemistry.ExtractBottle",true).GetMethod("CanCombine",fields);
@@ -74,22 +74,21 @@ static class ApiTests
                 Hash=recipe.GetProperty("RichId",fields).GetValue(o),
                 Tier=(int)recipe.GetField("Tier",fields).GetValue(o),
                 Solvent=(int)recipe.GetField("Solvent",fields).GetValue(o),
-                Legacy=(bool)recipe.GetField("Legacy",fields).GetValue(o),
                 Active=(double)recipe.GetProperty("EssenceKg",fields).GetValue(o),
-                Assay=(int)recipe.GetProperty("Concentration",fields).GetValue(o)
+                Mass=(float)recipe.GetProperty("Charge",fields).GetValue(o)
             }).ToArray();
-        Check(variants.Length==315 && variants.All(v=>icons.ContainsKey(v.Id)),"all recipes registered");
+        Check(variants.Length==81 && variants.All(v=>icons.ContainsKey(v.Id)),"all recipes registered");
         foreach(var v in variants){
-            double kg=v.Legacy?2:50;
+            Check(Math.Abs(v.Mass*.10-v.Active)<.00001,"10% concentration "+v.Id);
+            double kg=v.Mass-v.Active;
             double agent=v.Solvent==0?2.46:Cp(v.Solvent==1?"PuddingPlantOil":"PuddingRoyalSolvent");
             double outCapacity=v.Active*Cp("PuddingSlimeEssence"+v.Tier)+kg*.5*(agent+Cp("PuddingRaffinate"));
             Check(Math.Abs(Cp(v.Id)*(kg+v.Active)-outCapacity)<.0001,"heat capacity at solvent recovery "+v.Id);
         }
-        Console.WriteLine("PASS 309 liquid profiles, 315 historical/current recovery heat balances, water and ethanol evaporation");
+        Console.WriteLine("PASS 24 liquid profiles, 81 recovery heat balances, water and ethanol evaporation");
         int pairs=0;
         foreach(var first in variants)foreach(var second in variants){
-            bool compatible=first.Tier==second.Tier && first.Solvent==second.Solvent &&
-                first.Legacy==second.Legacy && first.Assay==second.Assay;
+            bool compatible=first.Tier==second.Tier && first.Solvent==second.Solvent;
             if((first.Id==second.Id)!=compatible ||
                 (bool)guard.Invoke(null,new[]{first.Hash,second.Hash})!=compatible)
                 throw new Exception("mismatching inventory identities "+first.Id+" "+second.Id);
@@ -99,16 +98,11 @@ static class ApiTests
         var oil=Enum.Parse(variants[0].Hash.GetType(),"Petroleum");
         Check((bool)guard.Invoke(null,new[]{vanilla,oil}) &&
             !(bool)guard.Invoke(null,new[]{vanilla,variants[0].Hash}),"defer vanilla stacking to game");
-        Console.WriteLine("PASS 3 public tiers, "+pairs+" extract stack decisions across new and historical ratios");
-        Check(icons.Count==294 && icons.Values.Distinct().Count()==117,"legacy and current extract icon pairs");
-        for(int t=1;t<=3;t++)for(int s=0;s<3;s++)for(int q=0;q<13;q++)
-        {
-            string suffix=t+"S"+s+"Q"+q;
-            string expected="pudding_extract_"+t+"_s"+s+"_kanim/ui"+(q==0?"":"_q"+q);
-            Check(icons["PuddingRichExtract"+suffix]==expected && icons["PuddingRichExtractBatch"+suffix]==expected,
-                "solvent, tier and catalyst icon "+suffix);
-        }
-        Console.WriteLine("PASS 4 chemical solvent tags, preserved fuel tags, 117 icon variants across 294 physical extracts");
+        Console.WriteLine("PASS 3 public tiers, "+pairs+" extract stack decisions across catalysts");
+        Check(icons.Count==9 && icons.Values.Distinct().Count()==9,"nine physical extracts");
+        for(int t=1;t<=3;t++)for(int s=0;s<3;s++)
+            Check(icons["PuddingRichExtract"+t+"S"+s]=="pudding_extract_"+t+"_s"+s+"_kanim/ui","tier and solvent");
+        Console.WriteLine("PASS 4 chemical solvent tags and 9 extract identities");
     }
     static void CheckLemonCard(Assembly game,Assembly mod)
     {
@@ -423,19 +417,19 @@ static class ApiTests
             var recipe=T("Chemistry.ExtractOrder");
             object Read(object o,string member)=>recipe.GetProperty(member,flags).GetValue(o);
             var extractIds=new HashSet<string>();
-            for(int tier=1;tier<=3;tier++)for(int solvent=0;solvent<3;solvent++)foreach(bool legacy in new[]{false,true}){
-                var seed=Activator.CreateInstance(recipe,flags,null,new object[]{tier,solvent,0,legacy},null);
-                foreach(int q in new[]{12,1,7,4,5,3,8,2,6,10,11,9,0}){
-                    if(!legacy && q>8)continue;
+            for(int tier=1;tier<=3;tier++)for(int solvent=0;solvent<3;solvent++){
+                var seed=Activator.CreateInstance(recipe,flags,null,new object[]{tier,solvent,0},null);
+                foreach(int q in new[]{1,7,4,5,3,8,2,6,0}){
                     var selected=recipe.GetMethod("With",flags).Invoke(seed,new object[]{Enum.Parse(T("Chemistry.RecipeField"),"Catalyst"),q});
-                    Check((int)recipe.GetField("Quality",flags).GetValue(selected)==q && extractIds.Add((string)Read(selected,"Id")),"direct catalyst selectors and unique materials");
+                    Check((int)recipe.GetField("Quality",flags).GetValue(selected)==q && (string)Read(selected,"Id")=="PuddingRichExtract"+tier+"S"+solvent,"catalyst selection preserves material");
+                    extractIds.Add((string)Read(selected,"Id"));
                     double rate=(double)Read(selected,"Rate");
-                    if(!legacy)Check((int)Read(selected,"Concentration")==3000+2500*solvent+250*q,"fixed-point grade bonus");
-                    Check((rate==1)==(solvent==2 && q==(legacy?12:8)) && Math.Abs((float)Read(selected,"Charge")-
-                        (legacy?2+rate:50+10*rate))<.00001 && (double)Read(selected,"RecoveredKg")== (legacy?1:25),"assay and 50 percent recovery");
+                    Check((int)Read(selected,"YieldHundredths")==3000+2500*solvent+250*q,"fixed-point grade bonus");
+                    Check((rate==1)==(solvent==2 && q==8) && Math.Abs((float)Read(selected,"Charge")-100*rate)<.00001,"standardized extract");
                     seed=selected;
                 }
             }
+            Check(extractIds.Count==9,"three tiers times three solvents");
             string Product(string name,string material=null,bool water=false)=>
                 (string)Call(hover,"Product",Enum.Parse(T("Chemistry.LiquidOutlet"),name),material,water);
             Check((string)Call(hover,"Heading",1,"X")== (english?"Liquid outlet 1 · X":"出液口 1 · X"),"outlet number");

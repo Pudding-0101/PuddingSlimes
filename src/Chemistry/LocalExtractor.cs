@@ -8,45 +8,24 @@ using static Pudding.Slimes.Chemistry.ChemLayouts;
 
 namespace Pudding.Slimes.Chemistry
 {
-    // Carry the assay in the material identity. Vanilla pipes split and merge
-    // on that identity, with no parallel per-cell stock to lose across saves.
+    // Catalyst quality affects yield only. Pipes and bottles share nine stable identities.
     internal readonly partial struct ExtractOrder
     {
         internal const string Spent="PuddingRaffinate";
         internal readonly int Tier,Solvent,Quality;
-        internal readonly bool Legacy,Previous;
-        internal bool OldScale=>Legacy || Previous;
-        internal ExtractOrder(int t,int s,int q,bool legacy=false):this(t,s,q,legacy,false){}
-        internal ExtractOrder(int t,int s,int q,bool legacy,bool previous)
-        {Tier=t;Solvent=s;Quality=q;Legacy=legacy;Previous=previous && !legacy;}
+        internal ExtractOrder(int t,int s,int q){Tier=t;Solvent=s;Quality=q;}
         internal bool Valid=>Tier>=1 && Tier<=3 && Solvent>=0 && Solvent<=2 &&
-            Quality>=0 && Quality<=(OldScale?12:Extraction.LastSlot);
-        internal bool Same(ExtractOrder other)=>Tier==other.Tier && Solvent==other.Solvent &&
-            Quality==other.Quality && Legacy==other.Legacy && Previous==other.Previous;
-        internal int Concentration=>Extraction.Assay(Agent,Quality,OldScale);
-        internal string Percent=>(Concentration/100m).ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)+"%";
-        internal bool Compatible(ExtractOrder other)=>Valid && other.Valid && Tier==other.Tier &&
-            Solvent==other.Solvent && Legacy==other.Legacy && Concentration==other.Concentration;
-        // Different charge ratios cannot share an element even when their percentages match.
-        // Reuse older 100+50 IDs at identical concentrations, including the 100% endpoint.
-        internal string Id {get{
-            string stem="PuddingRichExtract";
-            if(Legacy)return stem+Tier+"S"+Solvent+"Q"+Quality;
-            string batch=stem+"Batch"+Tier+"S"+Solvent+"Q";
-            if(Previous)return batch+Quality;
-            int c=Concentration;
-            for(int q=0;q<=12;q++)if(Extraction.Assay(Agent,q,true)==c)return batch+q;
-            return stem+"Grade"+Tier+"S"+Solvent+"C"+c;
-        }}
-        internal int Icon=>Quality==0 || OldScale?Quality:
-            (Quality>Extraction.Grades?6:0)+Extraction.PrefabGrade(1+(Quality-1)%Extraction.Grades);
-        internal bool Representative=>!OldScale && Solvent==0 && Quality==0;
-        // Resolve incoming pipe packets once per distinct material, including pre-upgrade saves.
+            Quality>=0 && Quality<=Extraction.LastSlot;
+        internal bool Same(ExtractOrder other)=>Tier==other.Tier && Solvent==other.Solvent && Quality==other.Quality;
+        internal int YieldHundredths=>Extraction.Assay(Agent,Quality);
+        internal string Percent=>(YieldHundredths/100m).ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)+"%";
+        internal bool Compatible(ExtractOrder other)=>Valid && other.Valid && Tier==other.Tier && Solvent==other.Solvent;
+        internal string Id=>"PuddingRichExtract"+Tier+"S"+Solvent;
+        internal bool Representative=>Solvent==0;
         internal static System.Collections.Generic.IEnumerable<ExtractOrder> AllOrders()
         {
-            for(int v=0;v<3;v++)
-            for(int t=1;t<=3;t++)for(int s=0;s<3;s++)for(int q=0;q<=(v==2?Extraction.LastSlot:12);q++)
-                yield return new ExtractOrder(t,s,q,v==0,v==1);
+            for(int t=1;t<=3;t++)for(int s=0;s<3;s++)for(int q=0;q<=Extraction.LastSlot;q++)
+                yield return new ExtractOrder(t,s,q);
         }
         static class Lookup
         {
@@ -54,6 +33,7 @@ namespace Pudding.Slimes.Chemistry
                 =new System.Collections.Generic.Dictionary<SimHashes,ExtractOrder>();
             static Lookup(){
                 foreach(var order in AllOrders()){
+                    if(order.Quality!=0)continue;
                     var hash=order.RichId;
                     if(ByHash.TryGetValue(hash,out var before) && !order.Compatible(before))
                         throw new InvalidOperationException("Extract ID collision: "+order.Id);
@@ -64,19 +44,16 @@ namespace Pudding.Slimes.Chemistry
         internal static bool Find(SimHashes id,out ExtractOrder order)=>Lookup.ByHash.TryGetValue(id,out order);
         internal string Agent=>Solvent==0?Solvents.Ethanol:Solvent==1?Solvents.PlantOil:Solvents.Royal;
         internal SimHashes Liquid=>Solvent==0?SimHashes.Ethanol:WetIds.HashOf(Agent);
-        internal string Catalyst=>Quality==0?null:Extraction.Prefab(Icon>6,1+(Icon-1)%6);
+        internal string Catalyst=>Quality==0?null:Extraction.Crystal(Quality>Extraction.Grades,1+(Quality-1)%Extraction.Grades);
         internal string AgentZh=>Solvent==0?"乙醇":Solvent==1?"植物精油":"皇家溶剂";
         internal string AgentEn=>Solvent==0?"Ethanol":Solvent==1?"Plant Oil":"Royal Solvent";
-        internal string QualityName=>OldScale?Pick("旧液 ","Old extract ")+Percent:
-            Quality==0?Pick("无催化","No catalyst"):
+        internal string QualityName=>Quality==0?Pick("无催化","No catalyst"):
             (Quality>Extraction.Grades?Pick("皇家","Royal "):Pick("史莱姆","Slime "))+" · "+
             Pick(ValeGoods.GradesZh[(Quality-1)%Extraction.Grades],ValeGoods.GradesEn[(Quality-1)%Extraction.Grades]);
-        internal int FeedKg=>Legacy?CoreProcessing.SolutionKg:Extraction.FeedKg;
-        internal double SolventKg=>Legacy?Solvents.LegacyKgPerBatch:Solvents.KgPerBatch;
-        internal double RecoveredKg=>SolventKg*StillYield.SolventRecovery;
+        internal double SolventKg=>Solvents.KgPerBatch;
         internal Extraction.Split Split {get{
-            if(!Valid || !Extraction.TrySplit(FeedKg,Legacy?CoreProcessing.PowderKg:Extraction.ActiveKg,
-                SolventKg,Agent,Catalyst,out var s,Previous))throw new ArgumentException("Invalid extract order");
+            if(!Valid || !Extraction.TrySplit(Extraction.FeedKg,Extraction.ActiveKg,
+                SolventKg,Agent,Catalyst,out var s))throw new ArgumentException("Invalid extract order");
             return s;
         }}
         internal double Rate=>Split.Rate;
@@ -90,7 +67,7 @@ namespace Pudding.Slimes.Chemistry
     // is carried between ticks. It can never authorize production without inputs.
     internal sealed class ExtractStream
     {
-        internal const double Seconds=22;
+        internal const double Seconds=(Extraction.FeedKg+Solvents.KgPerBatch)/(double)Extraction.ProductKgS;
         const int Steps=32768; // multiples of 0.25 kg / 32768 are exact in these float tanks
         readonly ChemLot[] inputs=new ChemLot[2],outputs=new ChemLot[2];
         readonly ExtractOrder order;
@@ -98,7 +75,7 @@ namespace Pudding.Slimes.Chemistry
         readonly float richKg,spentKg;
         internal ExtractStream(ExtractOrder v)
         {
-            if(!v.Valid || v.OldScale)throw new ArgumentException("Continuous extractor requires a current recipe");
+            if(!v.Valid)throw new ArgumentException("Continuous extractor requires a current recipe");
             order=v;solution=v.FeedId;solvent=v.Liquid;extract=v.RichId;waste=WetIds.HashOf(ExtractOrder.Spent);
             richKg=v.Charge;spentKg=(float)v.Split.RaffinateMass;
         }
@@ -146,15 +123,9 @@ namespace Pudding.Slimes.Chemistry
                 if(!seen.Add(v.Id))continue;
                 int t=v.Tier,s=v.Solvent;
                 string mark=" "+ValeGoods.Tiers[t-1];
-                string zh=(v.Legacy?"旧配比精华萃取液":"精华萃取液")+mark;
-                string en=(v.Legacy?"Legacy Essence Extract":"Essence Extract")+mark;
-                if(!v.Representative){
-                    zh+=" · "+v.AgentZh+" "+v.Percent;
-                    en+=" · "+v.AgentEn+" "+v.Percent;
-                }
-                list.Add(new Material(v.Id,zh,en,
-                    "供蒸馏器制取同级精华原浆。浓度沿用萃取率。","Distill into slurry of the same tier. Concentration records the extraction rate.",
-                    "extract_"+t+"_s"+s,(byte)(71+t*35),(byte)(188-s*28),(byte)(197-t*13),v.Icon));
+                list.Add(new Material(v.Id,"精华萃取液"+mark+" · "+v.AgentZh,"Essence Extract"+mark+" · "+v.AgentEn,
+                    "精华浓度固定为 10%。同等级、同溶剂的萃取液可合并。","Contains 10% essence. Extracts of the same tier and solvent can mix.",
+                    "extract_"+t+"_s"+s,(byte)(71+t*35),(byte)(188-s*28),(byte)(197-t*13),0));
             }
             return list.ToArray();
         }
@@ -195,12 +166,11 @@ namespace Pudding.Slimes.Chemistry
         ExtractStream stream;
         float feedRate;
         double animation;
-        [Serialize] ExtractorBatch batch=new ExtractorBatch();
         [SerializeField] Storage crystal;
         [SerializeField] ManualDeliveryKG fetch;
         ChemPorts ports; ChemProcess machine; Operational power;
-        internal ExtractOrder Order=>new ExtractOrder(tier,agent,quality,batch.Legacy,!fourGrades);
-        internal bool RecipeEditable=>ports!=null && batch!=null && batch.State==Phase.Empty;
+        internal ExtractOrder Order=>new ExtractOrder(tier,agent,quality);
+        internal bool RecipeEditable=>ports!=null;
         static StatusItem status;
         internal void Install()
         {
@@ -218,7 +188,6 @@ namespace Pudding.Slimes.Chemistry
             if(crystal==null || fetch==null)return bridge.InvalidLayout("extractor catalyst slot");
             if(fetch.DebugStorage!=crystal)fetch.SetStorage(crystal);
             ports=bridge;machine=GetComponent<ChemProcess>();power=GetComponent<Operational>();
-            if(batch==null)batch=new ExtractorBatch();
             if(tier<1 || tier>3)tier=1;
             if(agent<0 || agent>2)agent=0;
             if(quality<0 || quality>(fourGrades?Extraction.LastSlot:12))quality=0;
@@ -228,7 +197,7 @@ namespace Pudding.Slimes.Chemistry
         }
         void UpgradeIdle()
         {
-            if(fourGrades || batch.State!=Phase.Empty)return;
+            if(fourGrades)return;
             quality=Extraction.MigrateSlot(quality);
             fourGrades=true;
         }
@@ -245,23 +214,24 @@ namespace Pudding.Slimes.Chemistry
         {
             var v=Order;
             string prefix=ValeGoods.Tiers[tier-1]+" · "+Pick(v.AgentZh,v.AgentEn)+" · "+v.Percent+" · ";
-            if(batch.State!=Phase.Empty)return prefix+Pick("旧批次处理中","Completing old batch");
             if(!power.IsOperational)return prefix+Pick("已暂停","Paused");
             if(stream.Full(ports))return prefix+Pick("等待排液","Outlet blocked");
             if(!CatalystReady())return prefix+Pick("等待结晶","Awaiting catalyst");
-            return prefix+(feedRate>0?Pick("原液 ","Feed ")+feedRate.ToString("0.##")+" kg/s":
+            return prefix+(feedRate>0?Pick("总产出 ","Output ")+feedRate.ToString("0.##")+" kg/s":
                 Pick("等待原液或萃取剂","Awaiting solution or solvent"));
         }
         bool CatalystReady()=>quality==0 || crystal.GetMassAvailable(fetch.RequestedItemTag)>=1;
         internal void Apply()
         {
             var v=Order;
-            stream=v.OldScale?null:new ExtractStream(v);
+            stream=new ExtractStream(v);
             feedRate=0;
             ports.SetMaterial(0,v.FeedId,Extraction.FeedKg);
             ports.SetMaterial(1,v.Liquid,Solvents.KgPerBatch);
-            ports.SetMaterial(2,v.RichId,v.OldScale?Extraction.ExtractCapacity:v.Charge);
-            ports.SetMaterial(3,WetIds.HashOf(ExtractOrder.Spent),v.OldScale?Extraction.FeedKg:(float)v.Split.RaffinateMass);
+            ports.SetMaterial(2,v.RichId,v.Charge);
+            ports.SetMaterial(3,WetIds.HashOf(ExtractOrder.Spent),(float)v.Split.RaffinateMass);
+            ports.LimitProduct(2,(float)(v.Charge/ExtractStream.Seconds));
+            ports.LimitProduct(3,(float)(v.Split.RaffinateMass/ExtractStream.Seconds));
             fetch.Pause(true,"Catalyst selection");
             fetch.RequestedItemTag=v.Catalyst??Extraction.Crystal(false,1);
             UpdatePorts();
@@ -269,13 +239,13 @@ namespace Pudding.Slimes.Chemistry
         void UpdatePorts()
         {
             bool input=power.IsOperational && stream!=null && !stream.Full(ports);
-            bool output=power.IsOperational && (stream!=null || batch.State==Phase.Drain);
+            bool output=power.IsOperational && stream!=null;
             ports.Gate(0,input);ports.Gate(1,input);ports.Gate(2,output);ports.Gate(3,output);
             fetch.Pause(!input||quality==0,"Catalyst slot");
         }
         internal void ChooseRecipe(ExtractOrder order)
         {
-            if(!RecipeEditable || !order.Valid || order.OldScale || Order.Same(order))return;
+            if(!RecipeEditable || !order.Valid || Order.Same(order))return;
             // Explicit recipe changes evacuate real leftovers, never a nominal lot.
             ports.ReturnFeed(2);ports.ReturnFeed(3);
             if(ports.Stored(2)>0 || ports.Stored(3)>0){UpdatePorts();return;}
@@ -289,39 +259,24 @@ namespace Pudding.Slimes.Chemistry
         {
             if(ports==null)return;
             bool run=power.IsOperational;
-            if(stream!=null){
-                UpdatePorts();
-                float feed=0;
-                if(run){
-                    stream.BottleFull(ports);
-                    if(CatalystReady())feed=stream.Tick(ports,dt,ref substep);
-                    stream.BottleFull(ports);
-                }
-                feedRate=feed>0?feed/dt:0;
-                bool working=feed>0;
-                if(power.IsActive!=working)power.SetActive(working);
-                UpdatePorts();
-                if(working)animation=(animation+feed*ExtractStream.Seconds/(2*Extraction.FeedKg))%1;
-                if(TowerMotion.TryExtractor(working?ExtractorVisual.Mix:ExtractorVisual.Idle,!run,
-                    animation,0,0,out var loop)){
-                    if(!working && run)animation=(animation+dt*.5)%1;
-                    machine.Pose(loop.Clip,loop.Loop?ChemMath.Frame(animation,loop.Frames):loop.Frame,loop.Frames);
-                }
-                return;
-            }
-            // Only old saves enter this path. Finish their in-flight charge once.
-            bool active=run && batch.State!=Phase.Empty && batch.State!=Phase.Drain;
-            if(active)batch.TickGraded(batch.Ticket,dt,true,(rich,waste)=>Order.Recipe.Separate(ports,rich,waste,303.15f));
-            if(power.IsActive!=active)power.SetActive(active);
+            if(stream==null)return;
             UpdatePorts();
-            if(run && batch.State==Phase.Drain){
-                ports.Bottle(2);ports.Bottle(3);
-                if(batch.Finish(batch.Ticket,ports.Stored(2),ports.Stored(3))){
-                    UpgradeIdle();Apply();
-                }
+            float feed=0;
+            if(run){
+                stream.BottleFull(ports);
+                if(CatalystReady())feed=stream.Tick(ports,dt,ref substep);
+                stream.BottleFull(ports);
             }
-            if(batch.Pose(!run,ports.Stored(2),ports.Stored(3),out var pose))
-                machine.Pose(pose.Clip,pose.Frame,pose.Frames);
+            feedRate=feed>0?feed*1.5f/dt:0;
+            bool working=feed>0;
+            if(power.IsActive!=working)power.SetActive(working);
+            UpdatePorts();
+            if(working)animation=(animation+feed*ExtractStream.Seconds/(2*Extraction.FeedKg))%1;
+            if(TowerMotion.TryExtractor(working?ExtractorVisual.Mix:ExtractorVisual.Idle,!run,
+                animation,0,0,out var loop)){
+                if(!working && run)animation=(animation+dt*.5)%1;
+                machine.Pose(loop.Clip,loop.Loop?ChemMath.Frame(animation,loop.Frames):loop.Frame,loop.Frames);
+            }
         }
     }
 }

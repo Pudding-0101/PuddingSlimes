@@ -16,10 +16,9 @@ namespace Pudding.Slimes.Chemistry
         public Phase State => batch.Stage;
         public long Ticket => batch.Sequence;
         public double Rate => rate;
-        internal bool Legacy => State!=Phase.Empty && feed==CoreProcessing.SolutionKg && solvent==Solvents.LegacyKgPerBatch;
         public string Catalyst => catalyst;
-        public double ExtractKg => solvent + active * rate;
-        public double RaffinateKg => feed - active * rate;
+        public double ExtractKg => active * rate / Extraction.Concentration;
+        public double RaffinateKg => feed + solvent - ExtractKg;
         // Retain the legacy callback's third argument for compatibility.
         // No usable essence leaves through the waste outlet.
         public double UnrecoveredKg => 0;
@@ -29,7 +28,7 @@ namespace Pudding.Slimes.Chemistry
             Func<double,bool> reserve)
         {
             if (input==null || !input.CanExtract) return false;
-            int solventKg=input.Kg==CoreProcessing.SolutionKg?Solvents.LegacyKgPerBatch:Solvents.KgPerBatch;
+            int solventKg=Solvents.KgPerBatch;
             return Begin(input.Recipe,input.Kg,input.EssenceKg,solventKg,mediumId,crystal,
                 crystalKgPerBatch,fillSeconds,mixSeconds,settleSeconds,reserve,input.Tier);
         }
@@ -52,7 +51,7 @@ namespace Pudding.Slimes.Chemistry
                 recipe=="PuddingRaffinate" || !ChemMath.Valid(mixSeconds) || !ChemMath.Valid(settleSeconds) ||
                 !Extraction.TrySplit(solutionKg,containedKg,solventKg,mediumId,crystal,out var result))
                 return false;
-            if (sourceTier!=0 && !(result.InExtract>0 && result.RaffinateMass<solutionKg)) return false;
+            if (sourceTier!=0 && !(result.InExtract>0 && result.RaffinateMass<solutionKg+solventKg)) return false;
             double charge=0;
             if (!string.IsNullOrEmpty(crystal))
             {
@@ -76,7 +75,7 @@ namespace Pudding.Slimes.Chemistry
         {
             return CoreProcessing.Solution(tier)!=null && !string.IsNullOrWhiteSpace(medium) &&
                 Advance(ticket,dt,running,(a,b,r)=>commit!=null &&
-                    commit(new RichExtract(tier,medium,solvent,active*rate),CoreFeed.Waste(b)));
+                    commit(new RichExtract(tier,medium,a-active*rate,active*rate),CoreFeed.Waste(b)));
         }
 
         bool Advance(long ticket,double dt,bool running,Func<double,double,double,bool> commit)

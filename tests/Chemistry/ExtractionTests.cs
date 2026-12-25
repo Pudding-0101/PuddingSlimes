@@ -27,23 +27,15 @@ static class ExtractionTests
             for(int a=1;a<=100;a++)
             {
                 double assay=a/100d;
-                int basis=medium==Solvents.Ethanol?40:medium==Solvents.PlantOil?65:85;
-                Check(E.TrySplit(10,assay,2,medium,item,out var portion));
-                Equal(portion.Rate,(basis*100+(royal?15:10)*new[]{10,28,64,100}[i-1])/10000d);
-                Check((portion.InExtract==assay)==(medium==Solvents.Royal && royal && i==4));
-                Equal(portion.InExtract,assay*portion.Rate);
-                Equal(portion.ExtractMass+portion.RaffinateMass,12);
-                Equal(portion.RaffinateMass,10-portion.InExtract);
-                Equal(portion.ExtractMass,2+portion.InExtract);
-                Equal(portion.InRaffinate,0);
+                Check(!E.TrySplit(10,assay,2,medium,item,out _));
                 Check(E.TrySplit(100,10*assay,50,medium,item,out var large));
-                double expected=(basis==40?.30:basis==65?.55:.80)+.025*(royal?4+i:i);
+                double expected=(medium==Solvents.Ethanol?.30:medium==Solvents.PlantOil?.55:.80)+.025*(royal?4+i:i);
                 Equal(large.Rate,expected);
                 Check((large.Rate==1)==(medium==Solvents.Royal && royal && i==4));
                 Equal(large.ExtractMass+large.RaffinateMass,150);
-                Equal(large.ExtractMass,50+10*assay*expected);
-                Equal(large.RaffinateMass,100-10*assay*expected);
-                Check(!E.TrySplit(portion.RaffinateMass,portion.InRaffinate,2,medium,null,out _));
+                Equal(large.ExtractMass,100*assay*expected);
+                Equal(large.RaffinateMass,150-100*assay*expected);
+                Check(!E.TrySplit(large.RaffinateMass,large.InRaffinate,50,medium,null,out _));
             }
         }
         Check(mask==255);

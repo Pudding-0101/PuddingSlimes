@@ -56,7 +56,8 @@ namespace Pudding.Slimes.Chemistry
             Setup(Still,400,"RefinedMetal");
             DissolveSeconds=30; DiluteSeconds=40; FlocSeconds=20;
             SettleSeconds=60; AcceleratedSeconds=20; TankOutputKgS=10; TankOutlet=new CellOffset(1,0);
-            Watts=960; HeatSeconds=20; DistillSeconds=40; HeaterKDTUPerSecond=800;
+            Watts=2000; HeatSeconds=20; DistillSeconds=40;
+            HeaterKDTUPerSecond=Watts*WetSeparation.HeatPerWatt;
             CoolantBufferKg=10; CoolantKgS=10; ProductKgS=10; CoolantLimitK=368.15f;
         }
         static void Setup(Build spec,float kg,string tag)

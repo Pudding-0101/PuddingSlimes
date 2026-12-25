@@ -18,8 +18,8 @@ public class Assets{
 public class GameUtil{public static GameObject KInstantiate(GameObject g,Grid.SceneLayer l)=>Assets.TryGetPrefab(SimHashes.Mud);}
 namespace Pudding.Slimes.Chemistry {
  static class WetChemSettings{
-  public static float CoolantKgS=10,Watts=960;
-  public static float SettleSeconds=3,AcceleratedSeconds=1,HeatSeconds=2,DistillSeconds=4,HeaterKDTUPerSecond=5000,CoolantLimitK=370;
+  public static float CoolantKgS=10,Watts=2000;
+  public static float SettleSeconds=3,AcceleratedSeconds=1,HeatSeconds=2,DistillSeconds=4,HeaterKDTUPerSecond=2400,CoolantLimitK=370;
  }
  static class WetIds{
   public static SimHashes HashOf(string id)=>(SimHashes)Hash.SDBMLower(id);
@@ -95,8 +95,8 @@ namespace Pudding.Slimes.Chemistry {
    foreach(int i in new[]{1,2})Check(ports.Tank(i).items[0].GetComponent<PrimaryElement>().Temperature==368.15f,"95 C");
    Tick();Check(ports.Tank(1).dropped==5 && ports.Stored(2)==95,"independent outputs");
    for(int i=0;i<6;i++){flow.packets.Clear();flow.Tick();}
-   Tick(10);Check(ports.Stored(2)==35 && Batch.Stage==Phase.Drain,"blocked with 35");
-   ports.Select(2,Route.Bottle);Tick(10);Check(ports.Tank(2).dropped==35 && Batch.Stage==Phase.Empty && Batch.Sequence==1,"exact last bottle");
+   Tick(10);Check(ports.Stored(2)==66.5f && Batch.Stage==Phase.Drain,"blocked with 66.5");
+   ports.Select(2,Route.Bottle);Tick(10);Check(ports.Tank(2).dropped==66.5f && Batch.Stage==Phase.Empty && Batch.Sequence==1,"exact last bottle");
   }
   public static void Main(){
    ExerciseStill();

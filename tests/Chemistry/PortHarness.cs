@@ -211,7 +211,7 @@ static class PortChecks
         flow.Tick();
         Check(p.Stored(0)==10 && p.Stored(1)==5 && flow.GetContents(121).mass==0,"partial solvent intake");
         Check(!Extraction.FullCharge(p.Stored(0),p.Stored(1)) && p.Tank(0).capacityKg==100 &&
-            p.Tank(1).capacityKg==50 && p.Tank(2).capacityKg==60 && p.Tank(3).capacityKg==100,"one large lot");
+            p.Tank(1).capacityKg==50 && p.Tank(2).capacityKg==100 && p.Tank(3).capacityKg==150,"one large lot");
         for(int i=0;i<9;i++){
             flow.AddElement(119,SimHashes.Feed,10,300);
             if(i<5)flow.AddElement(121,SimHashes.Oil,10,300);
@@ -219,24 +219,25 @@ static class PortChecks
             Check(Extraction.FullCharge(p.Stored(0),p.Stored(1))==(i==8),"both inputs must be full");
         }
         Check(p.Stored(0)==100 && p.Stored(1)==50 && flow.GetContents(121).mass==5,"cap inputs");
-        Check(recipe.Separate(p,new RichExtract(3,Solvents.PlantOil,50,6.5),CoreFeed.Waste(93.5),300) &&
-            p.Stored(0)==0 && p.Stored(1)==0 && p.Stored(2)==56.5f && p.Stored(3)==93.5f,"bulk conversion");
+        Check(recipe.Separate(p,new RichExtract(3,Solvents.PlantOil,58.5,6.5),CoreFeed.Waste(85),300) &&
+            p.Stored(0)==0 && p.Stored(1)==0 && p.Stored(2)==65f && p.Stored(3)==85f,"bulk conversion");
         p.Gate(0,false);p.Gate(1,false);p.Gate(2,true);p.Gate(3,true);
         p.Select(2,Route.Pipe);p.Select(3,Route.Pipe);flow.Tick();
-        Check(p.Stored(2)==46.5f && p.Stored(3)==83.5f,"drain only what is accepted");
+        Check(p.Stored(2)==55f && p.Stored(3)==75f,"drain only what is accepted");
         p.Select(2,Route.Bottle);p.Select(3,Route.Bottle);
-        Check(p.Bottle(2)==46.5f && p.Bottle(3)==83.5f && p.Bottle(3)==0,"bottle remaining mass just once");
+        Check(p.Bottle(2)==55f && p.Bottle(3)==75f && p.Bottle(3)==0,"bottle remaining mass just once");
         flow.packets.Clear();
-        p.Tank(0).AddLiquid(SimHashes.Feed,10,300);p.Tank(1).AddLiquid(SimHashes.Oil,2,300);
-        var rich=new RichExtract(3,Solvents.PlantOil,2,.65);
-        var waste=CoreFeed.Waste(9.35);
-        Check(!recipe.Separate(p,new RichExtract(1,Solvents.PlantOil,2,.65),waste,300) &&
-            p.Stored(0)==10 && p.Stored(1)==2,"wrong source retained");
-        Check(recipe.Separate(p,rich,waste,300) && !recipe.Separate(p,rich,waste,300) &&
-            p.Stored(2)==2.65f && p.Stored(3)==9.35f,"separate once");
+        p.Tank(0).AddLiquid(SimHashes.Feed,100,300);p.Tank(1).AddLiquid(SimHashes.Oil,50,300);
+        var waste=CoreFeed.Waste(85);
+        Check(!recipe.Separate(p,new RichExtract(1,Solvents.PlantOil,58.5,6.5),waste,300) &&
+            p.Stored(0)==100 && p.Stored(1)==50,"wrong source retained");
+        var batch=new RichExtract(3,Solvents.PlantOil,58.5,6.5);
+        Check(recipe.Separate(p,batch,waste,300) && !recipe.Separate(p,batch,waste,300) &&
+            p.Stored(2)==65 && p.Stored(3)==85,"separate once");
         p.Gate(0,false);p.Gate(1,false);p.Gate(2,true);p.Gate(3,true);
         p.Select(2,Route.Pipe);p.Select(3,Route.Pipe);flow.Tick();
-        Check(flow.GetContents(99).mass==2.65f && flow.GetContents(101).mass==9.35f,"both outlets pipe");
+        Check(flow.GetContents(99).mass==10 && flow.GetContents(101).mass==10,"both outlets pipe");
+        var rich=new RichExtract(3,Solvents.PlantOil,9,1);
         p.Clean();flow.packets.Clear();
         var d=new GameObject();d.AddComponent<Building>();
         p=recipe.Still(d,10,10,10,10,out var residue);p.Spawn();
@@ -244,23 +245,23 @@ static class PortChecks
         Check(net.ports.Count==5 && net.ports.Values.Count(v=>v.kind==Endpoint.Source)==3 &&
             p.Cell(0)==119 && p.Cell(1)==99 && p.Cell(2)==101 && p.Cell(3)==111 && p.Cell(4)==121,"unchanged still ports");
         p.Gate(0,true);p.Select(0,Route.Pipe);
-        flow.AddElement(119,SimHashes.Rich,2.65f,300);flow.Tick();
+        flow.AddElement(119,SimHashes.Rich,10f,300);flow.Tick();
         var cycle=new EssenceStillBatch();
         Check(cycle.Begin(rich,0,1,1,0,input=>p.Stored(0)==(float)input.Kg),"charge rich liquid");
         bool Tick()=>cycle.Tick(cycle.Ticket,1,true,true,o=>recipe.Condense(p,residue,o,300));
         Check(Tick() && Tick() && Tick(),"heat to finish");
         residue.capacityKg=.9f;
-        Check(!Tick() && p.Stored(0)==2.65f && p.Stored(1)==0 && p.Stored(2)==0,"full bottle tank blocks commit");
+        Check(!Tick() && p.Stored(0)==10f && p.Stored(1)==0 && p.Stored(2)==0,"full bottle tank blocks commit");
         residue.capacityKg=5;
-        Check(Tick() && p.Stored(1)==.65f && p.Stored(2)==1 && residue.ExactMassStored()==1,"three products");
+        Check(Tick() && p.Stored(1)==1 && p.Stored(2)==4.5f && residue.ExactMassStored()==4.5f,"three products");
         Check(recipe.DropWaste(p,residue,cycle.State,true)==0 && Tick() &&
             recipe.DropWaste(p,residue,cycle.State,false)==0,"no early discharge");
         for(int i=1;i<=2;i++){p.Gate(i,true);p.Select(i,Route.Pipe);}
         flow.Tick();
         Check(flow.GetContents(99).element==EssenceRecipe.SlurryHash(3) && flow.GetContents(101).element==SimHashes.Oil &&
             !cycle.Finish(cycle.Ticket,p.Stored(1),p.Stored(2),residue.ExactMassStored()),"waste still pending");
-        Check(recipe.DropWaste(p,residue,cycle.State,true)==1 && recipe.DropWaste(p,residue,cycle.State,true)==0 &&
-            residue.dropped==1 && cycle.Finish(cycle.Ticket,p.Stored(1),p.Stored(2),residue.ExactMassStored()),"single bottle only");
+        Check(recipe.DropWaste(p,residue,cycle.State,true)==4.5f && recipe.DropWaste(p,residue,cycle.State,true)==0 &&
+            residue.dropped==4.5f && cycle.Finish(cycle.Ticket,p.Stored(1),p.Stored(2),residue.ExactMassStored()),"single bottle only");
         p.Clean();flow.packets.Clear();
     }
     static void CheckStillOutlets(ChemPorts p){

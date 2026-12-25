@@ -3,8 +3,6 @@ using static Pudding.Slimes.SlimeText;
 
 namespace Pudding.Slimes.Chemistry
 {
-    // The immutable assay is resolved from the physical liquid, including
-    // after storage, unbottling, network splits and saved-world restoration.
     [HarmonyPatch(typeof(Pickupable), "OnSpawn")]
     internal static class ExtractBottle
     {
@@ -15,10 +13,8 @@ namespace Pudding.Slimes.Chemistry
             if(pe==null || !ExtractOrder.Find(pe.ElementID,out var order) ||
                 __instance.GetComponent<KSelectable>()==null)return;
             TrialFacilities.Status(__instance.gameObject,ref status,"PuddingExtractAssay","{Label}",
-                Pick("浓度沿用萃取率。仅同等级、同溶剂、同浓度且配比相同的萃取液可合并。",
-                    "Concentration records extraction yield. Only matching tiers, solvents, concentrations and charge ratios stack."),
-                (_,data)=>(string)data,Pick(order.AgentZh,order.AgentEn)+" · "+
-                    Pick("浓度 ","Concentration ")+order.Percent+(order.Legacy?" · 10+2":" · 100+50"));
+                Pick("同等级、同溶剂的精华萃取液可直接合并。","Extracts mix when tier and solvent match."),
+                (_,data)=>(string)data,Pick(order.AgentZh,order.AgentEn)+Pick(" · 浓度 10%"," · Concentration 10%"));
         }
 
         internal static bool CanCombine(SimHashes a,SimHashes b)

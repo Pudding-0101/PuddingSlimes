@@ -6,11 +6,10 @@ namespace Pudding.Slimes.Chemistry
     internal static class Solvents
     {
         internal const int KgPerBatch = 50;
-        internal const int LegacyKgPerBatch = 2;
         internal const string Ethanol = "Ethanol", PlantOil = "PuddingPlantOil",
             Royal = "PuddingRoyalSolvent";
 
-        internal static double BaseRate(string id) => Extraction.Assay(id,0,false)/10000d;
+        internal static double BaseRate(string id) => Extraction.Assay(id,0)/10000d;
     }
 
     // Quality is part of the prefab ID. There is no second hidden purity stat.
@@ -20,7 +19,10 @@ namespace Pudding.Slimes.Chemistry
         // and bottling thresholds are expressed per 100 kg of solution.
         internal const int FeedKg = 100;
         internal const int ActiveKg = FeedKg * CoreProcessing.PowderKg / CoreProcessing.SolutionKg;
-        internal const int ExtractCapacity = Solvents.KgPerBatch + ActiveKg;
+        internal const int ProductKgS = 5;
+        internal const int ExtractCapacity = 100, SlurryKg = 10, RecoveredKg = 45;
+        internal const int WasteKg = ExtractCapacity - SlurryKg - RecoveredKg;
+        internal const double Concentration = (double)SlurryKg / ExtractCapacity;
         internal static bool FullCharge(double feed,double solvent) =>
             feed>=FeedKg && solvent>=Solvents.KgPerBatch;
         internal const int Grades = 4;
@@ -73,43 +75,36 @@ namespace Pudding.Slimes.Chemistry
             {
                 Rate = fraction;
                 InExtract = activeKg * fraction;
-                ExtractMass = solventKg + InExtract;
+                ExtractMass = InExtract / Concentration;
                 // Material that fails to transfer is spent. It retains mass only.
-                RaffinateMass = baseKg - InExtract;
+                RaffinateMass = baseKg + solventKg - ExtractMass;
             }
         }
-        // Integer hundredths of a percentage point, including the old assays.
+        // Integer hundredths of a percentage point.
         internal static int BonusHundredths(bool royal,int grade)
         {
             if(!ValidGrade(grade))throw new ArgumentOutOfRangeException(nameof(grade));
             return 250 * ((royal ? Grades : 0) + grade);
         }
-        internal static int Assay(string medium, int slot, bool old)
+        internal static int Assay(string medium, int slot)
         {
-            if(slot<0 || slot>(old ? 12 : LastSlot))return 0;
-            int basis=medium==Solvents.Ethanol?(old?4000:3000):medium==Solvents.PlantOil?
-                (old?6500:5500):medium==Solvents.Royal?(old?8500:8000):0;
+            if(slot<0 || slot>LastSlot)return 0;
+            int basis=medium==Solvents.Ethanol?3000:medium==Solvents.PlantOil?5500:medium==Solvents.Royal?8000:0;
             if(basis==0 || slot==0)return basis;
-            if(old)return basis + (slot>6?15:10)*(10+18*((slot-1)%6));
             return basis + BonusHundredths(slot>Grades,1+(slot-1)%Grades);
         }
-        // Only fresh feed with a positive assay can enter the extractor.
         internal static bool TrySplit(double feedKg, double activeKg, double solventKg,
-            string medium, string catalyst, out Split split, bool previous=false)
+            string medium, string catalyst, out Split split)
         {
-            split = default;
-            bool old=previous || feedKg==CoreProcessing.SolutionKg;
+            split=default;
+            if(feedKg!=FeedKg || solventKg!=Solvents.KgPerBatch ||
+               !(activeKg>0 && activeKg<=ActiveKg) || Solvents.BaseRate(medium)<=0)return false;
             int slot=0;
-            bool validCharge = (feedKg==FeedKg && solventKg==Solvents.KgPerBatch) ||
-                (feedKg==CoreProcessing.SolutionKg && solventKg==Solvents.LegacyKgPerBatch);
-            if (!(validCharge && activeKg > 0 && activeKg <= feedKg &&
-                feedKg + solventKg < double.PositiveInfinity && Solvents.BaseRate(medium)>0)) return false;
-            if (!string.IsNullOrEmpty(catalyst))
-            {
-                if (!Identify(catalyst, out bool royal, out int q)) return false;
-                slot=old ? (royal?6:0)+catalyst[catalyst.Length-1]-'0' : (royal?Grades:0)+q;
+            if(!string.IsNullOrEmpty(catalyst)){
+                if(!Identify(catalyst,out var royal,out int q))return false;
+                slot=(royal?Grades:0)+q;
             }
-            split = new Split(feedKg, activeKg, solventKg, Assay(medium,slot,old)/10000d);
+            split=new Split(feedKg,activeKg,solventKg,Assay(medium,slot)/10000d);
             return true;
         }
     }

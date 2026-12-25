@@ -19,11 +19,11 @@ namespace Pudding.Slimes.Chemistry
             && essence>0 && essence<mass;
         internal string Recipe => CoreProcessing.Solution(Tier);
 
-        internal static CoreFeed Fresh(int tier,double? powderFraction,bool legacy=false)
+        internal static CoreFeed Fresh(int tier,double? powderFraction)
         {
             if (CoreProcessing.Solution(tier)==null || !(powderFraction>0 && powderFraction<=1)) return null;
-            return new CoreFeed { tier=tier, mass=legacy?CoreProcessing.SolutionKg:Extraction.FeedKg,
-                essence=(legacy?CoreProcessing.PowderKg:Extraction.ActiveKg)*powderFraction.Value };
+            return new CoreFeed { tier=tier, mass=Extraction.FeedKg,
+                essence=Extraction.ActiveKg*powderFraction.Value };
         }
         internal static CoreFeed Waste(double kg)
             => kg>0 && ChemMath.Valid(kg) ? new CoreFeed { mass=kg, residue=true } : null;
@@ -79,7 +79,7 @@ namespace Pudding.Slimes.Chemistry
                 ChemLayouts.Port(go,Solution,-1,2,solution,Extraction.FeedKg,rate,true),
                 ChemLayouts.Port(go,Solvent,1,2,solvent,Solvents.KgPerBatch,rate,true),
                 ChemLayouts.Port(go,Extract,-1,0,extract,Extraction.ExtractCapacity,rate).WithOutlet(LiquidOutlet.Extract),
-                ChemLayouts.Port(go,Waste,1,0,waste,Extraction.FeedKg,rate).WithOutlet(LiquidOutlet.Raffinate));
+                ChemLayouts.Port(go,Waste,1,0,waste,Extraction.FeedKg+Solvents.KgPerBatch,rate).WithOutlet(LiquidOutlet.Raffinate));
             return ports;
         }
 
@@ -100,15 +100,11 @@ namespace Pudding.Slimes.Chemistry
                spent==null || !spent.IsRaffinate || ports.Material(Solution)!=solution ||
                ports.Material(Solvent)!=solvent || ports.Material(Extract)!=extract || ports.Material(Waste)!=waste)
                 return false;
-            // Old in-flight lots finish with the masses in the saved batch.
-            bool legacy=rich.SolventKg==Solvents.LegacyKgPerBatch;
-            int feed=legacy?CoreProcessing.SolutionKg:Extraction.FeedKg;
-            if((!legacy && rich.SolventKg!=Solvents.KgPerBatch) || !(rich.EssenceKg>0) ||
-               rich.EssenceKg>(legacy?CoreProcessing.PowderKg:Extraction.ActiveKg) ||
-               Math.Abs(spent.Kg+rich.EssenceKg-feed)>1e-7)return false;
+            if(!rich.TryDistill(out _) || rich.EssenceKg>Extraction.ActiveKg ||
+               Math.Abs(spent.Kg+rich.Kg-Extraction.FeedKg-Solvents.KgPerBatch)>1e-7)return false;
             return ChemInventory.Convert(new[]{
-                new ChemLot(ports.Tank(Solution),solution,feed),
-                new ChemLot(ports.Tank(Solvent),solvent,(float)rich.SolventKg)
+                new ChemLot(ports.Tank(Solution),solution,Extraction.FeedKg),
+                new ChemLot(ports.Tank(Solvent),solvent,Solvents.KgPerBatch)
             },new[]{
                 new ChemLot(ports.Tank(Extract),extract,(float)rich.Kg,kelvin),
                 new ChemLot(ports.Tank(Waste),waste,(float)spent.Kg,kelvin)
@@ -153,11 +149,10 @@ namespace Pudding.Slimes.Chemistry
         }
 
         bool Valid => CoreProcessing.Solution(tier)!=null && Solvents.BaseRate(medium)>0 &&
-            solvent>0 && essence>0 && ChemMath.Valid(Kg);
+            solvent>0 && essence>0 && ChemMath.Valid(Kg) && Math.Abs(essence/Kg-Extraction.Concentration)<1e-9;
 
         internal bool CanMix(RichExtract other)
-            => other!=null && Valid && other.Valid && tier==other.tier && medium==other.medium &&
-                Math.Abs(essence/solvent-other.essence/other.solvent)<1e-10;
+            => other!=null && Valid && other.Valid && tier==other.tier && medium==other.medium;
 
         // Call with the accepted mass, not the requested mass. Replace both
         // snapshots together only after checking compatibility and precision.
@@ -214,7 +209,6 @@ namespace Pudding.Slimes.Chemistry
     {
         [Serialize] ChemBatch batch=new ChemBatch();
         [Serialize] RichExtract lot;
-        internal bool Legacy=>batch.Stage!=Phase.Empty && lot!=null && lot.SolventKg==Solvents.LegacyKgPerBatch;
         [Serialize] double heat, distill, cool;
         internal Phase State => batch.Stage;
         internal long Ticket => batch.Sequence;

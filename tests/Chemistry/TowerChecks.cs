@@ -86,10 +86,10 @@ static partial class TowerChecks
         var e=box.extractor=new ExtractorBatch();
         int reserves=0,commits=0;
         bool Reserve(double kg){reserves++;return kg==.25;}
-        bool Commit(double a,double b,double rest){commits++;return a+b==12 && rest==0;}
+        bool Commit(double a,double b,double rest){commits++;return a+b==150 && rest==0;}
         string crystal=Extraction.Crystal(true,4);
-        Check(!e.Start("fixture",10,.5,2,Solvents.Royal,crystal,null,1,2,3,Reserve),"no guessed charge");
-        Check(e.Start("fixture",10,.5,2,Solvents.Royal,crystal,.25,1,2,3,Reserve),"reserve");
+        Check(!e.Start("fixture",100,5,50,Solvents.Royal,crystal,null,1,2,3,Reserve),"no guessed charge");
+        Check(e.Start("fixture",100,5,50,Solvents.Royal,crystal,.25,1,2,3,Reserve),"reserve");
         long ticket=e.Ticket;
         Check(!e.Tick(ticket,9,false,Commit) && e.State==Phase.Fill,"no power");
         Check(e.Tick(ticket,1,true,Commit) && e.State==Phase.Process,"fill");

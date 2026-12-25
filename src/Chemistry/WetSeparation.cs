@@ -73,7 +73,7 @@ namespace Pudding.Slimes.Chemistry
             }
         }
 
-        internal void InstallStill(){distiller=true;vapor=Bin(gameObject,95);residue=Bin(gameObject,25);}
+        internal void InstallStill(){distiller=true;vapor=Bin(gameObject,95);residue=Bin(gameObject,Extraction.WasteKg);}
         internal void InstallSettler()
         {
             solution=Bin(gameObject,SettlingBatchKg);
@@ -99,7 +99,6 @@ namespace Pudding.Slimes.Chemistry
             if(config==null)return ports.InvalidLayout("wet separation template");
             distiller=config.distiller;
             if(distiller){
-                if(essence==null)essence=new EssenceStillBatch();
                 vapor=ports.Local(config.vapor);
                 residue=ports.Local(config.residue);
                 if(vapor==null || residue==null || vapor==residue)return ports.InvalidLayout("distiller vapor or residue");
@@ -133,7 +132,7 @@ namespace Pudding.Slimes.Chemistry
         void Gates()
         {
             bool run=power.IsOperational;
-            Phase phase=EssenceMode?essence.State:Batch.Stage;
+            Phase phase=Batch.Stage;
             bool fill=run && phase==Phase.Empty;
             bool drain=run && phase==Phase.Drain;
             if(!distiller){
@@ -153,7 +152,6 @@ namespace Pudding.Slimes.Chemistry
         void Pose()
         {
             if(FlowMode){FlowPose();return;}
-            if(EssenceMode){EssencePose();return;}
             if(distiller)DistillerPose(machine,!power.IsOperational || waitCooling || waitHeat || waitMaterials);
             else SettlerPose(machine,ports);
         }
@@ -166,7 +164,7 @@ namespace Pudding.Slimes.Chemistry
             bool consuming=false;
             if(power.IsOperational){
                 if(distiller){
-                    consuming=FlowMode?RunFlow(dt):EssenceMode?RunEssence(dt):RunStill(dt);
+                    consuming=FlowMode?RunFlow(dt):!EssenceMode && RunStill(dt);
                     // No heat duty during filling, product discharge or standby.
                     // A failed exchange may already have bypassed a hot parcel.
                     if(!consuming && !waitCooling)MoveCoolant(dt,0,out _,out _);
@@ -174,7 +172,9 @@ namespace Pudding.Slimes.Chemistry
                 else RunSettler(dt);
             }
             if(distiller){
-                if(consumer!=null)consumer.BaseWattageRating=WetChemSettings.Watts*(consuming?workRate:1f);
+                if(consumer!=null)consumer.BaseWattageRating=consuming
+                    ? Math.Min(WetChemSettings.Watts,HeatWatts(workRate*WetChemSettings.HeaterKDTUPerSecond))
+                    : WetChemSettings.Watts; // EnergyConsumer draws zero when Operational is inactive.
                 if(power.IsActive!=consuming)power.SetActive(consuming);
             }
             Gates();

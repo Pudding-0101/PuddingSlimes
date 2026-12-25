@@ -8,7 +8,7 @@ namespace Pudding.Slimes.Chemistry
     {
         // In-flight batches from older saves keep the original phase transitions
         // until their last output drains. No active batch is created by new work.
-        bool FlowMode=>distiller && Batch.Stage==Phase.Empty && essence.State==Phase.Empty &&
+        bool FlowMode=>distiller && Batch.Stage==Phase.Empty &&
             vapor!=null && vapor.ExactMassStored()==0;
 
         [Serialize] double flowRemainder;
@@ -20,6 +20,11 @@ namespace Pudding.Slimes.Chemistry
         SimHashes spentId;
         double duration;
         const int FlowSteps=32768;
+        // LiquidHeaterConfig transfers 4,000 kDTU/s into liquid at 4,000 W.
+        // The separate 64 kDTU/s of heating the machine is not useful process heat.
+        internal const float HeatPerWatt=1.2f;
+        internal static float HeatWatts(double kDtuPerSecond)=>
+            (float)Math.Max(0,kDtuPerSecond/HeatPerWatt);
 
         void ResetFlow()
         {
@@ -27,8 +32,10 @@ namespace Pudding.Slimes.Chemistry
             flowInputs=new ChemLot[1];
             flowOutputs=new ChemLot[EssenceMode?3:2];
             spentId=WetIds.HashOf(ExtractOrder.Spent);
-            duration=EssenceMode?HeatTime+SeparateTime+CoolTime:
-                (double)WetChemSettings.HeatSeconds+WetChemSettings.DistillSeconds;
+            // Both feeds produce 100 kg per reference lot, including bottled waste.
+            duration=ports.Tank(Feed).capacityKg/(double)Extraction.ProductKgS;
+            ports.LimitProduct(Concentrate,(float)(ports.Tank(Concentrate).capacityKg/duration));
+            ports.LimitProduct(Water,(float)(ports.Tank(Water).capacityKg/duration));
             flowKgS=0;
         }
 
@@ -43,17 +50,6 @@ namespace Pudding.Slimes.Chemistry
             if(Filled(ports.Tank(Concentrate)))ports.Bottle(Concentrate);
             if(Filled(ports.Tank(Water)))ports.Bottle(Water);
             if(EssenceMode && Filled(residue))ports.DropBottles(residue,spentId);
-        }
-
-        void FollowFeed()
-        {
-            if(!EssenceMode || ports.Mode(Feed)!=Route.Pipe || ports.Stored(Feed)>0)return;
-            var packet=Game.Instance.liquidConduitFlow.GetContents(ports.Cell(Feed));
-            if(packet.mass<=0 || packet.element==ports.Material(Feed) || !MatchExtract(packet.element))return;
-            // The outputs still have the same tier, solvent and identities. If a
-            // new lot has a different size, keep all material already in the tanks.
-            flowRemainder=0;
-            ConfigureFeed();
         }
 
         static double Room(Storage bin)=>Math.Max(0,(bin.capacityKg-(double)bin.ExactMassStored())/bin.capacityKg);
@@ -99,7 +95,6 @@ namespace Pudding.Slimes.Chemistry
         bool RunFlow(float dt)
         {
             BottleFlow();
-            FollowFeed();
             if(FlowFull() || ports.Stored(Feed)<=0)return false;
             var input=ports.Tank(Feed);
             var left=ports.Tank(Concentrate);
@@ -135,7 +130,7 @@ namespace Pudding.Slimes.Chemistry
             var reason=PlanCoolant(dt,out var coolant,out var kg,out var maxK);
             if(reason!=CoolingStop.None)return BlockCooling(reason);
             double coldCapacity=kg*(double)coolant.Element.specificHeatCapacity;
-            double part=request,heat,heaterDuty=0;
+            double part=request,heat,heaterKDTU=0;
             float distillateK=k;
             if(!EssenceMode){
                 var steam=ElementLoader.FindElementByHash(EthanolBase?SimHashes.EthanolGas:SimHashes.Steam);
@@ -148,7 +143,7 @@ namespace Pudding.Slimes.Chemistry
                 if(heatToBoil>0){
                     double available=dt*WetChemSettings.HeaterKDTUPerSecond;
                     part=Math.Min(part,available/heatToBoil);
-                    heaterDuty=heatToBoil/available;
+                    heaterKDTU=heatToBoil;
                 }
                 if(!(part>0)){waitHeat=true;return false;}
                 request=part;
@@ -164,9 +159,12 @@ namespace Pudding.Slimes.Chemistry
                     wasteKg*c.specificHeatCapacity)*k;
                 double sensible=(initial-target)/duration;
                 double load=20+Math.Max(0,sensible);
-                if(!ChemMath.Valid(load) || 20-sensible>WetChemSettings.HeaterKDTUPerSecond){
-                    waitHeat=true;return false;
-                }
+                // 20 kDTU/s separation duty at nominal throughput. A warm feed
+                // supplies its own sensible heat, never an electrical credit.
+                heaterKDTU=duration*(20+Math.Max(0,-sensible));
+                if(!ChemMath.Valid(heaterKDTU) || !ChemMath.Valid(load)){waitHeat=true;return false;}
+                part=Math.Min(part,dt*WetChemSettings.HeaterKDTUPerSecond/heaterKDTU);
+                request=part;
                 double headroom=Math.Max(0,maxK-.001d-coolant.Temperature)*coldCapacity;
                 if(!(headroom>0)){
                     MoveCoolant(dt,0,out _,out _);
@@ -186,9 +184,8 @@ namespace Pudding.Slimes.Chemistry
             if(reason!=CoolingStop.None)return BlockCooling(reason);
             ChemInventory.Commit(flowInputs,flowOutputs,true,feed);
             flowRemainder=part<request || request>=limit?0:budget-Math.Floor(budget);
-            // Reserve the full nameplate power for maximum heater duty.
-            // A warm feed or lower-boiling solvent needs less electrical heat.
-            workRate=(float)Math.Min(1,part*(EssenceMode?duration/dt:heaterDuty));
+            // Bill only the mass committed after feed, space and coolant limits.
+            workRate=(float)Math.Min(1,part*heaterKDTU/(dt*WetChemSettings.HeaterKDTUPerSecond));
             coolingRate=(float)Math.Min(1,part/request);
             kettleK=k;
             condensateK=distillateK;

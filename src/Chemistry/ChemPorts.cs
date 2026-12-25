@@ -252,6 +252,14 @@ namespace Pudding.Slimes.Chemistry
         public float Stored(int slot)=>Tank(slot).ExactMassStored();
         public int Cell(int slot)=>Line(slot).cell;
 
+        // Limit each product's share, even while draining a backlog. Never cap coolant here.
+        internal void LimitProduct(int slot,float kgPerSecond)
+        {
+            var line=Line(slot);
+            if(line.input || line.pipeOnly || !(kgPerSecond>0))throw new ArgumentException("Expected a product outlet");
+            line.kgPerSecond=kgPerSecond;
+        }
+
         internal void SetMaterial(int slot,SimHashes id,float kg)
         {
             var l=Line(slot);

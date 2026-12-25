@@ -134,8 +134,7 @@ namespace Pudding.Slimes.Chemistry
             }
         }
 
-        // Pipe detection can change the distiller's assay. Batch transitions
-        // lock the recipe buttons without locking the routing controls.
+        // Batch transitions lock recipes without locking the routing controls.
         private void Update()
         {
             if(ports==null || !ports.CanConfigure)return;

@@ -111,8 +111,8 @@ namespace Pudding.Slimes
                 $"Mix 1 kg of {gel} with 4 kg of Sand for 5 kg of Flocculant. Enable accelerated settling to spend 1 kg per 102 kg of {liquid}. The nutrient yield stays the same."));
             Item(W.Mud,Pick($"沉降桶处理{liquid}后留下的固体。每批通常得到 22 kg，使用絮凝剂时得到 23 kg。基础化学调配台可将 4 kg 底泥和 1 kg 泥土制成 5 kg 肥料。",
                 $"Settling {liquid} leaves 22 kg per batch, or 23 kg with Flocculant. A Basic Chemical Station turns 4 kg of sediment and 1 kg of Dirt into 5 kg of Fertilizer."));
-            Entry(W.Nutrient,Pick($"沉降桶每处理 102 kg {liquid}就会排出 80 kg 初级营养液，可直接灌溉{Link(ValeRules.Berry)}。\n蒸馏器可随进随出。满速每分钟将 100 kg 初级营养液分成 95 kg 清水和 5 kg {concentrate}，浓缩液以 105 ℃ 排出，蒸汽与冷却液在机内换热。清水和回流液的温度取决于冷却液的温度、流量和比热。直接加热至 105 ℃ 时水以蒸汽形式析出。降至 -3 ℃ 冻结。",
-                $"A Settling Tank produces 80 kg from 102 kg of {liquid}. Irrigate a {Link(ValeRules.Berry)} directly.\nA Distiller separates 100 kg into 95 kg of Water and 5 kg of {concentrate}. Concentrate leaves at 105 °C. Coolant temperature, flow and heat capacity determine the temperatures of the condensed Water and the coolant return. Direct heating to 105 °C releases Steam. Freezes at -3 °C."));
+            Entry(W.Nutrient,Pick($"沉降桶每处理 102 kg {liquid}就会排出 80 kg 初级营养液，可直接灌溉{Link(ValeRules.Berry)}。\n蒸馏器可随进随出。满速每 20 秒将 100 kg 初级营养液分成 95 kg 清水和 5 kg {concentrate}，浓缩液以 105 ℃ 排出，蒸汽与冷却液在机内换热。清水和回流液的温度取决于冷却液的温度、流量和比热。直接加热至 105 ℃ 时水以蒸汽形式析出。降至 -3 ℃ 冻结。",
+                $"A Settling Tank produces 80 kg from 102 kg of {liquid}. Irrigate a {Link(ValeRules.Berry)} directly.\nAt full speed a Distiller separates 100 kg every 20 seconds into 95 kg of Water and 5 kg of {concentrate}. Concentrate leaves at 105 °C. Coolant temperature, flow and heat capacity determine the temperatures of the condensed Water and the coolant return. Direct heating to 105 °C releases Steam. Freezes at -3 °C."));
             Entry(W.AlcoholGel,Pick($"在调配台将 10 kg {dirty}与 92 kg 乙醇混合，也可改用 5 kg {dust}与 97 kg 乙醇。沉降桶选择醇基，每批 102 kg 得 80 kg {Link(W.AlcoholFeed)}和 22 kg {sediment}。加入 1 kg {floc}可加快沉降，得到 23 kg 底泥。\n降至 -45 ℃ 冻结，89 ℃ 分解为乙醇蒸气和泥土。",
                 $"Blend 10 kg of {dirty} with 92 kg of Ethanol, or 5 kg of {dust} with 97 kg of Ethanol. Select Ethanol at the Settling Tank. One 102 kg batch yields 80 kg of {Link(W.AlcoholFeed)} and 22 kg of {sediment}. Add 1 kg of {floc} for faster settling and 23 kg of sediment.\nFreezes at -45 °C. At 89 °C it breaks down into Ethanol Gas and Dirt."));
             Entry(W.AlcoholFeed,Pick($"由{Link(W.AlcoholGel)}沉降制得。仅用于提纯，不可直接灌溉。蒸馏器选择醇基，每 80 kg 可得 4 kg {concentrate}和 76 kg 回收乙醇。浓缩液以 84 ℃ 排出，乙醇蒸气在机内与冷却液换热后冷凝。\n降至 -55 ℃ 冻结，直接加热至 84 ℃ 时释放乙醇蒸气并析出 5% 浓缩营养液。",
@@ -134,8 +134,8 @@ namespace Pudding.Slimes
                 $"Mix 1 kg of {fiber} with 1 kg of Ethanol for 2 kg of Plant Oil at a Basic Chemical Station. Its base extraction rate is 55%. Blend with an equal mass of {royalGel} to make {royal}."));
             Entry(Solvents.Royal,Pick($"基础化学调配台将 1 kg {royalGel}和 1 kg {oil}制成 2 kg 皇家溶剂。基础萃取率为 80%，装入{Link(Extraction.Crystal(true,4))}可提高到 100%。",
                 $"Mix 1 kg of {royalGel} and 1 kg of {oil} at a Basic Chemical Station for 2 kg of Royal Solvent. A {Link(Extraction.Crystal(true,4))} raises the base extraction rate from 80% to 100%."));
-            Entry(ExtractOrder.Spent,Pick("精华萃取器从右下方的 2 号出口排放萃余液。蒸馏精华萃取液时，未回收的那一半萃取剂也会变为瓶装萃余液。\n萃余液不含可再次提取的精华。出液仓满时暂停处理，疏通管道后自动恢复。",
-                "The Essence Extractor drains Raffinate from outlet 2 at the lower right. The Distiller bottles the unrecovered half of the solvent as Raffinate.\nIt contains no recoverable essence. Processing pauses at a full outlet and resumes when space is available."));
+            Entry(ExtractOrder.Spent,Pick("精华萃取器从右下方的 2 号出口排放萃余液。每蒸馏 100 kg 精华萃取液还会排出 45 kg 瓶装萃余液。\n萃余液不含可再次提取的精华。出液仓满时暂停处理，疏通管道后自动恢复。",
+                "The Essence Extractor drains Raffinate from outlet 2 at the lower right. The Distiller bottles 45 kg of Raffinate per 100 kg of extract.\nIt contains no recoverable essence. Processing pauses at a full outlet and resumes when space is available."));
             for(int tier=1;tier<=3;tier++)
             {
                 string powder=C.Powder(tier),solution=C.Solution(tier),slurry=C.Slurry(tier);
@@ -201,8 +201,8 @@ namespace Pudding.Slimes
                 found++;
             }
             rows.Add(Block(Pick("萃取与蒸馏","Extraction and Distillation"),Pick(
-                $"浓度表示萃取率。等级、溶剂、浓度和配比相同的萃取液可合并。每 100 kg {Link(feed)}消耗 50 kg 萃取剂。管道连续排液，瓶装攒够一批再排出。\n蒸馏器连续产出同级{Link(slurry)}，满速每 14 秒处理一份萃取液，回收 25 kg 萃取剂，另排出 25 kg 瓶装{waste}。",
-                $"Concentration records the extraction rate. Only matching tiers, solvents, concentrations and charge ratios can mix. Each 100 kg of {Link(feed)} uses 50 kg of solvent. Pipes discharge continuously and bottles are released in full lots.\nAt full speed, continuous distillation processes one charge every 14 s, yielding {Link(slurry)}, 25 kg of recovered solvent and 25 kg of bottled {waste}.")));
+                $"精华浓度固定为 10%。同等级、同溶剂的萃取液可以合并。每 100 kg {Link(feed)}搭配 50 kg 萃取剂。催化结晶提高产量，不改变浓度。两台设备满速总产出均为 5 kg/s，不计冷却液。\n蒸馏每 100 kg 萃取液可得 10 kg 同级{Link(slurry)}、45 kg 对应溶剂和 45 kg 瓶装{waste}。",
+                $"Extract contains 10% essence. Match tier and solvent to mix. Each 100 kg of {Link(feed)} uses 50 kg of solvent. Catalysts raise yield without changing concentration. Both machines produce up to 5 kg/s in total, excluding coolant.\nDistilling 100 kg of extract yields 10 kg of {Link(slurry)}, 45 kg of the matching solvent and 45 kg of bottled {waste}.")));
             for(int s=0;s<3;s++){
                 var table=new StringBuilder();
                 var first=new ExtractOrder(basis.Tier,s,0);
@@ -212,11 +212,8 @@ namespace Pudding.Slimes
                     table.Append(q==0?order.QualityName:Link(order.Catalyst)).Append("   ")
                         .Append(order.Percent).Append("   ").Append(N(order.EssenceKg)).Append(" kg");
                 }
-                rows.Add(Block(Pick(first.AgentZh+" · 浓度 · 每批原浆",first.AgentEn+" · Concentration · Slurry per Batch"),table.ToString()));
+                rows.Add(Block(Pick(first.AgentZh+" · 萃取率 · 每批原浆",first.AgentEn+" · Yield · Slurry per Batch"),table.ToString()));
             }
-            rows.Add(Block(Pick("旧液","Older extracts"),Pick(
-                "旧液按原配比蒸馏。瓶装进料请选择对应的旧配比和瓶上标注的浓度，管道进料在空仓时自动识别同等级、同溶剂的浓度。",
-                "Older extracts keep their original yields. For bottles, select the old charge ratio and labeled concentration. With an empty inlet, pipes detect the concentration for the chosen tier and solvent.")));
             return found;
         }
     }

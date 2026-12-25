@@ -11,7 +11,7 @@ namespace Pudding.Slimes.Chemistry
         {
             if(processStatus==null){
                 processStatus=new StatusItem("PuddingWetProcess",Pick("化学处理","Chemical processing"),
-                    Pick("水基在 105 ℃ 沸腾，醇基在 84 ℃ 沸腾。浓缩液直接出料，蒸气冷凝后回收溶剂。管道随产随排，瓶装攒满一批落地，主动切换配方会退回余量。沉降桶在沉降完成后排液。","Water-based feed boils at 105 °C and ethanol-based feed at 84 °C. Concentrate leaves hot, while the vapor condenses to recover solvent. Pipes drain continuously, bottles drop in full lots, and recipe changes return leftovers. Settlers drain after settling."),
+                    Pick("蒸馏产物合计最高 5 kg/s，冷却液单独回流。水基在 105 ℃ 沸腾，醇基在 84 ℃ 沸腾。浓缩液直接出料，蒸气冷凝后回收溶剂。管道随产随排，瓶装攒满一批落地，主动切换配方会退回余量。沉降桶在沉降完成后排液。","Distillate and other products total up to 5 kg/s, excluding coolant. Water-based feed boils at 105 °C and ethanol-based feed at 84 °C. Concentrate leaves hot, while the vapor condenses to recover solvent. Pipes drain continuously, bottles drop in full lots, and recipe changes return leftovers. Settlers drain after settling."),
                     "",StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 processStatus.resolveStringCallback=(_,data)=>((WetSeparation)data).Summary();
             }
@@ -42,16 +42,17 @@ namespace Pudding.Slimes.Chemistry
                 Pick("冷却限速 ","Cooling limited ")+coolingRate.ToString("P1")+" · ":"";
             if(FlowMode){
                 string feed=EssenceMode?ValeGoods.Tiers[essenceTier-1]+" · "+Pick(Recipe.AgentZh,Recipe.AgentEn)+
-                    " "+Recipe.Percent:EthanolBase?Pick("醇基营养液","Ethanol nutrient"):Pick("初级营养液","Nutrient");
+                    " · 10%":EthanolBase?Pick("醇基营养液","Ethanol nutrient"):Pick("初级营养液","Nutrient");
                 string state=FlowFull()?Pick("等待排液","Outlet blocked"):flowKgS>0?
                     flowKgS.ToString("0.###")+" kg/s":Pick("等待原料","Awaiting feed");
                 if(!EssenceMode && flowKgS>0)
                     state+="\n"+Pick("浓缩液 ","Concentrate ")+GameUtil.GetFormattedTemperature(kettleK)+
                         "\n"+(EthanolBase?Pick("回收乙醇 ","Ethanol "):Pick("冷凝水 ","Water "))+
                         GameUtil.GetFormattedTemperature(condensateK)+Pick(" · 回流 "," · Return ")+GameUtil.GetFormattedTemperature(returnK);
+                if(flowKgS>0 && consumer!=null)
+                    state+=" · "+consumer.BaseWattageRating.ToString("0.#")+" W";
                 return speed+feed+" · "+state;
             }
-            if(EssenceMode)return speed+ExtractSummary();
             var b=Batch;
             if(b.Stage==Phase.Empty)return (distiller?Pick("初级营养液 ","Nutrient "):EthanolBase?Pick("醇基稀释凝胶液 ","Ethanol-Diluted Gel "):Pick("稀释凝胶液 ","Diluted Gel "))+
                 (distiller?ports.Stored(Feed):solution.ExactMassStored()).ToString("0.##")+" / "+(distiller?100:SettlingBatchKg)+" kg";

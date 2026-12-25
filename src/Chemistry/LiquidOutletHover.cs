@@ -69,7 +69,7 @@ namespace Pudding.Slimes.Chemistry
             if(id==SimHashes.Vacuum)return null;
             if(ExtractOrder.Find(id,out var extract))
                 return Pick("精华萃取液 ","Essence Extract ")+ValeGoods.Tiers[extract.Tier-1]+
-                    " · "+Pick(extract.AgentZh,extract.AgentEn)+" "+extract.Percent;
+                    " · "+Pick(extract.AgentZh,extract.AgentEn)+" · 10%";
             var element=ElementLoader.FindElementByHash(id);
             return element==null?null:STRINGS.UI.StripLinkFormatting(element.name);
         }
