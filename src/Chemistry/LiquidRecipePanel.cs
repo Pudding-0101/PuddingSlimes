@@ -161,7 +161,7 @@ namespace Pudding.Slimes.Chemistry
                     if(ports==null || !HasRecipe || !shownOrder.Valid)return "";
                     var order=shownOrder.With(field,value);
                     string hint=extractor==null?Pick("匹配原料，无需额外结晶。","Match the feed. No additional crystal needed."):
-                        value==0?Pick("无需结晶。","No crystal required."):Pick("需要 1 kg 结晶，可重复使用。","Requires 1 kg of reusable crystal.");
+                        value==0?Pick("无需结晶。","No crystal required."):Pick("每处理 100 kg 核心溶液消耗 500 g 结晶。","Uses 500 g of crystal per 100 kg of Core Solution.");
                     return order.QualityName+" · "+order.Percent+"\n"+hint;
                 };
             }

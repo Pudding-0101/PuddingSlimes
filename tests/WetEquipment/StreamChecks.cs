@@ -66,7 +66,33 @@ namespace Pudding.Slimes.Chemistry
                 Check(p.Tank(2).dropped==o.Charge && p.Tank(3).dropped==150-o.Charge,"two complete bottles");
                 a.Sim200ms(.2f);
                 Check(!power.IsActive && p.Tank(2).dropped==o.Charge,"no repeat");
-                Check(a.GetComponents<Storage>()[4].ExactMassStored()==(o.Quality==0?0:1),"catalyst reusable");
+                Check(a.GetComponents<Storage>()[4].ExactMassStored()==(o.Quality==0?0:.5f),"500 g catalyst per 100 kg solution only when selected");
+            }
+            {
+                var go=Make(out var p,out var a);
+                a.Spawn();
+                var order=new ExtractOrder(1,0,1);
+                a.ChooseRecipe(order);
+                var slot=a.GetComponents<Storage>()[4];
+                slot.AddLiquid(WetIds.HashOf(order.Catalyst),.125f,300);
+                a.Sim200ms(.2f);
+                Check(slot.ExactMassStored()==.125f,"idle keeps catalyst");
+                p.Tank(0).AddLiquid(order.FeedId,100,300);
+                p.Tank(1).AddLiquid(order.Liquid,50,300);
+                p.Select(2,Route.Pipe);
+                p.Tank(2).AddLiquid(order.RichId,order.Charge,300);
+                a.Sim200ms(.2f);
+                Check(slot.ExactMassStored()==.125f && p.Stored(0)==100,"blocked outlet keeps catalyst");
+                p.Tank(2).items.Clear();
+                for(int i=0;i<50;i++)a.Sim200ms(.2f);
+                Check(slot.ExactMassStored()==0 && p.Stored(0)==75 && p.Stored(1)==37.5f,"last 125 g catalyze exactly 25 kg");
+                Check(!go.GetComponent<Operational>().IsActive,"depleted catalyst stops extraction");
+                a.Spawn();
+                slot.AddLiquid(WetIds.HashOf(order.Catalyst),.5f,300);
+                for(int i=0;i<115;i++)a.Sim200ms(.2f);
+                Check(p.Stored(0)==0 && slot.ExactMassStored()==.125f,"refill finishes remaining feed after reload");
+                a.ChooseRecipe(new ExtractOrder(1,0,0));
+                Check(slot.dropped==.125f,"only unspent crystal returns on switching");
             }
             {
                 var go=Make(out var p,out var a);

@@ -33,7 +33,7 @@ namespace Pudding.Slimes.Chemistry
         }
         static readonly Material[] All=AddExtraction(new Material[]{
             new Material(Soil,"凝胶土","Gel Soil","夹杂污浊凝胶的湿谷泥土。可在泥浆分离器中分离。","Soil containing Dirty Gel. Process in a Sludge Press.","gelsoil",135,112,78),
-            new Material(Dirty,"污浊凝胶","Dirty Gel","从凝胶土分离出的黏稠液体。在基础化学调配台将 10 kg 污浊凝胶与 92 kg 清水混合，可制成 102 kg 稀释凝胶液。","A thick liquid separated from Gel Soil. Mix 10 kg of Dirty Gel with 92 kg of Water at the Basic Chemical Station to make 102 kg of Diluted Gel.","dirtygel",24,107,97),
+            new Material(Dirty,"污浊凝胶","Dirty Gel","从凝胶土分离出的黏稠液体。在基础化学调配台将 40 kg 污浊凝胶与 60 kg 清水混合，可制成 100 kg 稀释凝胶液。","A thick liquid separated from Gel Soil. Mix 40 kg of Dirty Gel with 60 kg of Water at the Basic Chemical Station to make 100 kg of Diluted Gel.","dirtygel",24,107,97),
             new Material(WetIds.Diluted,"稀释凝胶液","Diluted Gel","在沉降桶中静置，可分离成初级营养液与凝胶底泥。","Settles into Basic Nutrient Solution and Gel Sediment.","dilutedgel",83,171,162),
             new Material(WetIds.Nutrient,"初级营养液","Basic Nutrient Solution","可直接灌溉泡泡莓，也可蒸馏浓缩。","Irrigates Bubbleberries or feeds a Distiller.","basicnutrient",145,243,215),
             new Material(WetIds.AlcoholGel,"醇基稀释凝胶液","Ethanol-Diluted Gel","以乙醇配制。在沉降桶选择醇基，分离出醇基营养液和凝胶底泥。","Set a Settling Tank to Ethanol to separate this mixture into Ethanol Nutrient Solution and Gel Sediment.","dilutedgel",130,146,217),

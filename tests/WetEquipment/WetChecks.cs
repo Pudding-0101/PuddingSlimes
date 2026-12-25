@@ -50,26 +50,26 @@ namespace Pudding.Slimes.Chemistry {
    PreferFloc=fast;Check(solidFetch.paused!=fast,"floc delivery follows configuration");
    solution.AddLiquid(SimHashes.Diluted,80,300,1,123);Tick();Check(Batch.Stage==Phase.Empty,"partial fill");
    if(fast)additive.AddLiquid(SimHashes.Floc,1,300);
-   solution.AddLiquid(SimHashes.Diluted,22,300);Tick();
+   solution.AddLiquid(SimHashes.Diluted,20,300);Tick();
    Check(Batch.Accelerated==fast && liquidFetch.paused,"lock inputs");PreferFloc=!fast;
    Check(PreferFloc!=fast && Batch.Accelerated==fast && solidFetch.paused,"changes only affect next batch");
    Until(Phase.Process);Check(Batch.Remaining==(fast?1:3),"locked mode");
    power.IsOperational=false;Tick(15);Check(Batch.Progress==0,"disabled");power.IsOperational=true;
    ports.Select(0,Route.Pipe);Until(Phase.Drain);
-   Check(ports.Stored(0)==80 && sediment.ExactMassStored()==(fast?23:22),"settle mass");
+   Check(ports.Stored(0)==80 && sediment.ExactMassStored()==(fast?21:20),"settle mass");
    var flow=Game.Instance.liquidConduitFlow;for(int i=0;i<3;i++){flow.Tick();flow.packets.Clear();}
    Tick(12);Check(ports.Stored(0)==50 && sediment.dropped==0,"partial settlement");
    ports.Select(0,Route.Bottle);Until(Phase.Empty);Tick(15);
-   Check(ports.Tank(0).dropped==50 && sediment.dropped==(fast?23:22),"residual only");
+   Check(ports.Tank(0).dropped==50 && sediment.dropped==(fast?21:20),"residual only");
    Check(additive.ExactMassStored()==0 && Batch.Sequence==1,"floc consumed once");
   }
   void OneBottle(){
-   Check(solution.capacityKg==102 && liquidFetch.capacity==102,"one full dilution bottle fits the settling tank");
-   solution.AddLiquid(SimHashes.Diluted,102,300);Tick();
+   Check(solution.capacityKg==100 && liquidFetch.capacity==100,"one full dilution bottle fits the settling tank");
+   solution.AddLiquid(SimHashes.Diluted,100,300);Tick();
    Check(Batch.Stage==Phase.Fill && liquidFetch.paused,"start from one bottle without a second delivery");
    Until(Phase.Empty);Tick(15);
    Check(solution.ExactMassStored()==0 && Batch.Sequence==1 && !liquidFetch.paused,"one batch, no leftover feed");
-   Check(ports.Tank(0).dropped==80 && sediment.dropped==22,"one bottle yields 80 nutrient and 22 sediment");
+   Check(ports.Tank(0).dropped==80 && sediment.dropped==20,"one bottle yields 80 nutrient and 20 sediment");
   }
   void Distilling(){
    var flow=Game.Instance.liquidConduitFlow;
@@ -105,7 +105,7 @@ namespace Pudding.Slimes.Chemistry {
    Setup(false).Settling(false);Setup(false).Settling(true);
    var still=Setup(true);still.PreferFloc=true;
    Check(!still.IsSettler && !still.PreferFloc,"no floc on distillers");
-   var fallback=Setup(false);fallback.PreferFloc=true;fallback.solution.AddLiquid(SimHashes.Diluted,102,300);fallback.Tick();
+   var fallback=Setup(false);fallback.PreferFloc=true;fallback.solution.AddLiquid(SimHashes.Diluted,100,300);fallback.Tick();
    Check(!fallback.Batch.Accelerated,"no floc fallback");
    Setup(true).Distilling();
    WetChemSettings.HeatSeconds=2.2f;WetChemSettings.DistillSeconds=4.2f;

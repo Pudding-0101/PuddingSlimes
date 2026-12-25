@@ -40,8 +40,8 @@ namespace Pudding.Slimes.Chemistry
                     Add(Extraction.Prefab(royal,raw),(royal?"皇家结晶":"史莱姆结晶")+" · "+GradesZh[grade-1],
                         GradesEn[grade-1]+(royal?" Royal":" Slime")+" Crystal",
                         (royal?"royalcrystal_":"slimecrystal_")+raw,
-                        Pick("采收时定级。装入萃取器可使萃取率提高 "+bonus+" 个百分点。",
-                            "Graded at harvest. Increases the extraction rate by "+bonus+
+                        Pick("采收时定级。每处理 100 kg 核心溶液消耗 500 g 结晶。装入萃取器可使萃取率提高 "+bonus+" 个百分点。",
+                            "Graded at harvest. Consumed at 500 g per 100 kg of Core Solution. Increases the extraction rate by "+bonus+
                             (bonus=="1"?" percentage point.":" percentage points.")));
                     if(raw!=Extraction.PrefabGrade(grade)){
                         // Old stock still satisfies the corresponding catalyst order.

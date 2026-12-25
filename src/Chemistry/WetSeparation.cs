@@ -60,7 +60,8 @@ namespace Pudding.Slimes.Chemistry
         private CoolingStop coolingStop;
         private ChemBatch Batch=>machine.Batch;
         private const float OutK=368.15f;
-        internal const int SettlingBatchKg=102;
+        internal const int SettlingBatchKg=100, GelKg=40, DustKg=20;
+        const int SedimentKg=SettlingBatchKg-80;
         internal bool IsSettler=>!distiller;
         internal bool PreferFloc
         {
@@ -78,7 +79,7 @@ namespace Pudding.Slimes.Chemistry
         {
             solution=Bin(gameObject,SettlingBatchKg);
             additive=Bin(gameObject,1);
-            sediment=Bin(gameObject,23);
+            sediment=Bin(gameObject,SedimentKg+1);
             liquidFetch=Delivery(solution,WetIds.Diluted);
             solidFetch=Delivery(additive,WetIds.Floc);
         }
@@ -240,7 +241,7 @@ namespace Pudding.Slimes.Chemistry
         bool Settle(long ticket)
         {
             bool fast=Batch.Accelerated;
-            float mudKg=fast?23:22;
+            float mudKg=SedimentKg+(fast?1:0);
             var outLiquid=ports.Tank(SettledLiquid);
             var prefab=Assets.TryGetPrefab(WetIds.Mud);
             var solid=prefab==null?null:prefab.GetComponent<PrimaryElement>();

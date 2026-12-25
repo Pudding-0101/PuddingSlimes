@@ -863,17 +863,17 @@ static class ApiTests
         Check(alcoholBatches.Length==2,"two distinct basic ethanol orders");
         foreach(var batch in alcoholBatches){
             var ins=Materials(batch,"ingredients");
-            Check(ins.Count==2 && ins["Ethanol"]==(ins.ContainsKey("PuddingDirtyGel")?92:97) &&
-                ins.Values.Sum()==102 && Materials(batch,"results").Single().Value==102,"basic ethanol dilution");
+            Check(ins.Count==2 && ins["Ethanol"]==(ins.ContainsKey("PuddingDirtyGel")?60:80) &&
+                ins.Values.Sum()==100 && Materials(batch,"results").Single().Value==100,"basic ethanol dilution");
         }
         foreach(var batch in batches){
             var firstReagent=((Array)Read(batch,"ingredients")).GetValue(0);
             string source=Read(firstReagent,"material").ToString();
             var reagents=Materials(batch,"ingredients");
             var product=((Array)Read(batch,"results")).Cast<object>().Single();
-            Check(reagents.Count==2 && (source=="PuddingDirtyGel" && reagents[source]==10 && reagents["Water"]==92 ||
-                source=="PuddingDirtyGelDust" && reagents[source]==5 && reagents["Water"]==97),"dilution input "+source);
-            Check(reagents.Values.Sum()==102 && Materials(batch,"results").Single().Value==102 &&
+            Check(reagents.Count==2 && (source=="PuddingDirtyGel" && reagents[source]==40 && reagents["Water"]==60 ||
+                source=="PuddingDirtyGelDust" && reagents[source]==20 && reagents["Water"]==80),"dilution input "+source);
+            Check(reagents.Values.Sum()==100 && Materials(batch,"results").Single().Value==100 &&
                 !(bool)Read(product,"storeElement") && Read(product,"temperatureOperation").ToString()=="AverageTemperature",
                 "one bottled settling batch "+source);
             Check((float)Read(batch,"time")==12 && Read(batch,"nameDisplay").ToString()=="IngredientToResult" &&
@@ -899,17 +899,17 @@ static class ApiTests
                 Check(((Array)Read(r,"results")).Cast<object>().All(o=>!(bool)Read(o,"storeElement") &&
                     Read(o,"temperatureOperation").ToString()=="AverageTemperature"),"outputs leave station "+rank);
                 if(rank==10 || rank==11){
-                    Check(outs.Single().Key=="PuddingEthanolDilutedGel" && outs.Single().Value==102 &&
-                        ins["Ethanol"]==(rank==10?97:92) && !ins.ContainsKey("Water"),"alcohol route "+rank);
+                    Check(outs.Single().Key=="PuddingEthanolDilutedGel" && outs.Single().Value==100 &&
+                        ins["Ethanol"]==(rank==10?80:60) && !ins.ContainsKey("Water"),"alcohol route "+rank);
                     continue;
                 }
-                if(rank==1 || rank==8)Check(ins["PuddingDirtyGelDust"]==5 && ins["Water"]==97,"dry charge");
-                if(rank==2 || rank==9)Check(ins["PuddingDirtyGel"]==10 && ins["Water"]==92,"liquid charge");
+                if(rank==1 || rank==8)Check(ins["PuddingDirtyGelDust"]==20 && ins["Water"]==80,"dry charge");
+                if(rank==2 || rank==9)Check(ins["PuddingDirtyGel"]==40 && ins["Water"]==60,"liquid charge");
                 if(rank==3)Check(ins["PuddingSlimeGel"]==1 && ins["Sand"]==4 && outs["PuddingFlocculant"]==5,"normal flocculant");
                 if(rank>=4 && rank<=6)Check(ins["PuddingCorePowder"+(rank-3)]==1 && ins["Water"]==9 &&
                     outs["PuddingCoreSolution"+(rank-3)]==10,"solution grade "+rank);
-                if(rank==7)Check(ins["PuddingDirtyGelDust"]==2.5f && ins["PuddingDirtyGel"]==5 && ins["Water"]==94.5f,"mixed dilution");
-                if(rank==1 || rank==2 || rank>=7)Check(outs["PuddingDilutedGel"]==102,"one settling batch");
+                if(rank==7)Check(ins["PuddingDirtyGelDust"]==10 && ins["PuddingDirtyGel"]==20 && ins["Water"]==70,"mixed dilution");
+                if(rank==1 || rank==2 || rank>=7)Check(outs["PuddingDilutedGel"]==100,"one settling batch");
                 if(rank>=7)Check(comboNames.Add((string)Read(r,"customName")) && Read(r,"nameDisplay").ToString()=="Custom","separate labels");
                 if(rank>=8)Check(outs.Count==2 && outs["PuddingFlocculant"]==1 && ins["PuddingSlimeGel"]==.2f && ins["Sand"]==.8f,"separate flocculant");
             }

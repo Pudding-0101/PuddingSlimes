@@ -427,22 +427,22 @@ static class PortChecks
         s.Clean();
         Check(net.ports.Count==0 && flow.actions.Count==0,"clean");
         foreach(bool fast in new[]{false,true}){
-            var a=ChemLayouts.Bin(go,102);var b=ChemLayouts.Bin(go,1);
-            var c=ChemLayouts.Bin(go,80);var d=ChemLayouts.Bin(go,23);
-            a.AddLiquid(SimHashes.Feed,102,297,1,301);
+            var a=ChemLayouts.Bin(go,100);var b=ChemLayouts.Bin(go,1);
+            var c=ChemLayouts.Bin(go,80);var d=ChemLayouts.Bin(go,21);
+            a.AddLiquid(SimHashes.Feed,100,297,1,301);
             if(fast)b.AddLiquid(SimHashes.Oil,1,300,1,1);
             var recipe=new ChemBatch();recipe.Begin("settle",fast,0,()=>true);
             recipe.Move(recipe.Sequence,Phase.Fill,Phase.Process,0);
-            var raw=new List<ChemLot>{new ChemLot(a,SimHashes.Feed,102)};
+            var raw=new List<ChemLot>{new ChemLot(a,SimHashes.Feed,100)};
             if(fast)raw.Add(new ChemLot(b,SimHashes.Oil,1));
-            var goods=new[]{new ChemLot(c,SimHashes.Water,80,297),new ChemLot(d,SimHashes.Concentrate,fast?23:22,297)};
+            var goods=new[]{new ChemLot(c,SimHashes.Water,80,297),new ChemLot(d,SimHashes.Concentrate,fast?21:20,297)};
             bool Produce()=>ChemInventory.Produce(recipe,recipe.Sequence,Phase.Process,raw.ToArray(),goods);
-            c.capacityKg=79;Check(!Produce() && a.ExactMassStored()==102,"insufficient output space");
+            c.capacityKg=79;Check(!Produce() && a.ExactMassStored()==100,"insufficient output space");
             c.capacityKg=80;
-            var wrong=new[]{goods[0],new ChemLot(d,SimHashes.Concentrate,21,297)};
-            Check(!ChemInventory.Produce(recipe,recipe.Sequence,Phase.Process,raw.ToArray(),wrong) && a.ExactMassStored()==102,"unbalanced recipe");
+            var wrong=new[]{goods[0],new ChemLot(d,SimHashes.Concentrate,19,297)};
+            Check(!ChemInventory.Produce(recipe,recipe.Sequence,Phase.Process,raw.ToArray(),wrong) && a.ExactMassStored()==100,"unbalanced recipe");
             Check(Produce() && !Produce() && recipe.Stage==Phase.Ready,"settle once");
-            Check(c.ExactMassStored()==80 && d.ExactMassStored()==(fast?23:22) && a.ExactMassStored()==0 && b.ExactMassStored()==0,"yield");
+            Check(c.ExactMassStored()==80 && d.ExactMassStored()==(fast?21:20) && a.ExactMassStored()==0 && b.ExactMassStored()==0,"yield");
             Check(c.items[0].GetComponent<PrimaryElement>().DiseaseCount+d.items[0].GetComponent<PrimaryElement>().DiseaseCount==(fast?302:301),"germ balance");
         }
         Console.WriteLine("PASS "+n+" mock network checks");

@@ -22,8 +22,8 @@ namespace Pudding.Slimes.Chemistry
                 Pick("彩虹核心是晶种。每批消耗 10 kg 皇家凝胶和 5 kg 浓缩营养液。",
                      "A Rainbow Core seeds the bed. Each batch consumes 10 kg of Royal Gel and 5 kg of Concentrated Nutrient Solution."));
             Register(Extractor,Pick("精华萃取器","Essence Extractor"),
-                Pick("按 2∶1 连续消耗核心溶液和萃取剂。满速每 30 秒处理 100 kg 原液和 50 kg 萃取剂，合计产出 5 kg/s。精华萃取液浓度固定为 10%。缺料减速，出料仓满时暂停。管道连续排液，瓶装攒够一批再落地。",
-                    "Continuously processes 100 kg of Core Solution and 50 kg of solvent per 30 s at full speed (5 kg/s combined output). Extract contains 10% essence. Low supply slows production. Full outlets pause it. Pipes discharge continuously and bottles drop in full lots."));
+                Pick("按 2∶1 连续消耗核心溶液和萃取剂。满速每 30 秒处理 100 kg 原液和 50 kg 萃取剂，合计产出 5 kg/s。催化时每 100 kg 原液消耗 500 g 结晶。精华萃取液浓度固定为 10%。缺料减速，出料仓满时暂停。管道连续排液，瓶装攒够一批再落地。",
+                    "Continuously processes 100 kg of Core Solution and 50 kg of solvent per 30 s at full speed (5 kg/s combined output). Catalysis uses 500 g of crystal per 100 kg of Core Solution. Extract contains 10% essence. Low supply slows production. Full outlets pause it. Pipes discharge continuously and bottles drop in full lots."));
         }
         static void Register(string id,string name,string desc)
         {

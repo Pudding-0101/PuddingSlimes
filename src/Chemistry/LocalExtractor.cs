@@ -67,6 +67,7 @@ namespace Pudding.Slimes.Chemistry
     // is carried between ticks. It can never authorize production without inputs.
     internal sealed class ExtractStream
     {
+        internal const float CatalystKg=.5f; // per 100 kg of solution, in addition to the two liquid inputs
         internal const double Seconds=(Extraction.FeedKg+Solvents.KgPerBatch)/(double)Extraction.ProductKgS;
         const int Steps=32768; // multiples of 0.25 kg / 32768 are exact in these float tanks
         readonly ChemLot[] inputs=new ChemLot[2],outputs=new ChemLot[2];
@@ -85,12 +86,14 @@ namespace Pudding.Slimes.Chemistry
             if(p.Stored(2)>=richKg)p.Bottle(2);
             if(p.Stored(3)>=spentKg)p.Bottle(3);
         }
-        internal float Tick(ChemPorts p,float dt,ref double remainder)
+        internal float Tick(ChemPorts p,float dt,ref double remainder,Storage crystal,ManualDeliveryKG fetch)
         {
             if(!(dt>0) || !ChemMath.Valid(dt) || p.Material(0)!=solution || p.Material(1)!=solvent ||
                 p.Material(2)!=extract || p.Material(3)!=waste)return 0;
             double budget=dt/Seconds*Steps+remainder;
             double available=Math.Min(p.Stored(0)/(double)Extraction.FeedKg,p.Stored(1)/order.SolventKg);
+            float stock=order.Quality==0?0:crystal.GetMassAvailable(fetch.RequestedItemTag);
+            if(order.Quality!=0)available=Math.Min(available,stock/(double)CatalystKg);
             double room=Math.Min((richKg-(double)p.Stored(2))/richKg,(spentKg-(double)p.Stored(3))/spentKg);
             double limit=Math.Min(available,room);
             if(!(limit>0))return 0;
@@ -104,7 +107,14 @@ namespace Pudding.Slimes.Chemistry
             inputs[1]=new ChemLot(p.Tank(1),solvent,feed*.5f);
             outputs[0]=new ChemLot(p.Tank(2),extract,rich,303.15f);
             outputs[1]=new ChemLot(p.Tank(3),waste,spent,303.15f);
-            if(!ChemInventory.Convert(inputs,outputs,true))return 0;
+            if(!ChemInventory.CanConvert(inputs,outputs,true,out var total))return 0;
+            // Only spend catalyst on a validated transfer, including a partial final dose.
+            if(order.Quality!=0){
+                float dose=(float)(fraction*CatalystKg);
+                if(!(dose>0) || stock-dose==stock)return 0;
+                crystal.ConsumeAndGetDisease(fetch.RequestedItemTag,dose,out _,out _,out _);
+            }
+            ChemInventory.Commit(inputs,outputs,true,total);
             remainder=fraction>=limit?0:budget-Math.Floor(budget);
             return feed;
         }
@@ -187,6 +197,7 @@ namespace Pudding.Slimes.Chemistry
             fetch=bridge.Local(config.fetch);
             if(crystal==null || fetch==null)return bridge.InvalidLayout("extractor catalyst slot");
             if(fetch.DebugStorage!=crystal)fetch.SetStorage(crystal);
+            fetch.refillMass=ExtractStream.CatalystKg;
             ports=bridge;machine=GetComponent<ChemProcess>();power=GetComponent<Operational>();
             if(tier<1 || tier>3)tier=1;
             if(agent<0 || agent>2)agent=0;
@@ -207,7 +218,7 @@ namespace Pudding.Slimes.Chemistry
             if(!ResolveSetup())return;
             Apply();
             TrialFacilities.Status(gameObject,ref status,"PuddingExtract","{Label}",
-                Pick("核心溶液与萃取剂按 2∶1 连续消耗。结晶可重复使用。改配方时剩余产物装瓶退回。","Solution and solvent are consumed continuously at 2 to 1. Crystals are reused. Changing recipes bottles the remaining products."),
+                Pick("核心溶液与萃取剂按 2∶1 连续消耗。催化时每处理 100 kg 核心溶液消耗 500 g 结晶。改配方时剩余产物装瓶退回。","Solution and solvent are consumed continuously at 2 to 1. Catalysis consumes 500 g of crystal per 100 kg of Core Solution. Changing recipes bottles the remaining products."),
                 (_,obj)=>((LocalExtraction)obj).Summary(),this);
         }
         string Summary()
@@ -220,7 +231,7 @@ namespace Pudding.Slimes.Chemistry
             return prefix+(feedRate>0?Pick("总产出 ","Output ")+feedRate.ToString("0.##")+" kg/s":
                 Pick("等待原液或萃取剂","Awaiting solution or solvent"));
         }
-        bool CatalystReady()=>quality==0 || crystal.GetMassAvailable(fetch.RequestedItemTag)>=1;
+        bool CatalystReady()=>quality==0 || crystal.GetMassAvailable(fetch.RequestedItemTag)>0;
         internal void Apply()
         {
             var v=Order;
@@ -264,7 +275,7 @@ namespace Pudding.Slimes.Chemistry
             float feed=0;
             if(run){
                 stream.BottleFull(ports);
-                if(CatalystReady())feed=stream.Tick(ports,dt,ref substep);
+                if(CatalystReady())feed=stream.Tick(ports,dt,ref substep,crystal,fetch);
                 stream.BottleFull(ports);
             }
             feedRate=feed>0?feed*1.5f/dt:0;

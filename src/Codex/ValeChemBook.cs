@@ -101,20 +101,20 @@ namespace Pudding.Slimes
 
             Entry(ValeSoil.Soil,Pick($"史莱姆湿谷的泥土中夹有凝胶土。泥浆分离器每 20 秒将 100 kg 凝胶土分离为 90 kg 泥土和 10 kg {dirty}。\n直接加热至 125 ℃ 时，95% 的质量变为泥土，其余变为蒸汽。",
                 $"Found among Dirt in Slime Vale. A Sludge Press separates 100 kg of Gel Soil into 90 kg of Dirt and 10 kg of {dirty} in 20 s.\nAt 125 °C, 95% of its mass becomes Dirt and the rest becomes Steam."));
-            Entry(ValeMatter.Dirty,Pick($"用泥浆分离器处理{soil}获得。将 10 kg 瓶装污浊凝胶和 92 kg 清水送入基础或高级化学调配台，可制成 102 kg {liquid}。\n降至 -20 ℃ 冻结。加热至 125 ℃ 时，泥土和蒸汽各占一半。",
-                $"Press {soil} to obtain Dirty Gel. A Basic or Advanced Chemical Station mixes 10 kg of bottled Dirty Gel and 92 kg of Water into 102 kg of {liquid}.\nFreezes at -20 °C. At 125 °C it splits equally into Dirt and Steam."));
-            Item(W.Dust,Pick($"碎石机每 40 秒将 100 kg {Link(Dewdrop.Rock)}粉碎为 5 kg 粉尘和 95 kg 沙子。将 5 kg 粉尘和 97 kg 清水调配成 102 kg {liquid}。",
-                $"Crush 100 kg of {Link(Dewdrop.Rock)} in 40 s for 5 kg of dust and 95 kg of Sand. Mix 5 kg of dust with 97 kg of Water for 102 kg of {liquid}."));
-            Entry(W.Diluted,Pick($"每批 102 kg 可用 5 kg {dust}加 97 kg 清水，或 10 kg {dirty}加 92 kg 清水。高级化学调配台还可混用 2.5 kg 粉尘、5 kg 污浊凝胶和 94.5 kg 清水。\n沉降桶静置 60 秒，得到 80 kg {nutrient}和 22 kg {sediment}。加入 1 kg {floc}后，沉降时间缩短到 20 秒，底泥增至 23 kg。\n降至 -6 ℃ 冻结。每 102 kg 加热至 110 ℃ 会分离出 5 kg 泥土和 97 kg 蒸汽。",
-                $"For 102 kg, combine 5 kg of {dust} and 97 kg of Water, or 10 kg of {dirty} and 92 kg of Water. An Advanced Chemical Station also accepts 2.5 kg of dust, 5 kg of Dirty Gel and 94.5 kg of Water.\nA Settling Tank yields 80 kg of {nutrient} and 22 kg of {sediment} in 60 s. Adding 1 kg of {floc} cuts settling to 20 s and increases sediment to 23 kg.\nFreezes at -6 °C. At 110 °C, 102 kg yields 5 kg of Dirt and 97 kg of Steam."));
-            Item(W.Floc,Pick($"在化学调配台混合 1 kg {gel}和 4 kg 沙子可制成 5 kg 絮凝剂。开启沉降桶的加速选项，每批 102 kg {liquid}使用 1 kg，初级营养液的产量不变。",
-                $"Mix 1 kg of {gel} with 4 kg of Sand for 5 kg of Flocculant. Enable accelerated settling to spend 1 kg per 102 kg of {liquid}. The nutrient yield stays the same."));
-            Item(W.Mud,Pick($"沉降桶处理{liquid}后留下的固体。每批通常得到 22 kg，使用絮凝剂时得到 23 kg。基础化学调配台可将 4 kg 底泥和 1 kg 泥土制成 5 kg 肥料。",
-                $"Settling {liquid} leaves 22 kg per batch, or 23 kg with Flocculant. A Basic Chemical Station turns 4 kg of sediment and 1 kg of Dirt into 5 kg of Fertilizer."));
-            Entry(W.Nutrient,Pick($"沉降桶每处理 102 kg {liquid}就会排出 80 kg 初级营养液，可直接灌溉{Link(ValeRules.Berry)}。\n蒸馏器可随进随出。满速每 20 秒将 100 kg 初级营养液分成 95 kg 清水和 5 kg {concentrate}，浓缩液以 105 ℃ 排出，蒸汽与冷却液在机内换热。清水和回流液的温度取决于冷却液的温度、流量和比热。直接加热至 105 ℃ 时水以蒸汽形式析出。降至 -3 ℃ 冻结。",
-                $"A Settling Tank produces 80 kg from 102 kg of {liquid}. Irrigate a {Link(ValeRules.Berry)} directly.\nAt full speed a Distiller separates 100 kg every 20 seconds into 95 kg of Water and 5 kg of {concentrate}. Concentrate leaves at 105 °C. Coolant temperature, flow and heat capacity determine the temperatures of the condensed Water and the coolant return. Direct heating to 105 °C releases Steam. Freezes at -3 °C."));
-            Entry(W.AlcoholGel,Pick($"在调配台将 10 kg {dirty}与 92 kg 乙醇混合，也可改用 5 kg {dust}与 97 kg 乙醇。沉降桶选择醇基，每批 102 kg 得 80 kg {Link(W.AlcoholFeed)}和 22 kg {sediment}。加入 1 kg {floc}可加快沉降，得到 23 kg 底泥。\n降至 -45 ℃ 冻结，89 ℃ 分解为乙醇蒸气和泥土。",
-                $"Blend 10 kg of {dirty} with 92 kg of Ethanol, or 5 kg of {dust} with 97 kg of Ethanol. Select Ethanol at the Settling Tank. One 102 kg batch yields 80 kg of {Link(W.AlcoholFeed)} and 22 kg of {sediment}. Add 1 kg of {floc} for faster settling and 23 kg of sediment.\nFreezes at -45 °C. At 89 °C it breaks down into Ethanol Gas and Dirt."));
+            Entry(ValeMatter.Dirty,Pick($"用泥浆分离器处理{soil}获得。将 40 kg 瓶装污浊凝胶和 60 kg 清水送入基础或高级化学调配台，可制成 100 kg {liquid}。\n降至 -20 ℃ 冻结。加热至 125 ℃ 时，泥土和蒸汽各占一半。",
+                $"Press {soil} to obtain Dirty Gel. A Basic or Advanced Chemical Station mixes 40 kg of bottled Dirty Gel and 60 kg of Water into 100 kg of {liquid}.\nFreezes at -20 °C. At 125 °C it splits equally into Dirt and Steam."));
+            Item(W.Dust,Pick($"碎石机每 40 秒将 100 kg {Link(Dewdrop.Rock)}粉碎为 5 kg 粉尘和 95 kg 沙子。将 20 kg 粉尘和 80 kg 清水调配成 100 kg {liquid}。",
+                $"Crush 100 kg of {Link(Dewdrop.Rock)} in 40 s for 5 kg of dust and 95 kg of Sand. Mix 20 kg of dust with 80 kg of Water for 100 kg of {liquid}."));
+            Entry(W.Diluted,Pick($"每批 100 kg 可用 20 kg {dust}加 80 kg 清水，或 40 kg {dirty}加 60 kg 清水。高级化学调配台还可混用 10 kg 粉尘、20 kg 污浊凝胶和 70 kg 清水。\n沉降桶静置 60 秒，得到 80 kg {nutrient}和 20 kg {sediment}。加入 1 kg {floc}后，沉降时间缩短到 20 秒，底泥增至 21 kg。\n降至 -6 ℃ 冻结。加热至 110 ℃ 可分离出约 4.9% 泥土和 95.1% 蒸汽。",
+                $"For 100 kg, combine 20 kg of {dust} and 80 kg of Water, or 40 kg of {dirty} and 60 kg of Water. An Advanced Chemical Station also accepts 10 kg of dust, 20 kg of Dirty Gel and 70 kg of Water.\nA Settling Tank yields 80 kg of {nutrient} and 20 kg of {sediment} in 60 s. Adding 1 kg of {floc} cuts settling to 20 s and increases sediment to 21 kg.\nFreezes at -6 °C. At 110 °C, it separates into approximately 4.9% Dirt and 95.1% Steam by mass."));
+            Item(W.Floc,Pick($"在化学调配台混合 1 kg {gel}和 4 kg 沙子可制成 5 kg 絮凝剂。开启沉降桶的加速选项，每批 100 kg {liquid}使用 1 kg，初级营养液的产量不变。",
+                $"Mix 1 kg of {gel} with 4 kg of Sand for 5 kg of Flocculant. Enable accelerated settling to spend 1 kg per 100 kg of {liquid}. The nutrient yield stays the same."));
+            Item(W.Mud,Pick($"沉降桶处理{liquid}后留下的固体。每批通常得到 20 kg，使用絮凝剂时得到 21 kg。基础化学调配台可将 4 kg 底泥和 1 kg 泥土制成 5 kg 肥料。",
+                $"Settling {liquid} leaves 20 kg per batch, or 21 kg with Flocculant. A Basic Chemical Station turns 4 kg of sediment and 1 kg of Dirt into 5 kg of Fertilizer."));
+            Entry(W.Nutrient,Pick($"沉降桶每处理 100 kg {liquid}就会排出 80 kg 初级营养液，可直接灌溉{Link(ValeRules.Berry)}。\n蒸馏器可随进随出。满速每 20 秒将 100 kg 初级营养液分成 95 kg 清水和 5 kg {concentrate}，浓缩液以 105 ℃ 排出，蒸汽与冷却液在机内换热。清水和回流液的温度取决于冷却液的温度、流量和比热。直接加热至 105 ℃ 时水以蒸汽形式析出。降至 -3 ℃ 冻结。",
+                $"A Settling Tank produces 80 kg from 100 kg of {liquid}. Irrigate a {Link(ValeRules.Berry)} directly.\nAt full speed a Distiller separates 100 kg every 20 seconds into 95 kg of Water and 5 kg of {concentrate}. Concentrate leaves at 105 °C. Coolant temperature, flow and heat capacity determine the temperatures of the condensed Water and the coolant return. Direct heating to 105 °C releases Steam. Freezes at -3 °C."));
+            Entry(W.AlcoholGel,Pick($"在调配台将 40 kg {dirty}与 60 kg 乙醇混合，也可改用 20 kg {dust}与 80 kg 乙醇。沉降桶选择醇基，每批 100 kg 得 80 kg {Link(W.AlcoholFeed)}和 20 kg {sediment}。加入 1 kg {floc}可加快沉降，得到 21 kg 底泥。\n降至 -45 ℃ 冻结，89 ℃ 分解为乙醇蒸气和泥土。",
+                $"Blend 40 kg of {dirty} with 60 kg of Ethanol, or 20 kg of {dust} with 80 kg of Ethanol. Select Ethanol at the Settling Tank. One 100 kg batch yields 80 kg of {Link(W.AlcoholFeed)} and 20 kg of {sediment}. Add 1 kg of {floc} for faster settling and 21 kg of sediment.\nFreezes at -45 °C. At 89 °C it breaks down into Ethanol Gas and Dirt."));
             Entry(W.AlcoholFeed,Pick($"由{Link(W.AlcoholGel)}沉降制得。仅用于提纯，不可直接灌溉。蒸馏器选择醇基，每 80 kg 可得 4 kg {concentrate}和 76 kg 回收乙醇。浓缩液以 84 ℃ 排出，乙醇蒸气在机内与冷却液换热后冷凝。\n降至 -55 ℃ 冻结，直接加热至 84 ℃ 时释放乙醇蒸气并析出 5% 浓缩营养液。",
                 $"Obtained by settling {Link(W.AlcoholGel)}. Unsuitable for irrigation. Select Ethanol in the Distiller. Each 80 kg yields 4 kg of {concentrate} at 84 °C and 76 kg of Ethanol condensed by the coolant circuit.\nFreezes at -55 °C. At 84 °C it releases Ethanol Gas and leaves 5% concentrate."));
             Entry(W.Rich,Pick($"每 100 kg {nutrient}或{Link(W.AlcoholFeed)}可蒸馏出 5 kg，正好供普通晶床或皇家晶床培育一批结晶。泡泡莓无法直接吸收。\n降至 -24 ℃ 冻结。加热至 135 ℃ 时，40% 变为泥土，60% 变为蒸汽。",
@@ -160,8 +160,8 @@ namespace Pudding.Slimes
                 string bonus=N(Extraction.BonusHundredths(isRoyal,grade)/100d);
                 string seconds=isRoyal?"600":"300";
                 Item(Extraction.Crystal(isRoyal,grade),Pick(
-                    $"{bed}以{type}为晶种，每批使用 10 kg {input}和 5 kg {concentrate}，生长 {seconds} 秒后可采收 15 kg 结晶。\n在精华萃取器中选用这种结晶，装入 1 kg 后，萃取率提高 {bonus} 个百分点。\n采收时按整个生长期的环境定级。保持全暗、20～25 ℃、每格 1.5～2.5 kg 气体有利于获得完美结晶。",
-                    $"Seed a {bed} with a {type}. Each batch uses 10 kg of {input} and 5 kg of {concentrate} to grow 15 kg of crystals in {seconds} s.\nSelect this catalyst in the Essence Extractor and load 1 kg to raise extraction by {bonus} percentage "+(bonus=="1"?"point.":"points.")+
+                    $"{bed}以{type}为晶种，每批使用 10 kg {input}和 5 kg {concentrate}，生长 {seconds} 秒后可采收 15 kg 结晶。\n在精华萃取器中选用这种结晶可提高 {bonus} 个百分点的萃取率，每处理 100 kg 核心溶液消耗 500 g。\n采收时按整个生长期的环境定级。保持全暗、20～25 ℃、每格 1.5～2.5 kg 气体有利于获得完美结晶。",
+                    $"Seed a {bed} with a {type}. Each batch uses 10 kg of {input} and 5 kg of {concentrate} to grow 15 kg of crystals in {seconds} s.\nThe Essence Extractor consumes 500 g per 100 kg of Core Solution to raise extraction by {bonus} percentage "+(bonus=="1"?"point.":"points.")+
                     "\nQuality at harvest reflects conditions throughout growth. For a perfect crystal, maintain darkness, 20–25 °C and 1.5–2.5 kg of gas per tile."));
             }
 
@@ -201,8 +201,8 @@ namespace Pudding.Slimes
                 found++;
             }
             rows.Add(Block(Pick("萃取与蒸馏","Extraction and Distillation"),Pick(
-                $"精华浓度固定为 10%。同等级、同溶剂的萃取液可以合并。每 100 kg {Link(feed)}搭配 50 kg 萃取剂。催化结晶提高产量，不改变浓度。两台设备满速总产出均为 5 kg/s，不计冷却液。\n蒸馏每 100 kg 萃取液可得 10 kg 同级{Link(slurry)}、45 kg 对应溶剂和 45 kg 瓶装{waste}。",
-                $"Extract contains 10% essence. Match tier and solvent to mix. Each 100 kg of {Link(feed)} uses 50 kg of solvent. Catalysts raise yield without changing concentration. Both machines produce up to 5 kg/s in total, excluding coolant.\nDistilling 100 kg of extract yields 10 kg of {Link(slurry)}, 45 kg of the matching solvent and 45 kg of bottled {waste}.")));
+                $"精华浓度固定为 10%。同等级、同溶剂的萃取液可以合并。每 100 kg {Link(feed)}搭配 50 kg 萃取剂。选择催化时另消耗 500 g 结晶，提高产量，浓度不变。两台设备满速总产出均为 5 kg/s，不计冷却液。\n蒸馏每 100 kg 萃取液可得 10 kg 同级{Link(slurry)}、45 kg 对应溶剂和 45 kg 瓶装{waste}。",
+                $"Extract contains 10% essence. Match tier and solvent to mix. Each 100 kg of {Link(feed)} uses 50 kg of solvent. Optional catalysis consumes 500 g of crystal to raise yield without changing concentration. Both machines produce up to 5 kg/s in total, excluding coolant.\nDistilling 100 kg of extract yields 10 kg of {Link(slurry)}, 45 kg of the matching solvent and 45 kg of bottled {waste}.")));
             for(int s=0;s<3;s++){
                 var table=new StringBuilder();
                 var first=new ExtractOrder(basis.Tier,s,0);

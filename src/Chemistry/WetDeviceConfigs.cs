@@ -80,7 +80,7 @@ namespace Pudding.Slimes.Chemistry
             Register(typeof(SettlingTankConfig),WetChemSettings.Tank,WetIds.Settle,
                 Pick("沉降桶","Settling Tank"),
                 Pick("不耗电。按批静置分层，沉降完成后可用管道连续排出清液。","Settles Diluted Gel in batches without power. Once settled, the clear liquid drains continuously through the pipe."),
-                Pick("在配置中选择水基或醇基。每批 102 kg，先排出 80 kg 对应的营养液，后排出 22 kg 底泥。使用 1 kg 絮凝剂时产 23 kg 底泥。营养液从右下绿色 1 号口排出。","Select Water or Ethanol in the routing panel. Settles 102 kg into 80 kg of the corresponding nutrient solution, then 22 kg of sediment. Adding 1 kg of Flocculant yields 23 kg of sediment. Connect green outlet 1 at bottom right to pipe out the solution."));
+                Pick("在配置中选择水基或醇基。每批 100 kg，先排出 80 kg 对应的营养液，后排出 20 kg 底泥。使用 1 kg 絮凝剂时产 21 kg 底泥。营养液从右下绿色 1 号口排出。","Select Water or Ethanol in the routing panel. Settles 100 kg into 80 kg of the corresponding nutrient solution, then 20 kg of sediment. Adding 1 kg of Flocculant yields 21 kg of sediment. Connect green outlet 1 at bottom right to pipe out the solution."));
             Register(typeof(NutrientDistillerConfig),WetChemSettings.Still,WetIds.Distill,
                 Pick("蒸馏器","Distiller"),
                 Pick("连续蒸馏水基、醇基营养液或精华萃取液。管道随产随排，瓶装攒满一批落地。启用并供电时，冷却液持续回流，待机时保持原温。冷却能力不足时减速，回流堵塞时暂停。合计产出上限 5 kg/s，不计冷却液。按实际加热量耗电，每瓦提供 1.2 kDTU/s，最高 2,000 W。每 100 kg 萃取液产出 10 kg 原浆、45 kg 对应萃取剂和 45 kg 瓶装废液。","Continuously distills nutrients or essence extract. Pipes discharge as products form. Bottles drop in full lots. Coolant circulates while enabled and powered, passing through unheated when idle. Limited cooling slows the still. A blocked return pauses it. Total output is capped at 5 kg/s excluding coolant. Heating draws up to 2,000 W at 1.2 kDTU/s per watt. Every 100 kg of extract yields 10 kg of slurry, 45 kg of matching solvent and 45 kg of bottled waste."),
@@ -179,18 +179,19 @@ namespace Pudding.Slimes.Chemistry
         }
         internal static void RegisterDilutions(float seconds)
         {
+            const int kg=WetSeparation.SettlingBatchKg;
             // Keep the original dust order first. Each order bottles exactly one settling batch.
             var water=SimHashes.Water.CreateTag();
-            Recipe(new[]{new Item(WetIds.Dust,5),new Item(water,97)},
-                WetIds.Diluted,WetSeparation.SettlingBatchKg,seconds,
-                Pick("先用 5 kg 清水润湿粉尘，再加剩余 92 kg，装瓶供沉降桶使用。","Wet the dust with 5 kg of Water, mix in the remaining 92 kg and bottle for settling."));
-            Recipe(new[]{new Item(ValeMatter.Dirty,10),new Item(water,92)},
-                WetIds.Diluted,WetSeparation.SettlingBatchKg,seconds,
-                Pick("将 10 kg 瓶装污浊凝胶与 92 kg 瓶装清水混合，得到 102 kg 稀释凝胶液，正好供沉降桶处理一批。","Mix 10 kg of bottled Dirty Gel with 92 kg of bottled Water to produce 102 kg of Diluted Gel, one full batch for the Settling Tank."));
+            Recipe(new[]{new Item(WetIds.Dust,WetSeparation.DustKg),new Item(water,kg-WetSeparation.DustKg)},
+                WetIds.Diluted,kg,seconds,
+                Pick("将 20 kg 粉尘与 80 kg 清水混合，装瓶供沉降桶使用。","Mix 20 kg of dust with 80 kg of Water and bottle for settling."));
+            Recipe(new[]{new Item(ValeMatter.Dirty,WetSeparation.GelKg),new Item(water,kg-WetSeparation.GelKg)},
+                WetIds.Diluted,kg,seconds,
+                Pick("将 40 kg 瓶装污浊凝胶与 60 kg 瓶装清水混合，得到 100 kg 稀释凝胶液，正好供沉降桶处理一批。","Mix 40 kg of bottled Dirty Gel with 60 kg of bottled Water to produce 100 kg of Diluted Gel, one full batch for the Settling Tank."));
             var ethanol=SimHashes.Ethanol.CreateTag();
             foreach(bool dry in new[]{true,false})
-                Recipe(new[]{new Item(dry?WetIds.Dust:ValeMatter.Dirty,dry?5:10),new Item(ethanol,dry?97:92)},
-                    WetIds.AlcoholGel,WetSeparation.SettlingBatchKg,seconds,
+                Recipe(new[]{new Item(dry?WetIds.Dust:ValeMatter.Dirty,dry?WetSeparation.DustKg:WetSeparation.GelKg),new Item(ethanol,kg-(dry?WetSeparation.DustKg:WetSeparation.GelKg))},
+                    WetIds.AlcoholGel,kg,seconds,
                     Pick("以乙醇替代清水。在沉降桶选择醇基，所得营养液可低温蒸馏，不能直接灌溉。","Use Ethanol instead of Water. Select Ethanol at the Settling Tank. The solution distills at a lower temperature and cannot irrigate crops."));
         }
         static void Recipe(Item[] input,string product,float kg,float seconds,string desc)

@@ -41,9 +41,9 @@ namespace Pudding.Slimes.Chemistry
                         Pick("加速沉降备料（液料）","Fast Settling Kit (Liquid)");
                 }
             }
-            Add(new[]{new Item(WetIds.Dust,5),new Item(water,97)},new[]{Product(liquid,kg)},mix,
+            Add(new[]{new Item(WetIds.Dust,WetSeparation.DustKg),new Item(water,kg-WetSeparation.DustKg)},new[]{Product(liquid,kg)},mix,
                 Pick("将污浊凝胶粉尘与清水搅匀，装成一瓶稀释凝胶液。","Rehydrate Dirty Gel Dust with Water for one bottle of Diluted Gel."),1);
-            Add(new[]{new Item(ValeMatter.Dirty,10),new Item(water,92)},new[]{Product(liquid,kg)},mix,
+            Add(new[]{new Item(ValeMatter.Dirty,WetSeparation.GelKg),new Item(water,kg-WetSeparation.GelKg)},new[]{Product(liquid,kg)},mix,
                 Pick("用清水稀释污浊凝胶，装瓶供沉降桶使用。","Dilute Dirty Gel with Water for the Settling Tank."),2);
             Add(new[]{new Item(Goods.Gel,1),new Item(sand,4)},new[]{Product(WetIds.Floc,5)},bind,
                 Pick("将史莱姆凝胶和沙子制成足够加速五批沉降的絮凝剂。","Combine Slime Gel and Sand into enough Flocculant for five batches."),3);
@@ -53,17 +53,17 @@ namespace Pudding.Slimes.Chemistry
                     Pick("将核心粉末溶于清水。所得溶液与粉末同级。","Dissolve Core Powder in Water. The solution retains its grade."),3+i);
             for(int i=0;i<2;i++){
                 bool dry=i==0;
-                Add(new[]{new Item(dry?WetIds.Dust:ValeMatter.Dirty,dry?5:10),new Item(SimHashes.Ethanol.CreateTag(),dry?97:92)},
+                Add(new[]{new Item(dry?WetIds.Dust:ValeMatter.Dirty,dry?WetSeparation.DustKg:WetSeparation.GelKg),new Item(SimHashes.Ethanol.CreateTag(),kg-(dry?WetSeparation.DustKg:WetSeparation.GelKg))},
                     new[]{Product(WetIds.AlcoholGel,kg)},mix,Pick("用乙醇制成醇基稀释凝胶液，送入设为醇基的沉降桶。",
                     "Mix with Ethanol for a Settling Tank set to Ethanol."),10+i);
             }
             // Two half-batches, exact original ratios. No new material IDs.
-            Add(new[]{new Item(WetIds.Dust,2.5f),new Item(ValeMatter.Dirty,5),new Item(water,94.5f)},
+            Add(new[]{new Item(WetIds.Dust,WetSeparation.DustKg/2),new Item(ValeMatter.Dirty,WetSeparation.GelKg/2),new Item(water,kg-(WetSeparation.DustKg+WetSeparation.GelKg)/2)},
                 new[]{Product(liquid,kg)},mix,Pick("混合复水。液料和粉料各用半批，合成一瓶稀释凝胶液。",
                     "Mixed dilution. Combine half a dry batch and half a liquid batch into one bottle of Diluted Gel."),7);
             for(int i=0;i<2;i++){
                 bool dry=i==0;
-                Add(new[]{new Item(dry?WetIds.Dust:ValeMatter.Dirty,dry?5:10),new Item(water,dry?97:92),
+                Add(new[]{new Item(dry?WetIds.Dust:ValeMatter.Dirty,dry?WetSeparation.DustKg:WetSeparation.GelKg),new Item(water,kg-(dry?WetSeparation.DustKg:WetSeparation.GelKg)),
                         new Item(Goods.Gel,.2f),new Item(sand,.8f)},
                     new[]{Product(liquid,kg),Product(WetIds.Floc,1)},mix+bind/5f,
                     Pick("加速沉降备料。一次产出一瓶稀释凝胶液和一份独立的絮凝剂。送入沉降桶后再分层。",

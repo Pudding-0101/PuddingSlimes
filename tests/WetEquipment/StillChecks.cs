@@ -166,12 +166,12 @@ namespace Pudding.Slimes.Chemistry{
             ChooseBase(true);
             Check(EthanolBase && solution.dropped==10 && ports.Material(SettledLiquid)==SimHashes.AlcoholFeed,
                 "return incompatible solution when changing base");
-            solution.AddLiquid(SimHashes.AlcoholGel,102,300);Tick();
+            solution.AddLiquid(SimHashes.AlcoholGel,100,300);Tick();
             ChooseBase(false);
             Check(EthanolBase && !BaseEditable,"in-flight settlement is locked");
             Until(Phase.Drain);
             var pe=ports.Tank(SettledLiquid).items[0].GetComponent<PrimaryElement>();
-            Check(pe.ElementID==SimHashes.AlcoholFeed && pe.Mass==80 && sediment.ExactMassStored()==22 &&
+            Check(pe.ElementID==SimHashes.AlcoholFeed && pe.Mass==80 && sediment.ExactMassStored()==20 &&
                 Math.Abs(pe.Temperature-300)<.001,"ethanol settlement preserves input temperature");
             Until(Phase.Empty);
             ChooseBase(false);
