@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate mod YAML manifests and interior templates.
+"""Validate mod YAML manifests, buildings and natural landmarks.
 
 This check is intended for CI, where PyYAML is installed from
 tools/requirements-ci.txt. It deliberately does not require the game.
@@ -16,6 +16,15 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# Natural vents contain a geyser entity instead of a placed building.
+# Use exact paths so a malformed base, interior or unrelated POI still fails.
+SEA_GEYSERS = {
+    "mod/templates/poi/pudding/sea_vent_chlorine_gas.yaml": "GeyserGeneric_chlorine_gas",
+    "mod/templates/poi/pudding/sea_vent_hot_hydrogen.yaml": "GeyserGeneric_hot_hydrogen",
+    "mod/templates/poi/pudding/sea_vent_methane.yaml": "GeyserGeneric_methane",
+    "mod/templates/poi/pudding/sea_vent_steam.yaml": "GeyserGeneric_steam",
+    "mod/templates/poi/pudding/sulfur_spring.yaml": "GeyserGeneric_pudding_sulfur_spring",
+}
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:[.+-][0-9A-Za-z.-]+)?$")
 
 
@@ -148,7 +157,8 @@ def validate_cell_row(row, relative, section, index):
 
 
 def validate_template(value, relative):
-    for key in ("info", "cells", "buildings", "otherEntities"):
+    expected_geyser = SEA_GEYSERS.get(relative)
+    for key in ("info", "cells", "otherEntities"):
         require(key in value, relative, f"missing top-level section '{key}'")
     info = value["info"]
     require(isinstance(info, dict), relative, "info must be a mapping")
@@ -163,8 +173,10 @@ def validate_template(value, relative):
     for index, row in enumerate(cells):
         validate_cell_row(row, relative, "cells", index)
 
-    buildings = value["buildings"]
-    require(isinstance(buildings, list) and buildings, relative, "buildings must be a non-empty list")
+    buildings = value.get("buildings", [])
+    require(isinstance(buildings, list), relative, "buildings must be a list")
+    if expected_geyser is None:
+        require(buildings, relative, "buildings must be a non-empty list")
     for index, row in enumerate(buildings):
         validate_cell_row(row, relative, "buildings", index)
         where = f"{relative}: buildings[{index}]"
@@ -180,6 +192,9 @@ def validate_template(value, relative):
             require(is_number(row["units"]), relative, f"{where}.units must be a number")
         if "type" in row:
             require(is_text(row["type"]), relative, f"{where}.type must be a non-empty string")
+    if expected_geyser is not None:
+        geysers = [row["id"] for row in entities if row["id"].startswith("GeyserGeneric_")]
+        require(geysers == [expected_geyser], relative, f"expected exactly one {expected_geyser}")
 
 
 def main():
@@ -191,6 +206,8 @@ def main():
     try:
         mod = ROOT / "mod"
         files = [mod / "mod.yaml", mod / "mod_info.yaml"]
+        for relative in SEA_GEYSERS:
+            require((ROOT / relative).is_file(), relative, "missing Sulfur Sea template")
         templates = mod / "templates"
         if templates.is_dir():
             files.extend(sorted(templates.rglob("*.yaml")))
