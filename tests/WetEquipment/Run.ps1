@@ -2,7 +2,7 @@ param([string]$CoreRoot,[string]$OutDir,[string]$Source="$PSScriptRoot/../../src
 $ErrorActionPreference='Stop'
 $dir=(New-Item -ItemType Directory -Path $OutDir -Force).FullName
 $stub=(Get-Content "$CoreRoot/tests/Chemistry/PortHarness.cs" -Raw -Encoding UTF8).Split([string[]]@('static class PortChecks'),[System.StringSplitOptions]::None)[0]
-$stub=$stub.Replace('Vacuum,Water,Oil,Concentrate,Feed','Vacuum,Water,Oil,Concentrate,Feed,Steam,Diluted,Floc,Mud,Ethanol,EthanolGas,AlcoholFeed,AlcoholGel')
+$stub=$stub.Replace('Vacuum,Water,Oil,Concentrate,Feed','Vacuum,Water,Oil,Concentrate,Feed,Steam,Diluted,Floc,Mud,Ethanol,EthanolGas,AlcoholFeed,AlcoholGel,DirtyWater,Sulfur')
 # Distinct phase points for the nutrient (105 C), rich liquid (135 C) and water.
 $stub=$stub.Replace('public float Mass,Temperature,highTemp=373.15f,specificHeatCapacity=4;',
     'public float Mass,Temperature,specificHeatCapacity=4; public float highTemp=>ElementID==SimHashes.AlcoholFeed?357.15f:ElementID==SimHashes.Ethanol?351.5f:ElementID==SimHashes.Feed?378.15f:ElementID==SimHashes.Concentrate?408.15f:373.15f;')
@@ -21,6 +21,7 @@ $fx=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
 $files=@(Get-ChildItem "$CoreRoot/src/Chemistry/Chem*.cs" |Select-Object -ExpandProperty FullName)
 $sep=(Get-Content "$Source/WetSeparation.cs" -Raw -Encoding UTF8)
 [IO.File]::WriteAllText("$dir/Controller.cs","using Tag=SimHashes;using Element=PrimaryElement;"+$sep)
+$files+="$Source/Seawater.cs"
 # Include the real port, extraction and migration logic, excluding building registration.
 $ext=Get-Content "$Source/LocalExtractor.cs" -Raw -Encoding UTF8
 $part=$ext.Substring($ext.IndexOf('internal readonly partial struct ExtractOrder'))

@@ -190,6 +190,7 @@ foreach($item in @('gel','core','jelly','berry','gummy','rainbow','custard','car
 $stations=@('pudding_bionic_charger','pudding_bionic_station','pudding_slime_workbench','pudding_slime_assembler','pudding_dish','pudding_advanced_dish','pudding_nursery','pudding_royal_lab','pudding_interstellar_phone')
 $stations+='pudding_titanium_nitrogen_vent'
 $stations+='pudding_tin_volcano'
+$stations+=@('pudding_dewdrop_telepad','pudding_dewdrop_minipod')
 $artNames+=$stations
 $artNames+=@('pudding_bionic_slime_1','pudding_bionic_slime_2','pudding_bionic_slime_3')
 $rockets=@('solid','liquid','gas','orbital','drill','stardust','habitat','solid_oxidizer','battery','nosecone') | ForEach-Object {"pudding_rocket_$_"}
@@ -214,6 +215,8 @@ Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenBasicNutrient.png" -Desti
 Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenConcentratedNutrient.png" -Destination $target -Force
 Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenDilutedGel.png" -Destination $target -Force
 Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenDirtyGel.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingSulfurSeaIce.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingIndustrialSludge.png" -Destination $target -Force
 $valeBanks=Get-Content -LiteralPath "$PSScriptRoot/tools/vale-banks.txt" -Encoding ASCII
 foreach($bank in $valeBanks) { if($bank -notin $artNames) { $artNames+=$bank } }
 foreach($artName in $artNames) {

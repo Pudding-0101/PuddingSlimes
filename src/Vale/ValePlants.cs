@@ -85,7 +85,8 @@ namespace Pudding.Slimes
         }
         static GameObject Food()
         {
-            string desc=Pick("可从湿谷采集的糯泥薯。","A sticky tuber gathered in Slime Vale.");
+            string desc=Pick("湿谷出产的糯泥薯不会腐败。复制人和六种初始史莱姆都可以直接食用。",
+                "Sticky Tubers from Slime Vale never spoil. Duplicants and all six starter Slimes can eat them raw.");
             string name=Label(V.Tuber,Pick("糯泥薯","Sticky Tuber"),desc,"STRINGS.ITEMS.FOOD."+V.Tuber.ToUpperInvariant());
             float days=V.TuberShelfCycles.Value;
             var info=EdiblesManager.GetFoodInfo(V.Tuber) ?? new EdiblesManager.FoodInfo(V.Tuber,

@@ -39,7 +39,6 @@ namespace Pudding.Slimes.Chemistry
         {
             total=0;
             if(inputs==null || outputs==null || inputs.Length==0 || outputs.Length==0)return false;
-            double produced=0;
             for(int i=0;i<inputs.Length;i++){
                 var lot=inputs[i];
                 if(!Valid(lot))return false;
@@ -51,8 +50,17 @@ namespace Pudding.Slimes.Chemistry
                        !item.HasTag(lot.Element.CreateTag()))return false;
                 }
                 if(lot.Bin.GetMassAvailable(lot.Element)<lot.Kg)return false;
+                foreach(var product in outputs)if(lot.Bin==product.Bin)return false;
                 total+=lot.Kg;
             }
+            return CanStoreProducts(outputs,appendLiquids,total);
+        }
+
+        // Settling also accepts a loose, tagged reagent. It checks its own input
+        // tags and distinct bins, then shares these elemental output checks.
+        internal static bool CanStoreProducts(ChemLot[] outputs,bool appendLiquids,double total)
+        {
+            double produced=0;
             for(int i=0;i<outputs.Length;i++){
                 var lot=outputs[i];
                 if(!Valid(lot) || !ChemMath.Valid(lot.Kelvin) || lot.Kelvin<=0 ||
@@ -61,7 +69,6 @@ namespace Pudding.Slimes.Chemistry
                 if(stored>0 && (!appendLiquids || !ElementLoader.FindElementByHash(lot.Element).IsLiquid ||
                     stored!=lot.Bin.GetMassAvailable(lot.Element) || stored+lot.Kg==stored))return false;
                 if(stored+lot.Kg>lot.Bin.capacityKg)return false;
-                foreach(var source in inputs)if(lot.Bin==source.Bin)return false;
                 for(int j=0;j<i;j++)if(outputs[j].Bin==lot.Bin)return false;
                 produced+=lot.Kg;
             }
@@ -79,6 +86,11 @@ namespace Pudding.Slimes.Chemistry
                     throw new InvalidOperationException("Input changed during batch commit");
                 disease=SimUtil.CalculateFinalDiseaseInfo(disease,germs);
             }
+            StoreProducts(outputs,appendLiquids,total,disease);
+        }
+
+        internal static void StoreProducts(ChemLot[] outputs,bool appendLiquids,double total,SimUtil.DiseaseInfo disease)
+        {
             int remaining=disease.count;
             for(int i=0;i<outputs.Length;i++){
                 var lot=outputs[i];

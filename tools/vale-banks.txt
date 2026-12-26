@@ -74,3 +74,7 @@ pudding_slurry_3
 pudding_solution_bottle_1
 pudding_solution_bottle_2
 pudding_solution_bottle_3
+pudding_fiber_filter
+pudding_industrial_sludge
+pudding_sulfur_sea_ice
+pudding_sulfur_seawater

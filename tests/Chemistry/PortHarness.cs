@@ -424,6 +424,13 @@ static class PortChecks
         s.Tank(0).AddLiquid(SimHashes.Feed,80,302);s.Gate(0,true);s.Select(0,Route.Pipe);
         for(int i=0;i<3;i++){flow.RemoveElement(101,10);flow.Tick();}
         s.Select(0,Route.Bottle);Check(s.Bottle(0)==50 && s.Bottle(0)==0,"settler 80 - 30 = 50");
+        // Use the mock's Water for the seawater route output.
+        s.SetMaterial(0,SimHashes.Water,85);
+        s.Tank(0).AddLiquid(SimHashes.Water,85,300);s.Gate(0,true);s.Select(0,Route.Pipe);
+        flow.RemoveElement(101,10);flow.Tick();
+        Check(s.Stored(0)==75,"settler new 85 kg capacity");
+        s.Select(0,Route.Bottle);Check(s.Bottle(0)==75 && s.Bottle(0)==0,"seawater 85 - 10 = 75");
+        s.SetMaterial(0,SimHashes.Feed,80);Check(s.Tank(0).capacityKg==80,"restore old tank capacity");
         s.Clean();
         Check(net.ports.Count==0 && flow.actions.Count==0,"clean");
         foreach(bool fast in new[]{false,true}){

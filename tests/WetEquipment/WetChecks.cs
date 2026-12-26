@@ -19,7 +19,7 @@ public class GameUtil{public static GameObject KInstantiate(GameObject g,Grid.Sc
 namespace Pudding.Slimes.Chemistry {
  static class WetChemSettings{
   public static float CoolantKgS=10,Watts=2000;
-  public static float SettleSeconds=3,AcceleratedSeconds=1,HeatSeconds=2,DistillSeconds=4,HeaterKDTUPerSecond=2400,CoolantLimitK=370;
+  public static float SettleSeconds=300,AcceleratedSeconds=20,HeatSeconds=2,DistillSeconds=4,HeaterKDTUPerSecond=2400,CoolantLimitK=370;
  }
  static class WetIds{
   public static SimHashes HashOf(string id)=>(SimHashes)Hash.SDBMLower(id);
@@ -43,7 +43,7 @@ namespace Pudding.Slimes.Chemistry {
    p.Spawn();ctrl.Spawn();return ctrl;
   }
   void Tick(int count=1){for(int i=0;i<count;i++)Sim200ms(.2f);}
-  void Until(Phase target){for(int i=0;i<150 && Batch.Stage!=target;i++)Tick();Check(Batch.Stage==target,"wanted "+target+" got "+Batch.Stage);}
+  void Until(Phase target){for(int i=0;i<1600 && Batch.Stage!=target;i++)Tick();Check(Batch.Stage==target,"wanted "+target+" got "+Batch.Stage);}
   void Settling(bool fast){
    Check(IsSettler && !PreferFloc && solidFetch.paused,"settler default is natural");
    PreferFloc=true;Check(!solidFetch.paused && PreferFloc,"enable floc delivery immediately");
@@ -53,7 +53,7 @@ namespace Pudding.Slimes.Chemistry {
    solution.AddLiquid(SimHashes.Diluted,20,300);Tick();
    Check(Batch.Accelerated==fast && liquidFetch.paused,"lock inputs");PreferFloc=!fast;
    Check(PreferFloc!=fast && Batch.Accelerated==fast && solidFetch.paused,"changes only affect next batch");
-   Until(Phase.Process);Check(Batch.Remaining==(fast?1:3),"locked mode");
+   Until(Phase.Process);Check(Batch.Remaining==(fast?20:300),"locked mode");
    power.IsOperational=false;Tick(15);Check(Batch.Progress==0,"disabled");power.IsOperational=true;
    ports.Select(0,Route.Pipe);Until(Phase.Drain);
    Check(ports.Stored(0)==80 && sediment.ExactMassStored()==(fast?21:20),"settle mass");
@@ -62,6 +62,50 @@ namespace Pudding.Slimes.Chemistry {
    ports.Select(0,Route.Bottle);Until(Phase.Empty);Tick(15);
    Check(ports.Tank(0).dropped==50 && sediment.dropped==(fast?21:20),"residual only");
    Check(additive.ExactMassStored()==0 && Batch.Sequence==1,"floc consumed once");
+  }
+  void SeaRoute(bool prefer,float temperature){
+   PreferFloc=prefer;
+   ChooseBase(2);PreferFloc=false;
+   Check(SeaMode && BaseMode==2 && PreferFloc && !solidFetch.paused,"sea route locks floc delivery");
+   Check(GetComponents<ManualDeliveryKG>().Length==2 && solidFetch.RequestedItemTag==SimHashes.Floc,"only liquid and floc delivery");
+   solution.AddLiquid(SeaHash,100,temperature,1,100);
+   Tick(1550);
+   Check(Batch.Stage==Phase.Empty && SeaMass==100 && ports.Stored(0)==0 && SeaStatus().Contains("Waiting for Flocculant"),
+     "no natural or hot bypass even after 310 s");
+   additive.AddLiquid(SimHashes.Floc,.5f,300);Tick(110);
+   Check(Batch.Stage==Phase.Empty && !solidFetch.paused && additive.ExactMassStored()==.5f,"partial reagent waits");
+   additive.AddLiquid(SimHashes.Floc,.5f,300,1,1);
+   Tick();Until(Phase.Process);ChooseBase(1);
+   Check(SeaMode && Batch.Accelerated && Batch.Remaining==20 && solidFetch.paused && liquidFetch.paused,"locked sea batch");
+   Tick(40);double saved=Batch.Progress;
+   additive.items.Clear();Tick(110);
+   Check(Batch.Progress==saved && !solidFetch.paused && SeaMass==100,"missing in-flight reagent pauses and reorders");
+   power.IsOperational=false;Tick();Check(solidFetch.paused,"disabled tank suspends delivery");
+   additive.AddLiquid(SimHashes.Floc,1,300,1,1);power.IsOperational=true;
+   sulfurBin.capacityKg=9;Tick(110);
+   Check(Batch.Stage==Phase.Process && SeaMass==100 && additive.ExactMassStored()==1 && ports.Stored(0)==0,"blocked product storage preserves both inputs");
+   sulfurBin.capacityKg=10;ports.Select(0,Route.Pipe);Until(Phase.Ready);
+   Check(SeaMass==0 && additive.ExactMassStored()==0 && solidFetch.paused,"single charge on completed lot");
+   var bin=ports.Tank(0);
+   Check(bin.GetMassAvailable(SimHashes.DirtyWater)==85 && sulfurBin.GetMassAvailable(SimHashes.Sulfur)==10 &&
+     sediment.GetMassAvailable(MudHash)==6,"85 + 10 + 6 = 100 + 1");
+   var water=bin.items[0].GetComponent<PrimaryElement>();
+   Check(Math.Abs(water.Temperature-(temperature*100+300)/101)<.001,"include reagent heat");
+   Check(water.DiseaseCount+sediment.items[0].GetComponent<PrimaryElement>().DiseaseCount+
+     sulfurBin.items[0].GetComponent<PrimaryElement>().DiseaseCount==101,"conserve both germ loads");
+   Until(Phase.Drain);Tick(150);
+   Check(ports.Stored(0)==85 && sulfurBin.dropped==0 && sediment.dropped==0 && solidFetch.paused,"blocked pipe no double consumption");
+   var flow=Game.Instance.liquidConduitFlow;
+   flow.Tick();Tick();Check(ports.Stored(0)==75,"pipe takes first 10 kg");
+   ports.Select(0,Route.Bottle);Until(Phase.Empty);
+   Check(bin.dropped==75 && sulfurBin.dropped==10 && sediment.dropped==6 && !solidFetch.paused,"release remaining mass once");
+   solution.AddLiquid(SeaHash,100,temperature);Tick(110);
+   Check(Batch.Sequence==1 && Batch.Stage==Phase.Empty && SeaMass==100,"next batch requires fresh reagent");
+   additive.AddLiquid(SimHashes.Floc,1,300);ChooseBase(1);
+   Check(EthanolBase && !SeaMode && PreferFloc==prefer && solidFetch.paused!=prefer && solution.dropped==100,"restore ethanol preference and return feed");
+   Check(additive.ExactMassStored()==(prefer?1:0) && additive.dropped==(prefer?0:1),"return unused floc only when deselected");
+   ChooseBase(0);
+   Check(BaseMode==0 && liquidFetch.RequestedItemTag==SimHashes.Diluted && PreferFloc==prefer,"water preference unchanged");
   }
   void OneBottle(){
    Check(solution.capacityKg==100 && liquidFetch.capacity==100,"one full dilution bottle fits the settling tank");
@@ -102,6 +146,8 @@ namespace Pudding.Slimes.Chemistry {
    ExerciseStill();
    ExerciseExtraction();
    Setup(false).OneBottle();
+   foreach(bool prefer in new[]{false,true})
+    foreach(float temperature in new[]{300f,385.15f,400f})Setup(false).SeaRoute(prefer,temperature);
    Setup(false).Settling(false);Setup(false).Settling(true);
    var still=Setup(true);still.PreferFloc=true;
    Check(!still.IsSettler && !still.PreferFloc,"no floc on distillers");

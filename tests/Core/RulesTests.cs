@@ -309,6 +309,15 @@ static class RulesTests
             Assert(Species.Lookup(s.Egg)==s && Species.Lookup(s.Baby)==s,"lookup");
             Assert((s.Favourite=="" || s.Eats(s.Favourite)) && s.Eats("Meat")==s.IsCat,"diet");
             foreach(var food in Species.Forage) Assert(s.Eats(food)==s.Basic,"forage");
+            bool starter=s.Key=="Blue" || s.Key=="Verdant" || s.Key=="Mud" ||
+                         s.Key=="Frost" || s.Key=="Amber" || s.Key=="Tidal";
+            foreach(string id in new[]{s.Id,s.Baby}){
+                var eater=Species.Lookup(id);
+                Assert(eater.Edible("PuddingStickyTuber")==starter && !eater.Prefers("PuddingStickyTuber"),
+                    "sticky tuber is ordinary starter food "+id);
+                if(starter)Assert(eater.GelForFood(800)==16,"normal tuber conversion "+id);
+            }
+            Assert(s.SplitsAtOldAge==(s.Key!="Lightning"),"natural split eligibility "+s.Key);
             var pool=Gift.Pool(s.Key);
             int offset=0;
             foreach(var item in pool)

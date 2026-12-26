@@ -172,18 +172,57 @@ namespace Pudding.Slimes
             },ContentContainer.ContentLayout.Vertical));
         }
 
-        internal static void Creature(string id,List<ContentContainer> rows)
+        private static string StarterLine(Species s)
+        {
+            // Match StartFauna.Pair and both starter species in Dewdrop's Slime Vale.
+            switch(s.Key)
+            {
+                case "Blue": return SlimeText.Pick("砂岩或[Vale]开局的初始史莱姆。","A starter Slime in the Sandstone biome and [Vale].");
+                case "Verdant": return SlimeText.Pick("森林或[Vale]开局的初始史莱姆。","A starter Slime in the Forest biome and [Vale].");
+                case "Mud": return SlimeText.Pick("沼泽开局的初始史莱姆。","A starter Slime in the Swamp biome.");
+                case "Frost": return SlimeText.Pick("冰洞开局的初始史莱姆。","A starter Slime in the Ice Caves biome.");
+                case "Amber": return SlimeText.Pick("花园开局的初始史莱姆。","A starter Slime in the Garden biome.");
+                case "Tidal": return SlimeText.Pick("海滩开局的初始史莱姆。","A starter Slime in the Beach biome.");
+                default: return "";
+            }
+        }
+
+        // Use the same product IDs as SlimeLife.FinishDeath. The gel mass varies
+        // with the number of crystals, and hatchlings do not yield cores.
+        private static string DeathLine(Species s)
+        {
+            string Token(string id)=>"["+id.Substring("Pudding".Length)+"]";
+            string gel=Token(Goods.DeathGel(s));
+            string text=s.Core==null
+                ?SlimeText.Pick($"成体死亡后会掉落{gel}，不掉落核心。",$"Adults leave {gel} but no Core when they die.")
+                :SlimeText.Pick($"成体死亡后会掉落{gel}和 1 枚{Token(s.Core)}。",$"Adults leave {gel} and 1 {Token(s.Core)} when they die.");
+            if(!s.SplitsAtOldAge)return text;
+            return text+(s.Ultimate
+                ?SlimeText.Pick("寿终时若满足分裂条件，还会留下 1 枚同种晶体。"," A successful split at the end of life also leaves 1 Crystal of the same species.")
+                :SlimeText.Pick("寿终时若满足分裂条件，还会留下 1～4 枚同种晶体。"," A successful split at the end of life also leaves 1–4 Crystals of the same species."));
+        }
+
+        internal static string Introduction(string id)
         {
             string detail;
-            Species s=null;
             if(id==PrincessConfig.ID) detail=SlimeText.Pick("娇生惯养的公主殿下，听说从未有人俘获她的芳心。\n她从未出过远门，她很想她的妈妈。","Her Royal Highness has been spoiled since birth. Rumor has it no one has ever won her heart.\nShe’s never been this far from home before. She misses her mom.");
             else if(id==QueenConfig.ID) detail=SlimeText.Pick("胃口挑剔的尊贵女王。为了女儿，甘愿抛弃一整个国家。","Her Majesty is a notoriously picky eater. For her daughter, she’d give up an entire kingdom.");
             else
             {
-                s=Species.Lookup(id);
-                if(s==null || s.Id!=id) return;
+                var s=Species.Lookup(id);
+                if(s==null || s.Id!=id)return "";
                 detail=CritterIntro(s);
+                if(s.Basic)detail+="\n"+StarterLine(s);
+                return detail+"\n"+DeathLine(s);
             }
+            var loot=Rules.RoyalDrops(id==QueenConfig.ID);
+            return detail+"\n"+SlimeText.Pick($"死亡后会掉落 {loot.Gel} kg [RoyalGel]和 1 枚[RainbowCore]。",
+                $"She leaves {loot.Gel} kg of [RoyalGel] and 1 [RainbowCore] when she dies.");
+        }
+
+        internal static void Creature(string id,List<ContentContainer> rows)
+        {
+            string detail=Introduction(id);
             if(string.IsNullOrEmpty(detail)) return;
             // The native generator keeps the portrait and diet charts in separate rows.
             var description=rows.Find(row=>row.content.Count==1 && row.content[0] is CodexText);
@@ -192,6 +231,7 @@ namespace Pudding.Slimes
             else rows.Add(new ContentContainer(new List<ICodexWidget>{
                 new CodexText(Expand(detail))
             },ContentContainer.ContentLayout.Vertical));
+            var s=Species.Lookup(id);
             if(s!=null && Assets.TryGetPrefab(s.Egg)!=null)
                 rows.Add(Section(SlimeText.Pick("孵化指南","Hatching Guide"),
                     STRINGS.UI.FormatAsLink(SlimeEggGuide.Name(s),CodexCache.FormatLinkID(s.Egg))));

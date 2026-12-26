@@ -79,7 +79,7 @@ static class ArtTests
         }
         // BuildingLoader requests place for both the build cursor and the
         // construction site. Never silently fall back to the finished art.
-        bool building=kind=="valeBuilding" || kind=="station" || kind=="phone" || kind=="rocket" ||
+        bool building=kind=="valeBuilding" || kind=="station" || kind=="pod" || kind=="phone" || kind=="rocket" ||
             kind=="habitat" || kind=="nosecone" || id=="pudding_big_button";
         if(building){
             Check(symbols.Count(h=>names[h]=="place")==1,"missing construction line art");
@@ -96,6 +96,15 @@ static class ArtTests
                 string label=ReadName(b);
                 b.ReadUInt32();float fps=b.ReadSingle();int len=b.ReadInt32();
                 Check(fps>0 && len>0,"length "+label);
+                if(kind=="pod"){
+                    Check(fps==30,"printing pod rate "+label);
+                    if(label=="meter") Check(len==28,"charge levels");
+                    if(label=="upgrade") Check(len==(id.EndsWith("minipod")?225:226),"skill interaction");
+                    if(label=="activate_pre" || label=="activate_loop" || label=="activate_pst")
+                        Check(len==(label=="activate_pre"?74:label=="activate_loop"?149:88),"mini pod activation "+label);
+                    if(label.StartsWith("working_") || label.StartsWith("bionic_working_"))
+                        Check(len==(label.EndsWith("_pre")?30:label.EndsWith("_loop")?60:15),"printing timing "+label);
+                }
                 bool paired=(kind=="queen" || (kind=="adult" && !id.Contains("starlight"))) &&
                     (label=="hug_pre" || label=="hug_loop" || label=="hug_pst" ||
                      label=="hug_dupe_pre" || label=="hug_dupe_loop" || label=="hug_dupe_pst");
@@ -153,6 +162,12 @@ static class ArtTests
             Names(b);
         }
         var required=building?"ui place ":"ui ";
+        if(kind=="pod"){
+            required+="idle meter upgrade working_pre working_loop working_pst bionic_working_pre bionic_working_loop bionic_working_pst";
+            if(id.EndsWith("minipod")) required+=" activate_pre activate_loop activate_pst";
+            foreach(var layer in new[]{"meter_target","meter_frame","meter_fill","meter_OL"})
+                Check(symbols.Any(h=>names[h]==layer),"printing pod meter "+layer);
+        }
         if(kind=="tin"){
             required+="inactive shake erupt";
             Check(namesForTest.Contains("geotracker_target"),"volcano study marker");
@@ -327,6 +342,8 @@ static class ArtTests
         Validate(dir,"pudding_rocket_habitat","habitat");
         Validate(dir,"pudding_rocket_nosecone","nosecone");
         Validate(dir,"pudding_interstellar_phone","phone");
+        Validate(dir,"pudding_dewdrop_telepad","pod");
+        Validate(dir,"pudding_dewdrop_minipod","pod");
         var icons=Path.Combine(dir,"..","..","icons");
         foreach(string name in new[]{"PuddingSlimeFacilitiesIcon","PuddingChemistryIcon"})
         using(var file=new BinaryReader(File.OpenRead(Path.Combine(icons,name+".png"))))
@@ -344,11 +361,11 @@ static class ArtTests
         }
         var valeBuildings=new HashSet<string>{"pudding_advanced_chemical_station","pudding_basic_chemical_station","pudding_settling_tank","pudding_distiller","pudding_crystal_bed","pudding_royal_crystal_bed","pudding_extractor","pudding_fractionator_base","pudding_fractionator_tier","pudding_fractionator_cap","pudding_gelstone_statue"};
         var banks=File.ReadAllLines(args[1]);
-        Check(banks.Distinct().Count()==76 && banks.Length==76,"Vale bank manifest");
+        Check(banks.Distinct().Count()==80 && banks.Length==80,"Vale bank manifest");
         foreach (var bank in banks)
             Validate(dir,bank,valeBuildings.Contains(bank)?"valeBuilding":"valeArt");
         Check(Directory.GetDirectories(dir).Length==count,"unexpected folders");
-        Check(blueprints==20+valeBuildings.Count,"building and rocket blueprint coverage");
+        Check(blueprints==22+valeBuildings.Count,"building and rocket blueprint coverage");
         Console.WriteLine("PASS: "+blueprints+" building blueprints, "+placeFrames+" isolated placement frames");
         Console.WriteLine("PASS: "+count+" KAnim sets, "+actions+" clips, "+frames+" frames");
     }

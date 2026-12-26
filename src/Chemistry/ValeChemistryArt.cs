@@ -9,13 +9,14 @@ namespace Pudding.Slimes.Chemistry
         internal static void BindArt()
         {
             foreach(var f in Fluids)
-                BindBank(WetIds.HashOf(f.Ice),"pudding_frozen_"+ArtBase(f.Id).Substring("Pudding".Length).ToLowerInvariant()+"_kanim",false);
+                BindBank(WetIds.HashOf(f.Ice),f.Id==Seawater.Sea?"pudding_sulfur_sea_ice_kanim":
+                    "pudding_frozen_"+ArtBase(f.Id).Substring("Pudding".Length).ToLowerInvariant()+"_kanim",false);
             foreach(var m in All)
             {
                 if(m.Id==ValeSoil.Soil)continue;
                 // Preserve the original UI jars. Only the three fill states need a new world bank.
                 string bank=m.Bank.Replace("pudding_coresolution_","pudding_solution_bottle_");
-                BindBank(m.Hash,bank,true);
+                BindBank(m.Hash,bank,m.Id!=Seawater.Sludge);
             }
         }
 

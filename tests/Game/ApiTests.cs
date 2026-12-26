@@ -38,8 +38,19 @@ static class ApiTests
             .ToDictionary(row=>(string)id.GetValue(row));
         double Value(string key,string prop)=>Convert.ToDouble(entry.GetProperty(prop).GetValue(fluids[key]));
         double Cp(string key)=>Value(key,"specificHeatCapacity");
-        var custom=all.Cast<object>().Select(m=>Read(m,"Id")).Where(key=>key!="PuddingGelSoil").ToArray();
-        Check(custom.Length==24 && fluids.Count==custom.Length,"all physical chemistry liquids registered once");
+        var custom=all.Cast<object>().Select(m=>Read(m,"Id")).Where(key=>key!="PuddingGelSoil" && key!="PuddingIndustrialSludge").ToArray();
+        Check(custom.Length==25 && fluids.Count==custom.Length,"all physical chemistry liquids registered once");
+        Check(Math.Abs(Cp("PuddingSulfurSeawater")-3.65)<.001 &&
+            Value("PuddingSulfurSeawater","defaultMass")==1150 &&
+            (string)entry.GetProperty("lowTempTransitionTarget").GetValue(fluids["PuddingSulfurSeawater"])=="PuddingSulfurSeaIce" &&
+            entry.GetProperty("highTempTransitionTarget").GetValue(fluids["PuddingSulfurSeawater"])==null,"seawater, no second vanilla boiling route");
+        var settings=mod.GetType("Pudding.Slimes.Chemistry.WetChemSettings",true);
+        Check((float)settings.GetProperty("SettleSeconds",fields).GetValue(null)==300f &&
+            (float)settings.GetProperty("AcceleratedSeconds",fields).GetValue(null)==20f,"natural and flocculated settling times");
+        var tank=mod.GetType("Pudding.Slimes.Chemistry.WetSeparation",true);
+        Check(!tank.GetFields(fields).Any(f=>f.Name.StartsWith("mesh",StringComparison.OrdinalIgnoreCase)) &&
+            (string)mod.GetType("Pudding.Slimes.Chemistry.FiberFilter",true).GetField("Id",fields).GetRawConstantValue()=="PuddingFiberFilter",
+            "mesh kept as a product without a tank slot or delivery");
         foreach(var key in custom){
             Check(Cp(key)>0 && Cp(key)<4.17 && Value(key,"thermalConductivity")>0 &&
                 Value(key,"molarMass")>0 && Value(key,"defaultMass")==Value(key,"maxMass") &&
@@ -572,6 +583,49 @@ static class ApiTests
         }
         foreach(var s in species) foreach(var method in new[]{"Hatch","Source","Handling"})
             ValidateLinks((string)Call("SlimeEggGuide",method,s));
+        {
+            string tuber=(string)Get("ValeRules","Tuber");
+            Check((bool)Get("ValeRules","TuberReady") && (float)Get("ValeRules","TuberShelfCycles")==0 &&
+                (int)Get("ValeRules","TuberKcal")==800,"nonperishable starter tuber");
+            var starts=new[]{"Blue","Verdant","Mud","Frost","Amber","Tidal"};
+            var places=english?new[]{"Sandstone","Forest","Swamp","Ice Caves","Garden","Beach"}:
+                               new[]{"砂岩","森林","沼泽","冰洞","花园","海滩"};
+            string starterLine=english?"A starter Slime":"开局的初始史莱姆";
+            string splitText=english?"successful split":"分裂条件";
+            foreach(var kind in species){
+                string key=Field(kind,"Key");
+                int b=Array.IndexOf(starts,key);
+                string detail=(string)Call("SlimeBook","Introduction","Pudding"+key+"Slime");
+                Text(detail,"creature introduction "+key);
+                ValidateLinks(detail);
+                string[] lines=detail.Split('\n');
+                Check(lines.Count(x=>x.Contains(starterLine))==(b>=0?1:0),"starter line count "+key);
+                if(b>=0)Check(lines[lines.Length-2].Contains(places[b]) &&
+                    lines[lines.Length-2].Contains("[Vale]")==(b<2),"starting biome "+key);
+                Check((bool)kind.GetType().GetMethod("Edible").Invoke(kind,new object[]{tuber})==(b>=0),"tuber diet "+key);
+                string last=lines.Last();
+                string gel=key=="Cat"?"TenderGel":key=="Pudding"?"CaramelGel":key=="BlazingSteel"?"RefinedGel":"SlimeGel";
+                string core=(string)kind.GetType().GetProperty("Core").GetValue(kind);
+                Check(last.Contains("["+gel+"]") && (core==null ? key=="Pudding" && !last.Contains("Core]") :
+                    last.Contains("["+core.Substring("Pudding".Length)+"]")),"death product links "+key);
+                Check(last.Contains(splitText)==(key!="Lightning"),"only splitting species mention crystals "+key);
+                if(key=="Lightning")
+                    Check(!((string)Call("SlimeEggGuide","Source",kind)).Contains(english?"split":"分裂"),"lightning egg source");
+                else if(key=="Starlight" || key=="Experiment")
+                    Check(last.Contains(english?"1 Crystal":"1 枚同种晶体"),"ultimate crystal count "+key);
+                else Check(last.Contains(english?"1–4 Crystals":"1～4 枚同种晶体"),"regular crystal count "+key);
+            }
+            foreach(string royal in new[]{"Princess","Queen"}){
+                string detail=(string)Call("SlimeBook","Introduction","Pudding"+royal+"Slime");
+                Text(detail,"royal introduction "+royal);
+                ValidateLinks(detail);
+                string last=detail.Split('\n').Last();
+                Check(last.Contains((royal=="Queen"?"390":"90")+(english?" kg of ":" kg ")+"[RoyalGel]") && last.Contains("[RainbowCore]") &&
+                    !detail.Contains(starterLine) && !last.Contains(splitText),"royal loot without fission "+royal);
+            }
+            foreach(string other in new[]{"Hatch","PuddingBlueSlimeBaby","PuddingBlueSlimeCrystal"})
+                Check((string)Call("SlimeBook","Introduction",other)=="","no duplicate introduction "+other);
+        }
         foreach(string id in fixtures) ValidateLinks(notes[id]);
         foreach(var part in (Array)Get("RocketSpecs","Parts")) Text(notes[Field(part,"Id")],"rocket note");
         foreach(var part in (Array)Get("RocketSpecs","Parts"))
@@ -608,6 +662,25 @@ static class ApiTests
         }
         Console.WriteLine("PASS selected language "+language+" in loaded assembly");
     }
+    static void CheckPrintingPods(Assembly mod)
+    {
+        var select=mod.GetType("Pudding.Slimes.DewdropPods",true).GetMethod("SelectBank",
+            BindingFlags.Static|BindingFlags.NonPublic);
+        var choose=(Func<string,string,string,string>)select.CreateDelegate(typeof(Func<string,string,string,string>));
+        const string home="expansion1::worlds/PuddingDewdrop", moon="expansion1::worlds/PuddingTitaniumMoonlet";
+        foreach(var world in new[]{home,home+"Classic",moon,"expansion1::worlds/SwampMoonlet",null})
+        foreach(var id in new[]{"Headquarters","ExobaseHeadquarters","HijackedHeadquarters",null})
+        foreach(var skin in new string[]{null,"","DEFAULT_FACADE","custom_skin"}){
+            bool origin=world==home || world==home+"Classic";
+            string expected=null;
+            if(string.IsNullOrEmpty(skin)){
+                if(origin && id=="Headquarters") expected="pudding_dewdrop_telepad_kanim";
+                if((origin || world==moon) && id=="ExobaseHeadquarters") expected="pudding_dewdrop_minipod_kanim";
+            }
+            Check(choose(world,id,skin)==expected,"printing pod scope "+world+" "+id+" "+skin);
+        }
+        Console.WriteLine("PASS 80 printing pod world, type and saved facade combinations");
+    }
     static void Main(string[] args)
     {
         var managed=Path.GetFullPath(args[0]);
@@ -621,6 +694,7 @@ static class ApiTests
         CheckLanguage(mod,Path.GetDirectoryName(Path.GetFullPath(args[1])),language);
         CheckMetalElectrobank(game,mod);
         CheckDoorModels(game,mod);
+        CheckPrintingPods(mod);
         CheckHabitat(game,mod,Path.GetDirectoryName(Path.GetFullPath(args[1])));
         CheckCoreStacks(mod);
         CheckSlimeFamilyPage(game,mod,language=="en");
@@ -1198,6 +1272,21 @@ static class ApiTests
             CheckLiquidOutletColours(game,mod);
             CheckLemonCard(game,mod);
             CheckSolventArt(mod,entryClass,liquids);
+            foreach(string name in new[]{"Dirt","Ice"}){
+                object solid=Activator.CreateInstance(entryClass);
+                entryClass.GetProperty("elementId").SetValue(solid,name);
+                phase.SetValue(solid,Enum.Parse(phase.PropertyType,"Solid"));
+                liquids.Add(solid);
+            }
+            addValeLiquids.Invoke(null,new object[]{liquids});
+            addValeLiquids.Invoke(null,new object[]{liquids});
+            object OnlySeaEntry(string id)=>liquids.Cast<object>().Single(row=>(string)entryClass.GetProperty("elementId").GetValue(row)==id);
+            var frozenSea=OnlySeaEntry("PuddingSulfurSeaIce");
+            var sludge=OnlySeaEntry("PuddingIndustrialSludge");
+            Check(phase.GetValue(frozenSea).ToString()=="Solid" && phase.GetValue(sludge).ToString()=="Solid" &&
+                (string)entryClass.GetProperty("highTempTransitionTarget").GetValue(frozenSea)=="PuddingSulfurSeawater" &&
+                Math.Abs(Convert.ToDouble(entryClass.GetProperty("highTemp").GetValue(frozenSea))-258.15)<.001 &&
+                entryClass.GetProperty("highTempTransitionTarget").GetValue(sludge)==null,"sea solids and thawing after repeated registration");
             var identity=mod.GetType("Pudding.Slimes.Chemistry.EssenceRecipe",true);
             var unique=new HashSet<int>();
             for(int tier=1;tier<=3;tier++)

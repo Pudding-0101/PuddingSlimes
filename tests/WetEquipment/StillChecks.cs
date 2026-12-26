@@ -67,7 +67,7 @@ namespace Pudding.Slimes.Chemistry{
         // the outlet through all five controller ticks, even on an empty return.
         void CheckDuty(bool alcohol,float inlet)
         {
-            ChooseBase(alcohol);
+            ChooseBase(alcohol?1:0);
             var flow=Game.Instance.liquidConduitFlow;
             ports.Tank(Feed).AddLiquid(ports.Material(Feed),100,inlet);
             double energy=0;
@@ -163,23 +163,25 @@ namespace Pudding.Slimes.Chemistry{
         }
         void AlcoholSettling(){
             solution.AddLiquid(SimHashes.Diluted,10,300);
-            ChooseBase(true);
+            ChooseBase(1);
             Check(EthanolBase && solution.dropped==10 && ports.Material(SettledLiquid)==SimHashes.AlcoholFeed,
                 "return incompatible solution when changing base");
             solution.AddLiquid(SimHashes.AlcoholGel,100,300);Tick();
-            ChooseBase(false);
+            ChooseBase(0);
             Check(EthanolBase && !BaseEditable,"in-flight settlement is locked");
+            Until(Phase.Process);
+            Check(Batch.Remaining==300,"natural ethanol settlement takes 300 seconds");
             Until(Phase.Drain);
             var pe=ports.Tank(SettledLiquid).items[0].GetComponent<PrimaryElement>();
             Check(pe.ElementID==SimHashes.AlcoholFeed && pe.Mass==80 && sediment.ExactMassStored()==20 &&
                 Math.Abs(pe.Temperature-300)<.001,"ethanol settlement preserves input temperature");
             Until(Phase.Empty);
-            ChooseBase(false);
+            ChooseBase(0);
             Check(!EthanolBase && ports.Material(SettledLiquid)==SimHashes.Feed,"settler changes back when drained");
         }
         void AlcoholStill(){
             var flow=Game.Instance.liquidConduitFlow;
-            ChooseBase(true);
+            ChooseBase(1);
             Check(EthanolBase && ports.Material(Feed)==SimHashes.AlcoholFeed &&
                 ports.Material(Water)==SimHashes.Ethanol,"ethanol feed and return identity");
             ports.Tank(Feed).AddLiquid(SimHashes.AlcoholFeed,80,293.15f);
@@ -194,7 +196,7 @@ namespace Pudding.Slimes.Chemistry{
             Check(c.ElementID==SimHashes.Concentrate && Math.Abs(c.Temperature-357.15)<.001 &&
                 e.ElementID==SimHashes.Ethanol && e.Temperature>293.15f && e.Temperature<351.5f,
                 "boiling concentrate / cooled ethanol");
-            ChooseBase(false);
+            ChooseBase(0);
             Check(!EthanolBase && ports.Material(Water)==SimHashes.Water && ports.Stored(Water)==0 &&
                 ports.Stored(Concentrate)==0,"release partial bottles before switching back");
         }

@@ -29,9 +29,11 @@ namespace Pudding.Slimes.Chemistry
             }
             internal string Key => "STRINGS.ELEMENTS."+Id.ToUpperInvariant()+".";
             internal SimHashes Hash => (SimHashes)global::Hash.SDBMLower(Id);
-            internal SimHashes Base => Id==Soil?SimHashes.Dirt:SimHashes.Water;
+            internal SimHashes Base => Id==Soil || Id==Seawater.Sludge?SimHashes.Dirt:SimHashes.Water;
         }
         static readonly Material[] All=AddExtraction(new Material[]{
+            new Material(Seawater.Sea,"含硫海水","Sulfurous Seawater","无法自然沉降。沉降桶每处理 100 kg 含硫海水需要 1 kg 絮凝剂。","Does not settle naturally. A Settling Tank requires 1 kg of Flocculant per 100 kg of Sulfurous Seawater.","sulfur_seawater",146,146,48),
+            new Material(Seawater.Sludge,"工业污泥","Industrial Sludge","分离含硫海水时沉积的工业废物。","Industrial waste left behind when separating Sulfurous Seawater.","industrial_sludge",105,96,71),
             new Material(Soil,"凝胶土","Gel Soil","夹杂污浊凝胶的湿谷泥土。可在泥浆分离器中分离。","Soil containing Dirty Gel. Process in a Sludge Press.","gelsoil",135,112,78),
             new Material(Dirty,"污浊凝胶","Dirty Gel","从凝胶土分离出的黏稠液体。在基础化学调配台将 40 kg 污浊凝胶与 60 kg 清水混合，可制成 100 kg 稀释凝胶液。","A thick liquid separated from Gel Soil. Mix 40 kg of Dirty Gel with 60 kg of Water at the Basic Chemical Station to make 100 kg of Diluted Gel.","dirtygel",24,107,97),
             new Material(WetIds.Diluted,"稀释凝胶液","Diluted Gel","在沉降桶中静置，可分离成初级营养液与凝胶底泥。","Settles into Basic Nutrient Solution and Gel Sediment.","dilutedgel",83,171,162),
@@ -69,7 +71,7 @@ namespace Pudding.Slimes.Chemistry
                 tags[m.Hash]=TagManager.Create(m.Id,title);
                 if(table.GetSubstance(m.Hash)!=null)continue;
                 var src=table.GetSubstance(m.Base);
-                table.GetList().Add(ModUtil.CreateSubstance(m.Id,m.Id==Soil?Element.State.Solid:Element.State.Liquid,
+                table.GetList().Add(ModUtil.CreateSubstance(m.Id,m.Base==SimHashes.Dirt?Element.State.Solid:Element.State.Liquid,
                     src.anim,src.material,m.Color,m.Color,m.Color));
             }
             RegisterIce(table,tags);

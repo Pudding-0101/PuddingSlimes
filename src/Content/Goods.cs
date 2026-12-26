@@ -20,6 +20,10 @@ namespace Pudding.Slimes
         public const string Gummy = "PuddingSlimeGummy", RoyalFood = MealPreference.RoyalJelly;
         public const string CaramelGel="PuddingCaramelGel", Plain="PuddingPlainCustard", Caramel="PuddingCaramelCustard";
 
+        // Death drops are independent of the product of an ordinary meal.
+        internal static string DeathGel(Species s)=>s.IsCat?TenderGel:s.IsPudding?CaramelGel:
+            s.Key=="BlazingSteel"?"PuddingRefinedGel":Gel;
+
         public List<GameObject> CreatePrefabs()
         {
             if(!Art.Ready()) return new List<GameObject>();

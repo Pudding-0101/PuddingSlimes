@@ -26,7 +26,7 @@ namespace Pudding.Slimes.Chemistry
             internal Fluid(string id,string zh,string en,float mass,float molar,float speed,float minFlow,
                 float cp,float k,float freeze,float boil,float residue,float iceCp,float iceK,float opacity,params int[] palette)
             {
-                Id=id;Ice="PuddingFrozen"+id.Substring("Pudding".Length);Zh=zh;En=en;
+                Id=id;Ice=id==Seawater.Sea?Seawater.Ice:"PuddingFrozen"+id.Substring("Pudding".Length);Zh=zh;En=en;
                 Mass=mass;Molar=molar;Speed=speed;MinFlow=minFlow;Cp=cp;K=k;
                 Freeze=273.15f+freeze;Boil=273.15f+boil;Residue=residue;
                 IceCp=iceCp;IceK=iceK;Opacity=opacity;Palette=palette;
@@ -41,6 +41,8 @@ namespace Pudding.Slimes.Chemistry
 
         // Palette order is surface to deep. Nutrient boiling is controlled by Configure.
         private static readonly Fluid[] Fluids={
+            new Fluid(Seawater.Sea,"含硫海冰","Sulfurous Sea Ice",1150,24,85,.1f,3.65f,.58f,-15,0,0,3.65f,2.18f,.76f,
+                0xd8cd59,0xb7b144,0x929230,0x7d802c,0x696e28),
             new Fluid(Dirty,"冻结污浊凝胶","Frozen Dirty Gel",1140,24,30,10,3.10f,.38f,-20,125,.50f,1.78f,1.12f,.79f,
                 0x97d6a8,0x4a9076,0x326755,0x24524c,0x143438),
             new Fluid(WetIds.Diluted,"冻结稀释凝胶液","Frozen Diluted Gel",1050,20,95,.10f,3.95f,.56f,-6,110,5f/102f,2.01f,1.92f,.42f,
@@ -63,7 +65,8 @@ namespace Pudding.Slimes.Chemistry
                 var hash=WetIds.HashOf(f.Ice);
                 string title=Pick(f.Zh,f.En);
                 Strings.Add(f.Key+"NAME",title);
-                Strings.Add(f.Key+"DESC",Pick("升温融化后还原为"+f.Zh.Substring(2)+"。","Melts back into "+f.En.Substring(7)+"."));
+                Strings.Add(f.Key+"DESC",f.Id==Seawater.Sea?
+                    Pick("升温融化后还原为含硫海水。","Melts back into Sulfurous Seawater."):Pick("升温融化后还原为"+f.Zh.Substring(2)+"。","Melts back into "+f.En.Substring(7)+"."));
                 tags[hash]=TagManager.Create(f.Ice,title);
                 if(table.GetSubstance(hash)==null)
                     table.GetList().Add(ModUtil.CreateSubstance(f.Ice,Element.State.Solid,
@@ -128,6 +131,12 @@ namespace Pudding.Slimes.Chemistry
 
         private static void ApplyPhysics(ElementEntry e)
         {
+            if(e.elementId==Seawater.Sludge)
+            {
+                // Leave transport and thermal properties at the cloned dirt defaults.
+                e.defaultTemperature=293.15f;
+                return;
+            }
             if(e.elementId==Soil)
             {
                 e.defaultMass=e.maxMass=1840f;e.specificHeatCapacity=1.642f;e.thermalConductivity=1.32f;
@@ -155,7 +164,7 @@ namespace Pudding.Slimes.Chemistry
                 e.speed=f.Speed;e.minHorizontalFlow=e.minVerticalFlow=f.MinFlow;
                 e.lightAbsorptionFactor=f.Opacity;
                 e.lowTemp=f.Freeze;e.lowTempTransitionTarget=f.Ice;
-                if(f.Id!=WetIds.Nutrient)
+                if(f.Id!=WetIds.Nutrient && f.Id!=Seawater.Sea)
                 {
                     bool alcohol=f.Id==WetIds.AlcoholGel || f.Id==WetIds.AlcoholFeed;
                     e.highTemp=f.Boil;e.highTempTransitionTarget=alcohol?"EthanolGas":"Steam";
@@ -192,6 +201,8 @@ namespace Pudding.Slimes.Chemistry
             id==WetIds.AlcoholGel?WetIds.Diluted:id;
         internal static string FrozenTile(SimHashes id)
         {
+            if(id==WetIds.HashOf(Seawater.Sludge))return Seawater.Sludge+".png";
+            if(id==WetIds.HashOf(Seawater.Ice))return Seawater.Ice+".png";
             foreach(var f in Fluids)if(WetIds.HashOf(f.Ice)==id)return "PuddingFrozen"+ArtBase(f.Id).Substring("Pudding".Length)+".png";
             return null;
         }

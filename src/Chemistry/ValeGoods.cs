@@ -13,6 +13,7 @@ namespace Pudding.Slimes.Chemistry
         internal static readonly string[] Tiers = {"Ⅰ","Ⅱ","Ⅲ"};
         internal static void AddItems(List<GameObject> items)
         {
+            FiberFilter.Add(items);
             void Add(string id,string zh,string en,string bank,string description)
             {
                 var name = Pick(zh,en);
@@ -25,7 +26,7 @@ namespace Pudding.Slimes.Chemistry
             Add(WetIds.Dust,"污浊凝胶粉尘","Dirty Gel Dust","dirtygeldust",
                 Pick("粉碎凝胶岩得到的粉尘。用瓶装清水或乙醇调配对应的稀释凝胶液。","Ground Gelstone. Mix with bottled Water or Ethanol to prepare the corresponding gel."));
             Add(WetIds.Floc,"絮凝剂","Flocculant","flocculant",
-                Pick("与稀释凝胶液一同放入沉降桶，能加速分层。","Speeds up the settling of Diluted Gel."));
+                Pick("可加快稀释凝胶液分层。沉降桶每处理 100 kg 含硫海水必须使用 1 kg 絮凝剂。","Speeds up settling of Diluted Gel. Required for Sulfurous Seawater at 1 kg per 100 kg batch."));
             Add(WetIds.Mud,"凝胶底泥","Gel Sediment","gelsediment",
                 Pick("稀释凝胶液分层后沉在桶底的固体。","Solids left behind when Diluted Gel settles."));
             for(int i=1;i<=3;i++)
@@ -58,6 +59,7 @@ namespace Pudding.Slimes.Chemistry
 
         internal static void CrushingAndSeparation()
         {
+            FiberFilter.Register();
             // Match the existing rock crushing and native Sludge Press cycle times.
             void Order(string station,string material,int kg,List<Item> output,float seconds,string desc,int sort)
             {

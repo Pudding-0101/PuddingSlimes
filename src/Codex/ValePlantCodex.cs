@@ -54,8 +54,8 @@ namespace Pudding.Slimes
                 Pick("糯泥薯植株把养分储存在泥土下。地面上只露出一小簇叶子，顺着叶柄就能摸到饱满的块茎。",
                      "Sticky Tuber Plants store food underground. Follow the small tuft of leaves down to find a plump tuber."),
                 Pick("采集与食用","Foraging"),
-                Pick($"仅在野外生长。采集后可获得{Link(V.Tuber)}，植株不会再次结果，也不留下可栽种的种子。每份提供 {V.TuberKcal} 千卡，可以直接食用。",
-                     $"Grows only in the wild. Harvesting yields a {Link(V.Tuber)} worth {V.TuberKcal} kcal. The plant does not regrow or leave a plantable seed."));
+                Pick($"仅在野外生长。采集后可获得{Link(V.Tuber)}，植株不会再次结果，也不留下可栽种的种子。每份提供 {V.TuberKcal} 千卡，永不腐败。复制人和六种初始史莱姆都可以直接食用。",
+                     $"Grows only in the wild. The plant does not regrow or leave a plantable seed. Each {Link(V.Tuber)} provides {V.TuberKcal} kcal and never spoils. Duplicants and all six starter Slimes can eat it raw."));
 
             Plant(P.PlantId,Pick("纺织植物","Fiber Plant"),
                 Pick($"成熟的绒囊蒲把柔软的{Link(P.FiberId)}裹在薄薄的果囊里。果囊一裂开，白绒便会蓬松起来。",

@@ -111,7 +111,7 @@ namespace Pudding.Slimes.Chemistry
                 case Phase.Ready: machine.Pose("ready",0,1);break;
                 case Phase.Drain:
                     machine.Follow(ports.Mode(SettledLiquid)==Route.Pipe?"pipe_out":"bottle_out",
-                        36,ChemMath.Released(ports.Stored(SettledLiquid),80));
+                        36,ChemMath.Released(ports.Stored(SettledLiquid),ports.Tank(SettledLiquid).capacityKg));
                     break;
                 case Phase.Residue: machine.Follow("sediment_out",24);break;
             }

@@ -374,7 +374,7 @@ namespace Pudding.Slimes
                 if(blocked!=(nutritionStatus!=Guid.Empty))
                     nutritionStatus=GetComponent<KSelectable>().ToggleStatusItem(waitForNutrition,nutritionStatus,blocked);
             }
-            if(Splitting || species.Lightning) return;
+            if(Splitting || !species.SplitsAtOldAge) return;
             float years=age.value;
             float happiness=mood.GetTotalValue();
             // Integrate actual age deltas, clipping to the adult interval. Never credit pre-spawn time.
@@ -455,7 +455,7 @@ namespace Pudding.Slimes
                 }
                 return product;
             }
-            Spawn(species.IsCat ? Goods.TenderGel : species.IsPudding ? Goods.CaramelGel : species.Key=="BlazingSteel" ? "PuddingRefinedGel" : Goods.Gel,loot.Gel);
+            Spawn(Goods.DeathGel(species),loot.Gel);
             for(int i=0;i<loot.Eggs;i++)
             {
                 var egg=Spawn(species.Egg,Rules.EggMass);

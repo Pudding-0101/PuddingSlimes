@@ -392,7 +392,7 @@ namespace Pudding.Slimes
             Egg = Id + "Crystal";
         }
         public static readonly string[] Forage = { "BasicForagePlant", "ForestForagePlant",
-            "SwampForagePlant", "IceCavesForagePlant", "GardenForagePlant", "MusselTongue" };
+            "SwampForagePlant", "IceCavesForagePlant", "GardenForagePlant", "MusselTongue", "PuddingStickyTuber" };
         public static readonly Species[] All = {
             new Species("Blue",SlimeText.Pick("蓝史莱姆","Blue Slime"),"PickledMeal","BasicPlantFood","PrickleFruit","PuddingBubbleberry"),
             new Species("Verdant",SlimeText.Pick("翠绿史莱姆","Verdant Slime"),"PickledMeal","BasicPlantFood"),
@@ -431,6 +431,7 @@ namespace Pudding.Slimes
         // Liquid mass for 500 kcal. Only phyto oil has reduced energy density.
         public static float PlasticMealKg(bool phytoOil) => phytoOil ? 300f : 60f;
         public bool Lightning=>Key=="Lightning";
+        public bool SplitsAtOldAge=>!Lightning;
         public bool Star => Key=="Starlight";
         internal string NightInfo()
         {

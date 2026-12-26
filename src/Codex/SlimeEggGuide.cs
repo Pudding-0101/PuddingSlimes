@@ -33,8 +33,9 @@ namespace Pudding.Slimes
                 return Pick($"研究皇家生物技术后，在[AdvancedDish]中加入 1 枚{core}（10 kg）和 100 kg [RoyalGel]，培育 300 秒。这样得到的晶体会孵出温顺幼体。究极阶成体不进行常规繁殖，成功分裂时留下 1 枚同种晶体。",
                     $"After researching Royal Biotechnology, culture 1 {core} (10 kg) and 100 kg of [RoyalGel] in an [AdvancedDish] for 300 seconds to obtain a Crystal that hatches tame. Ultimate Slimes do not breed normally. A successful split yields one Crystal of the same species.");
             }
-            var same=Pick("同种成体繁殖时会产下它，寿终分裂时也会留下它。",
-                "Adults of this species can produce it through breeding or a successful split at the end of their lives.");
+            var same=s.SplitsAtOldAge?Pick("同种成体繁殖时会产下它，寿终分裂时也会留下它。",
+                "Adults of this species can produce it through breeding or a successful split at the end of their lives."):
+                Pick("同种成体繁殖时会产下它。","Adults of this species can lay this egg.");
             switch(s.Key){
                 case "Lightning": return Pick("把 1 枚[FossilEgg]、50 kg [SlimeGel]和 100 kg 清水送到[Dish]或[AdvancedDish]。普通培养皿复苏需要 600 秒，高级培养皿需要 300 秒，复苏后的蛋会孵出温顺的幼体。",
                     "Take one [FossilEgg], 50 kg of [SlimeGel] and 100 kg of Water to a [Dish] or [AdvancedDish]. Revival takes 600 seconds in the standard dish or 300 in the advanced dish. The revived egg hatches into a tame Lightning Slime. ")+same;
