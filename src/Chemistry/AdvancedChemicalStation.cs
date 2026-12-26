@@ -106,6 +106,7 @@ namespace Pudding.Slimes.Chemistry
             def.AudioCategory="Metal";
             def.RequiresPowerInput=true;
             def.EnergyConsumptionWhenActive=AdvancedMix.Watts;
+            def.SelfHeatKilowattsWhenActive=8f;
             def.PowerInputOffset=new CellOffset(0,0);
             def.InputConduitType=def.OutputConduitType=ConduitType.None;
             return def;

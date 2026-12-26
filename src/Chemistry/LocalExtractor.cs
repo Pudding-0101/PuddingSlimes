@@ -155,6 +155,7 @@ namespace Pudding.Slimes.Chemistry
             var b=BuildingTemplates.CreateBuildingDef(TrialFacilities.Extractor,3,3,"pudding_extractor_kanim",
                 60,40,new[]{400f},new[]{"RefinedMetal"},1600,BuildLocationRule.OnFloor,BUILDINGS.DECOR.NONE,NOISE_POLLUTION.NONE);
             b.RequiresPowerInput=true;b.EnergyConsumptionWhenActive=240;b.PowerInputOffset=new CellOffset(0,1);
+            b.SelfHeatKilowattsWhenActive=4f;
             b.AudioCategory="Metal";b.DefaultAnimState="idle";return b;
         }
         public override void ConfigureBuildingTemplate(GameObject go,Tag tag){Prioritizable.AddRef(go);}

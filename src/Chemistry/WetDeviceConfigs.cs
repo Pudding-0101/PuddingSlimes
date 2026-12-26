@@ -129,6 +129,7 @@ namespace Pudding.Slimes.Chemistry
                 b.RequiresPowerInput=true;
                 b.PowerInputOffset=new CellOffset(0,1);
                 b.EnergyConsumptionWhenActive=WetChemSettings.Watts;
+                b.SelfHeatKilowattsWhenActive=24f;
             }
             return b;
         }
