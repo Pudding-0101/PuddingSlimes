@@ -17,7 +17,7 @@ namespace Pudding.Slimes
                     nodes++;
                     items+=tech.unlockedItems.Count;
                 }
-            Debug.Log($"[PuddingSlimes] Chemistry research: {nodes}/5 technologies, {items}/7 building unlocks");
+            Debug.Log($"[PuddingSlimes] Chemistry research: {nodes}/6 technologies, {items}/10 building unlocks");
         }
     }
 
@@ -34,6 +34,17 @@ namespace Pudding.Slimes
             if(Assets.TryGetPrefab("GeyserGeneric_"+Dewdrop.SpringId)==null)missing.Add(Dewdrop.SpringId);
             foreach(var id in plants)if(Assets.TryGetPrefab(id)!=null)p++;else missing.Add(id);
             foreach(var id in extras)if(Assets.TryGetPrefab(id)!=null)items++;else missing.Add(id);
+            // Verify ONI's native ingredient / edible split on the actual registered prefabs.
+            foreach(var id in new[]{LemonRules.Fruit,Goods.Coconut,FruitPrep.Peeled,FruitPrep.Meat}){
+                var fruit=Assets.TryGetPrefab(id);
+                if(fruit==null)continue;
+                bool whole=id==LemonRules.Fruit || id==Goods.Coconut;
+                if(fruit.HasTag(GameTags.CookingIngredient)!=whole ||
+                   fruit.HasTag(GameTags.Edible)==whole || (fruit.GetComponent<Edible>()!=null)==whole ||
+                   GameTags.DisplayAsCalories.Contains(fruit.PrefabID())==whole ||
+                   (id==Goods.Coconut && fruit.GetComponent<PlantableSeed>()==null))
+                    missing.Add(id+" (fruit classification)");
+            }
             for(int i=1;i<=4;i++)foreach(bool royal in new[]{false,true}){
                 string id=Extraction.Crystal(royal,i);
                 if(Assets.TryGetPrefab(id)!=null)items++;else missing.Add(id);
@@ -45,9 +56,9 @@ namespace Pudding.Slimes
             foreach(var id in new[]{ValeSoil.Soil,ValeMatter.Dirty,WetIds.Diluted,WetIds.Nutrient,WetIds.Rich,
                 WetIds.AlcoholGel,WetIds.AlcoholFeed,"PuddingFrozenEthanolDilutedGel","PuddingFrozenEthanolNutrient",
                 "PuddingFrozenDirtyGel","PuddingFrozenDilutedGel","PuddingFrozenBasicNutrient","PuddingFrozenConcentratedNutrient",
-                Solvents.PlantOil,Solvents.Royal,ExtractOrder.Spent,"PuddingSlimeGel"})
+                PlantBlend.Id,Solvents.PlantOil,Solvents.Royal,ExtractOrder.Spent,"PuddingSlimeGel"})
                 if(ElementLoader.FindElementByHash(WetIds.HashOf(id))==null)missing.Add(id);
-            Debug.Log($"[PuddingSlimes] Playtest registry: plants {p}/{plants.Length}, items {items}/{extras.Length+8}, extract liquids {liquids}/9, missing: "+string.Join(",",missing));
+            Debug.Log($"[PuddingSlimes] Content registry: plants {p}/{plants.Length}, items {items}/{extras.Length+8}, extract liquids {liquids}/9, missing: "+string.Join(",",missing));
         }
     }
     // Count the final derived orders only after ComplexRecipeManager.PostProcess.
@@ -56,18 +67,20 @@ namespace Pudding.Slimes
     {
         static void Postfix(){
             var missing=new List<string>();
-            foreach(var id in new[]{WetIds.Mix,AdvancedMix.Id,WetIds.Settle,WetIds.Distill,TrialFacilities.Bed,
-                TrialFacilities.Royal,TrialFacilities.Extractor,ValeRules.Statue,PrepTableConfig.ID,TradeStationConfig.ID})
+            string[] buildings={WetIds.Mix,AdvancedMix.Id,WetIds.Settle,WetIds.Distill,TrialFacilities.Bed,
+                TrialFacilities.Royal,TrialFacilities.Extractor,ValeRules.Statue,PrepTableConfig.ID,TradeStationConfig.ID,
+                KegConfig.ID,CaskConfig.ID,TavernConfig.ID};
+            foreach(var id in buildings)
                 if(Assets.GetBuildingDef(id)?.BuildingComplete==null)missing.Add(id);
             var recipes=ComplexRecipeManager.Get().recipes;
             int Count(string id)=>recipes.FindAll(r=>r.fabricators!=null && r.fabricators.Contains(id)).Count;
-            Debug.Log($"[PuddingSlimes] Playtest buildings {10-missing.Count}/10, prep orders {Count(PrepTableConfig.ID)}, basic orders {Count(WetIds.Mix)}, advanced {Count(AdvancedMix.Id)}, missing: "+string.Join(",",missing));
+            Debug.Log($"[PuddingSlimes] Buildings {buildings.Length-missing.Count}/{buildings.Length}, prep orders {Count(PrepTableConfig.ID)}, basic orders {Count(WetIds.Mix)}, advanced {Count(AdvancedMix.Id)}, missing: "+string.Join(",",missing));
             if(System.IO.File.Exists(System.IO.Path.Combine(PrincessCinema.DirectoryPath,"check-ports.once"))){
                 try{CheckMenuAndWater();}
                 catch(Exception e){Debug.LogWarning("[PuddingSlimes] Menu/water FAIL "+e);}
                 CheckPorts(TrialFacilities.Extractor,4);
                 CheckPorts(WetIds.Distill,5);
-                CheckPorts(WetIds.Settle,2);
+                CheckPorts(WetIds.Settle,3);
                 CheckPorts(AdvancedMix.Id,1);
                 CheckPorts(TrialFacilities.Bed,1);
                 CheckPorts(TrialFacilities.Royal,1);
@@ -143,7 +156,7 @@ namespace Pudding.Slimes
                 foreach(var d in clone.GetComponents<ManualDeliveryKG>())
                     if(d.DebugStorage==null || d.DebugStorage.gameObject!=clone)throw new InvalidOperationException("Invalid delivery storage");
                 int colours=CheckOutletColours(clone,ports,prefab);
-                if(colours!=(id==TrialFacilities.Extractor?2:id==WetIds.Distill?3:id==WetIds.Settle || id==AdvancedMix.Id?1:0))
+                if(colours!=(id==TrialFacilities.Extractor || id==WetIds.Settle?2:id==WetIds.Distill?3:id==AdvancedMix.Id?1:0))
                     throw new InvalidOperationException("Unexpected outlet count "+colours);
                 Debug.Log($"[PuddingSlimes] Port clone PASS {id} slots={slots} colours={colours}");
             }catch(Exception e){

@@ -38,7 +38,7 @@ namespace Pudding.Slimes
             Construction.Register(RocketSpecs.CeramicMaterial,SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"));
             SlimeFamily.RegisterNames();
             Strings.Add("STRINGS.CREATURES.SPECIES.PUDDINGCATSLIME.NAME",SlimeText.Pick("圣诞猫猫","Jinglepaws"));
-            Debug.Log("[PuddingSlimes] 0.6.1 loaded (R42-Dev ValeNext Playtest 2.16.1 - Sulfur Sea worldgen)");
+            Debug.Log("[PuddingSlimes] 0.7.0 loaded (Chemistry & Brewing)");
         }
     }
 
@@ -228,7 +228,7 @@ namespace Pudding.Slimes
             foreach(var s in Species.All)
                 foreach(string end in new[]{"_kanim","_baby_kanim","_crystal_kanim"})
                     if(!Assets.TryGetAnim(s.Anim+end,out _)) return false;
-            foreach(string suffix in new[]{"gel","core","jelly","berry","gummy","rainbow","custard","caramel","caramelgel"})
+            foreach(string suffix in new[]{"slimegel","core","jelly","berry","gummy","rainbow","custard","caramel","caramelgel"})
                 if(!Assets.TryGetAnim("pudding_item_"+suffix+"_kanim",out _)) return false;
             return true;
         }

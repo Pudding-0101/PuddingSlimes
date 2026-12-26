@@ -16,21 +16,21 @@ namespace Pudding.Slimes.Chemistry
         [Serialize] private bool preferFloc;
         // Saved separately per machine. Old units default to the original water route.
         [Serialize] private bool ethanolBase;
-        internal bool EthanolBase=>ethanolBase && !SeaMode && !EssenceMode;
-        SimHashes DilutionId=>SeaMode?SeaHash:EthanolBase?WetIds.AlcoholGelHash:WetIds.DilutedHash;
-        SimHashes NutrientId=>SeaMode?SimHashes.DirtyWater:EthanolBase?WetIds.AlcoholFeedHash:WetIds.FeedHash;
+        internal bool EthanolBase=>ethanolBase && !PlantMode && !SeaMode && !EssenceMode;
+        SimHashes DilutionId=>PlantMode?BlendHash:SeaMode?SeaHash:EthanolBase?WetIds.AlcoholGelHash:WetIds.DilutedHash;
+        SimHashes NutrientId=>PlantMode?OilHash:SeaMode?SimHashes.DirtyWater:EthanolBase?WetIds.AlcoholFeedHash:WetIds.FeedHash;
         internal bool BaseEditable=>machine!=null && ports!=null && power!=null && !machine.Batch.Busy &&
             (distiller?RecipeEditable && !EssenceMode:Batch.Stage==Phase.Empty && SeaEmpty);
 
         void ConfigureSettler()
         {
             ports.SetMaterial(SettlerFeed,DilutionId,SettlingBatchKg);
-            ports.SetMaterial(SettledLiquid,NutrientId,SeaMode?Seawater.WaterKg:80);
+            ports.SetMaterial(SettledLiquid,NutrientId,PlantMode?PlantBlend.OilKg:SeaMode?Seawater.WaterKg:80);
         }
 
         internal void ChooseBase(int mode)
         {
-            if(!BaseEditable || BaseMode==mode || mode<0 || mode>(distiller?1:2))return;
+            if(!BaseEditable || BaseMode==mode || mode<0 || mode>(distiller?1:3))return;
             if(distiller){
                 // Return every incompatible parcel under its old identity first.
                 ports.ReturnFeed(Feed);ports.ReturnFeed(Concentrate);ports.ReturnFeed(Water);
@@ -39,12 +39,13 @@ namespace Pudding.Slimes.Chemistry
             }else{
                 ports.Gate(SettlerFeed,false);
                 solidFetch.Pause(true,"Change settling solvent");
-                if(mode!=2 && !preferFloc && additive.ExactMassStored()>0)
+                if((mode==3 || (mode!=2 && !preferFloc)) && additive.ExactMassStored()>0)
                     additive.DropAll(vent_gas:false,dump_liquid:false,do_disease_transfer:false);
                 if(solution.ExactMassStored()>0)
                     solution.DropAll(vent_gas:false,dump_liquid:false,do_disease_transfer:false);
                 if(solution.ExactMassStored()>0){Gates();return;}
             }
+            plantBlend=mode==3;
             filterSea=mode==2;
             ethanolBase=mode==1;
             waitCooling=waitHeat=waitMaterials=false;
@@ -68,9 +69,9 @@ namespace Pudding.Slimes.Chemistry
         internal bool IsSettler=>!distiller;
         internal bool PreferFloc
         {
-            get=>SeaMode || preferFloc;
+            get=>!PlantMode && (SeaMode || preferFloc);
             set{
-                if(distiller || SeaMode || power==null || machine==null || solidFetch==null || value==preferFloc)return;
+                if(distiller || PlantMode || SeaMode || power==null || machine==null || solidFetch==null || value==preferFloc)return;
                 preferFloc=value;
                 // Re-evaluate deliveries immediately. The current batch has its own locked mode.
                 Gates();
@@ -83,15 +84,17 @@ namespace Pudding.Slimes.Chemistry
             vapor=InsulateStillTank(Bin(gameObject,95));
             residue=InsulateStillTank(Bin(gameObject,Extraction.WasteKg));
         }
-        internal void InstallSettler()
+        internal void InstallSettler(ChemLine inlet)
         {
-            var bridge=GetComponent<ChemPorts>();
-            solution=bridge.Tank(SettlerFeed);
-            liquidFetch=bridge.Delivery(SettlerFeed);
+            solution=inlet.tank;
+            liquidFetch=inlet.fetch;
             additive=Bin(gameObject,1);
             sediment=Bin(gameObject,SedimentKg+1);
             solidFetch=Delivery(additive,WetIds.Floc);
             sulfurBin=Bin(gameObject,Seawater.SulfurKg);
+            meshSlot=Bin(gameObject,FiberFilter.FiberKg);
+            meshFetch=Delivery(meshSlot,FiberFilter.Id);
+            meshFetch.MinimumMass=FiberFilter.FiberKg;
         }
         ManualDeliveryKG Delivery(Storage bin,Tag tag)
         {
@@ -125,6 +128,10 @@ namespace Pudding.Slimes.Chemistry
                 if(solidFetch.DebugStorage!=additive)solidFetch.SetStorage(additive);
                 sulfurBin=ports.Local(config.sulfurBin);
                 if(sulfurBin==null)return ports.InvalidLayout("sulfur bin");
+                meshSlot=ports.Local(config.meshSlot);
+                meshFetch=ports.Local(config.meshFetch);
+                if(meshSlot==null || meshFetch==null)return ports.InvalidLayout("filter mesh");
+                if(meshFetch.DebugStorage!=meshSlot)meshFetch.SetStorage(meshSlot);
             }
             machine=GetComponent<ChemProcess>();
             power=GetComponent<Operational>();
@@ -150,9 +157,11 @@ namespace Pudding.Slimes.Chemistry
             bool drain=run && phase==Phase.Drain;
             if(!distiller){
                 ports.Gate(SettlerFeed,fill);
-                bool needFloc=SeaMode?run && SeaNeedsFloc:fill && preferFloc;
+                meshFetch.Pause(!run || Mesh!=null,"Settling filter");
+                bool needFloc=SeaMode?run && SeaNeedsFloc:fill && PreferFloc;
                 solidFetch.Pause(!needFloc,"Settling mode");
                 ports.Gate(SettledLiquid,drain);
+                ports.Gate(SettledWaste,PlantMode && drain);
             }else{
                 ports.Gate(Feed,fill && FlowMode && !FlowFull());
                 ports.Gate(Concentrate,drain || run && FlowMode);
@@ -198,32 +207,36 @@ namespace Pudding.Slimes.Chemistry
         void RunSettler(float dt)
         {
             var b=Batch;long ticket=b.Sequence;
+            var mesh=NeedsFilter?Mesh:null;
+            if(NeedsFilter && mesh==null)return;
             if(b.Stage==Phase.Empty){
                 if(SeaMode){StartSea();return;}
-                if(solution.GetMassAvailable(DilutionId)<SettlingBatchKg || ports.Stored(SettledLiquid)>0 ||
-                   sediment.ExactMassStored()>0)return;
-                bool fast=preferFloc && additive.GetMassAvailable((Tag)WetIds.Floc)>=1;
+                if(solution.GetMassAvailable(DilutionId)<SettlingBatchKg || !SeaEmpty)return;
+                bool fast=PreferFloc && additive.GetMassAvailable((Tag)WetIds.Floc)>=1;
                 // Inputs remain sealed in their dedicated bins until the one
                 // material transaction. Dismantling earlier returns those inputs.
-                b.Begin(WetIds.Settle,fast,24d/24,()=>true);
+                b.Begin(PlantMode?PlantBlend.Id:WetIds.Settle,fast,24d/24,()=>true);
                 return;
             }
             if(SeaMode && SeaNeedsFloc)return;
             if(!b.Tick(dt,true))return;
             switch(b.Stage){
                 case Phase.Fill:
-                    b.Move(ticket,Phase.Fill,Phase.Process,(SeaMode || b.Accelerated)?
+                    b.Move(ticket,Phase.Fill,Phase.Process,PlantMode?PlantBlend.Seconds:(SeaMode || b.Accelerated)?
                         WetChemSettings.AcceleratedSeconds:WetChemSettings.SettleSeconds);
                     break;
                 case Phase.Process:
                     waitMaterials=!(SeaMode?FinishSea(ticket):Settle(ticket));
+                    // Only a successful Process -> Ready material transfer wears the mesh.
+                    if(!waitMaterials)mesh.Use(meshSlot);
                     break;
                 case Phase.Ready:
                     b.Move(ticket,Phase.Ready,Phase.Drain,36d/24);
                     break;
                 case Phase.Drain:
                     ports.Bottle(SettledLiquid);
-                    if(ports.Stored(SettledLiquid)==0)b.Move(ticket,Phase.Drain,Phase.Residue,24d/24);
+                    if(PlantMode)ports.Bottle(SettledWaste);
+                    if(ports.Stored(SettledLiquid)==0 && ports.Stored(SettledWaste)==0)b.Move(ticket,Phase.Drain,Phase.Residue,24d/24);
                     break;
                 case Phase.Residue:
                     b.Move(ticket,Phase.Residue,Phase.Empty,0,()=>{
@@ -256,14 +269,17 @@ namespace Pudding.Slimes.Chemistry
         }
         bool Settle(long ticket)
         {
-            bool fast=Batch.Accelerated;
-            float mudKg=SedimentKg+(fast?1:0);
+            bool fast=!PlantMode && Batch.Accelerated;
+            float mudKg=PlantMode?PlantBlend.MudKg:SedimentKg+(fast?1:0);
+            float mainKg=PlantMode?PlantBlend.OilKg:80;
+            float wasteKg=PlantMode?PlantBlend.WasteKg:0;
             var outLiquid=ports.Tank(SettledLiquid);
+            var waste=ports.Tank(SettledWaste);
+            if(!SeaEmpty || outLiquid.capacityKg<mainKg || waste.capacityKg<wasteKg || sediment.capacityKg<mudKg)return false;
             var prefab=Assets.TryGetPrefab(WetIds.Mud);
             var solid=prefab==null?null:prefab.GetComponent<PrimaryElement>();
             var liquid=ElementLoader.FindElementByHash(NutrientId);
             if(solid==null || solid.MassPerUnit!=1 || solid.Element==null || liquid==null || !liquid.IsLiquid ||
-                outLiquid.ExactMassStored()!=0 || sediment.ExactMassStored()!=0 ||
                 !ReadHeat(solution,DilutionId.CreateTag(),SettlingBatchKg,out double energy,out double capacity))return false;
             if(fast){
                 if(!ReadHeat(additive,WetIds.Floc,1,out double extra,out double extraCapacity))return false;
@@ -273,7 +289,7 @@ namespace Pudding.Slimes.Chemistry
             // Passive settling keeps the mixed input temperature. The backing
             // element of a loose sediment item must not heat or boil the feed.
             float k=(float)(energy/capacity);
-            if(!(k>0 && k<liquid.highTemp && k>liquid.lowTemp))return false;
+            if(!LiquidAt(liquid,k) || (PlantMode && !LiquidAt(ElementLoader.FindElementByHash(SimHashes.DirtyWater),k)))return false;
             // Sediment and flocculant can be loose prefabs backed by another
             // element. Their prefab tags, not their backing elements, identify them.
             return Batch.Move(ticket,Phase.Process,Phase.Ready,0,()=>{
@@ -286,12 +302,14 @@ namespace Pudding.Slimes.Chemistry
                     additive.ConsumeAndGetDisease(WetIds.Floc,1,out _,out var extra,out _);
                     germs=Klei.SimUtil.CalculateFinalDiseaseInfo(germs,extra);
                 }
-                int toLiquid=ChemMath.Germs(germs.count,80,80+mudKg);
-                pe.AddDisease(germs.idx,germs.count-toLiquid,"Settling");
+                int toLiquid=ChemMath.Germs(germs.count,mainKg,mainKg+wasteKg+mudKg);
+                int toWaste=PlantMode?ChemMath.Germs(germs.count-toLiquid,wasteKg,wasteKg+mudKg):0;
+                pe.AddDisease(germs.idx,germs.count-toLiquid-toWaste,"Settling");
                 mud.GetComponent<Pickupable>().prevent_absorb_until_stored=true;
                 mud.SetActive(true);
                 sediment.Store(mud,true,false,false);
-                outLiquid.AddLiquid(NutrientId,80,k,germs.idx,toLiquid,false,false);
+                outLiquid.AddLiquid(NutrientId,mainKg,k,germs.idx,toLiquid,false,false);
+                if(PlantMode)waste.AddLiquid(SimHashes.DirtyWater,wasteKg,k,germs.idx,toWaste,false,false);
                 return true;
             });
         }

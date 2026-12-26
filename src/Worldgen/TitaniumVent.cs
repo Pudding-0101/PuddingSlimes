@@ -81,6 +81,7 @@ namespace Pudding.Slimes
     {
         internal const string Id="pudding_titanium_nitrogen";
         internal const float HotGas=2700f,HotMetal=4300f;
+        const float MinKgPerCycle=300f,MaxKgPerCycle=600f;
         internal static int Chance(int layers)=>30+12*System.Math.Max(0,System.Math.Min(5,layers));
         internal static bool PickMetal(int roll)=>Wins(roll,0);
         internal static bool Wins(int roll,int layers)=>roll>=0 && roll<Chance(layers);
@@ -90,10 +91,10 @@ namespace Pudding.Slimes
             if(__result.Exists(p=>p.geyserType.id==Id)) return;
             string k="STRINGS.CREATURES.SPECIES.GEYSER."+Id.ToUpperInvariant()+".";
             Strings.Add(k+"NAME",Pick("钛氮喷孔","Titanium-Nitrogen Vent"));
-            Strings.Add(k+"DESC",Pick("每次喷发有 70% 的概率喷出 2,700 K（2,426.85 °C） 的氮气，30% 的概率喷出 4,300 K（4,026.85 °C） 的钛蒸气。每轮只抽取一次。每层地质调谐使用 80 kg 深渊晶石，钛蒸气概率增加 12 个百分点，产量增加 20%，温度升高 100 °C，最多 5 层。",
-                "Each eruption emits either nitrogen at 2,700 K (2,426.85 °C) (70%) or titanium vapor at 4,300 K (4,026.85 °C) (30%). Each geotuner uses 80 kg of Abyssalite and adds 12 percentage points to the vapor chance, 20% output and 100 °C, up to five tuners."));
+            Strings.Add(k+"DESC",Pick($"活跃期每周期的基础产量为 {MinKgPerCycle}～{MaxKgPerCycle} kg。每次喷发有 70% 的概率喷出 2,700 K（2,426.85 °C）的氮气，30% 的概率喷出 4,300 K（4,026.85 °C）的钛蒸气。每轮只抽取一次。每层地质调谐使用 80 kg 深渊晶石，钛蒸气概率增加 12 个百分点，产量增加 20%，温度升高 100 °C，最多 5 层。",
+                $"Base output during the active period is {MinKgPerCycle}–{MaxKgPerCycle} kg per cycle. Each eruption emits either nitrogen at 2,700 K (2,426.85 °C) (70%) or titanium vapor at 4,300 K (4,026.85 °C) (30%). Each geotuner uses 80 kg of Abyssalite and adds 12 percentage points to the vapor chance, 20% output and 100 °C, up to five tuners."));
             var type=new GeyserConfigurator.GeyserType(Id,VentMatter.Nitrogen,GeyserConfigurator.GeyserShape.Gas,
-                HotGas,60f,120f,5f,null,null,600f,900f,.1f,.13333333f,15000f,135000f,.4f,.6f);
+                HotGas,MinKgPerCycle,MaxKgPerCycle,5f,null,null,600f,900f,.1f,.13333333f,15000f,135000f,.4f,.6f);
             __result.Add(new GeyserGenericConfig.GeyserPrefabParams("pudding_titanium_nitrogen_vent_kanim",2,4,type,false));
         }
     }

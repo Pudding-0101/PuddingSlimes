@@ -168,7 +168,8 @@ static class ArtTests
         var required=building?"ui place ":"ui ";
         if(id=="pudding_coconut_tree")
             required+="place idle_empty grow grow_pst idle_full harvest wilt1 wilt2 wilt3 recover1 recover2 recover3 waning ";
-        if(id=="pudding_prep_table")required+="idle off peel_loop crack_loop peel_pst crack_pst ";
+        if(id=="pudding_prep_table")required+="idle off peel_loop crack_loop peel_pst crack_pst juice_lemon_loop juice_lemon_pst juice_berry_loop juice_berry_pst juice_wheat_loop juice_wheat_pst juice_coconut_loop juice_coconut_pst ";
+        if(id=="pudding_tavern")required+="idle off working_pre working_loop working_pst toast_1 toast_2 toast_3 toast_4 toast_5 toast_6 toast_7 ";
         if(id=="pudding_trade_station")required+="idle off working_pre working_loop working_pst ";
         if(kind=="pod"){
             required+="idle meter upgrade working_pre working_loop working_pst bionic_working_pre bionic_working_loop bionic_working_pst";
@@ -334,7 +335,7 @@ static class ArtTests
                 Check(f.ReadUInt32()==0x40000u && f.ReadUInt32()==0x40000u,"1024px mineral terrain");
             }
         }
-        foreach(string key in new[]{"gel","core","jelly","berry","gummy","rainbow","custard","caramel","caramelgel","stardust","royalalloy","memorysteel","tungstensteel","metaladhesive","slimegel","royalgel","gelceramic","refinedgel","poorgel"})
+        foreach(string key in new[]{"core","jelly","berry","gummy","rainbow","custard","caramel","caramelgel","stardust","royalalloy","memorysteel","tungstensteel","metaladhesive","slimegel","royalgel","gelceramic","refinedgel","poorgel"})
             Validate(dir,"pudding_item_"+key,"item");
         Check(RoyalGift.All.Select(g=>g.art).Distinct().Count()==13,"13 independent core animations");
         Validate(dir,"pudding_item_tendergel","item");
@@ -369,9 +370,9 @@ static class ArtTests
         }
         var valeBuildings=new HashSet<string>{"pudding_prep_table","pudding_advanced_chemical_station","pudding_basic_chemical_station","pudding_settling_tank","pudding_distiller","pudding_crystal_bed","pudding_royal_crystal_bed","pudding_extractor","pudding_fractionator_base","pudding_fractionator_tier","pudding_fractionator_cap","pudding_gelstone_statue"};
         var banks=File.ReadAllLines(args[1]);
-        valeBuildings.Add("pudding_trade_station");
-        Check(banks.Distinct().Count()==88 && banks.Length==88 && banks.Contains("pudding_trade_station") &&
-            new[]{"pudding_prep_table","pudding_coconut","pudding_coconut_tree","pudding_peeled_lemon","pudding_lemon_peel","pudding_coconut_meat","pudding_coconut_shell"}.All(banks.Contains),"Vale bank manifest");
+        valeBuildings.Add("pudding_trade_station");valeBuildings.UnionWith(new[]{"pudding_wine_cask","pudding_wine_keg","pudding_tavern"});
+        Check(banks.Distinct().Count()==117 && banks.Length==117 && valeBuildings.All(banks.Contains) && banks.Contains("pudding_trade_station") &&
+            new[]{"pudding_prep_table","pudding_item_coconutjuice","pudding_item_wort","pudding_coconut","pudding_coconut_tree","pudding_peeled_lemon","pudding_lemon_peel","pudding_coconut_meat","pudding_coconut_shell"}.All(banks.Contains),"Vale bank manifest");
         foreach (var bank in banks)
             Validate(dir,bank,valeBuildings.Contains(bank)?"valeBuilding":"valeArt");
         Check(Directory.GetDirectories(dir).Length==count,"unexpected folders");

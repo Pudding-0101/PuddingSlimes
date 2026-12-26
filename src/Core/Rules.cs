@@ -156,6 +156,15 @@ namespace Pudding.Slimes
         public const float GelThreshold = 500, DailyIntake = 500;
         public const float BabyAge = 5, InitialLifespan = 50, EggMass = 10;
         public const float EggCost = Capacity / 2;
+        public const float RawEggKg = 2f, EggGelKg = EggMass - RawEggKg;
+
+        // Viability can expire on a stack. Use its actual mass, not a rounded egg count.
+        public static void SplitEgg(float mass, out float rawEgg, out float gel)
+        {
+            rawEgg = mass * (RawEggKg / EggMass);
+            gel = mass - rawEgg;
+        }
+
         public static float GelKg(float kcal) => kcal / 50f;
         public static float DailyKcal(bool baby) => baby ? DailyIntake / 10 : DailyIntake;
         public static bool WantsFood(float kcal, bool waiting, bool splitting, float threshold=FirstMeal)

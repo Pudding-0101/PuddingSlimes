@@ -34,10 +34,17 @@ namespace Pudding.Slimes.Chemistry
         }
         string Summary()
         {
+            string state=ProcessSummary();
+            return distiller?state:FilterStatus+"\n"+state;
+        }
+
+        string ProcessSummary()
+        {
             if(!power.IsOperational)return Pick("暂停 · 等待运行条件","Paused · Awaiting operation");
             if(waitCooling)return Pick("暂停 · ","Paused · ")+CoolingMessage();
             if(waitHeat)return Pick("暂停 · 加热预算不足","Paused · Insufficient process heat");
             if(waitMaterials)return Pick("暂停 · 检查批次物料及温度","Paused · Check contents and temperature");
+            if(PlantMode)return PlantStatus();
             if(SeaMode)return SeaStatus();
             string speed=distiller && coolingRate>0 && coolingRate<.999f ?
                 Pick("冷却限速 ","Cooling limited ")+coolingRate.ToString("P1")+" · ":"";

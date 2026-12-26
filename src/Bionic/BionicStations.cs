@@ -16,7 +16,7 @@ namespace Pudding.Slimes
         internal static readonly string[] Frames={"PuddingBionicI","PuddingBionicII","PuddingBionicIII"};
         internal static readonly string[] Stats={"Strength","Digging","Construction","Botany","Machinery"};
         static readonly string[] Labels={"力量","挖掘","建造","农业","机械"};
-        internal const string Chip="PuddingBiochip";
+        internal const string Chip="PuddingBiochip", Flux="PuddingFlux";
         internal static string ChipName=>Pick("生物芯片","Biochip");
         internal static string Body(int tier)=>"pudding_bionic_slime_"+tier+"_kanim";
         internal static string Module(int i)=>"PuddingBoost"+Stats[i];
@@ -87,11 +87,11 @@ namespace Pudding.Slimes
         static float Mass(int i)=>205*(1<<i)+40*(i+1)+10;
         internal static void Recipes()
         {
-            Recipe(Bench,new[]{new Item(Titanium,20),new Item("PuddingLightningCore",10),new Item(Goods.Gel,10)},
-                FossilLockerConfig.Battery,20,Pick("用一枚闪电核心制成可反复充电的生物电池。","Build a rechargeable cell using one Lightning Core."),Stats.Length);
+            Recipe(Bench,new[]{new Item(Titanium,20),new Item("PuddingLightningCore",10),new Item(Flux,10)},
+                FossilLockerConfig.Battery,20,Pick("用助焊剂焊接钛制接点，将一枚闪电核心制成可充电的生物电池。","Use Soldering Flux to solder the titanium contacts of a rechargeable cell powered by one Lightning Core."),Stats.Length);
             Recipe(Bench,new[]{new Item(Titanium,.75f),new Item(TungstenSteel.Id,.25f),
-                new Item(VentMatter.Gas,1f),new Item(Goods.Gel,.5f)},Chip,15,
-                Pick("用史莱姆凝胶固定元件，通入瓶装氮气保护焊点。每枚可分配 10 点，不改变移速或工作权限。","Slime Gel positions the parts and bottled nitrogen protects the joints. Assign 10 points without changing speed or job access."),0);
+                new Item(VentMatter.Gas,1f),new Item(Flux,.5f)},Chip,15,
+                Pick("用助焊剂清除焊盘上的氧化物，通入瓶装氮气保护焊点。每枚可分配 10 点，不改变移速或工作权限。","Soldering Flux removes oxides from the pads. Bottled nitrogen protects the joints. Assign 10 points without changing speed or job access."),0);
             for(int i=0;i<3;i++){
                 Recipe(Assembly,new[]{new Item(Titanium,100*(1<<i)),
                     new Item(Goods.Gel,50*(1<<i)),new Item("Polypropylene",50*(1<<i)),
@@ -104,6 +104,13 @@ namespace Pudding.Slimes
             var result=new[]{new Item(product,1,Item.TemperatureOperation.AverageTemperature)};
             string id=ComplexRecipeManager.MakeRecipeID(machine,input,result);
             if(ComplexRecipeManager.Get().GetRecipe(id)!=null) return;
+            if(machine==Bench && input[input.Length-1].material==Flux){
+                // Both legacy orders ended in Slime Gel. Resolve saved IDs without registering a second recipe.
+                var previous=(Item[])input.Clone();
+                int last=previous.Length-1;
+                previous[last]=new Item(Goods.Gel,input[last].amount);
+                ComplexRecipeManager.Get().AddObsoleteIDMapping(ComplexRecipeManager.MakeRecipeID(machine,previous,result),id);
+            }
             if(machine==Assembly){
                 // Pre-R31 orders used the same list without its last ingredient.
                 var previous=new Item[input.Length-1];

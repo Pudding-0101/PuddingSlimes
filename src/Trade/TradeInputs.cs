@@ -66,6 +66,7 @@ namespace Pudding.Slimes
             if(!station.Connected || !station.Ready)return;
             var packet=liquid.GetContents(pipe);
             if(packet.mass<=0 || packet.element!=WetIds.HashOf(TradeStation.Cargo(station.Key)))return;
+            if(Wine(station.Key) && WineSet.Hot(packet.temperature))return;
             float take=Need(1f,packet.mass);
             if(take<=0 || packet.mass-take==packet.mass)return;
             var got=liquid.RemoveElement(pipe,take);

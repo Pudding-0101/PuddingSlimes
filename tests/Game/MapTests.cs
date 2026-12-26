@@ -6,9 +6,110 @@ using ProcGen;
 using Pudding.Slimes;
 using System.Collections.Generic;
 using System.Reflection;
+#if PUDDING_VALE_LOCAL && PUDDING_LEMON_CULTIVATION
+using FruitTile=Pudding.Slimes.LemonPlacement.Tile;
+#endif
 class MapTests
 {
     static string root;
+
+#if PUDDING_VALE_LOCAL && PUDDING_LEMON_CULTIVATION
+    static void FruitPlacement()
+    {
+        void Check(bool ok,string why){if(!ok)throw new Exception("Vale fruit: "+why);}
+        const string pod="PuddingPuffpod",tree="PuddingLemonTree";
+        foreach(string id in new[]{Dewdrop.Home,Dewdrop.ClassicHome}){
+            Check(ValeFruitSpawn.Eligible(true,id) && !ValeFruitSpawn.Eligible(false,id),"starting world");
+        }
+        Check(!ValeFruitSpawn.Eligible(true,Dewdrop.Moon) && !ValeFruitSpawn.Eligible(true,"worlds/Terra"),"other worlds");
+        TemplateClasses.Prefab Item(string id,int x)=>new TemplateClasses.Prefab(id,TemplateClasses.Prefab.Type.Other,x,42,(SimHashes)0);
+        var items=new List<TemplateClasses.Prefab>{Item(pod,91),Item(pod,91),Item(pod,64),Item(pod,19),Item(pod,20),
+            Item(pod,15),Item(pod,12),Item(pod,9),Item(pod,10),Item(Dewdrop.Palm,74),Item(tree,63),Item(pod+"Seed",87)};
+        string Where(int x,int y)=>x>30?Dewdrop.Valley+"Start":x<13?Dewdrop.ClassicSea:Dewdrop.SmallSea;
+        Check(ValeFruitSpawn.LimitPuffpods(items,1,Where)==3 && items.Count==9 && items[0].location_x==91 &&
+            items.Count(p=>p.id==pod)==7 && items.Any(p=>p.id==tree) && items.Any(p=>p.id==Dewdrop.Palm),"ambient filter");
+        var air=ValeFruitSpawn.Terrain(SimHashes.Oxygen,false,1,295.15f);
+        var dirt=ValeFruitSpawn.Terrain(SimHashes.Dirt,true,1200,295.15f);
+        var rock=ValeFruitSpawn.Terrain(SimHashes.Granite,true,1200,295.15f);
+        foreach(var gas in new[]{SimHashes.Oxygen,SimHashes.ContaminatedOxygen,SimHashes.CarbonDioxide}){
+            foreach(float k in new[]{288.15f,308.15f})Check((ValeFruitSpawn.Terrain(gas,false,.15f,k)&FruitTile.Air)!=0,"limits");
+            Check((ValeFruitSpawn.Terrain(gas,false,.149f,299f)&FruitTile.Air)==0,"low pressure");
+            foreach(float k in new[]{288f,309f})Check((ValeFruitSpawn.Terrain(gas,false,1,k)&FruitTile.Air)==0,"temperature");
+        }
+        Check(ValeFruitSpawn.Terrain(SimHashes.ChlorineGas,false,1,299)==0,"chlorine");
+        Check(ValeFruitSpawn.Terrain(SimHashes.Katairite,true,500,299)==0,"abyssalite");
+        Check((ValeFruitSpawn.Terrain(SimHashes.Sand,true,500,299)&FruitTile.Ground)==0,"loose support");
+        LemonPlacement Build(int width,int seed,int mode)
+        {
+            int mid=width/2;
+            var m=new LemonPlacement(width,24,mid,9,seed);
+            for(int x=1;x<width-1;x++){
+                var label=FruitTile.Vale|(Math.Abs(x-mid)<13?FruitTile.Starter:0);
+                for(int y=8;y<14;y++)m.tiles[m.Cell(x,y)]=label|(y==8?(mode==2?rock:dirt):air);
+                if(mode==1 || mode==2)m.tiles[m.Cell(x,11)]|=FruitTile.Blocked;
+                if(mode==3 && x>=mid-42 && x<=mid+42)m.tiles[m.Cell(x,10)]|=FruitTile.Blocked;
+                if(mode==4)m.tiles[m.Cell(x,9)]|=FruitTile.Starter;
+                if(mode==5 && Math.Abs(mid-x)>11)m.tiles[m.Cell(x,9)]|=FruitTile.Blocked;
+            }
+            m.Reserve(mid-3,8,4,4);m.Reserve(mid+3,8,4,4);
+            m.Reserve(mid+20,8,1,4);
+            m.Explore();return m;
+        }
+        var sites=new HashSet<int>();
+        foreach(int width in new[]{160,256})for(int seed=0;seed<64;seed++){
+            var a=Build(width,seed,0);var b=Build(width,seed,0);a.Complete();b.Complete();
+            int t=a.AddedTree,dx=t%width-width/2;
+            Check(t>=0 && a.AddedSeeds.Count==1 && a.AddedTree==b.AddedTree && a.AddedSeeds.SequenceEqual(b.AddedSeeds),"repeatable");
+            Check(Math.Abs(dx)>=15 && Math.Abs(dx)<=40 && Math.Abs(dx-20)>2,"tree location");
+            int s=a.AddedSeeds[0];Check(s/width==8 && Math.Abs(s%width-t%width)>1,"burial");
+            sites.Add(t);
+            a.Complete();Check(a.AddedSeeds.Count==1 && a.Trees==1 && a.Seeds==1,"repeat call");
+            for(int mode=1;mode<=5;mode++){
+                var m=Build(width,seed,mode);m.Complete();
+                if(mode==3)Check(m.AddedTree>=0 && Math.Abs(m.AddedTree%width-width/2)>40 && m.Seeds==1,"expanded radius");
+                else Check(m.Trees==0 && m.AddedSeeds.Distinct().Count()==2,"two backup seeds");
+                if(mode==2)Check(m.AddedSeeds.All(k=>k/width==9),"dry floor backup");
+            }
+        }
+        Check(sites.Count>20,"varied seeds");
+        var full=Build(160,1,0);full.Trees=2;full.Seeds=3;full.Complete();
+        Check(full.AddedTree<0 && full.AddedSeeds.Count==0,"natural surplus");
+        var treeOnly=Build(160,2,0);treeOnly.Trees=1;treeOnly.Complete();
+        Check(treeOnly.AddedTree<0 && treeOnly.AddedSeeds.Count==1,"natural tree");
+        var seedOnly=Build(160,3,0);seedOnly.Seeds=1;seedOnly.Complete();
+        Check(seedOnly.AddedTree>=0 && seedOnly.AddedSeeds.Count==0,"natural seed");
+        var blocked=new LemonPlacement(80,40,40,12,1);
+        blocked.Explore();blocked.Complete();Check(blocked.Trees+blocked.Seeds==0,"invalid map preserved");
+        var wall=new LemonPlacement(72,12,12,4,2);
+        for(int x=0;x<72;x++)for(int y=3;y<8;y++)if(x!=15 && x!=9)wall.tiles[wall.Cell(x,y)]=FruitTile.Vale|(y==3?dirt:air);
+        wall.Explore();wall.Complete();Check(wall.Trees+wall.Seeds==0,"sealed and isolated");
+        // Exercise the actual game spawn list, including a second generation pass over the same placements.
+        var live=new ProcGenGame.GameSpawnData();
+        live.otherEntities.Add(Item(Dewdrop.Palm,74));
+        var m1=Build(160,9,0);
+        var claimed=new HashSet<int>();
+        for(int x=0;x<78;x++)for(int y=8;y<12;y++)claimed.Add(m1.Cell(x,y));
+        ValeFruitSpawn.Place(m1,live,claimed,160);
+        Check(m1.AddedTree>=0 && m1.AddedTree%160>80 && m1.AddedSeeds.Count==1 &&
+            live.otherEntities.Count==3 && live.otherEntities[0].id==Dewdrop.Palm &&
+            live.otherEntities[1].id==tree && live.otherEntities[2].id==LemonRules.Seed &&
+            live.otherEntities[2].type==TemplateClasses.Prefab.Type.Other,"real placement list");
+        var m2=Build(160,9,0);
+        ValeFruitSpawn.Place(m2,live,claimed,160);
+        Check(m2.Trees==1 && m2.Seeds==1 && m2.AddedTree<0 && m2.AddedSeeds.Count==0 &&
+            live.otherEntities.Count==3,"no duplicate in populated list");
+        var barren=Build(160,11,1);
+        for(int x=0;x<160;x++)barren.tiles[barren.Cell(x,9)]|=FruitTile.Blocked;
+        for(int x=55;x<60;x++)barren.tiles[barren.Cell(x,7)]=FruitTile.Vale|dirt;
+        for(int i=0;i<barren.tiles.Length;i++)barren.tiles[i]&=~FruitTile.Reachable;
+        barren.Explore();barren.Complete();
+        Check(barren.Seeds==2 && barren.AddedSeeds.All(i=>i/160==7),"deep soil fallback");
+        Console.WriteLine("PASS orchard: game spawn list, existing items, template reservations, no duplicate insertions, buried fallback");
+        Console.WriteLine("PASS orchard: 2 layouts x 64 seeds x 6 terrain cases, stable order, POI, starters, independent seeds, climate, isolated, two sea types");
+    }
+#endif
+
+
     // Replay the world phase of Cluster.AssignClusterLocations using native ring and RNG helpers.
     static void CheckMoonOrbit(ClusterLayout cluster)
     {
@@ -51,6 +152,54 @@ class MapTests
         if(seen.Count!=18)throw new Exception("Moon direction coverage "+seen.Count);
         Console.WriteLine("PASS "+cluster.filePath+" 1024 layouts, ring 3, 18 positions; other world spacing fallbacks "+fallback);
     }
+#if PUDDING_VALE_LOCAL
+    static void DewdropCards(){
+        var native=new List<string>{"slime","oil","swamp","space","rust","frozen","ocean","radioactive"};
+        var regions=new List<string>{Dewdrop.Valley+"Start",Dewdrop.Valley+"MiniWater",Dewdrop.Grotto,
+            Dewdrop.Cold,Dewdrop.Orchard,Dewdrop.ClassicSea,Dewdrop.Melt,Dewdrop.Terrace,"subworlds/oil/Oil"};
+        var expected=new[]{"puddingvalley","puddingglimmer","puddingfrosting","puddingsulfursea","puddingwasteland","puddingmelt"};
+        var old=native.ToArray();var paths=regions.ToArray();
+        var classic=DewdropBiomeRows.Display(native,regions);
+        if(!classic.SequenceEqual(expected.Concat(old.Skip(1))) || !native.SequenceEqual(old) || !regions.SequenceEqual(paths))
+            throw new Exception("Classic biome rows or backing list changed");
+        if(!ReferenceEquals(classic,DewdropBiomeRows.Display(classic,regions)))throw new Exception("Repeated expansion");
+        var small=DewdropBiomeRows.Display(new List<string>{"space","SLIME","slime"},
+            new List<string>{Dewdrop.SmallSea,Dewdrop.Valley,Dewdrop.Terrace,Dewdrop.MeltSmall});
+        if(!small.SequenceEqual(new[]{"space","puddingvalley","puddingsulfursea","puddingwasteland","puddingmelt"}))
+            throw new Exception("Absent biomes, duplicates or warm wasteland mislabelled as Frosting");
+        var overlap=DewdropBiomeRows.Display(new List<string>{"slime","wasteland"},new List<string>{Dewdrop.Orchard});
+        if(!overlap.SequenceEqual(new[]{"wasteland"}))throw new Exception("Duplicate wasteland");
+        if(DewdropBiomeRows.Display(null,regions)!=null ||
+           !DewdropBiomeRows.Display(new List<string>{"slime","oil"},null).SequenceEqual(new[]{"puddingvalley","oil"}))
+            throw new Exception("Old biome fallback");
+        foreach(string icon in new[]{"Vale","Glimmer","Frosting","SulfurSea","Wasteland"})
+            if(!File.Exists(Path.Combine("mod","icons","PuddingBiome"+icon+".png")))throw new Exception("Missing "+icon);
+        Console.WriteLine("PASS Dewdrop biome rows: classic, small, actual regions, deduplication, icons and immutable save data");
+    }
+
+    static void TitaniumCard(){
+        var old=new List<string>{"slime","space"};
+        var view=TitaniumBiome.Display(Dewdrop.Moon,old);
+        if(!view.SequenceEqual(new[]{"puddingtitanium","space"}) || !old.SequenceEqual(new[]{"slime","space"}))
+            throw new Exception("Titanium display or saved list changed");
+        foreach(var other in new[]{Dewdrop.Home,Dewdrop.ClassicHome,Dewdrop.MoonBase,"玄钛星",null})
+            if(!ReferenceEquals(TitaniumBiome.Display(other,old),old))throw new Exception("Biome leaked to "+other);
+        var mixed=new List<string>{"space","SLIME","other",TitaniumBiome.Token};
+        if(!TitaniumBiome.Display(Dewdrop.Moon,mixed).SequenceEqual(new[]{"space","puddingtitanium","other"}) ||
+            TitaniumBiome.Display(Dewdrop.Moon,null)!=null)throw new Exception("Unexpected list order or missing data");
+        if(SlimeBiomeCards.Region(Dewdrop.Cold)!=3 || SlimeBiomeCards.Region(Dewdrop.Orchard)!=5 ||
+            SlimeBiomeCards.Region(Dewdrop.Terrace)!=5 || SlimeBiomeCards.Region(Dewdrop.SmallSea)!=4 ||
+            SlimeBiomeCards.Region(Dewdrop.ClassicSea)!=4)throw new Exception("Dewdrop biome groups");
+        if(TitaniumBiomePage.Resources.Distinct().Count()!=7 ||
+            !File.Exists(Path.Combine("mod","icons",TitaniumBiome.Icon+".png")))throw new Exception("Titanium card data");
+        foreach(string language in new[]{"zh_klei","en"}){
+            SlimeText.Select(language);
+            if(TitaniumBiome.Title!=(language=="en"?"Titanium Biome":"富钛生态") ||
+                !TitaniumBiome.Description.Contains(language=="en"?"nitrogen":"氮气"))throw new Exception("Titanium translation");
+        }
+        Console.WriteLine("PASS Titanium card: legacy list, space, other worlds, translations, resources and Dewdrop biome groups");
+    }
+#endif
     static void Main(string[] args)
     {
         root=args[0];
@@ -58,9 +207,48 @@ class MapTests
             var path=System.IO.Path.Combine(root,new AssemblyName(e.Name).Name+".dll");
             return File.Exists(path) ? Assembly.LoadFrom(path) : null;
         };
-        try{Materials();Run();}catch(Exception e){for(;e!=null;e=e.InnerException)Console.WriteLine(e.GetType()+" "+e.Message+" "+e.StackTrace); Environment.ExitCode=1;}
+        try{Materials();Run();
+#if PUDDING_VALE_LOCAL && PUDDING_LEMON_CULTIVATION
+            FruitPlacement();
+#endif
+#if PUDDING_VALE_LOCAL
+            TitaniumCard();
+            DewdropCards();
+#endif
+        }catch(Exception e){for(;e!=null;e=e.InnerException)Console.WriteLine(e.GetType()+" "+e.Message+" "+e.StackTrace); Environment.ExitCode=1;}
+    }
+    static void BasinTests(){
+        const int w=90,h=62;
+        for(int seed=0;seed<128;seed++){
+            var random=new Random(seed);
+            var tiles=new SulfurBasins.Tile[w*h];
+            for(int y=4;y<h-4;y++)for(int x=3;x<w-3;x++){
+                if((x>34 && x<52) || (x<14 && y>23 && y<37))continue;
+                int r=random.Next(100);
+                tiles[x+y*w]=r<12?SulfurBasins.Tile.Water:r<22?SulfurBasins.Tile.Gas:SulfurBasins.Tile.Rock;
+            }
+            var sizes=new List<int>();
+            var swaps=SulfurBasins.Plan((SulfurBasins.Tile[])tiles.Clone(),w,sizes);
+            var repeat=SulfurBasins.Plan((SulfurBasins.Tile[])tiles.Clone(),w,new List<int>());
+            if(!swaps.SequenceEqual(repeat) || sizes.Count<2 || sizes.Max()<100)throw new Exception("Basin placement "+seed);
+            var before=tiles.Count(t=>t==SulfurBasins.Tile.Water);
+            var original=Enumerable.Range(0,tiles.Length).ToArray();
+            foreach(var move in swaps){
+                int a=move.a,b=move.b;
+                if(tiles[a]==SulfurBasins.Tile.Locked || tiles[b]==SulfurBasins.Tile.Locked)
+                    throw new Exception("Overwrote protected terrain");
+                var t=tiles[a];tiles[a]=tiles[b];tiles[b]=t;
+                int i=original[a];original[a]=original[b];original[b]=i;
+            }
+            if(original.Distinct().Count()!=tiles.Length || before!=tiles.Count(t=>t==SulfurBasins.Tile.Water))
+                throw new Exception("Basin mass or cell loss");
+        }
+        var empty=new SulfurBasins.Tile[w*h];
+        if(SulfurBasins.Plan(empty,w,new List<int>()).Count!=0)throw new Exception("Empty sea");
+        Console.WriteLine("PASS classic sulfur basins: 128 deterministic layouts, protected cells, water and permutation");
     }
     static void Materials(){
+        BasinTests();
         for(uint seed=0;seed<128;seed++){
             const int width=40;
             var rock=new bool[width*24];
@@ -257,6 +445,8 @@ class MapTests
         var layouts=new Dictionary<string,ClusterLayout>{{c,layout}};
         var zones=new Dictionary<string,SubWorld>();
         var large=Read<ClusterLayout>(Dewdrop.ClassicBase);
+        var originalSmallWelcome=layout.welcomeMessage;
+        var originalClassicWelcome=large.welcomeMessage;
         layouts.Add(Dewdrop.ClassicBase,large);
         var forest=Read<ProcGen.World>(large.GetStartWorld());
         worlds.Add(large.GetStartWorld(),forest);
@@ -334,6 +524,9 @@ class MapTests
            map.worldPlacements.Skip(1).Where(wp=>wp.world!=Dewdrop.Moon).Where((r,i)=>r.world!=layout.worldPlacements[i+1].world).Any()) throw new Exception("cluster isolation");
         if(home.unknownCellsAllowedSubworlds.Any(f=>f.subworldNames.Any(n=>n.Contains("/sandstone/"))))throw new Exception("old filters");
         var classic=layouts[Dewdrop.ClassicCluster];
+        if(layout.welcomeMessage!=originalSmallWelcome || large.welcomeMessage!=originalClassicWelcome ||
+           map.welcomeMessage==classic.welcomeMessage || map.welcomeMessage==originalSmallWelcome ||
+           classic.welcomeMessage==originalClassicWelcome)throw new Exception("Dewdrop welcome message isolation");
         var blocked=new List<string>{Dewdrop.DedicatedFieldsTag};
         foreach(var candidate in new[]{layout,map,large,classic,layout,large}){
             bool expected=candidate==map || candidate==classic;
@@ -359,6 +552,18 @@ class MapTests
             bool zh=lang=="zh_klei";
             string smallTitle=zh?"小凝露星":"Little Dewdrop";
             string classicTitle=zh?"凝露星（经典）":"Dewdrop (Classic)";
+            // Same cluster property and lookup used by WattsonMessage.OnPrefabInit.
+            foreach(var scenario in new[]{map,classic}){
+                if(!Strings.TryGet(scenario.welcomeMessage,out var body))
+                    throw new Exception("Missing welcome message "+scenario.filePath);
+                string marker=scenario==map?(zh?"小凝露星":"Little Dewdrop"):(zh?"巨型化石":"giant fossil");
+                string closing=scenario==map?(zh?"精打细算":"make every gram count"):(zh?"默默删掉":"quietly crossed out");
+                var paragraphs=body.String.Split(new[]{"\n\n"},StringSplitOptions.None);
+                if(!body.String.Contains(marker) || paragraphs.Length!=2 || paragraphs.Any(string.IsNullOrWhiteSpace) ||
+                   !paragraphs[1].Contains(closing) || body.String.Contains("重新重建"))
+                    throw new Exception("Invalid "+lang+" welcome message "+scenario.filePath);
+            }
+            Console.WriteLine("PASS "+lang+" welcome messages, classic and Spaced Out, original clusters preserved");
             if(Strings.Get(map.name).String!=smallTitle || Strings.Get(home.name).String!=smallTitle ||
                Strings.Get(classic.name).String!=classicTitle || Strings.Get(big.name).String!=classicTitle ||
                Strings.Get(titanium.name).String!=(zh?"富钛星":"Titanium Asteroid"))
@@ -433,6 +638,11 @@ class MapTests
         }
         TitaniumMixTests.Run(root,classic,map);
         var satellite=worlds[Dewdrop.Moon];
+#if PUDDING_VALE_LOCAL
+        var folders=satellite.subworldFiles.Select(file=>file.name.Split('/').Reverse().Skip(1).First()).Distinct().ToList();
+        if(!folders.Contains("slime") || !TitaniumBiome.Display(satellite.filePath,folders).OrderBy(s=>s)
+            .SequenceEqual(new[]{"puddingtitanium","space"}))throw new Exception("Titanium subworld names");
+#endif
         foreach(var cluster in new[]{classic,map}){
             CheckMoonOrbit(cluster);
             var orbit=cluster.worldPlacements.Single(wp=>wp.world==Dewdrop.Moon);
@@ -492,7 +702,7 @@ class MapTests
                 if(nearPod && entries.Contains("PuddingLemonTree"))throw new Exception("starter tree");
 #if PUDDING_VALE_LOCAL
                 if(entries.Contains("PuddingLemonTree")!=(!nearPod && main) ||
-                    entries.Contains("PuddingPuffpod")!=main)throw new Exception("Vale trees and fiber");
+                    entries.Contains("PuddingPuffpod") || entries.Contains("PuddingPuffpodSeed"))throw new Exception("Vale lemons only, no Puffpod");
                 foreach(string id in new[]{"PrickleFlower","PrickleGrass","PrickleFlowerSeed","PrickleGrassSeed",
                     "BasicForagePlant","BasicForagePlantPlanted"}){
                     bool expect=id=="PrickleGrass" || id=="PrickleGrassSeed" ? main :

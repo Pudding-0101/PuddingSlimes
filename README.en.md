@@ -4,7 +4,9 @@ Author: Pudding
 
 slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
 
-**Development build 0.6.1 R42-Dev** · Wet Valley chemistry test build 2.9, based on `112497e`. The latest [GitHub release](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1) predates this build. Offline checks, local compilation and both API language suites passed. In-game and existing-save tests are pending. The [art archive](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next) is optional. See [BUILD.md](BUILD.md) and [PROGRESS.md](PROGRESS.md).
+**[0.7.0 Chemistry & Brewing](docs/updates/0.7.0.en.md)** is on the main branch. Gather resources in the Slime Vale and Sulfur Sea, research chemistry and brewing, and sell your goods at the trading station. The fractionation tower remains unavailable.
+
+Follow [BUILD.md](BUILD.md) for a local build. The [0.6.1 download](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1) predates this update. The [art archive](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next) is optional. See [PROGRESS.md](PROGRESS.md) for test coverage.
 
 ## Your first ranch
 

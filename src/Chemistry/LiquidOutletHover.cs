@@ -44,7 +44,8 @@ namespace Pudding.Slimes.Chemistry
             bool pipe=Game.Instance!=null && Game.Instance.liquidConduitFlow?.HasConduit(cell)==true;
             string product=Product(line.outlet,preview?null:Material(line),line.element==SimHashes.Water);
             string title=Heading(line.outletNumber,product);
-            string route=preview?Pick("建造中","Under construction"):
+            string route=line.outlet==LiquidOutlet.SettledWaste && !preview && live.GetComponent<WetSeparation>()?.PlantMode!=true
+                ?Pick("仅用于植物混合液","Plant Blend only"):preview?Pick("建造中","Under construction"):
                 Routing(ports.Mode(line.slot)==Route.Pipe,pipe,ports.Stored(line.slot));
             var drawer=__instance.drawer;
             drawer.BeginShadowBar();
@@ -84,7 +85,8 @@ namespace Pudding.Slimes.Chemistry
             switch(role){
                 case LiquidOutlet.Extract:return known?material:Pick("精华萃取液","Essence Extract");
                 case LiquidOutlet.Raffinate:return Pick("萃余液","Raffinate");
-                case LiquidOutlet.Nutrient:return known?material:Pick("初级营养液","Basic Nutrient Solution");
+                case LiquidOutlet.SettledWaste:return Pick("污染水","Polluted Water");
+                case LiquidOutlet.Nutrient:return known?material:Pick("营养液、污染水或植物精油","Nutrients, Polluted Water or Plant Oil");
                 case LiquidOutlet.Mixture:return known?material:Pick("稀释凝胶液或核心溶液","Diluted Gel or Core Solution");
                 case LiquidOutlet.Concentrate:return known?material:
                     Pick("浓缩营养液或精华原浆","Concentrate or essence slurry");

@@ -11,6 +11,7 @@ namespace Pudding.Slimes
     {
         internal const float Trunk=10f, Fruit=6f, First=Trunk+Fruit, Wood=300f;
         internal const int Cluster=3;
+        internal const float WaterKg=40f, SandKg=10f;
         const string Bank="pudding_coconut_tree_kanim";
         [Serialize] bool mature;
         [Serialize] bool removed;
@@ -24,8 +25,8 @@ namespace Pudding.Slimes
         internal static GameObject Create(GameObject fruit)
         {
             string care=Pick(
-                "每周期消耗 20 kg 污染水和 5 kg 沙子。人工种植第 10 周期主干成熟，第 16 周期首熟，此后每 6 周期结 3 颗。野生生长期为四倍。熟果 1 周期后自动掉落。",
-                "Requires 20 kg of Polluted Water and 5 kg of Sand per cycle. The trunk matures in 10 cycles. Harvest three Coconuts after 16 cycles, then every 6. Wild growth takes four times as long. Ripe fruit falls after one cycle.");
+                $"每周期消耗 {WaterKg} kg 污染水和 {SandKg} kg 沙子。人工种植第 10 周期主干成熟，第 16 周期首熟，此后每 6 周期结 3 颗。野生生长期为四倍。熟果 1 周期后自动掉落。",
+                $"Requires {WaterKg} kg of Polluted Water and {SandKg} kg of Sand per cycle. The trunk matures in 10 cycles. Harvest three Coconuts after 16 cycles, then every 6. Wild growth takes four times as long. Ripe fruit falls after one cycle.");
             string desc=Pick("硫磺海沙岸上的果树。整颗椰子可播种。采果后树干保留，挖除成熟树干可获得 300 kg 木材。",
                 "A palm from the shores of the Sulfur Sea. Plant a whole Coconut to grow a new tree. The trunk survives harvest. Uproot a mature palm for 300 kg of Lumber.");
             string name=LemonPlant.Register(Dewdrop.Palm,Pick("椰子树","Coconut Palm"),desc,care);
@@ -43,15 +44,15 @@ namespace Pudding.Slimes
             };
             tree.AddOrGet<CoconutTree>();
             EntityTemplates.ExtendPlantToIrrigated(tree,new[]{new PlantElementAbsorber.ConsumeInfo{
-                tag=ElementLoader.FindElementByHash(SimHashes.DirtyWater).tag,massConsumptionRate=20f/600f}});
+                tag=ElementLoader.FindElementByHash(SimHashes.DirtyWater).tag,massConsumptionRate=WaterKg/600f}});
             EntityTemplates.ExtendPlantToFertilizable(tree,new[]{new PlantElementAbsorber.ConsumeInfo{
-                tag=ElementLoader.FindElementByHash(SimHashes.Sand).tag,massConsumptionRate=5f/600f}});
+                tag=ElementLoader.FindElementByHash(SimHashes.Sand).tag,massConsumptionRate=SandKg/600f}});
 
-            // Adapt the existing 4 kg edible as a crop seed (as with Sleet Wheat).
+            // The whole 4 kg cooking ingredient also serves as the crop seed.
             // Creating a second registered seed prefab would duplicate its ID and default to 1 kg.
             const string key="STRINGS.CREATURES.SPECIES.SEEDS.PUDDINGCOCONUTTREE.";
             Strings.Add(key+"NAME",Pick("椰子","Coconut"));
-            Strings.Add(key+"DESC",Pick("种下一颗完整的椰子可长成椰子树。","A whole Coconut grows into a Coconut Palm."));
+            Strings.Add(key+"DESC",Pick("整颗椰子可播种。在厨房备料台开壳后，椰肉可生吃或榨成椰汁酿酒。","Plant whole Coconuts. Crack them at a Kitchen Prep Table to eat the flesh or press it for brewing."));
             var seed=fruit.AddOrGet<PlantableSeed>();
             seed.PlantID=new Tag(Dewdrop.Palm);
             seed.direction=SingleEntityReceptacle.ReceptacleDirection.Top;
@@ -110,7 +111,7 @@ namespace Pudding.Slimes
         internal static bool Whole(GameObject fruit)=>fruit.GetComponent<PrimaryElement>().Units>=1f;
     }
 
-    // A partly eaten edible may retain its plantable prefab. Never turn a fragment into a tree.
+    // Old saves can contain partly eaten coconuts. A fragment cannot grow a tree.
     [HarmonyPatch(typeof(PlantableSeed),nameof(PlantableSeed.TryPlant))]
     static class CoconutWildSeed
     {

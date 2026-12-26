@@ -93,9 +93,9 @@ class ChipSpecTests
         Expect(!Rules.CanWeld(false,750,250,500,enough,N),"power");
         Expect(!Rules.CanWeld(true,749,250,500,enough,N),"titanium");
         Expect(!Rules.CanWeld(true,750,249,500,enough,N),"alloy");
-        Expect(!Rules.CanWeld(true,750,250,499,enough,N),"gel");
+        Expect(!Rules.CanWeld(true,750,250,499,enough,N),"flux");
         Expect(!Rules.CanWeld(true,750,250,500,enough,null),"unregistered gas");
-        Console.WriteLine("PASS bottled nitrogen only, correct element, quantity, supply, power and gel.");
+        Console.WriteLine("PASS bottled nitrogen only, correct element, quantity, supply, power and flux.");
         Console.WriteLine("PASS "+checks+" assertions (independent specification only).");
     }
 }

@@ -7,7 +7,7 @@ using static Pudding.Slimes.SlimeText;
 namespace Pudding.Slimes
 {
     // GenerateBiomeEntries groups ALL subworlds by the name of their containing directory.
-    // Keep BIOMESLIME and its generated resource lists as the overview. No world IDs change.
+    // Keep BIOMESLIME as the overview and refresh its three existing lists. No world IDs change.
     internal static class DewBook
     {
         // Main, plant and art packages can be delivered independently.
@@ -43,8 +43,8 @@ namespace Pudding.Slimes
                      "Freshwater pools surround the Printing Pod. Follow the blue-green rock along the banks to find soil for your first farms."),
                 Pick("潭底和泥土夹层中有[Gelstone]。它能用于建造，大片岩层中还可能夹着[TinOre]矿脉。要制作甜点，请收集史莱姆消化食物后留下的[SlimeGel]。",
                      "[Gelstone] lines the pools and forms seams in the soil. Use it for construction and look for veins of [TinOre] in larger deposits. For desserts, collect the [SlimeGel] left behind after Slimes eat."),
-                Pick("[BlueSlime]、[VerdantSlime]和[MossySlime]在水潭附近活动。[Mealwood]和[Blossom]可以为殖民地提供食物，野生史莱姆也会来分一杯羹。",
-                     "[BlueSlime], [VerdantSlime] and [MossySlime] live near the pools. Grow [Mealwood] and [Blossom] for food, and watch for hungry wild Slimes.")),
+                Pick("在打印舱附近的水潭边能遇到[BlueSlime]和[VerdantSlime]。前往其他湿谷寻找[MossySlime]和[LemonTree]。谷中还有[Mealwood]、[BubbleberryPlant]、[Dewbell]和[StickyTuberPlant]。",
+                     "Look for [BlueSlime] and [VerdantSlime] near the Printing Pod. Other valleys shelter [MossySlime] and [LemonTree]. [Mealwood], [BubbleberryPlant], [Dewbell] and [StickyTuberPlant] also grow in the vale.")),
             new Area("Grotto","BIOMEPUDDINGGLIMMER",Pick("流光洞窟","Glimmer Grotto"),"PuddingGlowcap",
                 Pick("洞窟初始温度为 15～30 °C。黏土围住了低处的污染水，菌泥上方点缀着一盏盏发光的菌伞。",
                      "The caves start at 15–30 °C. Clay holds pools of Polluted Water in the hollows, and luminous caps dot the slime beds."),
@@ -53,12 +53,12 @@ namespace Pudding.Slimes
                 Pick("[Glowcap]和[FireflySlime]会出现在同一片菌床上，偶尔还有[LightBug]。一株成熟的荧光菇能照亮脚下的小径，流萤白天蓄光还需要更强的光源。",
                      "[Glowcap] and [FireflySlime] can share a bed with the occasional [LightBug]. A ripe cap lights the path, but the Slimes need more light to charge during the day.")),
             new Area("Frosting","BIOMEPUDDINGFROSTING",Pick("糖霜丘陵","Frosting Hills"),"PuddingCatSlime",
-                Pick("冰雪覆盖的冷层与温暖的果园由深渊晶石隔开。挖通边界时记得给融水留一条出路。",
-                     "Abyssalite separates the snowy layer from warm orchards. Leave a route for meltwater before breaking through."),
-                Pick("冷层初始温度为 −15～0 °C。冰雪间埋藏着[FrostRock]，可在[RockCrusher]中提取[Sucrose]。[CatSlime]常在积雪洞室的冰面落脚，附近偶有[Wort]。",
-                     "The cold layer starts at −15 to 0 °C. Use a [RockCrusher] to extract [Sucrose] from [FrostRock]. Look for [CatSlime] on icy ledges and the occasional [Wort] nearby."),
-                Pick("暖洞初始温度为 20～30 °C，富含泥土和硫，洞壁也有[FrostRock]。[Sweetle]在[Grubfruit]间活动。这里的虫果果虫需要通过繁殖获得。",
-                     "Warm pockets start at 20–30 °C and contain dirt, sulfur and seams of [FrostRock]. [Sweetle] tends [Grubfruit] here. Grubgrubs can be bred in the colony."))
+                Pick("这片丘陵的初始温度为 −15～0 °C。开掘时要给融水留出流路。",
+                     "The hills start at −15 to 0 °C. Leave room for meltwater when digging through the ice."),
+                Pick("花岗岩和冰层间分布着积雪、碎冰和[FrostRock]。把糖霜岩送进[RockCrusher]可提取[Sucrose]。",
+                     "Granite and ice surround pockets of snow, crushed ice and [FrostRock]. Process the stone in a [RockCrusher] to extract [Sucrose]."),
+                Pick("[CatSlime]常在冰面上歇脚，附近偶尔能找到[Wort]。",
+                     "Look for [CatSlime] resting on the ice and the occasional [Wort] nearby."))
         };
         // Only these aliases leave the mod's prefab namespace. Plant seeds and critters
         // use the native SubEntry ID, while custom element pages use their SimHash.
@@ -95,6 +95,8 @@ namespace Pudding.Slimes
             Add("SlimeMold","SlimeMold",Pick("菌泥","Slime"));
             Add("Mealwood","BasicSingleHarvestPlant",Pick("米虱木","Mealwood"));
             Add("Blossom","PrickleFlower",Pick("毛刺花","Bristle Blossom"));
+            Add("ValeWastes",SlimeBiomeCards.WastesPage,Pick("凝露星的荒地变种","Dewdrop Wasteland"));
+            Add("Sea",SlimeBiomeCards.SeaPage,Pick("硫磺海","Sulfur Sea"));
             Add("LightBug","LightBug",Pick("发光虫","Shine Bug"));
             Add("Wort","ColdBreather",Pick("冰息萝卜","Wheezewort"));
             Add("Sweetle","DivergentBeetle",Pick("甜素甲虫","Sweetle"));
@@ -112,8 +114,8 @@ namespace Pudding.Slimes
             return STRINGS.UI.FormatAsLink(target[1],id);
         }
         internal static readonly string Directory=Pick(
-            "从[Vale]的清水潭出发，沿菌床进入[Grotto]，或穿过冰层前往[Frosting]的暖洞。附近星域还分布着[Fields]。",
-            "Start at the pools of [Vale], follow the slime beds into [Grotto], or head through the ice to the warm orchards of [Frosting]. Look for [Fields] in nearby space.");
+            "从[Vale]的水潭出发，沿菌床寻找[Grotto]，或到[Frosting]开采积雪下的糖霜岩。乘火箭可前往[Fields]。",
+            "Follow the slime beds from [Vale] to [Grotto], or mine beneath the snow in [Frosting]. Visit [Fields] by rocket.");
         internal static readonly Dictionary<string,string> Notes=new Dictionary<string,string>{
             {"PuddingGlowcap",Pick(
                 "在[Grotto]采集[GlowcapSeed]，为每株留出 1×2 格。适温为 15～30 °C，气压至少 150 克，可在氧气、污染氧或二氧化碳中生长。人工种植时，每周期消耗 4 kg [SlimeMold]，每 7.5 周期收获一份[GlowcapCrown]。成熟且未萎蔫时提供 200 勒克斯，半径 2 格。采收或萎蔫后熄灭。",
@@ -146,8 +148,8 @@ namespace Pudding.Slimes
                 "研究美食制备后可建造。用 1 份[BerryJelly]、3 粒冰霜麦粒、1 颗火椒粒、1 串[Bubbleberry]、2 颗[PeeledLemon]、1 个虫果和 2 kg [Sucrose]制作 1 份[RainbowJelly]，需 50 秒。\n用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制作 1 份[CaramelCustard]，需 30 秒。",
                 "Research Gourmet Meal Preparation. Make one [RainbowJelly] in 50 s with one [BerryJelly], 3 Sleet Wheat Grains, one Pincha Peppernut, one [Bubbleberry] cluster, 2 [PeeledLemon]s, one Grubfruit and 2 kg of [Sucrose].\nOne [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt make one [CaramelCustard] in 30 s.")},
             {"EggCracker",Pick(
-                "研究食物制备后可建造。每枚可打破的史莱姆蛋或晶体需 5 秒，产出 5 kg 生蛋和 5 kg [SlimeGel]。打破[PuddingSlimeCrystal]时，凝胶改为[CaramelGel]。要留种的蛋可存入[Nursery]。",
-                "Research Meal Preparation. Cracking an eligible Slime Egg or Crystal takes 5 s and yields 5 kg of Raw Egg and 5 kg of [SlimeGel]. A [PuddingSlimeCrystal] yields [CaramelGel] instead of regular gel. Store eggs reserved for breeding in a [Nursery].")},
+                $"研究食物制备后可建造。打破一枚史莱姆蛋或晶体需 5 秒，产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg [SlimeGel]。[PuddingSlimeCrystal]产出的凝胶为[CaramelGel]。失活时产出相同。要留种的蛋可存入[Nursery]。",
+                $"Research Meal Preparation. Cracking a Slime Egg or Crystal takes 5 s and yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of [SlimeGel]. A [PuddingSlimeCrystal] yields [CaramelGel] instead of regular gel. Loss of viability yields the same products. Store eggs reserved for breeding in a [Nursery].")},
             {BigButtonConfig.ID,Pick(
                 "研究养殖后，将按钮接到有用电需求或有未充满电池的电路。白天空闲的成年[LightningSlime]每次踩踏最多以 400 瓦发电 2 秒。\n若清晨储能低于 85%，当天就不会踩踏。让它夜间能走到通电的电线上补充储能。",
                 "Research Ranching and connect a load or a partially charged battery. During the day, an idle adult [LightningSlime] supplies 400 W for up to 2 seconds per press.\nBelow 85% charge at dawn, it skips the day. Leave a live wire within reach for overnight charging.")},
@@ -158,8 +160,8 @@ namespace Pudding.Slimes
                 "在富钛星的[DerelictAssembler]旁安排复制人翻找柜子，取出 1 枚[FossilEgg]。先拆柜子会损失里面的蛋。\n另备 50 kg [SlimeGel]和 100 kg [Water]。用[Dish]复苏需 600 秒，用[AdvancedDish]需 300 秒。得到的[LightningSlimeCrystal]还需孵化。",
                 "Have a Duplicant rummage through the locker beside the [DerelictAssembler] on the Titanium Asteroid for one [FossilEgg]. Dismantling it first destroys the egg.\nAdd 50 kg of [SlimeGel] and 100 kg of [Water]. Revival takes 600 s in a [Dish] or 300 s in an [AdvancedDish]. The resulting [LightningSlimeCrystal] still needs to hatch.")},
             {"PuddingSlimeWorkbench",Pick(
-                "研究熔炼后可建造。接通 120 瓦电源，按操作优先级派工。机械属性影响加工速度。照亮工作格可提高 15% 工作效率。\n制作[Biochip]时，[SlimeGel]像焊膏中的黏性助焊剂，先把元件固定在焊盘上。工作台通入瓶装氮气，排开焊点周围的氧气。焊料冷却凝固后，接点就能牢固导电。\n每枚芯片需 0.75 kg [Titanium]、0.25 kg [TungstenSteel]、0.5 kg 凝胶和 1 kg 瓶装[Nitrogen]，基础工时 15 秒。由复制人或高级仿生史莱姆送瓶，气管和室内气体无法供料。装入机体后可分配 10 点属性，移速和工作权限不变。\n制作[BioBattery]无需氮气。20 kg 钛、1 枚[LightningCore]（10 kg）和 10 kg 凝胶可在 20 秒内制成 1 节可充电电池。",
-                "Research Smelting and supply 120 W. Operating priority assigns the job. Machinery affects work speed. Lighting the worker’s cell adds 15% efficiency.\nWhen making a [Biochip], [SlimeGel] works like tacky flux in solder paste, holding parts on their pads. Bottled nitrogen displaces oxygen to limit oxidation until the solder solidifies.\nOne chip takes 15 s at base speed and uses 0.75 kg of [Titanium], 0.25 kg of [TungstenSteel], 0.5 kg of gel and 1 kg of bottled [Nitrogen]. Duplicants or tier III bionic slimes deliver bottles. Pipes and room gas cannot supply the weld. Each installed chip grants 10 points without changing movement speed or job access.\nA [BioBattery] needs no nitrogen. Combine 20 kg of titanium, 1 [LightningCore] (10 kg) and 10 kg of gel for one rechargeable cell in 20 s.")},
+                "研究熔炼后可建造。接通 120 瓦电源，按操作优先级派工。机械属性影响加工速度。照亮工作格可提高 15% 工作效率。\n制作[Biochip]时，[Flux]清除焊盘表面的氧化物，让焊料均匀铺开。工作台通入瓶装氮气，排开焊点周围的氧气。焊料冷却凝固后，接点就能牢固导电。\n每枚芯片需 0.75 kg [Titanium]、0.25 kg [TungstenSteel]、0.5 kg [Flux]和 1 kg 瓶装[Nitrogen]，基础工时 15 秒。由复制人或高级仿生史莱姆送瓶，气管和室内气体无法供料。装入机体后可分配 10 点属性，移速和工作权限不变。\n制作[BioBattery]无需氮气。20 kg 钛、1 枚[LightningCore]（10 kg）和 10 kg [Flux]可在 20 秒内制成 1 节可充电电池。",
+                "Research Smelting and supply 120 W. Operating priority assigns the job. Machinery affects work speed. Lighting the worker’s cell adds 15% efficiency.\nWhen making a [Biochip], [Flux] removes oxides so solder can spread across the pads. Bottled nitrogen displaces oxygen to limit oxidation until the solder solidifies.\nOne chip takes 15 s at base speed and uses 0.75 kg of [Titanium], 0.25 kg of [TungstenSteel], 0.5 kg of [Flux] and 1 kg of bottled [Nitrogen]. Duplicants or tier III bionic slimes deliver bottles. Pipes and room gas cannot supply the weld. Each installed chip grants 10 points without changing movement speed or job access.\nA [BioBattery] needs no nitrogen. Combine 20 kg of titanium, 1 [LightningCore] (10 kg) and 10 kg of [Flux] for one rechargeable cell in 20 s.")},
             {"PuddingSlimeAssembler",Pick(
                 "图纸归入动物控制，需修复[DerelictAssembler]取得。接通 480 瓦电源，按操作优先级派工。机械属性影响组装速度。照亮工作格可提高 15% 工作效率。初、中、高级机体分别消耗 1 枚（10 kg）[BasicCore]、[MidCore]或[HighCore]，无需[Biochip]。\n[BionicI]需 100 kg [Titanium]、50 kg [SlimeGel]、50 kg 塑料、5 kg 玻璃和 1 节[BioBattery]。[BionicII]和[BionicIII]的前四项用量分别为初级的 2 倍和 4 倍，电池分别用 2 节和 3 节。\n三档基础工时分别为 60、120、180 秒，各占 1、2、3 点负载。所有星球的现有机体和排队订单共享 20 点负载。下单时预留，取消订单或拆毁机体可释放负载。提前备好[BionicStation]。",
                 "The plans are listed under Animal Control. Repair the [DerelictAssembler] to recover them. Supply 480 W. Operating priority assigns the job and Machinery affects speed. Lighting the worker’s cell adds 15% efficiency. Assembly consumes one matching core (10 kg) per frame, [BasicCore], [MidCore] or [HighCore] respectively. No [Biochip] is required.\n[BionicI] takes 100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic, 5 kg of Glass and 1 [BioBattery]. Double the first four amounts for [BionicII] and quadruple them for [BionicIII]. Use 2 and 3 batteries respectively.\nBase times are 60, 120 and 180 s. The grades use 1, 2 and 3 load points. All worlds share 20 load points. Orders reserve capacity until cancelled or converted into a chassis. Dismantling releases the load. Prepare a [BionicStation] before assembly.")},
@@ -173,8 +175,8 @@ namespace Pudding.Slimes
                 "公主与皇后团圆后解锁皇族知识，即可建造研究台。选择需要皇族研究点的科技，接通 480 瓦电源，安排具备高级研究技能的复制人。\n每点皇族研究消耗 5 kg [RoyalGel]，基础用时 60 秒。给皇族成员喂食[RainbowJelly]可获得凝胶。",
                 "Reuniting the Princess and Queen unlocks Royal Knowledge and this station. Select a technology that needs Royal Research, supply 480 W and assign a Duplicant with Advanced Research.\nEach point costs 5 kg of [RoyalGel] and takes 60 s at base speed. Feed [RainbowJelly] to the royal family to obtain more gel.")},
             {TradeStationConfig.ID,Pick(
-                "研究扩音器后，在「配置」中选择交易。左上液管接收精华原浆，右上运输轨道接收结晶。未连接对应管线时，复制人会按订单送货。连续出售会重复收取同一种、同一品质的货物，直到取消。\n每份 10 kg。Ⅰ、Ⅱ、Ⅲ级原浆分别值 10、25、50 贸易点。按劣质、普通、精良、完美排序，史莱姆结晶分别值 20、30、45、65 点，皇家结晶分别值 50、75、110、160 点。\n所有贸易站共用贸易点。点数商店供应 12 种物资，购买次数不限，货物落在站旁。每周期有三家殖民地提出原浆易货报价，每份在整个星群内只能成交一次。取消订单或易货报价到期时，已交付的货物会退回。\n每笔交易用时 3 秒，结算时耗电 120 W。停电暂停，恢复供电后继续。",
-                "Research Acoustics and choose a trade in Config. Slurry enters through the top left pipe and crystals through the top right rail. Duplicants supply disconnected inputs. Repeat sales request the same item and quality until cancelled.\nEach lot weighs 10 kg. Grade I, II and III slurry earns 10, 25 and 50 credits respectively. In ascending quality order, Slime Crystals earn 20, 30, 45 or 65 credits and Royal Crystals earn 50, 75, 110 or 160.\nAll posts share credits. The shop sells 12 goods without purchase limits and drops purchases beside the post. Three colonies make slurry offers each cycle. Each offer can be filled once per cluster. Cancellation or expiry returns delivered cargo.\nSettlement takes 3 seconds at 120 W and pauses without power.")},
+                "研究扩音器后，在「配置」中选择交易。左上液管接收精华原浆和酒，右上运输轨道接收结晶。未连接对应管线时，复制人会按订单送货。连续出售会重复收取同一种、同一品质的货物，直到取消。\n每份 10 kg。Ⅰ、Ⅱ、Ⅲ 级原浆分别值 60、120、240 贸易点。按劣质、普通、精良、完美排序，史莱姆结晶分别值 20、30、45、65 点，皇家结晶分别值 50、75、110、160 点。\n酒按品种和等级分开出售，每份 10 kg。封桶后不满 50 周期均按普通价出售。满 50 周期转为珍品窖藏，售价固定为普通酒的 3 倍。每款酒的价格见对应的酒类条目。\n所有贸易站共用余额。商店常售 13 种物资。只需研究解锁对应建筑，无需建造。选中未解锁的商品可查看所需科技。\n原料按份出售。沙子 100 kg / 50 点、藻类 50 kg / 100 点、煤炭 100 kg / 100 点、磷矿 50 kg / 100 点。\n矿石需解锁碎石机。铜矿 100 kg / 200 点、铁矿 100 kg / 200 点、金汞齐 100 kg / 250 点、铝矿 100 kg / 250 点。\n工业辅料按份出售。玻璃 25 kg / 250 点、精炼碳 20 kg / 200 点、石灰 10 kg / 400 点、漂白石 10 kg / 150 点、钻石 10 kg / 500 点。玻璃需解锁玻璃熔炉，钻石需解锁钻石压机。\n输入购买份数即可查看总重量和总价。「最大」按余额和单堆重量上限计算，点击「购买」才下单。购买次数不限，货物落在站旁。\n每周期三家殖民地提出原浆易货报价，每单全星群限成交一次。钢和塑料只能通过易货换取，钻石也会出现在易货报价中。取消或过期时退回已交付的货物。\n每笔交易用时 3 秒，结算时耗电 120 W。停电暂停，恢复供电后继续。",
+                "Research Acoustics and choose a trade in Config. Slurry and wine enter through the top left pipe and crystals through the top right rail. Duplicants supply disconnected inputs. Repeat sales request the same item and quality until cancelled.\nEach lot weighs 10 kg. Grade I, II and III slurry earns 60, 120 and 240 credits respectively. In ascending quality order, Slime Crystals earn 20, 30, 45 or 65 credits and Royal Crystals earn 50, 75, 110 or 160.\nSell 10 kg of a single wine and grade. Early draws sell at base price. After 50 sealed cycles, Cellar Reserve sells for three times the base price. See each wine entry for its price.\nAll posts share credits. The shop stocks 13 goods. Research the building on a locked card to buy that item. Construction is optional.\nSupplies per lot include Sand 100 kg / 50 credits, Algae 50 kg / 100 credits, Coal 100 kg / 100 credits, Phosphorite 50 kg / 100 credits.\nUnlock the Rock Crusher for ores. Copper Ore 100 kg / 200 credits, Iron Ore 100 kg / 200 credits, Gold Amalgam 100 kg / 250 credits, Aluminum Ore 100 kg / 250 credits.\nIndustrial goods per lot include Glass 25 kg / 250 credits, Refined Carbon 20 kg / 200 credits, Lime 10 kg / 400 credits, Bleach Stone 10 kg / 150 credits, Diamond 10 kg / 500 credits. Glass requires the Glass Forge and Diamond requires the Diamond Press.\nEnter a lot count to see total mass and price. Max uses your balance and the stack limit. Click Buy to order. Orders are unlimited and goods drop beside the post.\nThree colonies make slurry offers each cycle. Each offer can be filled once per cluster. Steel and Plastic are barter only. Diamond can also appear in barter offers. Cancellation or expiry returns delivered cargo.\nSettlement takes 3 seconds at 120 W and pauses without power.")},
             {"PuddingInterstellarPhone",Pick(
                 "研究动物控制后可建造。电话亭可充当畜舍的养殖设施。先检查坠毁卫星，救出公主并驯养她。用[RainbowJelly]喂养她，将核心放在她能走到的地面上。她每口吃 1 kg，每周期最多吃 10 kg，相当于 1 枚完整核心。闪电核心不能送给她。\n好感度达到 100 后，剧情公主会到通电的电话亭求助。接通 120 瓦电源，由具备小动物养殖 I 的牧民按养殖优先级接单。通话基础用时 40 秒。皇后抵达后，派复制人检查失效卫星。",
                 "Research Animal Control. The booth counts as a ranching building in a Stable. Inspect the crashed satellite, rescue the Princess and tame her. Feed her [RainbowJelly] and leave cores on reachable ground. She eats 1 kg per bite, up to 10 kg per cycle, the weight of one full Core. She does not accept Lightning Cores.\nAt 100 Affinity the story Princess seeks a powered booth. Supply 120 W. A Duplicant with Critter Ranching I takes the call according to Ranching priority. The call takes 40 s at base speed. Once the Queen arrives, send a Duplicant to inspect the derelict satellite.")},
@@ -226,13 +228,15 @@ namespace Pudding.Slimes
             CodexEntryGenerator.GenerateTitleContainers(title,rows);
             rows.Add(SlimeBook.Section(Pick("开采与运输","Mining and Transport"),
                 Pick("凝露星开局自带四种专属矿带，无需开启混搭。其他开局可在混搭设置中启用史莱姆综合矿带。用钻头前锥开采矿带。固体、液体和气体需要各自的货舱。小型星图的最外环可能更近。","Dewdrop starts include four dedicated ore fields. On other starts, enable the Mixed Slime Ore Field in the mixing settings. Mine fields with a Drillcone. Bring separate cargo modules for solids, liquids and gases. A smaller map may shorten the outer ring range.")));
-            AddPage(pages,FieldPage,title,"PuddingFluoritePowder",rows);
+            SlimeBiomeCards.Fields(rows,Fields());
+            AddPage(pages,FieldPage,title,SlimeField.Mixed.Prefab,rows);
             var page=pages[FieldPage];
             foreach(var field in Fields()){
                 var alias=Aliases[field.id.Substring(7)];
                 var body=new List<ContentContainer>();
                 CodexEntryGenerator.GenerateTitleContainers(alias[1],body);
                 body.Add(SlimeBook.Section(Pick("位置与资源","Location and Resources"),OreNote(field)));
+                SlimeBiomeCards.Fields(body,new[]{field});
                 var sub=new SubEntry(alias[0],FieldPage,body,alias[1]);
                 var poi=Assets.TryGetPrefab(field.Prefab);
                 var entity=poi==null?null:poi.GetComponent<HarvestablePOIClusterGridEntity>();
@@ -245,8 +249,9 @@ namespace Pudding.Slimes
         {
             if(pages.ContainsKey(id)||CodexCache.entries.ContainsKey(id))return;
             var entry=new CodexEntry("BIOMES",rows,title){parentId="BIOMES",name=title};
-            var obj=Assets.TryGetPrefab(icon);
-            if(obj!=null){
+            var scene=SlimeBiomeCards.Picture(id);
+            if(scene!=null){entry.icon=scene;entry.iconColor=Color.white;}
+            else if(Assets.TryGetPrefab(icon) is GameObject obj && obj!=null){
                 var sprite=Def.GetUISprite(obj);
                 entry.icon=sprite.first;
                 entry.iconColor=sprite.second;
@@ -263,6 +268,8 @@ namespace Pudding.Slimes
         static void Prefix()
         {
             if(Assets.Sprites==null || Assets.Sprites.ContainsKey("biomeIconSlime"))return;
+            var scene=SlimeBiomeCards.Picture(DewBook.Overview);
+            if(scene!=null){Assets.Sprites["biomeIconSlime"]=scene;return;}
             var blue=Assets.TryGetPrefab("PuddingBlueSlime");
             if(blue==null)return;
             var icon=Def.GetUISprite(blue).first;
@@ -281,20 +288,35 @@ namespace Pudding.Slimes
                 __result.TryGetValue(DewBook.Overview,out overview);
             }
             bool cap=DewBook.HasCap, frost=DewBook.HasFrost, dust=DewBook.HasDust;
-            overview?.contentContainers.Add(SlimeBook.Section(Pick("生态分布","Habitats"),DewBook.OverviewText(cap,frost)));
+            string regions=DewBook.OverviewText(cap,frost);
+            if(SlimeBiomeCards.HasWastes)regions+=Pick("在[ValeWastes]寻找虫果芽和甜素甲虫。"," Look for Grubfruit Plants and Sweetles in the [ValeWastes].");
+            if(SlimeBiomeCards.HasSea){
+                var sea=new List<ContentContainer>();
+                string title=DewBook.Aliases["Sea"][1];
+                CodexEntryGenerator.GenerateTitleContainers(title,sea);
+                sea.Add(SlimeBook.Section(Pick("所在星球","Planetoid"),Pick(
+                    "[Dewdrop]的工业排水在沉积岩盆地里汇成了黄绿色的海。靠近泥岸可以找到[Puffpod]，沙岸上长着[CoconutTree]。",
+                    "Industrial runoff pools in sedimentary basins on [Dewdrop]. Look for [Puffpod] on the muddy banks and [CoconutTree] on the sand.")));
+                sea.Add(SlimeBook.Section(Pick("地层与资源","Geology and Resources"),Pick(
+                    "海床下埋着硫和铁矿。岩层中的含硫海水泉会喷出 95 °C 的含硫海水。",
+                    "Sulfur and Iron Ore lie beneath the seabed. A buried geyser erupts Sulfurous Seawater at 95 °C.")));
+                DewBook.AddPage(__result,SlimeBiomeCards.SeaPage,title,Dewdrop.Palm,sea);
+                regions+=Pick("越过谷缘可到达[Sea]。"," Beyond the valley lies the [Sea].");
+            }
+            overview?.contentContainers.Add(SlimeBook.Section(Pick("生态分布","Habitats"),regions));
             foreach(var a in DewBook.Areas){
                 if((a.Token=="Grotto" && !cap)||(a.Token=="Frosting" && !frost))continue;
                 var rows=new List<ContentContainer>();
                 CodexEntryGenerator.GenerateTitleContainers(a.Title,rows);
                 rows.Add(SlimeBook.Section(Pick("所在星球","Planetoid"),Pick("位于[Dewdrop]。","Found on [Dewdrop]. ")+a.Intro));
-                bool split=a.Token=="Frosting";
-                string resources=a.Materials;
+                string resources=a.Materials, life=a.Life;
                 if(a.Token=="Grotto"&&!dust)resources=Pick("在菌泥和磷矿层之间可以采集[Fluorite]。","Mine [Fluorite] between the slime and phosphorite layers.");
-                if(split&&!DewBook.HasCat)resources=Pick("冷层初始温度为 −15～0 °C。积雪与冰层下埋藏着[FrostRock]，偶尔可以找到[Wort]。","The layer starts at −15 to 0 °C. Look for [FrostRock] under the ice and the occasional [Wort].");
-                rows.Add(SlimeBook.Section(split?Pick("积雪冷层","Snow Layer"):Pick("地层与资源","Geology and Resources"),resources));
-                rows.Add(SlimeBook.Section(split?Pick("温暖果园","Warm Orchards"):Pick("植物与小动物","Plants and Critters"),a.Life));
+                if(a.Token=="Frosting"&&!DewBook.HasCat)life=Pick("积雪间偶尔能找到[Wort]。","Look for the occasional [Wort] among the snowdrifts.");
+                rows.Add(SlimeBook.Section(Pick("地层与资源","Geology and Resources"),resources));
+                rows.Add(SlimeBook.Section(Pick("植物与小动物","Plants and Critters"),life));
                 DewBook.AddPage(__result,a.Page,a.Title,a.Icon,rows);
             }
+            SlimeBiomeCards.Populate(__result);
             DewBook.AddFields(__result);
             foreach(var note in DewBook.Notes){
                 if(!cap && (note.Key==Goods.Cap||note.Key=="PuddingGlowcap"||note.Key=="PuddingGlowcapSeed"))continue;

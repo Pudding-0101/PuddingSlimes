@@ -252,8 +252,7 @@ namespace Pudding.Slimes
             }else if(!(id=="RockCrusher" || id=="MetalRefinery" || id=="GlassForge" ||
                 id=="SupermaterialRefinery" || id=="DiamondPress" || id=="FabricatedWoodMaker" ||
                 id=="SludgePress" || id=="MilkPress" || id=="CraftingTable" ||
-                id=="ClothingFabricator" || id=="SuitFabricator" || id==RadboltGenerator ||
-                id==BionicParts.Bench || id==BionicParts.Assembly || id==BionicParts.Ruin))return false;
+                id=="ClothingFabricator" || id=="SuitFabricator" || id==RadboltGenerator))return false;
             if(!CanStaff(f.Workable,perk))return false;
             var building=f.GetComponent<Building>();
             string required=building==null?null:building.Def?.RequiredSkillPerkID;
@@ -658,8 +657,12 @@ namespace Pudding.Slimes
             return plot!=null && plot.Occupant==null && plot.gameObject.activeInHierarchy && plot.requestedEntityTag!=Tag.Invalid &&
                 sowing.GetValue(plot) is FetchChore fetch && fetch.IsValid() && fetch.driver==null && fetch.fetcher==null;
         }
+        // A whole coconut is both a cooking ingredient and a CropSeed, with no general Seed tag.
+        // Exclude partial coconuts left over in older saves.
+        static bool Sowable(Pickupable item)=>item.gameObject.PrefabID()==Goods.Coconut ?
+            item.TotalAmount>=1f : item.gameObject.HasTag(GameTags.Seed);
         bool Sow(PlantablePlot plot,Pickupable item,int at){
-            if(!OpenPlot(plot) || item==null || item.wasAbsorbed || !item.gameObject.HasTag(GameTags.Seed) ||
+            if(!OpenPlot(plot) || item==null || item.wasAbsorbed || !Sowable(item) ||
                 !item.gameObject.HasTag(plot.requestedEntityTag))return false;
             if(CarryingSeed){
                 if(!cargo.HoldsSupply(item))return false;
@@ -712,7 +715,7 @@ namespace Pudding.Slimes
         }
         void IndexStack(Pickupable p,int at){
             if(p==null || claimed.Contains(p) || p.wasAbsorbed || p.ReservedAmount>0)return;
-            if(p.gameObject.HasTag(GameTags.Seed)){seeds.Add(p);seedStands.Add(at);}
+            if(Sowable(p)){seeds.Add(p);seedStands.Add(at);}
             // Seed ingredients (e.g. Sleet Wheat) also match explicit recipe requests.
             materials.Add(p);materialStands.Add(at);
         }
@@ -1168,6 +1171,27 @@ namespace Pudding.Slimes
         // WorkerBase, so evaluate the same converter with its learned + chip stat.
         static readonly System.Reflection.FieldInfo lightEnabled=AccessTools.Field(typeof(Workable),"lightEfficiencyBonus"),
             minimumRate=AccessTools.Field(typeof(Workable),"minimumAttributeMultiplier");
+        // Direct Harvest() has no completed_by WorkerBase. Let the native CropPicked
+        // listener make its one normal roll, including mutation and seed multipliers.
+        static void HarvestCrop(Harvestable plant,int botany)
+        {
+            var id=plant.gameObject.PrefabID();
+            if((id!=LemonRules.Branch && id!=ValeRules.Berry &&
+                id!=PuddingPuffpodConfig.PlantId && id!=Dewdrop.Glowcap) ||
+                !plant.gameObject.TryGetComponent<SeedProducer>(out var producer) || plant.completed_by!=null){
+                plant.Harvest();
+                return;
+            }
+            var bonus=Db.Get().AttributeConverters.SeedHarvestChance;
+            float original=producer.seedDropChances;
+            try{
+                producer.seedDropChances=original+bonus.multiplier*botany+bonus.baseValue;
+                plant.Harvest();
+            }finally{
+                if(producer!=null)producer.seedDropChances=original;
+            }
+        }
+
         internal static float WorkRate(Component task,int skill,int cell){
             var rates=Db.Get().AttributeConverters;
             var converter=task is Diggable?rates.DiggingSpeed:
@@ -1248,7 +1272,7 @@ namespace Pudding.Slimes
                 if(!HarvestReady(plant,stand,goal)){ReleaseJob();return;}
                 var task=(Chore)harvestTask.GetValue(plant);
                 // Harvest fires the native crop/seed events. Retire only the completed order.
-                plant.Harvest();
+                HarvestCrop(plant,Skill(3));
                 if(task.IsValid())task.Cancel("Harvested by bionic slime");
             }else if(kind==3){
                 if(!AdvanceTask(job,delta,5f))return;

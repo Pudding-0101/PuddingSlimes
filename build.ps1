@@ -132,8 +132,10 @@ if (!$OfflineChecks) {
 $managed=Join-Path $Game 'OxygenNotIncluded_Data\Managed'
 $refs=@('mscorlib','System','System.Core','System.Runtime','netstandard','Assembly-CSharp','Assembly-CSharp-firstpass','0Harmony','UnityEngine','UnityEngine.CoreModule','UnityEngine.InputLegacyModule','UnityEngine.Physics2DModule','UnityEngine.UI','Unity.TextMeshPro','UnityEngine.UIModule','UnityEngine.VideoModule','UnityEngine.AudioModule','UnityEngine.ImageConversionModule','System.Memory','FMODUnity') | ForEach-Object {"/r:$managed\$_.dll"}
 $source=@(Get-ChildItem -LiteralPath "$PSScriptRoot\src" -Filter '*.cs' -Recurse | Sort-Object Name,FullName | Select-Object -ExpandProperty FullName)
+$sourceList=Join-Path $base 'compile-sources.rsp'
+[IO.File]::WriteAllLines($sourceList,[string[]]($source | ForEach-Object { '"'+$_+'"' }),[Text.UTF8Encoding]::new($false))
 $dll=Join-Path $target 'PuddingSlimes.dll'
-& $dotnet @opts "-define:PUDDING_LEMON_CULTIVATION,PUDDING_VALE_STATUE,PUDDING_VALE_LOCAL" -target:library "-out:$dll" @refs @source
+& $dotnet @opts "-define:PUDDING_LEMON_CULTIVATION,PUDDING_VALE_STATUE,PUDDING_VALE_LOCAL" -target:library "-out:$dll" @refs "@$sourceList"
 if ($LASTEXITCODE) {throw 'Mod build failed.'}
 }
 Copy-Item -LiteralPath "$PSScriptRoot\mod\mod.yaml","$PSScriptRoot\mod\mod_info.yaml" -Destination $target -Force
@@ -165,7 +167,7 @@ foreach ($movie in $movieNames) {
     }
 }
 Copy-Item -LiteralPath "$PSScriptRoot/mod/INSTALL.txt" -Destination $target -Force
-Copy-Item -LiteralPath "$PSScriptRoot/mod/SlimeVale.png","$PSScriptRoot/mod/SlimeVale.bc1","$PSScriptRoot/mod/Gelstone.png","$PSScriptRoot/mod/FrostRock.png","$PSScriptRoot/mod/Fluorite.png","$PSScriptRoot/mod/NitrogenIce.png" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/SlimeVale.bc1","$PSScriptRoot/mod/Gelstone.png","$PSScriptRoot/mod/FrostRock.png","$PSScriptRoot/mod/Fluorite.png","$PSScriptRoot/mod/NitrogenIce.png" -Destination $target -Force
 Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingReunion.png","$PSScriptRoot/mod/DewdropVista.png" -Destination $target -Force
 $icons=Join-Path $target 'icons'
 New-Item -ItemType Directory -Path $icons -Force | Out-Null
@@ -196,7 +198,7 @@ $artNames=@("pudding_princess_slime","pudding_queen_slime","pudding_family_hug")
 foreach($species in @('blue','lightning','verdant','mud','frost','amber','tidal','mossy','smooth','firefly','resin','blazingsteel','gamma','pudding','starlight','experiment')){
     foreach ($suffix in @('','_baby','_crystal')) { $artNames += "pudding_${species}_slime$suffix" }
 }
-foreach($item in @('gel','core','jelly','berry','gummy','rainbow','custard','caramel','caramelgel')) { $artNames+="pudding_item_$item" }
+foreach($item in @('core','jelly','berry','gummy','rainbow','custard','caramel','caramelgel')) { $artNames+="pudding_item_$item" }
 $stations=@('pudding_bionic_charger','pudding_bionic_station','pudding_slime_workbench','pudding_slime_assembler','pudding_dish','pudding_advanced_dish','pudding_nursery','pudding_royal_lab','pudding_interstellar_phone')
 $stations+='pudding_titanium_nitrogen_vent'
 $stations+='pudding_tin_volcano'
@@ -205,7 +207,7 @@ $artNames+=$stations
 $artNames+=@('pudding_bionic_slime_1','pudding_bionic_slime_2','pudding_bionic_slime_3')
 $rockets=@('solid','liquid','gas','orbital','drill','stardust','habitat','solid_oxidizer','battery','nosecone') | ForEach-Object {"pudding_rocket_$_"}
 $artNames+=$rockets
-$materials=@(Get-ChildItem -LiteralPath "$PSScriptRoot/mod/anim/assets" -Directory -Filter 'pudding_item_*' | Select-Object -ExpandProperty Name)
+$materials=@(Get-ChildItem -LiteralPath "$PSScriptRoot/mod/anim/assets" -Directory -Filter 'pudding_item_*' | Where-Object { $_.Name -ne 'pudding_item_gel' } | Select-Object -ExpandProperty Name)
 if($materials.Count -eq 0){throw "No item animation sets found under mod/anim/assets"}
 $artNames+=$materials
 $artNames+='pudding_hungry_face'
@@ -227,8 +229,28 @@ Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenDilutedGel.png" -Destinat
 Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingFrozenDirtyGel.png" -Destination $target -Force
 Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingSulfurSeaIce.png" -Destination $target -Force
 Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingIndustrialSludge.png" -Destination $target -Force
+Copy-Item -Path "$PSScriptRoot/mod/PuddingFrozenWine*.png" -Destination $target -Force
 $valeBanks=Get-Content -LiteralPath "$PSScriptRoot/tools/vale-banks.txt" -Encoding ASCII
 foreach($bank in $valeBanks) { if($bank -notin $artNames) { $artNames+=$bank } }
+# Keep retired source art available to the artists. Move only these legacy
+# outputs outside the staged package for incremental builds, never the install.
+foreach($relative in @('SlimeVale.png','anim/assets/pudding_item_gel')) {
+    $old=Join-Path $target $relative
+    if(Test-Path -LiteralPath $old) {
+        $packageRoot=[IO.Path]::GetFullPath($target).TrimEnd('\','/')+[IO.Path]::DirectorySeparatorChar
+        $full=[IO.Path]::GetFullPath($old)
+        if(!$full.StartsWith($packageRoot,[StringComparison]::OrdinalIgnoreCase)){throw "Unexpected retired path $full"}
+        $ancestor=$full
+        while($ancestor.Length -ge $packageRoot.Length-1) {
+            if((Get-Item -Force -LiteralPath $ancestor).Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Linked staging path $ancestor"}
+            $ancestor=Split-Path -Parent $ancestor
+        }
+        $prior=Join-Path $base 'prior-art'
+        New-Item -ItemType Directory -Path $prior -Force | Out-Null
+        if((Get-Item -LiteralPath $prior).Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Linked staging path $prior"}
+        Move-Item -LiteralPath $full -Destination (Join-Path $prior ([guid]::NewGuid().ToString()+'-'+(Split-Path $full -Leaf)))
+    }
+}
 foreach($artName in $artNames) {
     $root=if($artName -in $stations -or $artName -in $materials -or $artName -in $rockets){Join-Path $PSScriptRoot 'mod/anim/assets'}elseif($artName -eq 'pudding_family_hug'){Join-Path $PSScriptRoot 'mod/family'}elseif($artName -match '^pudding_item_(custard|caramel|caramelgel)$'){Join-Path $PSScriptRoot 'mod/desserts'}else{$inputDir}
     # The live delivery holds the 17 adult replacements separately. Source

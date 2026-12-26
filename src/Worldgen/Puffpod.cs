@@ -12,6 +12,7 @@ namespace Pudding.Slimes
         public const string PlantId = "PuddingPuffpod";
         public const string SeedId = "PuddingPuffpodSeed";
         public const string FiberId = "PuddingPlantFiber";
+        internal const float SeaKg = 40f;
 
         private sealed class SeedDlc : IHasDlcRestrictions
         {

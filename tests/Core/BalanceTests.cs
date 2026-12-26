@@ -70,7 +70,16 @@ static class BalanceTests
             double kcal=Rules.DailyIntake+rate*Rules.EggCost;
             Near(Rules.GelKg((float)kcal),target[i],"gel",.0051);
         }
-        Near(5*1600-Rules.EggCost,5500,"raw egg net");
+        Near(Rules.RawEggKg,2,"raw egg per crystal");
+        Near(Rules.EggGelKg,8,"gel per crystal");
+        Near(Rules.RawEggKg*1600-Rules.EggCost,700,"raw egg net");
+        foreach(float mass in new[]{0f,2.5f,10f,30f,1000f})
+        {
+            Rules.SplitEgg(mass,out float rawEgg,out float eggGel);
+            Near(rawEgg,mass*.2,"inactive raw egg");
+            Near(eggGel,mass*.8,"inactive gel");
+            Near(rawEgg+eggGel,mass,"inactive mass");
+        }
         Near(600*.875*.9,472.5,"light");
         Near(Math.Log(3,2)*.01,.01585,"induction");
         Near(100*.1/1.1,9.09,"first morph share",.005);

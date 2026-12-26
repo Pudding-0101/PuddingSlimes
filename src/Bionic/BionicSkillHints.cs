@@ -49,8 +49,8 @@ namespace Pudding.Slimes
                     break;
                 default:
                     int weld=BionicRules.SolderingSkill,blast=BionicRules.BlastshotSkill,power=BionicRules.PowerSkill;
-                    effect=Pick($"每点提高操作速度 {each}，延长发电机调校效果 2.5%。\n焊接台需 {weld} 点，爆破弹组装机需 {blast} 点，电控站与发电机调校需 {power} 点。钛金焊接台无额外要求。",
-                        $"Each point increases operating speed by {each} and extends generator tune-ups by 2.5%.\nSoldering Station {weld} · Blastshot Maker {blast} · Power Control Station and tune-ups {power}. No extra requirement for the Titanium Welder.");
+                    effect=Pick($"每点提高操作速度 {each}，延长发电机调校效果 2.5%。\n原版焊接台需 {weld} 点，爆破弹组装机需 {blast} 点，电控站与发电机调校需 {power} 点。钛金焊接台和史莱姆组构仪仅由复制人操作。",
+                        $"Each point increases operating speed by {each} and extends generator tune-ups by 2.5%.\nSoldering Station {weld} · Blastshot Maker {blast} · Power Control Station and tune-ups {power}. Only Duplicants can operate the Titanium Welder and Slime Assemblers.");
                     break;
             }
             if(locked){

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using HarmonyLib;
 using static Pudding.Slimes.SlimeText;
 using Item = ComplexRecipe.RecipeElement;
 
@@ -28,7 +29,7 @@ namespace Pudding.Slimes.Chemistry
             Add(WetIds.Floc,"絮凝剂","Flocculant","flocculant",
                 Pick("可加快稀释凝胶液分层。沉降桶每处理 100 kg 含硫海水必须使用 1 kg 絮凝剂。","Speeds up settling of Diluted Gel. Required for Sulfurous Seawater at 1 kg per 100 kg batch."));
             Add(WetIds.Mud,"凝胶底泥","Gel Sediment","gelsediment",
-                Pick("稀释凝胶液分层后沉在桶底的固体。","Solids left behind when Diluted Gel settles."));
+                Pick("稀释凝胶液或植物混合液分层后沉在桶底的固体。","Solids left when Diluted Gel or Plant Blend settles."));
             for(int i=1;i<=3;i++)
                 Add(CoreProcessing.Powder(i),Tiers[i-1]+"级史莱姆核心粉末","Slime Core Powder "+Tiers[i-1],"corepowder_"+i,
                     Pick("每千克粉末配 9 千克瓶装清水，制成 10 千克同级核心溶液。","Combine 1 kg of powder with 9 kg of bottled Water for 10 kg of Core Solution of the same grade."));
@@ -61,19 +62,21 @@ namespace Pudding.Slimes.Chemistry
         {
             FiberFilter.Register();
             // Match the existing rock crushing and native Sludge Press cycle times.
-            void Order(string station,string material,int kg,List<Item> output,float seconds,string desc,int sort)
+            void Order(string station,string material,int kg,List<Item> output,float seconds,string desc,int sort,
+                ComplexRecipe.RecipeNameDisplay display=ComplexRecipe.RecipeNameDisplay.Result)
             {
                 var input = new[]{new Item(material,kg)};
                 var products = output.ToArray();
                 string id = ComplexRecipeManager.MakeRecipeID(station,input,products);
                 if(ComplexRecipeManager.Get().GetRecipe(id)!=null)return;
                 SlimeRecipeRibbon.Mark(new ComplexRecipe(id,input,products) {
-                    time=seconds,description=desc,nameDisplay=ComplexRecipe.RecipeNameDisplay.Result,
+                    time=seconds,description=desc,nameDisplay=display,
                     fabricators=new List<Tag>{station},sortOrder=sort
                 });
             }
             Order("SludgePress",ValeSoil.Soil,100,new List<Item>{Product("Dirt",90),Product(ValeMatter.Dirty,10,true)},20f,
-                Pick("将 100 千克凝胶土分离成 90 千克泥土和 10 千克污浊凝胶。","Separate 100 kg of Gel Soil into 90 kg of Dirt and 10 kg of Dirty Gel."),875);
+                Pick("将 100 千克凝胶土分离成 90 千克泥土和 10 千克污浊凝胶。","Separate 100 kg of Gel Soil into 90 kg of Dirt and 10 kg of Dirty Gel."),875,
+                ComplexRecipe.RecipeNameDisplay.Composite);
             Order("RockCrusher",Dewdrop.Rock,100,new List<Item>{Product(WetIds.Dust,5),Product("Sand",95)},40f,
                 Pick("每 100 千克凝胶岩可磨出 5 千克污浊凝胶粉尘与 95 千克沙子。","Crush 100 kg of Gelstone into 5 kg of Dirty Gel Dust and 95 kg of Sand."),876);
             for(int i=0;i<=3;i++)
@@ -86,6 +89,24 @@ namespace Pudding.Slimes.Chemistry
                     Pick("将一枚完整的史莱姆核心磨成"+Tiers[i-1]+"级核心粉末。","Grind a whole Slime Core into Core Powder "+Tiers[i-1]+".");
                 Order("RockCrusher",CoreProcessing.Input(i),CoreProcessing.CoreKg,output,40f,desc,877+i);
             }
+        }
+    }
+
+    // The native element panel labels a recipe with its first output even for
+    // composite recipes. Leave station titles and all unrelated cards alone.
+    [HarmonyPatch(typeof(CodexRecipePanel),"ConfigureComplexRecipe")]
+    internal static class GelSoilRecipeTitle
+    {
+        internal static bool Applies(ComplexRecipe r,bool stationTitle)
+            =>!stationTitle && r!=null && r.nameDisplay==ComplexRecipe.RecipeNameDisplay.Composite &&
+              r.fabricators?.Count==1 && r.fabricators[0]==SludgePressConfig.ID &&
+              r.ingredients?.Length==1 && r.ingredients[0].material==ValeSoil.Soil &&
+              r.results?.Length==2 && r.results[0].material=="Dirt" && r.results[1].material==ValeMatter.Dirty;
+
+        static void Postfix(ComplexRecipe ___complexRecipe,bool ___useFabricatorForTitle,LocText ___title)
+        {
+            if(Applies(___complexRecipe,___useFabricatorForTitle) && ___title!=null)
+                ___title.text=___complexRecipe.GetUIName(false);
         }
     }
 }

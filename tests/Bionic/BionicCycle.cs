@@ -170,7 +170,7 @@ public class Db{
  public class Perk{public string Id;}
  public Perk CanCraftElectronics=new Perk{Id="CanCraftElectronics"},CanMakeMissiles=new Perk{Id="CanMakeMissiles"};
  public class Rate{public float multiplier,baseValue;public Rate(float factor){multiplier=factor;}}
- public Rate DiggingSpeed=new Rate(.25f),ConstructionSpeed=new Rate(.25f),HarvestSpeed=new Rate(.05f),
+ public Rate SeedHarvestChance=new Rate(.033f),DiggingSpeed=new Rate(.25f),ConstructionSpeed=new Rate(.25f),HarvestSpeed=new Rate(.05f),
   PlantTendSpeed=new Rate(.025f),MachinerySpeed=new Rate(.1f);
 }
 namespace TUNING{
@@ -272,10 +272,12 @@ public class Uprootable:Workable{
   var harvest=GetComponent<Harvestable>();if(harvest!=null)harvest.CanBeHarvested=false;
  }
 }
+public class SeedProducer:Component{public float seedDropChances=.1f;}
 public class Harvestable:Workable{
+ public object completed_by;public float chance;
  public bool CanBeHarvested;public Chore chore;public int count;
  public override float GetWorkTime()=>2;
- public void Harvest(){count++;CanBeHarvested=false;chore=null;}
+ public void Harvest(){chance=GetComponent<SeedProducer>()?.seedDropChances??0;count++;CanBeHarvested=false;chore=null;}
 }
 public class Chore{
  public static PrioritySetting DefaultPrioritySetting=new PrioritySetting(PriorityScreen.PriorityClass.basic,5);
@@ -425,7 +427,16 @@ public class Pickupable:Component{
 namespace Pudding.Slimes{
  public class SlimeText{public static string Pick(string a,string b)=>a;}
  public class BionicSlots:Component{public int[] bonus=new int[5];public int FixedBonus(int i)=>bonus[i];}
- public class BionicParts{public const string Bench="Bench",Assembly="Assembler",Ruin="Derelict";public static int TestTier=1;public static int Tier(Tag t)=>TestTier;}
+ public static class Goods{public const string Coconut="PuddingCoconut";}
+ public static class ValeRules{public const string Berry="PuddingBubbleberryPlant";}
+ public static class PuddingPuffpodConfig{public const string PlantId="PuddingPuffpod";}
+ public static class Dewdrop{public const string Glowcap="PuddingGlowcap";}
+ public static class LemonRules{public const string Branch="PuddingLemonTreeBranch";}
+ public sealed partial class BionicLeash {
+  internal static bool TestSowable(Pickupable p)=>Sowable(p);
+  internal static void TestHarvest(Harvestable p,int level)=>HarvestCrop(p,level);
+ }
+ public class BionicParts{public const string Bench="PuddingSlimeWorkbench",Assembly="PuddingSlimeAssembler",Ruin="PuddingDerelictAssembler";public static int TestTier=1;public static int Tier(Tag t)=>TestTier;}
  public partial class BionicCharger:Component{public void ReleaseForDismantle(BionicSlots unit){unit.GetComponent<BionicCharge>().Charging=false;} public static HashSet<BionicCharger> Posts=new HashSet<BionicCharger>();public bool Powered=true; public float FreeCargo=BionicRules.DockCapacity;
   public bool HasLockerBay;public readonly HashSet<Tag> selected=new HashSet<Tag>();
   internal bool Collects(Tag tag)=>selected.Contains(tag);
@@ -837,7 +848,7 @@ namespace Pudding.Slimes{
   }
   static readonly string[] machines={"RockCrusher","MetalRefinery","GlassForge","SupermaterialRefinery",
    "DiamondPress","FabricatedWoodMaker","SludgePress","MilkPress","CraftingTable","ClothingFabricator",
-   "SuitFabricator","ManualHighEnergyParticleSpawner",BionicParts.Bench,BionicParts.Assembly,BionicParts.Ruin};
+   "SuitFabricator","ManualHighEnergyParticleSpawner"};
   static void BottlerTest(int h){
    BionicParts.TestTier=3;
    foreach(bool gas in new[]{false,true})
@@ -995,8 +1006,9 @@ namespace Pudding.Slimes{
    BionicParts.TestTier=1;
   }
   static void SupplyTest(int h){
-   foreach(string name in new List<string>(machines){"Kiln","Manual","Paused","Changed","AdvancedCraftingTable","MissileFabricator","Builder","BinBuilder","Wire","Pipe","Other","Cancel","Busy","Reduced","Tier","Partial","Multi","SwapRecipe","SwapTag","Decline"}){
+   foreach(string name in new List<string>(machines){BionicParts.Bench,BionicParts.Assembly,BionicParts.Ruin,"Kiln","Manual","Paused","Changed","AdvancedCraftingTable","MissileFabricator","Builder","BinBuilder","Wire","Pipe","Other","Cancel","Busy","Reduced","Tier","Partial","Multi","SwapRecipe","SwapTag","Decline"}){
     bool site=name=="BinBuilder" || name=="Builder" || name=="Wire" || name=="Pipe" || name=="Partial",locker=site || name==BionicParts.Bench;
+    bool supplyOnly=name==BionicParts.Bench || name==BionicParts.Assembly || name==BionicParts.Ruin;
     bool manual=name=="Manual" || name=="Paused" || name=="Changed";
     BionicParts.TestTier=manual || name=="Kiln"?1:site || name=="Tier"?2:3;
     var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();var bin=dock.Add<Storage>();
@@ -1011,7 +1023,7 @@ namespace Pudding.Slimes{
     var ore=new Tag();var a=new GameObject{cell=top,nutrient=ore}.Add<Pickupable>();
     a.PrimaryElement.Mass=name=="Partial"?25:250;a.objectLayerListItem=a.pickupable=a;
     if(locker){a.storage=bin;bin.items.Add(a.gameObject);}else Grid.Objects[top,0]=a.gameObject;
-    var o=Grid.Objects[tile,layer]=new GameObject{cell=tile,id=name=="Other"?"Unknown":name=="Kiln"?"Kiln":threshold>0 || Array.IndexOf(machines,name)>=0?name:"RockCrusher"};
+    var o=Grid.Objects[tile,layer]=new GameObject{cell=tile,id=name=="Other"?"Unknown":name=="Kiln"?"Kiln":supplyOnly || threshold>0 || Array.IndexOf(machines,name)>=0?name:"RockCrusher"};
     var dest=o.Add<Storage>();dest.amount=20;
     var list=new FetchList2{Destination=dest};var req=new FetchOrder2{Destination=dest,TotalAmount=100};
     req.Tags.Add(ore);list.FetchOrders.Add(req);
@@ -1092,7 +1104,7 @@ namespace Pudding.Slimes{
      else{
       Check(dest.amount==100 && list.cancelled && !f.DebugFetchLists.Contains(list),name+" exact input delivery");
       if(name=="Reduced")Check(cargo.carried.PrimaryElement.Mass==55,"retain surplus");
-      else if(name=="Other" || name=="Tier" || name=="RockCrusher" || name=="Kiln" || threshold>0)
+      else if(supplyOnly || name=="Other" || name=="Tier" || name=="RockCrusher" || name=="Kiln" || threshold>0)
        Check(f.completed==0 && o.starts==0,name+" delivery grants no operation");
       else Check(f.completed==1 && motion.played=="operate_loop",name+" operate after supply");
       if(post.transfer)Check(post.FreeCargo==BionicRules.DockCapacity,name+" crossing dock with inputs");
@@ -1115,6 +1127,10 @@ namespace Pudding.Slimes{
     o.id=denied;Check(!BionicLeash.SupportedMachine(f,2),"not mechanical work "+denied);
    }
    BionicParts.TestTier=3;
+   foreach(string id in new[]{BionicParts.Bench,BionicParts.Assembly,BionicParts.Ruin}){
+    o.id=id;
+    Check(!BionicLeash.SupportedMachine(f,100),id+" requires a duplicant even at maximum machinery");
+   }
    foreach(string id in machines){
     o.id=id;
     Check(BionicLeash.SupportedMachine(f,2),id+" permitted");
@@ -1566,6 +1582,19 @@ namespace Pudding.Slimes{
    BionicParts.TestTier=1;
   }
   static void SeedTest(int h){
+   var fruit=new GameObject{id=Goods.Coconut}.Add<Pickupable>();
+   fruit.TotalAmount=.99f;Check(!BionicLeash.TestSowable(fruit),"partial coconut is food only");
+   fruit.TotalAmount=1;Check(BionicLeash.TestSowable(fruit),"whole coconut can be planted without Seed tag");
+   foreach(string id in new[]{LemonRules.Branch,ValeRules.Berry,PuddingPuffpodConfig.PlantId,Dewdrop.Glowcap,"Other"}){
+    var go=new GameObject{id=id};var crop=go.Add<Harvestable>();var producer=go.Add<SeedProducer>();
+    producer.seedDropChances=.15f;
+    BionicLeash.TestHarvest(crop,10);
+    Check(crop.count==1 && Math.Abs(crop.chance-(id=="Other"?.15f:.48f))<.00001f &&
+     producer.seedDropChances==.15f,id+" only one harvest with botany and restored plant chance");
+    crop.completed_by=new object();
+    BionicLeash.TestHarvest(crop,10);
+    Check(crop.count==2 && crop.chance==.15f,id+" no second bonus when worker already set");
+   }
    BionicParts.TestTier=3;
    foreach(int source in new[]{0,1,2})
    foreach(bool cancel in new[]{false,true}){
@@ -2243,7 +2272,8 @@ namespace Pudding.Slimes{
     Grid.Solid[h+1-64]=true;
     Check(!BionicRange.Step(tier,0,0,3,0,false) && !BionicRange.Step(tier,0,0,2,1,false),"no long or diagonal hop");
     charge.j=36000;
-    var crop=new GameObject{cell=h+4}.Add<Harvestable>();
+    var crop=new GameObject{cell=h+4,id=LemonRules.Branch}.Add<Harvestable>();
+    var seedRoll=crop.gameObject.Add<SeedProducer>();
     var task=new Chore();crop.chore=task;
     Components.Harvestables.Add(crop);
     for(int i=0;i<10;i++)u.Sim200ms(.2f);
@@ -2265,6 +2295,7 @@ namespace Pudding.Slimes{
      Check(crop.count==0,"Botany 10 below harvest threshold at six ticks");
      u.Sim200ms(.2f);
      Check(crop.count==1,"Botany 10 completes harvest at seven ticks");
+     Check(Math.Abs(crop.chance-.43f)<.00001f && seedRoll.seedDropChances==.1f,"harvest through scheduler uses botany 10 exactly once");
      Check(ProgressBar.Value(crop)<0,"harvest completion removes bar");
     }
     for(int i=0;i<30;i++)u.Sim200ms(.2f);

@@ -7,6 +7,8 @@ namespace Pudding.Slimes
     internal static class SlimeGelMaterial
     {
         internal const string Id=Goods.Gel;
+        internal const float RecoveryK=343.15f;
+        internal const SimHashes RecoveryProduct=SimHashes.Mucus;
         internal const string Key="STRINGS.ELEMENTS.PUDDINGSLIMEGEL.";
         internal static readonly SimHashes HashId=(SimHashes)Hash.SDBMLower(Id);
         internal static string Title=>SlimeText.Pick("史莱姆凝胶","Slime Gel");

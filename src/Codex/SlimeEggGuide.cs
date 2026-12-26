@@ -56,8 +56,8 @@ namespace Pudding.Slimes
         internal static string Handling(Species s)
         {
             string gel=s.IsPudding?"[CaramelGel]":"[SlimeGel]";
-            return Pick($"要推迟孵化，可放入运行中的[Nursery]。准备孵化时取出。用打蛋器敲开一枚可得 5 kg 生蛋和 5 kg {gel}。敲开后无法孵化。",
-                $"Store it in an active [Nursery] to pause incubation. Remove it when ready to hatch. Cracking it in an Egg Cracker yields 5 kg of Raw Egg and 5 kg of {gel} instead of a hatchling.");
+            return Pick($"要推迟孵化，可放入运行中的[Nursery]。准备孵化时取出。失活或被打蛋器敲开后，每枚产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg {gel}，无法再孵化。",
+                $"Store it in an active [Nursery] to pause incubation. Remove it when ready to hatch. If it loses viability or is cracked in an Egg Cracker, it yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of {gel} and can no longer hatch.");
         }
     }
 

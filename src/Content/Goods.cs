@@ -23,6 +23,8 @@ namespace Pudding.Slimes
         public const string Gummy = "PuddingSlimeGummy", RoyalFood = MealPreference.RoyalJelly;
         public const string CaramelGel="PuddingCaramelGel", Plain="PuddingPlainCustard", Caramel="PuddingCaramelCustard";
 
+        internal static string EggGel(Species s) => s.IsPudding ? CaramelGel : Gel;
+
         // Death drops are independent of the product of an ordinary meal.
         internal static string DeathGel(Species s)=>s.IsCat?TenderGel:s.IsPudding?CaramelGel:
             s.Key=="BlazingSteel"?"PuddingRefinedGel":Gel;
@@ -36,10 +38,10 @@ namespace Pudding.Slimes
             core.AddTag(GameTags.Organics);
             var items=new List<GameObject> { core,
                 Food(Coconut,SlimeText.Pick("椰子","Coconut"),
-                    SlimeText.Pick("整颗可播种或直接食用，也可在厨房备料台剥出椰肉，留下完整的椰壳。",
-                        "Plant it whole, eat it fresh or open it at a Kitchen Prep Table to separate the meat from the shell."),
-                    "pudding_coconut_kanim",CoconutKcal,0,CoconutDays,CoconutKg),
-                Food(Bubbleberry,SlimeText.Pick("泡泡莓","Bubbleberry"),SlimeText.Pick("一串酸甜的泡泡莓。可以直接食用，也可用来制作浆果果冻和缤纷果冻。","A cluster of sweet, tart Bubbleberries. Eat them fresh or use them in Berry Jelly and Rainbow Jelly."),"pudding_item_bubbleberry_kanim",1600,0,8),
+                    SlimeText.Pick("整颗椰子是烹饪原料，可播种。在厨房备料台开壳后，椰肉可生吃或榨成椰汁酿酒。",
+                        "A whole Coconut is a cooking ingredient. Plant it or crack it at a Kitchen Prep Table. Eat the flesh or press it into Coconut Juice for wine."),
+                    "pudding_coconut_kanim",0f,0,CoconutDays,CoconutKg),
+                Food(Bubbleberry,SlimeText.Pick("泡泡莓","Bubbleberry"),SlimeText.Pick("一串酸甜的泡泡莓。可以直接食用，也可制作浆果果冻、缤纷果冻，或加等重清水榨成果浆。","A cluster of sweet, tart Bubbleberries. Eat them fresh, make Berry Jelly or Rainbow Jelly, or blend with equal parts Water for pulp."),"pudding_item_bubbleberry_kanim",1600,0,8),
                 Food(Cap,SlimeText.Pick("荧光菇伞","Glowcap Crown"),SlimeText.Pick("刚摘下的菌伞还缀着几粒亮斑。咬开脆嫩的菌褶，舌尖会泛起一丝清甜。","A few bright flecks linger on the freshly picked cap. Its crisp gills taste faintly sweet."),"pudding_item_glowcapcrown_kanim",2400,0,8),
                 Food(TenderCan,SlimeText.Pick("鲜嫩罐头","Canned Tender Gel"),SlimeText.Pick("揭开锡盖，里面的鲜嫩凝胶还在轻轻晃动。基础保质期为 30 周期。","Pull back the tin lid to reveal a delicate, wobbly gel. Its base shelf life is 30 cycles."),"pudding_item_tendercan_kanim",Rules.TenderKcal,Rules.TenderQuality,Rules.TenderDays),
                 Food(Jelly,SlimeText.Pick("史莱姆果冻","Slime Jelly"),SlimeText.Pick("轻轻一碰，整盘果冻就会跟着晃起来。","One little poke sets the whole plate quivering."),"pudding_item_jelly_kanim",1200,0,8),
@@ -89,7 +91,7 @@ namespace Pudding.Slimes
             Extras.AddItems(items);
             BionicParts.AddItems(items);
             Chemistry.ValeGoods.AddItems(items);
-            FruitPrep.AddItems(items);
+            FruitPrep.AddItems(items); Chemistry.BrewingGoods.Items(items);
             items.Add(CoconutTree.Create(items.Find(item=>item.PrefabID()==Coconut)));
             return items;
         }
@@ -140,19 +142,22 @@ namespace Pudding.Slimes
             go.AddTag(GameTags.IndustrialIngredient);
             return go;
         }
-        internal static GameObject Food(string id,string name,string desc,string anim,float kcal,int quality,float days,float unitKg=0f)
+        internal static GameObject Food(string id,string name,string desc,string anim,float kcal,int quality,float days,float unitKg=0f,
+            float? width=null,float? height=null)
         {
             string key="STRINGS.ITEMS.FOOD."+id.ToUpperInvariant();
             // Native conversion and recipe panels extract the article ID from the display name.
             name=STRINGS.UI.FormatAsLink(name,CodexCache.FormatLinkID(id));
             Strings.Add(key+".NAME",name);
             Strings.Add(key+".DESC",desc);
+            // ExtendEntityToFood gives zero-calorie items CookingIngredient and rot,
+            // without the Edible component, calorie display or ration entry.
             var info=EdiblesManager.GetFoodInfo(id) ?? new EdiblesManager.FoodInfo(id,kcal*1000f,
-                quality,255.15f,277.15f,days*Rules.Cycle,true,id!=Cap && id!=Bubbleberry);
+                quality,255.15f,277.15f,days*Rules.Cycle,true,kcal>0f && id!=Cap && id!=Bubbleberry);
             // Recipes and Edible use units. Keep one serving per fruit even when its mass changes.
             bool counted=unitKg>0f;
             var go=EntityTemplates.CreateLooseEntity(id,name,desc,counted ? unitKg : 1f,counted,Assets.GetAnim(anim),"object",
-                Grid.SceneLayer.Front,EntityTemplates.CollisionShape.RECTANGLE,counted ? .62f : .8f,counted ? .56f : .6f,true);
+                Grid.SceneLayer.Front,EntityTemplates.CollisionShape.RECTANGLE,width??(counted ? .62f : .8f),height??(counted ? .56f : .6f),true);
             if(id==Caramel) go.AddOrGet<CaramelDiner>();
             return EntityTemplates.ExtendEntityToFood(go,info);
         }
@@ -183,10 +188,10 @@ namespace Pudding.Slimes
         {
             if(converted || gameObject.HasTag(GameTags.Stored)) return;
             var matter=GetComponent<PrimaryElement>();
-            if(matter.Mass<=0 || matter.Temperature < 343.15f) return;
+            if(matter.Mass<=0 || matter.Temperature < SlimeGelMaterial.RecoveryK) return;
             int cell=Grid.PosToCell(gameObject);
             if(!Grid.IsValidCell(cell) || Grid.Solid[cell] || FallingWater.instance==null) return;
-            var target=ElementLoader.FindElementByHash(SimHashes.Mucus);
+            var target=ElementLoader.FindElementByHash(SlimeGelMaterial.RecoveryProduct);
             if(target==null || !target.IsLiquid) return;
             converted=true;
             FallingWater.instance.AddParticle(cell,target.idx,matter.Mass,matter.Temperature,matter.DiseaseIdx,matter.DiseaseCount);
@@ -219,7 +224,7 @@ namespace Pudding.Slimes
             if(Assets.TryGetPrefab(Goods.Core)==null) return;
             BionicParts.Recipes();
             Chemistry.ValeGoods.CrushingAndSeparation();
-            FruitPrep.Register();
+            FruitPrep.Register(); Chemistry.BrewingGoods.Orders();
             Register("CookingStation",new[]{Input(Goods.Cap)},new[]{new Item("FriedMushroom",1f,Item.TemperatureOperation.Heated)},
                 TUNING.FOOD.RECIPES.STANDARD_COOK_TIME,SlimeText.Pick("将一份荧光菇伞煎至菌褶微微卷起。","Fry a Glowcap Crown until its gills curl at the edges."),809);
             Register("RockCrusher",new[]{Input(SlimeField.Fluorite,100)},new[]{Output(Extras.Powder,5),Output("Sand",95)},40,
@@ -238,8 +243,16 @@ namespace Pudding.Slimes
             int order=850;
             foreach(var s in Species.All)
                 if(Assets.TryGetPrefab(s.Egg)!=null)
-                    Register("EggCracker",new[]{Input(s.Egg)},new[]{Output("RawEgg",5),Output(s.IsPudding?Goods.CaramelGel:Goods.Gel,5)},5,
-                        SlimeText.Pick("打开","Crack open one ")+SlimeEggGuide.Name(s)+SlimeText.Pick("，得到生蛋和"," to get Raw Egg and ")+(s.IsPudding?SlimeText.Pick("焦糖","Caramel"):SlimeText.Pick("史莱姆","Slime"))+SlimeText.Pick("凝胶。"," Gel."),order++);
+                    RegisterEgg(s,order++);
+        }
+
+        static void RegisterEgg(Species s,int order)
+        {
+            string name=SlimeEggGuide.Name(s);
+            string gel=s.IsPudding?SlimeText.Pick("焦糖凝胶","Caramel Gel"):SlimeText.Pick("史莱姆凝胶","Slime Gel");
+            Register("EggCracker",new[]{Input(s.Egg)},new[]{Output("RawEgg",Rules.RawEggKg),Output(Goods.EggGel(s),Rules.EggGelKg)},5,
+                SlimeText.Pick($"打开一枚{name}，得到 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg {gel}。",
+                    $"Crack open one {name} to get {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of {gel}."),order);
         }
     }
 
@@ -253,8 +266,9 @@ namespace Pudding.Slimes
             if(s==null || id!=s.Egg) return true;
             var pe=smi.GetComponent<PrimaryElement>();
             var pos=smi.transform.GetPosition();
-            Goods.Drop("RawEgg",pos,pe.Mass*.5f,pe.Temperature);
-            Goods.Drop(s.IsPudding?Goods.CaramelGel:Goods.Gel,pos,pe.Mass*.5f,pe.Temperature);
+            Rules.SplitEgg(pe.Mass,out float rawEgg,out float gel);
+            Goods.Drop("RawEgg",pos,rawEgg,pe.Temperature);
+            Goods.Drop(Goods.EggGel(s),pos,gel,pe.Temperature);
             return false;
         }
     }

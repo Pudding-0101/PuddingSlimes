@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TUNING;
+using Pudding.Slimes.Chemistry;
 using UnityEngine;
 
 namespace Pudding.Slimes
@@ -37,13 +38,18 @@ namespace Pudding.Slimes
             work.overrideAnims=new[]{Assets.GetAnim("anim_interacts_cookstation_kanim")};
             StationMotion.ConfigureWorker(work);
             BuildingTemplates.CreateComplexFabricatorStorage(go,table);
+            table.outStorage.capacityKg=4f;
+            table.outStorage.allowItemRemoval=false;
         }
 
-        public override void DoPostConfigureComplete(GameObject go) {}
+        public override void DoPostConfigureComplete(GameObject go)=>PrepLiquidPorts.Install(go);
+        public override void DoPostConfigurePreview(BuildingDef def,GameObject go)=>ChemLayouts.Preview(go);
+        public override void DoPostConfigureUnderConstruction(GameObject go)=>ChemLayouts.Preview(go);
     }
 
     public sealed class PrepTable : ComplexFabricator
     {
+        internal PrepLiquidPorts Inlet;
         KBatchedAnimController anim;
         protected override void OnPrefabInit()
         {
@@ -54,6 +60,7 @@ namespace Pudding.Slimes
 
         protected override void OnSpawn()
         {
+            Inlet=GetComponent<PrepLiquidPorts>();
             base.OnSpawn();
             workable.SetOffsets(new[]{new CellOffset(-1,0),new CellOffset(0,0)});
             workable.faceTargetWhenWorking=true;
@@ -68,14 +75,22 @@ namespace Pudding.Slimes
             Refresh(null);
         }
 
-        static bool Cracking(ComplexRecipe order)=>order.ingredients[0].material==(Tag)Goods.Coconut;
+        internal static string Motion(ComplexRecipe order)
+        {
+            var product=order.results[0].material;
+            if(product==(Tag)BrewingGoods.Berry)return "juice_berry";
+            if(product==(Tag)BrewingGoods.Lemon)return "juice_lemon";
+            if(product==(Tag)BrewingGoods.CoconutJuice)return "juice_coconut";
+            if(product==(Tag)BrewingGoods.Wort)return "juice_wheat";
+            return order.ingredients[0].material==(Tag)Goods.Coconut?"crack":"peel";
+        }
 
         void Refresh(object data)
         {
             if(anim==null || operational==null)return;
             var order=CurrentWorkingOrder;
             string clip=!operational.IsOperational?"off":!operational.IsActive || order==null?"idle":
-                Cracking(order)?"crack_loop":"peel_loop";
+                Motion(order)+"_loop";
             if(anim.currentAnim!=new HashedString(clip))anim.Play(clip,KAnim.PlayMode.Loop);
         }
 
@@ -96,11 +111,19 @@ namespace Pudding.Slimes
             return used>0?fresh/used:1f;
         }
 
+        // One liquid parcel at a time. Dry peeling and cracking do not need the outlet.
+        protected override bool HasIngredients(ComplexRecipe recipe,Storage storage)=>
+            (!recipe.results[0].storeElement || (Inlet!=null && outStorage!=null && outStorage.ExactMassStored()==0))
+            && base.HasIngredients(recipe,storage);
+
         protected override List<GameObject> SpawnOrderProduct(ComplexRecipe recipe)
         {
-            float freshness=Freshness(recipe.ingredients[0]);
+            string motion=Motion(recipe);
+            bool juice=motion.StartsWith("juice_",System.StringComparison.Ordinal);
+            float freshness=juice?1f:Freshness(recipe.ingredients[0]);
             var products=base.SpawnOrderProduct(recipe);
-            foreach(var item in products){
+            if(juice){if(!Inlet.BottleIfDisconnected())SetQueueDirty();}
+            else foreach(var item in products){
                 if(item==null)continue;
                 bool flesh=item.HasTag(recipe.results[0].material);
                 item.transform.SetPosition(item.transform.GetPosition()+new Vector3(flesh?-.35f:.35f,0,0));
@@ -110,7 +133,7 @@ namespace Pudding.Slimes
             }
             operational.SetActive(false);
             if(anim!=null && operational.IsOperational){
-                anim.Play(Cracking(recipe)?"crack_pst":"peel_pst");
+                anim.Play(motion+"_pst");
                 anim.Queue("idle",KAnim.PlayMode.Loop);
             }
             return products;

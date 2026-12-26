@@ -44,7 +44,7 @@ namespace Pudding.Slimes
         internal static TerrainBG renderer;
         static Texture2DArray bank;
         static System.Action restore;
-        static int slot=-1;
+        static int slot=-1,bankLimit=-1;
         internal static Texture2D Load(string file)
         {
             var bytes=File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(PrincessCinema.DirectoryPath),file));
@@ -69,26 +69,37 @@ namespace Pudding.Slimes
 
         internal static int Layer(int[] mapping)
         {
-            if(bank!=null)return slot;
-            if(renderer==null)return -1;
+            if(renderer==null || mapping==null)return -1;
             var array=renderer.backgroundMaterial.GetTexture("images") as Texture2DArray;
+            if(restore!=null){
+                if(array!=null && bank==array && bankLimit==ValeAtlas.ActiveLimit(array) &&
+                    Array.IndexOf(mapping,slot)<0)return slot;
+                ReleaseLayer();
+            }
             if(array==null || array.format!=TextureFormat.DXT1 || array.width!=array.height)return -1;
             int free=-1;
             for(int i=19;i<Math.Min(255,array.depth);i++)
                 if(Array.IndexOf(mapping,i)<0){free=i;break;}
             if(free<0)return -1;
             restore=ValeAtlas.Install(array,free,Path.Combine(Path.GetDirectoryName(PrincessCinema.DirectoryPath),"SlimeVale.bc1"));
+            if(restore==null)return -1; // Keep the native background and apply only the zone tint.
             bank=array;
+            bankLimit=ValeAtlas.ActiveLimit(array);
             slot=free;
             Debug.Log("[PuddingSlimes] Slime Vale background layer "+slot);
             return slot;
         }
 
-        internal static void Release()
+        static void ReleaseLayer()
         {
             try{restore?.Invoke();}
             catch(Exception e){Debug.LogWarning("[PuddingSlimes] Vale restore: "+e.Message);}
-            finally{restore=null;bank=null;slot=-1;renderer=null;}
+            finally{restore=null;bank=null;slot=bankLimit=-1;}
+        }
+        internal static void Release()
+        {
+            ReleaseLayer();
+            renderer=null;
         }
     }
     [HarmonyPatch(typeof(TerrainBG),"OnCleanUp")]

@@ -17,6 +17,7 @@ public class Assets{
 }
 public class GameUtil{public static GameObject KInstantiate(GameObject g,Grid.SceneLayer l)=>Assets.TryGetPrefab(SimHashes.Mud);}
 namespace Pudding.Slimes.Chemistry {
+ static class FiberFilter{public const int FiberKg=10; public static readonly SimHashes Id=WetIds.HashOf("PuddingFiberFilter");}
  static class WetChemSettings{
   public static float CoolantKgS=10,Watts=2000;
   public static float SettleSeconds=300,AcceleratedSeconds=20,HeatSeconds=2,DistillSeconds=4,HeaterKDTUPerSecond=2400,CoolantLimitK=370;
@@ -38,15 +39,27 @@ namespace Pudding.Slimes.Chemistry {
   static WetSeparation Setup(bool still){
    Game.Instance=new Game();
    var go=new GameObject();go.AddComponent<Building>();go.AddComponent<EnergyConsumer>();go.AddComponent<Operational>();go.AddComponent<KBatchedAnimController>();
-   var p=still?ChemLayouts.Distiller(go,SimHashes.Feed,SimHashes.Concentrate,10,10,10):ChemLayouts.Settler(go,SimHashes.Feed,10,new CellOffset(1,0),SimHashes.Diluted);
-   var ctrl=go.AddComponent<WetSeparation>();if(still)ctrl.InstallStill();else ctrl.InstallSettler();
+   var p=still?ChemLayouts.Distiller(go,SimHashes.Feed,SimHashes.Concentrate,10,10,10):
+      ChemLayouts.Settler(go,SimHashes.Feed,10,new CellOffset(1,0),SimHashes.Diluted,
+        inlet=>go.AddComponent<WetSeparation>().InstallSettler(inlet));
+   var ctrl=go.AddOrGet<WetSeparation>();if(still)ctrl.InstallStill();
    p.Spawn();ctrl.Spawn();
    var bins=ctrl.GetComponents<Storage>();
-   Check(bins.Length==(still?7:5),"storage ordinals unchanged");
+   Check(bins.Length==7,"seven distinct storage bins");
+   if(!still){
+    Check(bins[0]==p.Tank(0) && bins[1]==ctrl.solution && bins[2]==ctrl.additive && bins[3]==ctrl.sediment &&
+      bins[4]==ctrl.sulfurBin && bins[5]==ctrl.meshSlot && bins[6]==p.Tank(2),"original five storages retain their ordinals");
+    Check(!ctrl.meshFetch.paused && ctrl.meshFetch.capacity==10 && ctrl.meshFetch.MinimumMass==10,"one 10 kg mesh requested");
+    ctrl.LoadMesh();
+   }
    foreach(var bin in bins)
     Check(bin.StoredFlags==(still?Storage.StandardInsulatedStorage:Storage.StandardSealedStorage),
           still?"all seven still stores insulated":"settler remains sealed only");
    return ctrl;
+  }
+  FilterWear LoadMesh(){
+   var obj=new GameObject();var pe=obj.AddComponent<PrimaryElement>();pe.Mass=10;pe.ElementID=FiberFilter.Id;
+   var wear=obj.AddComponent<FilterWear>();meshSlot.Store(obj,true,false,false);Gates();return wear;
   }
   void Tick(int count=1){for(int i=0;i<count;i++)Sim200ms(.2f);}
   void Until(Phase target){for(int i=0;i<1600 && Batch.Stage!=target;i++)Tick();Check(Batch.Stage==target,"wanted "+target+" got "+Batch.Stage);}
@@ -73,7 +86,7 @@ namespace Pudding.Slimes.Chemistry {
    PreferFloc=prefer;
    ChooseBase(2);PreferFloc=false;
    Check(SeaMode && BaseMode==2 && PreferFloc && !solidFetch.paused,"sea route locks floc delivery");
-   Check(GetComponents<ManualDeliveryKG>().Length==2 && solidFetch.RequestedItemTag==SimHashes.Floc,"only liquid and floc delivery");
+   Check(GetComponents<ManualDeliveryKG>().Length==3 && solidFetch.RequestedItemTag==SimHashes.Floc && meshFetch.RequestedItemTag==FiberFilter.Id,"liquid, floc and mesh delivery");
    solution.AddLiquid(SeaHash,100,temperature,1,100);
    Tick(1550);
    Check(Batch.Stage==Phase.Empty && SeaMass==100 && ports.Stored(0)==0 && SeaStatus().Contains("Waiting for Flocculant"),
@@ -181,6 +194,105 @@ namespace Pudding.Slimes.Chemistry {
    Check(ports.Tank(0).dropped==80 && sediment.dropped==20,"full station to tank cycle");
    mixer.Clean();
   }
+  void PlantRoute(){
+   var flow=Game.Instance.liquidConduitFlow;
+   PreferFloc=true;
+   additive.AddLiquid(SimHashes.Floc,1,300);
+   ChooseBase(3);PreferFloc=true;
+   Check(PlantMode && BaseMode==3 && !SeaMode && !PreferFloc && solidFetch.paused &&
+      additive.dropped==1 && ports.Material(1)==BlendHash,"plant mode rejects flocculant and returns unused stock");
+   Check(ports.Cell(0)==101 && ports.Cell(2)==100 && ports.Material(0)==OilHash &&
+      ports.Material(2)==SimHashes.DirtyWater,"green oil, blue water");
+   ports.Select(1,Route.Pipe);
+   flow.AddElement(ports.Cell(1),SimHashes.Diluted,10,300);flow.Tick();
+   Check(solution.ExactMassStored()==0,"reject wrong plant input");flow.packets.Clear();
+   for(int i=0;i<10;i++){
+    flow.AddElement(ports.Cell(1),BlendHash,10,300,1,10);flow.Tick();Tick();
+    if(i<9)Check(Batch.Stage==Phase.Empty && Mesh.Remaining==50,"partial plant charge");
+   }
+   Until(Phase.Process);
+   Check(!Batch.Accelerated && Batch.Remaining==300 && Batch.Recipe==PlantBlend.Id,"300 s gravity separation");
+   ChooseBase(0);Check(PlantMode,"cannot relabel a running blend");
+   var saved=Mesh;
+   meshSlot.items.Clear();Tick(20);
+   Check(Batch.Progress==0 && !meshFetch.paused && saved.Remaining==50,"missing mesh pauses active job");
+   meshSlot.Store(saved.gameObject,true,false,false);
+   var waste=ports.Tank(2);waste.capacityKg=59;
+   Tick(1510);
+   Check(Batch.Stage==Phase.Process && Mesh.Remaining==50 && solution.ExactMassStored()==100 &&
+      ports.Stored(0)==0 && sediment.ExactMassStored()==0,"insufficient waste space cannot commit or wear");
+   waste.capacityKg=60;ports.Select(0,Route.Pipe);ports.Select(2,Route.Pipe);
+   Until(Phase.Ready);
+   Check(Mesh.Remaining==49 && solution.ExactMassStored()==0 && ports.Stored(0)==25 &&
+      ports.Stored(2)==60 && sediment.ExactMassStored()==15,"plant split 25/60/15, 2% wear once");
+   int germs=0;
+   foreach(var bin in new[]{ports.Tank(0),waste,sediment}){
+    var pe=bin.items[0].GetComponent<PrimaryElement>();
+    Check(pe.Temperature==300,"plant split temperature");germs+=pe.DiseaseCount;
+   }
+   Check(germs==100,"plant split germ conservation");
+   Until(Phase.Drain);
+   for(int i=0;i<4;i++){flow.Tick();flow.RemoveElement(ports.Cell(0),10);Tick(12);}
+   Check(ports.Stored(0)==0 && ports.Stored(2)==50 && sediment.dropped==0 &&
+       Mesh.Remaining==49 && Batch.Stage==Phase.Drain,"blocked blue outlet cannot repeat wear or lose material");
+   // Rebuild the live port gates as after loading a partially drained batch.
+   ConfigureSettler();Gates();ChooseBase(0);
+   Check(PlantMode && ports.Stored(2)==50 && ports.Mode(2)==Route.Pipe && Mesh.Remaining==49,"restore partial output");
+   ports.Select(2,Route.Bottle);Until(Phase.Empty);
+   Check(waste.dropped==50 && ports.Tank(0).dropped==0 && sediment.dropped==15,"bottle only the remaining water");
+   ChooseBase(0);Check(PreferFloc && !PlantMode && ports.Tank(0).capacityKg==80 && Mesh.Remaining==49,"restore configured floc");
+  }
+
+  void FilterCycle(){
+   var first=Mesh;
+   meshSlot.items.Clear();ChooseBase(3);solution.AddLiquid(BlendHash,100,300);
+   Tick(1520);
+   Check(Mesh==null && !meshFetch.paused && Batch.Stage==Phase.Empty && solution.ExactMassStored()==100,"no unfiltered startup");
+   meshSlot.Store(first.gameObject,true,false,false);
+   for(int n=0;n<50;n++){
+    int mode=(n+3)%4;ChooseBase(mode);
+    if(n>0)solution.AddLiquid(DilutionId,100,300);
+    if(mode==2)additive.AddLiquid(SimHashes.Floc,1,300);
+    var loaded=Mesh;
+    Check(loaded==first && loaded.Remaining==50-n,"shared life before batch "+n);
+    if(n==49)ports.Select(0,Route.Pipe);
+    Tick();Until(Phase.Ready);
+    Check(loaded.Remaining==49-n && Batch.Sequence==n+1,"exact wear at successful commit "+n);
+    if(n==49){
+     Check(Mesh==null && meshSlot.items.Count==0 && meshSlot.consumed==1 &&
+          !meshFetch.paused && meshSlot.dropped==0,"spent mesh disappears and requests replacement");
+     first.Use(meshSlot);Tick(50);
+     Check(Batch.Stage==Phase.Drain && meshSlot.consumed==1 && ports.Stored(0)>0,"spent mesh removed once and final drain allowed");
+     ports.Select(0,Route.Bottle);
+    }
+    Until(Phase.Empty);
+    if(n==18){
+     var used=Mesh;meshSlot.items.Clear();Tick();
+     Check(!meshFetch.paused && used.Remaining==31,"removed mesh retains life");
+     meshSlot.Store(used.gameObject,true,false,false);Tick();
+     Check(Mesh.Remaining==31 && meshFetch.paused,"reinstalled without reset");
+    }
+   }
+   solution.AddLiquid(DilutionId,100,300);Tick(1700);
+   Check(Batch.Sequence==50 && Batch.Stage==Phase.Empty && solution.ExactMassStored()==100,"51st batch waits for replacement");
+   var next=LoadMesh();Tick();Until(Phase.Empty);
+   Check(Batch.Sequence==51 && next.Remaining==49 && meshSlot.consumed==1 && meshFetch.paused,"51st batch resumes with new filter");
+   var field=typeof(FilterWear).GetField("spent",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);
+   var a=new GameObject().AddComponent<FilterWear>();var b=new GameObject().AddComponent<FilterWear>();
+   var x=a.gameObject.AddComponent<Pickupable>();var y=b.gameObject.AddComponent<Pickupable>();
+   a.gameObject.AddComponent<PrimaryElement>().ElementID=FiberFilter.Id;
+   b.gameObject.AddComponent<PrimaryElement>().ElementID=FiberFilter.Id;
+   for(int i=0;i<=50;i++)for(int j=0;j<=50;j++){
+    field.SetValue(a,i);field.SetValue(b,j);
+    bool accepted=true;
+    bool runOriginal=FilterStackGuard.Prefix(x,y,ref accepted);
+    Check(runOriginal==(i==0 && j==0) && accepted==runOriginal,"only unused meshes stack "+i+"/"+j);
+   }
+   a.gameObject.GetComponent<PrimaryElement>().ElementID=SimHashes.Mud;
+   bool unaffected=true;
+   Check(FilterStackGuard.Prefix(x,y,ref unaffected) && unaffected,"unrelated pickups untouched");
+   Console.WriteLine("PASS one filter across four modes, 50 completed batches, depletion, refill, 2601 wear pairs");
+  }
   void OneBottle(){
    Check(solution.capacityKg==100 && liquidFetch.capacity==100,"one full dilution bottle fits the settling tank");
    solution.AddLiquid(SimHashes.Diluted,100,300);Tick();
@@ -219,6 +331,7 @@ namespace Pudding.Slimes.Chemistry {
   public static void Main(){
    ExerciseStill();
    ExerciseExtraction();
+   Setup(false).PlantRoute();Setup(false).FilterCycle();
    Setup(false).OneBottle();
    for(int i=0;i<3;i++)Setup(false).PipedSettling(i);
    for(int i=0;i<2;i++)Setup(false).StationToTank(i);

@@ -77,14 +77,14 @@ namespace Pudding.Slimes
             for(int i=0;i<owners.Length;i++)if(owners[i]==station)owners[i]=null;
         }
         internal bool CanSettle(TradeStation station,int kind,int key,int lots,int quoted)
-            =>CanAfford(points,kind,key,lots) && (kind!=Barter ||
+            =>CanAfford(points,kind,key,lots,station?.LegacyTerms==true) && (kind!=Barter ||
                 (Available(quoted,day,completed,key) && Owner(key)==station));
         // Recheck and settle on the simulation thread. Never debit when a
         // delivery starts: cancellation or losing power must not cost points.
         internal bool Settle(TradeStation station,int kind,int key,int lots,int quoted)
         {
             if(!CanSettle(station,kind,key,lots,quoted))return false;
-            points+=Change(kind,key,lots);
+            points+=Change(kind,key,lots,station?.LegacyTerms==true);
             if(kind==Barter)completed|=1<<(key-1);
             return true;
         }
@@ -96,6 +96,9 @@ namespace Pudding.Slimes
         [Serialize] int kind,key,lots,quoted;
         [Serialize] bool repeat;
         [Serialize] float elapsed;
+        // Old in-flight jobs finish once at their saved catalogue's terms.
+        [Serialize] bool revisedTerms;
+        internal bool LegacyTerms=>kind!=0 && !revisedTerms;
         Storage bin;
         ManualDeliveryKG fetch;
         TradeInputs ports;
@@ -109,7 +112,7 @@ namespace Pudding.Slimes
         internal int Percent=>Math.Min(100,(int)(elapsed*100/Seconds));
         internal bool Ready=>power!=null && power.IsOperational;
         internal float Deposited=>kind==0 || kind==Buy ? 0:bin.GetAmountAvailable(fetch.RequestedItemTag);
-        internal static string Cargo(int sku)=>Liquid(sku) ? CoreProcessing.Slurry(sku):
+        internal static string Cargo(int sku)=>Wine(sku)?WineId(sku):Slurry(sku)?CoreProcessing.Slurry(sku):
             Extraction.Crystal(sku>=8,(sku-4)%4+1);
         internal bool Shipping=>kind==Sell || kind==Barter;
         internal bool CanReceive=>kind==Sell || (kind==Barter && GameClock.Instance!=null && quoted==GameClock.Instance.GetCycle());
@@ -143,11 +146,22 @@ namespace Pudding.Slimes
             if(account!=null)account.Release(this);
             base.OnCleanUp();
         }
+        // Look up the actual research item, not a placed building or a discovered material.
+        // A missing entry must not unlock a product.
+        internal static bool Researched(string id)
+        {
+            if(string.IsNullOrEmpty(id) || Research.Instance==null)return false;
+            var db=Db.Get();
+            var item=db?.TechItems?.TryGet(id);
+            if(item!=null)return item.IsComplete();
+            return db?.Techs?.TryGetTechForTechItem(id)?.IsComplete() ?? false;
+        }
         internal bool Request(int mode,int index,int count,bool continuous,int day)
         {
             var ledger=Account;
-            if(ledger==null || kind!=0 || !CanAfford(ledger.Points,mode,index,count))return false;
+            if(ledger==null || kind!=0 || !CanRequest(ledger.Points,mode,index,count,Researched))return false;
             if(mode==Barter && !ledger.Claim(this,day,index))return false;
+            revisedTerms=true;
             kind=mode; key=index; lots=count; quoted=day;
             repeat=continuous && kind==Sell; elapsed=0;
             ConfigureDelivery();
@@ -189,6 +203,16 @@ namespace Pudding.Slimes
             var ledger=Account;
             if(ledger==null || !ledger.CanSettle(this,kind,key,lots,quoted)){Cancel();return;}
             if(Shipping && bin.ExactMassStored()>Deposited+.001f){Cancel();return;}
+            // Do not pay for hot bottles during the tick before WineBottle converts them.
+            if(kind==Sell && Wine(key)){
+                foreach(var obj in bin.items){
+                    if(obj==null)continue;
+                    var pe=obj.GetComponent<PrimaryElement>();
+                    if(pe==null || pe.ElementID!=WetIds.HashOf(Cargo(key)) || WineSet.Hot(pe.Temperature)){
+                        Cancel();return;
+                    }
+                }
+            }
             if(!Ready || (kind!=Buy && !(Deposited>=LotKg))){Working(false);return;}
             Working(true);
             elapsed+=dt;
@@ -196,7 +220,7 @@ namespace Pudding.Slimes
             Product goods=default;
             Substance substance=null;
             if(kind!=Sell){
-                goods=kind==Buy ? Store[key] : Quote(quoted,key);
+                goods=kind==Buy ? Purchase(key) : Quote(quoted,key);
                 substance=ElementLoader.FindElementByHash(Material(goods))?.substance;
                 if(substance==null){Cancel();return;}
             }
@@ -213,6 +237,7 @@ namespace Pudding.Slimes
                 substance.SpawnResource(position,goods.Kg*lots,293.15f,byte.MaxValue,0);
             }
             if(repeat){
+                revisedTerms=true;
                 elapsed=0;
                 Working(false);
                 RefreshSource();

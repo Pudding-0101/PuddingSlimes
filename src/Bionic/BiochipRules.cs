@@ -91,10 +91,10 @@ namespace Pudding.Design.Biochip
         }
 
         // Illustrative recipe. Pure readiness check, never removes resources or spawns items.
-        public static bool CanWeld(bool powered, long titaniumGrams, long alloyGrams, long gelGrams,
+        public static bool CanWeld(bool powered, long titaniumGrams, long alloyGrams, long fluxGrams,
             IEnumerable<GasLot> lots, string registeredNitrogenId)
         {
-            return powered && titaniumGrams >= 750 && alloyGrams >= 250 && gelGrams >= 500 &&
+            return powered && titaniumGrams >= 750 && alloyGrams >= 250 && fluxGrams >= 500 &&
                 HasBottledNitrogen(lots, registeredNitrogenId, 1000);
         }
     }

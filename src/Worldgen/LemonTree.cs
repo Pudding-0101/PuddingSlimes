@@ -60,8 +60,8 @@ namespace Pudding.Slimes
         {
             string desc=Pick("柠檬树的五根枝条分别开花结果。用收割命令摘果，用挖掘命令砍下选中的枝条。主干会在空出的枝位上长出新枝。",
                 "Each of the five branches flowers and fruits separately. Harvest picks lemons. Dig cuts the targeted branch, which regrows from the trunk.");
-            string care=Pick("主干占 1×2 格，树冠完全展开占 3×3 格。主干成熟需要 7.5 周期（人工种植）或 30 周期（野生）。人工种植时，整棵树每周期消耗 "+L.Water+" kg 清水和 "+L.Dirt+" kg 泥土。每枝每 5 周期结 1 颗柠檬，五枝合计平均每周期 600 千卡。枝条生长 4.5 周期后可砍取 75 kg 木材。",
-                "The trunk needs 1×2 cells and the full canopy fits in 3×3. The trunk matures in 7.5 cycles when farmed or 30 cycles in the wild. The entire domestic tree uses "+L.Water+" kg of Water and "+L.Dirt+" kg of Dirt per cycle. Each branch bears one lemon every 5 cycles. Five branches average 600 kcal per cycle. A branch can be cut for 75 kg of Wood after 4.5 cycles.");
+            string care=Pick("主干占 1×2 格，树冠完全展开占 3×3 格。主干成熟需要 7.5 周期（人工种植）或 30 周期（野生）。人工种植时，整棵树每周期消耗 "+L.NutrientKg+" kg 初级营养液和 "+L.SulfurKg+" kg 硫。每枝每 5 周期结 1 颗柠檬，在厨房备料台剥皮后方可食用。枝条生长 4.5 周期后可砍取 75 kg 木材。",
+                "The trunk needs 1×2 cells and the full canopy fits in 3×3. The trunk matures in 7.5 cycles when farmed or 30 cycles in the wild. The entire domestic tree uses "+L.NutrientKg+" kg of Basic Nutrient Solution and "+L.SulfurKg+" kg of Sulfur per cycle. Each branch bears one lemon every 5 cycles. Peel it at a Kitchen Prep Table before eating. A branch can be cut for 75 kg of Wood after 4.5 cycles.");
             string label=LemonPlant.Register(L.Tree,Pick("柠檬树","Lemon Tree"),desc,care);
             var tree=LemonPlant.Create(false,label,desc);
             // Like a native branching crop, the trunk propagates harvest designations only.
@@ -76,9 +76,9 @@ namespace Pudding.Slimes
             tree.AddOrGet<StandardCropPlant>().anims=LemonPlant.Clips("",false);
             tree.GetComponent<StandardCropPlant>().wiltsOnReadyToHarvest=true;
             EntityTemplates.ExtendPlantToIrrigated(tree,new[]{new PlantElementAbsorber.ConsumeInfo {
-                tag=ElementLoader.FindElementByHash(SimHashes.Water).tag,massConsumptionRate=L.Water/L.Cycle }});
+                tag=TagManager.Create(ValeRules.Nutrient),massConsumptionRate=L.NutrientKg/L.Cycle }});
             EntityTemplates.ExtendPlantToFertilizable(tree,new[]{new PlantElementAbsorber.ConsumeInfo {
-                tag=GameTags.Dirt,massConsumptionRate=L.Dirt/L.Cycle }});
+                tag=SimHashes.Sulfur.CreateTag(),massConsumptionRate=L.SulfurKg/L.Cycle }});
             string seedName=LemonPlant.Link(L.Seed,Pick("柠檬籽","Lemon Seed"));
             string seedDesc=Pick("种下这颗柠檬籽可以长出柠檬树。","A seed that grows into a Lemon Tree.");
             const string seedKey="STRINGS.CREATURES.SPECIES.SEEDS.PUDDINGLEMONTREE.";
@@ -103,10 +103,13 @@ namespace Pudding.Slimes
         public string[] GetForbiddenDlcIds()=>null;
         public GameObject CreatePrefab()
         {
-            string desc=Pick("收割只摘柠檬。用挖掘命令砍下长成的枝条可获得 75 千克木材，未摘的果实会损失。幼枝不产木材。",
-                "Harvest picks the lemon. Dig cuts a mature branch for 75 kg of Wood and discards unpicked fruit. Young shoots yield no Wood.");
+            string desc=Pick("每枝摘果时有 10% 的基础概率额外获得 1 粒柠檬籽，收割者的农业属性可提高概率。用挖掘命令砍下长成的枝条可获得 75 千克木材，未摘的果实会损失。幼枝不产木材。",
+                "Picking a lemon has a 10% base chance to yield one extra Lemon Seed. The harvester's Agriculture increases the chance. Dig cuts a mature branch for 75 kg of Wood and discards unpicked fruit. Young shoots yield no Wood.");
             string label=LemonPlant.Register(L.Branch,Pick("柠檬树枝杈","Lemon Tree Branch"),desc,desc);
             var branch=LemonPlant.Create(true,label,desc);
+            // StandardCropPlant emits CropPicked only for the branch which bore fruit.
+            // Keep the trunk's DigOnly seed. Pruning a branch must never refund another one.
+            branch.AddOrGet<SeedProducer>().Configure(L.Seed,SeedProducer.ProductionType.HarvestOnly,1);
             branch.AddOrGet<TreeBud>();
             branch.AddOrGet<StandardCropPlant>().wiltsOnReadyToHarvest=true;
             branch.AddOrGet<BudUprootedMonitor>();
@@ -139,17 +142,10 @@ namespace Pudding.Slimes
         public string[] GetForbiddenDlcIds()=>null;
         public GameObject CreatePrefab()
         {
-            string name=LemonPlant.Link(L.Fruit,Pick("柠檬","Lemon"));
-            string desc=Pick("可以生吃。烹饪前先在厨房备料台剥皮，用去皮柠檬制作缤纷果冻，用柠檬皮调配植物精油。每根枝条每 5 周期结 1 颗柠檬，含 600 千卡。整棵树有 1～5 根结果枝时，平均每周期可收获 120～600 千卡。",
-                "Eat it raw or peel it at a Kitchen Prep Table before cooking. Use the peeled fruit in Rainbow Jelly and the peel in Plant Oil. Each branch grows one 600 kcal lemon every 5 cycles. With one to five fruiting branches, a tree averages 120–600 kcal per cycle.");
-            const string key="STRINGS.ITEMS.FOOD.PUDDINGLEMON.";
-            Strings.Add(key+"NAME",name);
-            Strings.Add(key+"DESC",desc);
-            var fruit=EntityTemplates.CreateLooseEntity(L.Fruit,name,desc,1f,false,Assets.GetAnim("pudding_lemon_kanim"),
-                "object",Grid.SceneLayer.Front,EntityTemplates.CollisionShape.RECTANGLE,.5f,.44f,true);
-            var food=EdiblesManager.GetFoodInfo(L.Fruit) ?? new EdiblesManager.FoodInfo(L.Fruit,
-                L.Kcal*1000f,L.Quality,255.15f,277.15f,L.FreshCycles*L.Cycle,true,true);
-            return EntityTemplates.ExtendEntityToFood(fruit,food);
+            return Goods.Food(L.Fruit,Pick("柠檬","Lemon"),
+                Pick("先在厨房备料台剥皮。去皮柠檬可以直接吃、制作缤纷果冻，或在备料台加等重清水榨成果浆酿酒。柠檬皮与植物纤维加水粉碎后可静置提取植物精油。",
+                    "Peel at a Kitchen Prep Table first. Eat the Peeled Lemon, use it in Rainbow Jelly or blend with an equal mass of Water at the table to make pulp for brewing. Use the peel to make Plant Oil."),
+                "pudding_lemon_kanim",0f,0,L.FreshCycles,width:.5f,height:.44f);
         }
         public void OnPrefabInit(GameObject inst){}
         public void OnSpawn(GameObject inst){}

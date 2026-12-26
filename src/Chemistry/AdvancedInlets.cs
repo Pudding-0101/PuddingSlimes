@@ -173,6 +173,7 @@ namespace Pudding.Slimes.Chemistry
         static void Prefix(ComplexFabricator __instance,DictionaryPool<Tag,float,ComplexFabricator>.PooledDictionary __0)
         {
             if(__instance is AdvancedMixer mixer && mixer.Lines)mixer.Lines.Filter(__0);
+            else if(__instance is PrepTable table && table.Inlet)table.Inlet.Filter(__0);
         }
     }
     [HarmonyPatch(typeof(ComplexFabricator),"UpdateMaterialNeeds")]
@@ -181,6 +182,8 @@ namespace Pudding.Slimes.Chemistry
         static void Prefix(ComplexFabricator __instance,Dictionary<Tag,float> __0)
         {
             if(__instance is AdvancedMixer mixer && mixer.Lines)mixer.Lines.Filter(__0);
+            else if(__instance is PrepTable table && table.Inlet)table.Inlet.Filter(__0);
+            else if(__instance is WineKeg keg)KegFeed.Filter(__0,!keg.allowManualFluidDelivery);
         }
     }
 }

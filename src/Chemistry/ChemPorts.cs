@@ -7,7 +7,7 @@ namespace Pudding.Slimes.Chemistry
     // Outlet purpose is independent of its colour and the current recipe.
     internal enum LiquidOutlet
     {
-        None, Extract, Raffinate, Nutrient, Concentrate, Condensate, CoolantReturn, Mixture
+        None, Extract, Raffinate, Nutrient, Concentrate, Condensate, CoolantReturn, Mixture, SettledWaste
     }
 
     [Serializable]

@@ -124,9 +124,9 @@ namespace Pudding.Slimes.Chemistry
         static Material[] AddExtraction(Material[] basic)
         {
             var list=new List<Material>(basic){
-                new Material(Solvents.PlantOil,"植物精油","Plant Oil","基础萃取率 55%。","Base extraction rate 55%.","plant_oil",167,193,97),
+                new Material(Solvents.PlantOil,"植物精油","Plant Oil","由植物混合液静置分层获得。基础萃取率 55%。","Separated from Plant Blend in a Settling Tank. Base extraction rate 55%.","plant_oil",167,193,97),
                 new Material(Solvents.Royal,"皇家溶剂","Royal Solvent","基础萃取率 80%。配合完美皇家结晶可达 100%。","80% base extraction, 100% with a Perfect Royal Crystal.","royal_solvent",244,160,87),
-                new Material(ExtractOrder.Spent,"萃余液","Raffinate","不再含有精华的废液。","Spent solution containing no remaining essence.","raffinate",117,101,84)
+                new Material(ExtractOrder.Spent,"萃余液","Raffinate","不含精华的废液。冻结或沸腾可分离出 10% 工业污泥。","Spent liquid with no remaining essence. Freezing or boiling separates out 10% Industrial Sludge.","raffinate",117,101,84)
             };
             var seen=new HashSet<string>();
             foreach(var v in ExtractOrder.AllOrders()){
@@ -134,7 +134,7 @@ namespace Pudding.Slimes.Chemistry
                 int t=v.Tier,s=v.Solvent;
                 string mark=" "+ValeGoods.Tiers[t-1];
                 list.Add(new Material(v.Id,"精华萃取液"+mark+" · "+v.AgentZh,"Essence Extract"+mark+" · "+v.AgentEn,
-                    "精华浓度固定为 10%。同等级、同溶剂的萃取液可合并。","Contains 10% essence. Extracts of the same tier and solvent can mix.",
+                    "精华浓度固定为 10%。同等级、同溶剂的萃取液可合并。冻结或直接过热都会使精华失活。","Contains 10% essence. Only extracts of the same tier and solvent can mix. Freezing or overheating destroys the essence.",
                     "extract_"+t+"_s"+s,(byte)(71+t*35),(byte)(188-s*28),(byte)(197-t*13),0));
             }
             return list.ToArray();

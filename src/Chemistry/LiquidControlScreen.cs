@@ -50,12 +50,12 @@ namespace Pudding.Slimes.Chemistry
         LayoutElement layout;
         TMP_FontAsset font;
         RectTransform floc,solventBar;
-        readonly Image[] solventButtons=new Image[3];
-        readonly TextMeshProUGUI[] solventLabels=new TextMeshProUGUI[3];
-        int shownBase;
+        readonly Image[] solventButtons=new Image[4];
+        readonly TextMeshProUGUI[] solventLabels=new TextMeshProUGUI[4];
+        int shownBase,shownLife;
         bool shownBaseEditable;
         Image mark;
-        TextMeshProUGUI flocTitle,flocHint;
+        TextMeshProUGUI flocTitle,flocHint,meshLabel;
         const int Pitch=37;
         static readonly Color Ink=new Color32(54,53,66,255);
         static readonly Color Accent=new Color32(140,59,95,255);
@@ -93,6 +93,7 @@ namespace Pudding.Slimes.Chemistry
                 var line=lines[i];
                 // The coolant inlet and return form one fixed pipe circuit.
                 if(line.input && line.pipeOnly)continue;
+                if(line.outlet==LiquidOutlet.SettledWaste && separator?.PlantMode!=true)continue;
                 if(count==rows.Count)rows.Add(MakeRow(count));
                 var row=rows[count++];
                 var pos=row.root.anchoredPosition;
@@ -114,18 +115,24 @@ namespace Pudding.Slimes.Chemistry
                 float top=offset+5+count*Pitch;
                 floc.offsetMin=new Vector2(5,-top-57);
                 floc.offsetMax=new Vector2(-5,-top);
+                if(meshLabel==null)meshLabel=Label((RectTransform)transform,"FilterLife","",9,-9,0,24,13,true);
+                meshLabel.rectTransform.offsetMin=new Vector2(9,-top-82);
+                meshLabel.rectTransform.offsetMax=new Vector2(-9,-top-58);
+                shownLife=separator.Mesh?.Remaining??0;
+                meshLabel.text=separator.FilterStatus;
                 bool required=separator.SeaMode;
-                floc.GetComponent<Button>().interactable=!required;
+                floc.GetComponent<Button>().interactable=!required && !separator.PlantMode;
                 mark.gameObject.SetActive(separator.PreferFloc);
-                flocTitle.text=required?Pick("必须使用絮凝剂","Flocculant required"):
+                flocTitle.text=separator.PlantMode?Pick("静置分层","Gravity separation"):required?Pick("必须使用絮凝剂","Flocculant required"):
                     Pick("下批优先使用絮凝剂","Prefer flocculant next batch");
-                flocHint.text=required?
+                flocHint.text=separator.PlantMode?Pick("静置 300 秒，不使用絮凝剂。","Settles in 300 s without Flocculant."):required?
                     Pick("每批需 1 kg，缺料时等待配送。","Requires 1 kg per batch. Waits for delivery."):
                     Pick($"自然沉降 {WetChemSettings.SettleSeconds} 秒，加 1 kg 后 {WetChemSettings.AcceleratedSeconds} 秒。",
                         $"Natural {WetChemSettings.SettleSeconds} s · With 1 kg {WetChemSettings.AcceleratedSeconds} s");
             }
             if(floc!=null)floc.gameObject.SetActive(settling);
-            layout.minHeight=layout.preferredHeight=offset+7+count*Pitch+(settling?60:0);
+            if(meshLabel!=null)meshLabel.gameObject.SetActive(settling);
+            layout.minHeight=layout.preferredHeight=offset+7+count*Pitch+(settling?84:0);
             RefreshCaptions();
         }
 
@@ -140,7 +147,10 @@ namespace Pudding.Slimes.Chemistry
                 var line=row.line;
                 if(line==null)continue;
                 bool ethanol=separator!=null && separator.EthanolBase;
-                row.label.text=device==LiquidDevice.Settler && line.input?
+                row.label.text=separator!=null && separator.PlantMode?
+                    (line.input?Pick("植物混合液","Plant Blend"):line.outlet==LiquidOutlet.SettledWaste?
+                        Pick("污染水","Polluted Water"):Pick("植物精油","Plant Oil")):
+                    device==LiquidDevice.Settler && line.input?
                     (separator.SeaMode?Pick("含硫海水","Sulfurous seawater"):
                         ethanol?Pick("醇基稀释凝胶液","Ethanol-diluted gel"):LiquidControlLabels.Caption(device,line.outlet,line.slot)):
                     separator!=null && separator.SeaMode?Pick("污染水","Polluted Water"):
@@ -155,6 +165,10 @@ namespace Pudding.Slimes.Chemistry
         private void Update()
         {
             if(ports==null || !ports.CanConfigure)return;
+            if(meshLabel!=null && separator!=null && separator.IsSettler){
+                int life=separator.Mesh?.Remaining??0;
+                if(shownLife!=life){meshLabel.text=separator.FilterStatus;shownLife=life;}
+            }
             if((HasRecipe && (!shownOrder.Same(CurrentOrder) || shownEditable!=Editable)) ||
                 (separator!=null && !separator.EssenceMode &&
                  (shownBase!=separator.BaseMode || shownBaseEditable!=separator.BaseEditable)))
@@ -181,7 +195,7 @@ namespace Pudding.Slimes.Chemistry
 
         void ToggleFloc()
         {
-            if(!isActiveAndEnabled || ports==null || !ports.CanConfigure || separator==null || !separator.IsSettler || separator.SeaMode)return;
+            if(!isActiveAndEnabled || ports==null || !ports.CanConfigure || separator==null || !separator.IsSettler || separator.SeaMode || separator.PlantMode)return;
             separator.PreferFloc=!separator.PreferFloc;
             mark.gameObject.SetActive(separator.PreferFloc);
         }
@@ -218,7 +232,7 @@ namespace Pudding.Slimes.Chemistry
                 solventBar=Rect(transform,"NutrientSolvent",5,-5,0,32);
                 for(int i=0;i<solventButtons.Length;i++){
                     int mode=i;
-                    var r=Rect(solventBar,i==2?"Seawater":i==1?"Ethanol":"Water",0,0,0,28);
+                    var r=Rect(solventBar,i==3?"PlantBlend":i==2?"Seawater":i==1?"Ethanol":"Water",0,0,0,28);
                     solventButtons[i]=Clickable(r,()=>{
                         if(!isActiveAndEnabled || ports==null || !ports.CanConfigure || separator==null)return;
                         separator.ChooseBase(mode);
@@ -233,7 +247,7 @@ namespace Pudding.Slimes.Chemistry
             solventBar.offsetMax=new Vector2(-5,-top-3);
             shownBase=separator.BaseMode;
             shownBaseEditable=separator.BaseEditable;
-            int count=separator.IsSettler?3:2;
+            int count=separator.IsSettler?4:2;
             for(int i=0;i<solventButtons.Length;i++){
                 var r=solventButtons[i].rectTransform;
                 r.gameObject.SetActive(i<count);
@@ -243,7 +257,7 @@ namespace Pudding.Slimes.Chemistry
                 r.offsetMin=new Vector2(1,-28);
                 r.offsetMax=new Vector2(-1,0);
                 bool selected=shownBase==i;
-                solventLabels[i].text=i==2?Pick("含硫海水","Seawater"):(i==0?Pick("水基","Water"):Pick("醇基","Ethanol"))+
+                solventLabels[i].text=i==3?Pick("植物混合液","Plant Blend"):i==2?Pick("含硫海水","Seawater"):(i==0?Pick("水基","Water"):Pick("醇基","Ethanol"))+
                     (separator.IsSettler?"":i==0?" · 105 °C":" · 84 °C");
                 solventButtons[i].GetComponent<Button>().interactable=shownBaseEditable;
                 solventButtons[i].color=selected?Accent:new Color32(225,225,232,255);

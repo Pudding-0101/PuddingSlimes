@@ -12,8 +12,8 @@ namespace Pudding.Slimes
         // the approved trunk duration, consumption rates and temperature range.
 #if !PUDDING_LEMON_CULTIVATION
         internal static float TrunkTime => throw new System.InvalidOperationException("Trunk duration pending");
-        internal static float Water => throw new System.InvalidOperationException("Water rate pending");
-        internal static float Dirt => throw new System.InvalidOperationException("Soil rate pending");
+        internal static float NutrientKg => throw new System.InvalidOperationException("Nutrient rate pending");
+        internal static float SulfurKg => throw new System.InvalidOperationException("Sulfur rate pending");
         internal static float MinTemp => throw new System.InvalidOperationException("Temperature pending");
         internal static float MaxTemp => throw new System.InvalidOperationException("Temperature pending");
 #endif

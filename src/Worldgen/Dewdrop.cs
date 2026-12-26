@@ -35,6 +35,8 @@ namespace Pudding.Slimes
         internal const string BasePool="features/sedimentary/FlatLake";
         internal const string Band = Root+"biomes/PuddingSlime/Meadow";
         const string Title="STRINGS.CLUSTER_NAMES.PUDDING_DEWDROP.";
+        const string SmallWelcome="STRINGS.UI.WELCOMEMESSAGEBODY_PUDDING_DEWDROP";
+        const string ClassicWelcome=SmallWelcome+"_CLASSIC";
         const string PlanetText="STRINGS.WORLDS.PUDDING_DEWDROP.";
         const string ValleyText="STRINGS.SUBWORLDS.PUDDING_VALLEY.";
         const string DewNames="PUDDING_DEWDROP", TitaniumNames="PUDDING_TITANIUM";
@@ -67,6 +69,16 @@ namespace Pudding.Slimes
         {
             RegionNames();
             RegisterPlanetNames();
+            Strings.Add(ClassicWelcome,SlimeText.Pick(
+                "打印舱在凝露星的湿谷里重新启动了。这里有许多从未见过的可爱外星生物，它们或许能帮我重建家园。\n\n"+
+                "我把舱外那只蓝史莱姆登记为“小型生物”。然而，当我看到岩壁上那块巨型化石也露着一模一样的笑容时，我默默删掉了“小型”两个字。",
+                "The Printing Pod is back online in Slime Vale on Dewdrop. The valley is full of adorable alien creatures I've never seen before. Maybe they can help me rebuild our home.\n\n"+
+                "I logged the Blue Slime outside as a “small critter.” When I saw the very same grin on a giant fossil in the cave wall, I quietly crossed out “small.”"));
+            Strings.Add(SmallWelcome,SlimeText.Pick(
+                "我刚刚见证了小凝露星上的第一次“远航”。这颗未知的黏糊小星球，还有那些可可爱爱的小家伙们，或许是一段全新的开始。\n\n"+
+                "湿谷里的物资勉强够我们安顿下来，可若要建设殖民地，开发附近那些矿藏丰富的小行星，恐怕就需要精打细算了。",
+                "I've just witnessed Little Dewdrop's first “voyage.” This strange, sticky little world and its adorable inhabitants might be just the fresh start we need.\n\n"+
+                "Slime Vale has barely enough supplies to get us settled. To build a colony and mine the mineral-rich planetoids nearby, I'll have to make every gram count."));
             Strings.Add(MoonText+"DESCRIPTION",SlimeText.Pick("这颗没有生命的小行星富含钛矿。氮气腔之间埋着一座废弃的组构实验室。","A lifeless asteroid rich in Titanium Ore. An abandoned assembly lab lies between pockets of nitrogen."));
             const string index="STRINGS.SUBWORLDS.SLIME.";
             Strings.Add(index+"NAME",SlimeText.Pick("凝露星","Dewdrop"));
@@ -174,6 +186,7 @@ namespace Pudding.Slimes
             if(!layout.clusterTags.Contains(DedicatedFieldsTag))layout.clusterTags.Add(DedicatedFieldsTag);
             layout.name=Title+(classic?"CLASSIC_NAME":"NAME");
             layout.description=Title+(classic?"CLASSIC_DESCRIPTION":"DESCRIPTION");
+            layout.welcomeMessage=classic?ClassicWelcome:SmallWelcome;
             layout.menuOrder=original.menuOrder+1;
             Set(layout,"coordinatePrefix",classic?"V-SLIME-C":"SLIME-C");
             SlimeField.Install(layout);
@@ -302,11 +315,12 @@ namespace Pudding.Slimes
 #if PUDDING_VALE_LOCAL
             // The starter band has food and flowers. Keep full trees away from the pod.
             AddLife(fauna,extra,"PuddingLemonTree","ForestTree","PuddingLemonTree",.025f,.05f);
+            // Register for Sulfur Sea ReedShore and ReedBank only. Never assign to Vale bands.
             AddLife(fauna,extra,"PuddingPuffpod","BasicFabricPlant","PuddingPuffpod",.045f,.075f);
 
             foreach(var zone in wetlands){
                 var tags=zone.biomes.First().tags;
-                foreach(var key in new[]{"BasicForagePlant","BasicForagePlantPlanted","PrickleGrass","PrickleFlower","PuddingPuffpod"})
+                foreach(var key in new[]{"BasicForagePlant","BasicForagePlantPlanted","PrickleGrass","PrickleFlower"})
                     if(!tags.Contains(key))tags.Add(key);
                 if(zone.name!=Valley+"Start" && !tags.Contains("PuddingLemonTree"))tags.Add("PuddingLemonTree");
             }

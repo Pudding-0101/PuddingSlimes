@@ -88,7 +88,7 @@ namespace Pudding.Slimes
             return ore;
         }
 
-        static void Prefix(WorldGenSettings settings,uint simSeed,ref WorldgenSimData simData,
+        static void Prefix(WorldGenSettings settings,uint simSeed,Klei.Data data,ref WorldgenSimData simData,
             ref List<TemplateSpawning.TemplateSpawner> templateSpawnTargets)
         {
             if(!Dewdrop.IsHome(settings.world.filePath))return;
@@ -126,6 +126,8 @@ namespace Pudding.Slimes
                 }
                 templateSpawnTargets=local;
             }
+            if(settings.world.filePath==Dewdrop.ClassicHome)
+                SulfurBasins.Gather(data,templateSpawnTargets,ref simData);
             Debug.Log($"[PuddingSlimes] Dewdrop materials rock={rocks} soil={soil} tin={tinCells} templates={templates}");
         }
     }

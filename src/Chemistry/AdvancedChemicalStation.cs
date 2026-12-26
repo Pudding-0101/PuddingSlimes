@@ -17,7 +17,6 @@ namespace Pudding.Slimes.Chemistry
                 return (product==WetIds.Diluted?1:3)+(first==(Tag)WetIds.Dust?0:1);
             if(product==WetIds.Floc)return 5;
             for(int i=1;i<=3;i++)if(product==CoreProcessing.Solution(i))return 5+i;
-            if(product==Solvents.PlantOil)return first==(Tag)FruitPrep.Peel?10:9;
             if(product==Solvents.Royal)return 11;
             if(product=="Fertilizer")return 12;
             return product=="PuddingFlux"?13:100;

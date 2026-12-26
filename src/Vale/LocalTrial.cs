@@ -18,8 +18,8 @@ namespace Pudding.Slimes
     internal static partial class LemonRules
     {
         internal static float TrunkTime=>7.5f*Cycle;
-        internal static float Water=>20;
-        internal static float Dirt=>5;
+        internal static float NutrientKg=>20;
+        internal static float SulfurKg=>5;
         internal static float MinTemp=>288.15f;
         internal static float MaxTemp=>308.15f;
     }
@@ -29,14 +29,14 @@ namespace Pudding.Slimes
         static partial void ResolveCultivation(ref Cultivation settings)
         {
             settings=new Cultivation(2400,40,SeedProducer.ProductionType.Harvest,1,
-                SlimeText.Pick("15～35 ℃，人工种植时每周期消耗 40 kg 污染水。每 4 周期产 40 kg 植物纤维。",
-                    "15–35 °C. Uses 40 kg of Polluted Water per cycle when farmed. Yields 40 kg of Plant Fiber every 4 cycles."),
+                SlimeText.Pick($"15～35 ℃，人工种植时每周期消耗 {SeaKg} kg 含硫海水。每 4 周期产 40 kg 植物纤维。",
+                    $"15–35 °C. Uses {SeaKg} kg of Sulfurous Seawater per cycle when farmed. Yields 40 kg of Plant Fiber every 4 cycles."),
                 (plant,crop,name)=>{
                     EntityTemplates.ExtendEntityToBasicPlant(plant,crop,253.15f,288.15f,308.15f,373.15f,
                         new[]{SimHashes.Oxygen,SimHashes.ContaminatedOxygen,SimHashes.CarbonDioxide},
                         can_drown:false,can_tinker:true,baseTraitId:PlantId+"Original",baseTraitName:name);
                     EntityTemplates.ExtendPlantToIrrigated(plant,new PlantElementAbsorber.ConsumeInfo{
-                        tag=SimHashes.DirtyWater.CreateTag(),massConsumptionRate=40f/600f});
+                        tag=TagManager.Create(Chemistry.Seawater.Sea),massConsumptionRate=SeaKg/600f});
                 });
         }
     }

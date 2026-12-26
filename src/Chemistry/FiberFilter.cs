@@ -5,17 +5,48 @@ using Item=ComplexRecipe.RecipeElement;
 
 namespace Pudding.Slimes.Chemistry
 {
+    public sealed partial class FilterWear
+    {
+        static StatusItem condition;
+        protected override void OnSpawn()
+        {
+            base.OnSpawn();
+            if(condition==null){
+                condition=new StatusItem("PuddingFilterCondition",Pick("滤网耐久","Filter durability"),"","",
+                    StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
+                condition.resolveStringCallback=(_,o)=>((FilterWear)o).Life;
+                condition.resolveTooltipCallback=(_,o)=>Pick("还可处理 ","Remaining capacity ")+
+                    ((FilterWear)o).Remaining*WetSeparation.SettlingBatchKg+
+                    Pick(" kg 原液。每批完成后扣除 2%，耗尽后由沉降桶自动请求更换。"," kg. Each completed batch uses 2%. The tank requests a replacement when depleted.");
+            }
+            GetComponent<KSelectable>().AddStatusItem(condition,this);
+        }
+    }
+
+    // Keep unused stock stackable. Worn filters stay individual, including in bins.
+    [HarmonyLib.HarmonyPatch(typeof(Pickupable),nameof(Pickupable.TryAbsorb))]
+    internal static class FilterStackGuard
+    {
+        internal static bool Prefix(Pickupable __instance,Pickupable other,ref bool __result)
+        {
+            if(other==null || !__instance.gameObject.HasTag(FiberFilter.Id))return true;
+            if(FilterWear.MayStack(__instance.GetComponent<FilterWear>(),other.GetComponent<FilterWear>()))return true;
+            __result=false;
+            return false;
+        }
+    }
+
     internal static class FiberFilter
     {
         internal const string Id="PuddingFiberFilter";
-        const int FiberKg=10;
+        internal const int FiberKg=10;
 
         internal static void Add(List<GameObject> items)
         {
             string title=Pick("滤网","Filter Mesh");
             string name=STRINGS.UI.FormatAsLink(title,CodexCache.FormatLinkID(Id));
-            string text=Pick("用 10 kg 植物纤维编织的网片，留作后续筛分设备的耗材。",
-                "A mesh woven from 10 kg of Plant Fiber, reserved for future sieving equipment.");
+            string text=Pick("用 10 kg 植物纤维织成。沉降桶所有配方共用一张滤网，每批消耗 2% 耐久，最多处理 5,000 kg 原液。",
+                "Woven from 10 kg of Plant Fiber. Shared by all Settling Tank recipes. Each batch uses 2% durability, up to 5,000 kg per mesh.");
             string key="STRINGS.ITEMS.INDUSTRIAL_PRODUCTS."+Id.ToUpperInvariant()+".";
             Strings.Add(key+"NAME",name);
             Strings.Add(key+"DESC",text);
@@ -25,6 +56,7 @@ namespace Pudding.Slimes.Chemistry
                 Assets.GetAnim("pudding_fiber_filter_kanim"),"object",Grid.SceneLayer.Ore,
                 EntityTemplates.CollisionShape.RECTANGLE,.62f,.42f,true);
             obj.AddTag(GameTags.IndustrialIngredient);
+            obj.AddOrGet<FilterWear>();
             items.Add(obj);
         }
 
@@ -37,7 +69,7 @@ namespace Pudding.Slimes.Chemistry
             if(ComplexRecipeManager.Get().GetRecipe(id)!=null)return;
             SlimeRecipeRibbon.Mark(new ComplexRecipe(id,input,output){
                 time=20f,sortOrder=889,nameDisplay=ComplexRecipe.RecipeNameDisplay.Result,
-                description=Pick("将 10 kg 植物纤维编成一张滤网。","Weave 10 kg of Plant Fiber into one Filter Mesh."),
+                description=Pick("将 10 kg 植物纤维编成一张滤网，可供沉降桶处理 50 批原液。","Weave 10 kg of Plant Fiber into a Filter Mesh good for 50 batches."),
                 fabricators=new List<Tag>{CraftingTableConfig.ID}
             });
         }

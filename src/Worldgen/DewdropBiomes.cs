@@ -57,8 +57,11 @@ namespace Pudding.Slimes
             Strings.Add(GlowText+"DESCRIPTION",SlimeText.Pick("萤石沿岩缝结晶。成熟的荧光菇照亮了菌泥上的小径，流萤史莱姆循着磷矿的气味钻进暗处。",
                 "Fluorite lines the cracks. Ripe Glowcaps light a path over the slime, where Firefly Slimes follow the scent of phosphorite into the dark."));
             Strings.Add(FrostText+"NAME",SlimeText.Pick("糖霜丘陵","Frosting Hills"));
-            Strings.Add(FrostText+"DESCRIPTION",SlimeText.Pick((HasCat?"圣诞猫猫跳过雪地，留下了一串浅坑。":"")+"积雪下的糖霜岩藏着糖粒。越过深渊晶石，甜素甲虫正在暖洞里照料虫果芽。",
-                (HasCat?"Jinglepaws leaves a trail of dimples in the snow. ":"")+"Crush the rock beneath the snow for sugar. Beyond the abyssalite, Sweetles tend Grubfruit Plants in warm pockets of air."));
+            Strings.Add(FrostText+"DESCRIPTION",SlimeText.Pick((HasCat?"圣诞猫猫跳过雪地，留下了一串浅坑。":"")+"积雪下的糖霜岩藏着糖粒。",
+                (HasCat?"Jinglepaws leaves a trail of dimples in the snow. ":"")+"Crush the rock beneath the snow for sugar."));
+            Strings.Add("STRINGS.SUBWORLDS.PUDDING_WASTELAND.DESCRIPTION",SlimeText.Pick(
+                "在凝露星的荒地，泥土和硫之间夹着糖霜岩。甜素甲虫在虫果芽间觅食。",
+                "In Dewdrop's wasteland, Frosting Stone lies between dirt and sulfur. Sweetles forage among Grubfruit Plants."));
         }
         static ElementBandConfiguration Layers(params (string id,float weight,float? kg)[] spec)
         {
@@ -296,10 +299,11 @@ namespace Pudding.Slimes
             for(int n=0;n<Sources.Length;n++)
             {
                 string old=Sources[n],id=Replacements[n],text=n==0?GlowText:FrostText;
+                bool wasteland=id==Orchard || id==Terrace;
                 var z=SerializingCloner.Copy(zones[old]);
                 z.name=id;
-                Set(z,"nameKey",text+"NAME");
-                Set(z,"descriptionKey",text+"DESCRIPTION");
+                Set(z,"nameKey",wasteland?"STRINGS.SUBWORLDS.WASTELAND.NAME":text+"NAME");
+                Set(z,"descriptionKey",wasteland?"STRINGS.SUBWORLDS.PUDDING_WASTELAND.DESCRIPTION":text+"DESCRIPTION");
                 Set(z,"temperatureRange",n==1?Range.Cool:Range.Room);
                 z.biomes.Clear();
                 z.features.Clear();

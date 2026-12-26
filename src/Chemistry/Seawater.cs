@@ -20,10 +20,10 @@ namespace Pudding.Slimes.Chemistry
         [Serialize] private bool filterSea;
 
         internal bool SeaMode=>!distiller && filterSea;
-        internal int BaseMode=>SeaMode?2:EthanolBase?1:0;
+        internal int BaseMode=>PlantMode?3:SeaMode?2:EthanolBase?1:0;
         static SimHashes SeaHash=>WetIds.HashOf(Seawater.Sea);
         static SimHashes MudHash=>WetIds.HashOf(Seawater.Sludge);
-        bool SeaEmpty=>ports.Stored(SettledLiquid)==0 && sediment.ExactMassStored()==0 && sulfurBin.ExactMassStored()==0;
+        bool SeaEmpty=>ports.Stored(SettledLiquid)==0 && ports.Stored(SettledWaste)==0 && sediment.ExactMassStored()==0 && sulfurBin.ExactMassStored()==0;
         float SeaMass=>solution.GetMassAvailable(SeaHash);
         bool SeaNeedsFloc=>(Batch.Stage==Phase.Empty || Batch.Stage==Phase.Fill || Batch.Stage==Phase.Process)
             && additive.GetMassAvailable(WetIds.Floc)<Seawater.FlocKg;

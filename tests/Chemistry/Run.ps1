@@ -20,7 +20,8 @@ foreach($name in 'CoreChecks','PortHarness'){
         $sources=@("$src/ChemBatch.cs")
     }else{
         # Only the simulated host replaces Unity behaviours. KSerialization remains real.
-        $sources=@('-nowarn:0436')+@(Get-ChildItem -LiteralPath $src -Filter Chem*.cs -File | Select-Object -ExpandProperty FullName)
+        # ChemistryResearch is a database patch, outside the simulated network.
+        $sources=@('-nowarn:0436')+@('ChemBatch','ChemInventory','ChemLayouts','ChemPorts','ChemProcess' | ForEach-Object { "$src/$_.cs" })
         $sources+=@("$src/Extraction.cs","$src/EssenceFlow.cs")
     }
     $argsRef=@($refs | ForEach-Object {"/r:$Managed/$_.dll"})

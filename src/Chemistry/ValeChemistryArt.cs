@@ -11,6 +11,10 @@ namespace Pudding.Slimes.Chemistry
             foreach(var f in Fluids)
                 BindBank(WetIds.HashOf(f.Ice),f.Id==Seawater.Sea?"pudding_sulfur_sea_ice_kanim":
                     "pudding_frozen_"+ArtBase(f.Id).Substring("Pudding".Length).ToLowerInvariant()+"_kanim",false);
+            foreach(var waste in ExtractPhases.BySolvent)
+                BindBank(waste.Hash,"pudding_frozen_"+waste.Art.ToLowerInvariant()+"_kanim",false);
+            for(int tier=1;tier<=3;tier++)
+                BindBank(WetIds.HashOf(PhaseSolids.Residue(tier)),"pudding_corepowder_"+tier+"_kanim",false);
             foreach(var m in All)
             {
                 if(m.Id==ValeSoil.Soil)continue;

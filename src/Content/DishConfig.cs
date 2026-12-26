@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
 using TUNING;
 using UnityEngine;
@@ -32,12 +32,12 @@ namespace Pudding.Slimes
         {
             Add(TradeStationConfig.ID,STRINGS.UI.FormatAsLink(SlimeText.Pick("无限贸易站","Infinite Trading Post"),CodexCache.FormatLinkID(TradeStationConfig.ID)),
                 SlimeText.Pick("殖民地之间流通的不止是信号，还有一箱箱好东西。","A busy counter for shipments between distant colonies."),
-                SlimeText.Pick("在「配置」中出售精华原浆和结晶，或与其他殖民地交易。左上液管接收原浆，右上运输轨道接收结晶。未接管的货物可人工配送。每周期三份易货报价，所有贸易站共用余额与报价。",
-                    "Sell slurry or crystals, spend credits or barter in Config. Slurry enters by pipe at top left and crystals by rail at top right. Disconnected inputs allow deliveries. All posts share credits and three offers per cycle."));
+                SlimeText.Pick("在「配置」中出售精华原浆、结晶和酒，或与其他殖民地交易。左上液管接收原浆和酒，右上运输轨道接收结晶。未接管的货物可人工配送。商店常售 13 种物资，解锁对应建筑后即可购买。所有贸易站共用余额和每周期三份易货报价。",
+                    "Sell slurry, crystals or wine, spend credits or barter in Config. Slurry and wine enter by pipe at top left and crystals by rail at top right. Disconnected inputs allow deliveries. Unlock buildings through research to buy the 13 shop items. All posts share credits and three offers per cycle."));
             Add(PrepTableConfig.ID,STRINGS.UI.FormatAsLink(SlimeText.Pick("厨房备料台","Kitchen Prep Table"),CodexCache.FormatLinkID(PrepTableConfig.ID)),
                 SlimeText.Pick("刀具挂在手边，案板够厚，连椰子也敲得开。","A rack of utensils and a board sturdy enough to crack coconuts on."),
-                SlimeText.Pick("复制人可以在这里给柠檬剥皮、给椰子开壳。果肉保留原果的新鲜度，果皮和椰壳可分开收集。无需电力。",
-                    "Duplicants peel lemons and crack coconuts here by hand. The flesh retains its freshness. Peels and shells can be collected separately."));
+                SlimeText.Pick($"柠檬剥皮和椰子开壳的基础用时均为 {FruitPrep.PrepSeconds} 秒。果肉保留新鲜度，果皮和椰壳可分开收集。榨汁需 10 秒，原料和清水等重。右下方液体输入口只收清水，未接管时可送瓶装水。左下方绿口输出汁液，未接管时装瓶落地。无需电力。",
+                    $"Peeling a lemon or cracking a coconut takes {FruitPrep.PrepSeconds} s at base speed. The flesh retains its freshness. Collect peels and shells separately. Blend with an equal mass of Water in 10 s. Connect a Water pipe at the lower right or leave it disconnected for bottled deliveries. Juice leaves through the lower left outlet or in bottles if unconnected. No power required."));
             Add(BigButtonConfig.ID,SlimeText.Pick("大按钮","Big Button"),SlimeText.Pick("为闪电史莱姆准备的弹簧踏板。","A spring pad for Lightning Slimes."),SlimeText.Pick("白天空闲的成年闪电史莱姆踩下时发电。","Idle adult Lightning Slimes generate electricity by jumping on it during daytime."));
             string desc=SlimeText.Pick("左侧给归来的小家伙充电，右侧收好它们带回的物品。","Recharge on the left and store collected items on the right.");
             string effect=SlimeText.Pick("在「配置」分配最多 3 只机体，在「储存」勾选要主动清扫的物品。机体按供应优先级收集工作范围内的地面物品。工作范围以左下角充电基座为中心。每次充一只，其余在旁边排队，消耗待机电量。储货上限 10,000 kg。仓满仍可充电，断电仍可卸货。","Assign up to 3 units in Config. In Storage, select loose items for automatic collection at Supply priority. Work range starts at the lower-left charging bay. One unit charges while others wait at idle power. Holds 10,000 kg. Full storage allows charging and power outages allow unloading.");
@@ -46,7 +46,7 @@ namespace Pudding.Slimes
             Strings.Add(old+"NAME",SlimeText.Pick("仿生史莱姆充电站（旧式）","Bionic Slime Charging Station (Legacy)"));
             Strings.Add(old+"DESC",SlimeText.Pick("保留原有占地，支持储存与主动清扫。","Retains its original footprint with storage and automatic collection."));
             Strings.Add(old+"EFFECT",effect);
-            Add(BionicParts.Bench,STRINGS.UI.FormatAsLink(SlimeText.Pick("钛金焊接台","Titanium Welding Station"),CodexCache.FormatLinkID(BionicParts.Bench)),SlimeText.Pick("史莱姆凝胶把微小的元件黏在焊盘上。瓶装氮气排开空气，减轻焊点受热时的氧化。","Slime Gel holds tiny parts on their pads. Bottled nitrogen displaces air to limit oxidation during soldering."),SlimeText.Pick("焊接生物芯片或制作生物电池。芯片需要瓶装氮气，可由复制人或高级仿生史莱姆配送。","Weld biochips or make bio-batteries. Duplicants or tier III bionic slimes deliver bottled nitrogen for chips."));
+            Add(BionicParts.Bench,STRINGS.UI.FormatAsLink(SlimeText.Pick("钛金焊接台","Titanium Welding Station"),CodexCache.FormatLinkID(BionicParts.Bench)),SlimeText.Pick("助焊剂清除金属表面的氧化物，让焊料更容易铺开。瓶装氮气排开空气，减轻焊点受热时的氧化。","Soldering Flux removes surface oxides so solder can spread across the metal. Bottled nitrogen displaces air to limit oxidation during soldering."),SlimeText.Pick("制作生物芯片和生物电池都需要助焊剂。芯片另需瓶装氮气，可由复制人或高级仿生史莱姆配送。","Both biochips and bio-batteries require Soldering Flux. Duplicants or tier III bionic slimes deliver bottled nitrogen for chips."));
             Add(BionicParts.Assembly,SlimeText.Pick("仿生史莱姆组构仪","Bionic Slime Assembler"),SlimeText.Pick("修复富钛星上的遗迹设备后解锁。","Restore the derelict assembler to recover its plans."),SlimeText.Pick("直接选择机体等级组装。初、中、高级分别有 1、2、3 个芯片槽。","Select the chassis grade directly. Grades provide one, two or three biochip slots."));
             string ruin="STRINGS.BUILDINGS.PREFABS."+BionicParts.Ruin.ToUpperInvariant()+".";
             Strings.Add(ruin+"NAME",SlimeText.Pick("遗迹组构仪","Derelict Assembler"));
@@ -69,6 +69,7 @@ namespace Pudding.Slimes
             // Keep the POI unlock record on AnimalControl for colonies that already repaired the ruin.
             Add(__instance,"Smelting",BionicParts.Bench);
             Add(__instance,"FineDining",PrepTableConfig.ID);
+            Chemistry.CellarBuildings.Effects(__instance);
             Add(__instance,"Acoustics",BionicChargerConfig.ID);
             Add(__instance,"Acoustics",TradeStationConfig.ID);
             Add(__instance,"Ranching",BigButtonConfig.ID);
@@ -131,7 +132,7 @@ namespace Pudding.Slimes
         public override void DoPostConfigureComplete(GameObject go)
         {
             if(Advanced) { go.AddOrGet<LogicOperationalController>(); go.AddOrGet<AlloyRepair>(); }
-            go.AddOrGet<StationMotion>();
+            go.AddOrGet<StationMotion>();go.AddOrGet<Chemistry.YeastCulture>();
             go.GetComponent<KPrefabID>().prefabSpawnFn+=obj=>{
                 var work=obj.GetComponent<ComplexFabricatorWorkable>();
                 work.AttributeConverter=Db.Get().AttributeConverters.CapturableSpeed;

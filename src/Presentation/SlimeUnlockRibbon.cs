@@ -21,7 +21,8 @@ namespace Pudding.Slimes
             BionicParts.Assembly, "PuddingDish", InterstellarPhoneConfig.ID, ValeRules.Statue,
             RoyalLabConfig.ID, RoyalKnowledge.Point, "PuddingRoyalAlloy", "PuddingAdvancedDish",
             "PuddingNursery", WetIds.Mix, WetIds.Settle, WetIds.Distill, TrialFacilities.Extractor,
-            AdvancedMix.Id, TrialFacilities.Bed, TrialFacilities.Royal, TradeStationConfig.ID
+            AdvancedMix.Id, TrialFacilities.Bed, TrialFacilities.Royal, TradeStationConfig.ID,
+            KegConfig.ID, CaskConfig.ID, TavernConfig.ID
         };
 
         internal static bool Owns(string id) => id != null && Items.Contains(id);

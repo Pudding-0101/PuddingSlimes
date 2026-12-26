@@ -78,9 +78,9 @@ namespace Pudding.Slimes.Chemistry
                 Pick("复制人按订单操作。稀释凝胶液装瓶落地，絮凝剂以固体落地。","Duplicants fill orders. Drops bottled Diluted Gel or solid Flocculant."));
             Register(typeof(SettlingTankConfig),WetChemSettings.Tank,WetIds.Settle,
                 Pick("沉降桶","Settling Tank"),
-                Pick("不耗电。左上白口接入所选原液，右下绿口排出清液。在「配置」中分别选择瓶装或管道。","No power required. Feed the selected liquid at the top-left white inlet and drain through the bottom-right green outlet. Choose bottles or pipes for each in Config."),
-                Pick($"每批 100 kg 水基或醇基稀释凝胶液自然沉降需 {WetChemSettings.SettleSeconds} 秒，产出 80 kg 营养液和 20 kg 底泥。加入 1 kg 絮凝剂后只需 {WetChemSettings.AcceleratedSeconds} 秒，底泥增至 21 kg。\n含硫海水无法自然沉降。每批 100 kg 海水必须加入 1 kg 絮凝剂，产出 85 kg 污染水、10 kg 硫和 6 kg 工业污泥。液体由右下绿色 1 号口排出。",
-                    $"100 kg of water- or ethanol-based Diluted Gel settles in {WetChemSettings.SettleSeconds} s, yielding 80 kg of nutrient solution and 20 kg of sediment. Adding 1 kg of Flocculant cuts settling to {WetChemSettings.AcceleratedSeconds} s and yields 21 kg of sediment.\nSulfurous Seawater cannot settle naturally. Each 100 kg batch requires 1 kg of Flocculant and yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge. Liquids drain through green outlet 1 at bottom right."));
+                Pick("左上白口进料，右下绿口排出主液，左下蓝口排出植物混合液分离出的污染水。瓶装和管道可单独切换。无须供电。","Feed at the top-left white inlet. Primary liquid exits at bottom right (green). Plant Blend also yields Polluted Water at bottom left (blue). Choose bottles or pipes separately. Requires no power."),
+                Pick($"每批 100 kg 水基或醇基稀释凝胶液自然沉降需 {WetChemSettings.SettleSeconds} 秒，产出 80 kg 营养液和 20 kg 底泥。加入 1 kg 絮凝剂后只需 {WetChemSettings.AcceleratedSeconds} 秒，底泥增至 21 kg。\n含硫海水无法自然沉降。每批 100 kg 海水必须加入 1 kg 絮凝剂，产出 85 kg 污染水、10 kg 硫和 6 kg 工业污泥。\n植物混合液静置 300 秒，每批分出 25 kg 植物精油、60 kg 污染水和 15 kg 凝胶底泥，不加絮凝剂。\n每张滤网可处理 50 批（5,000 kg），所有配方共用，耗尽后自动请求配送。",
+                    $"100 kg of water- or ethanol-based Diluted Gel settles in {WetChemSettings.SettleSeconds} s, yielding 80 kg of nutrient solution and 20 kg of sediment. Adding 1 kg of Flocculant cuts settling to {WetChemSettings.AcceleratedSeconds} s and yields 21 kg of sediment.\nSulfurous Seawater cannot settle naturally. Each 100 kg batch requires 1 kg of Flocculant and yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge.\n100 kg of Plant Blend settles in 300 s without Flocculant, yielding 25 kg of Plant Oil, 60 kg of Polluted Water and 15 kg of Gel Sediment.\nEach Filter Mesh lasts 50 batches (5,000 kg) across all recipes. Replacements are requested automatically."));
             Register(typeof(NutrientDistillerConfig),WetChemSettings.Still,WetIds.Distill,
                 Pick("蒸馏器","Distiller"),
                 Pick("连续蒸馏水基、醇基营养液或精华萃取液。仓内物料与机身及外界绝热。机身运转时自热 24 kDTU/s。管道随产随排，瓶装攒满一批落地。启用并供电时，冷却液持续回流，待机时保持原温。冷却能力不足时减速，回流堵塞时暂停。合计产出上限 5 kg/s，不计冷却液。按实际加热量耗电，每瓦提供 1.2 kDTU/s，最高 2,000 W。每 100 kg 萃取液产出 10 kg 原浆、45 kg 对应萃取剂和 45 kg 瓶装废液。","Continuously distills nutrients or essence extract. Stored contents are insulated from the machine and its surroundings. The machine generates 24 kDTU/s while running. Pipes discharge as products form. Bottles drop in full lots. Coolant circulates while enabled and powered, passing through unheated when idle. Limited cooling slows the still. A blocked return pauses it. Total output is capped at 5 kg/s excluding coolant. Heating draws up to 2,000 W at 1.2 kDTU/s per watt. Every 100 kg of extract yields 10 kg of slurry, 45 kg of matching solvent and 45 kg of bottled waste."),
@@ -155,17 +155,11 @@ namespace Pudding.Slimes.Chemistry
                         CoreProcessing.Solution(i),CoreProcessing.SolutionKg,seconds,
                         Pick("将同级核心粉末溶于瓶装清水，得到同级核心溶液。","Dissolve a single grade of Core Powder in bottled Water. The solution retains its grade."));
             RegisterDilutions(WetChemSettings.DiluteSeconds);
-            RegisterPlantOils();
             Recipe(new[]{new Item("PuddingRoyalGel",1),new Item(Solvents.PlantOil,1)},Solvents.Royal,2,30,Pick("调配皇家溶剂，基础萃取率 80%。","Blend Royal Solvent. Base extraction rate 80%."));
             Recipe(new[]{new Item(WetIds.Mud,4),new Item(SimHashes.Dirt.CreateTag(),1)},"Fertilizer",5,20,Pick("将底泥混合制成肥料。","Mix sediment and dirt to produce Fertilizer."));
             Recipe(new[]{new Item("PuddingTin",1),new Item("PuddingSlimeGel",1)},"PuddingFlux",2,20,Pick("混合精炼锡与凝胶，调配助焊剂。","Mix Tin with gel to make flux."));
             Recipe(new[]{new Item("PuddingSlimeGel",1),new Item(SimHashes.Sand.CreateTag(),4)},
                 WetIds.Floc,5,WetChemSettings.FlocSeconds,Pick("固体落地，可加速 5 批沉降。","Drops solid Flocculant for five batches."));
-        }
-        internal static void RegisterPlantOils()
-        {
-            Recipe(new[]{new Item(PuddingPuffpodConfig.FiberId,1),new Item(SimHashes.Ethanol.CreateTag(),1)},Solvents.PlantOil,2,20,Pick("用植物纤维和乙醇调配植物精油，基础萃取率 55%。","Blend Plant Fiber and Ethanol into Plant Oil. Base extraction rate 55%."));
-            Recipe(new[]{new Item(FruitPrep.Peel,1),new Item(SimHashes.Ethanol.CreateTag(),1)},Solvents.PlantOil,2,20,Pick("将 1 kg 柠檬皮与 1 kg 乙醇调配成 2 kg 植物精油，基础萃取率 55%。","Blend 1 kg of Lemon Peel with 1 kg of Ethanol to make 2 kg of Plant Oil. Base extraction rate 55%."));
         }
         internal static void RegisterDilutions(float seconds)
         {
@@ -190,7 +184,7 @@ namespace Pudding.Slimes.Chemistry
             string id=ComplexRecipeManager.MakeRecipeID(WetIds.Mix,input,output);
             if(ComplexRecipeManager.Get().GetRecipe(id)!=null)return;
             SlimeRecipeRibbon.Mark(new ComplexRecipe(id,input,output){time=seconds,description=desc,sortOrder=MixOrder.Rank(input[0].material,product),
-                nameDisplay=(product==WetIds.Diluted || product==WetIds.AlcoholGel || product==Solvents.PlantOil)?ComplexRecipe.RecipeNameDisplay.IngredientToResult:
+                nameDisplay=(product==WetIds.Diluted || product==WetIds.AlcoholGel)?ComplexRecipe.RecipeNameDisplay.IngredientToResult:
                     ComplexRecipe.RecipeNameDisplay.Result,fabricators=new List<Tag>{WetIds.Mix}});
         }
         public override void DoPostConfigureComplete(GameObject go){}
@@ -234,8 +228,8 @@ namespace Pudding.Slimes.Chemistry
         internal override string Art=>"pudding_settling_tank_kanim";
         public override void DoPostConfigureComplete(GameObject go)
         {
-            ChemLayouts.Settler(go,WetIds.FeedHash,WetChemSettings.TankOutputKgS,WetChemSettings.TankOutlet.Value,WetIds.DilutedHash);
-            go.AddOrGet<WetSeparation>().InstallSettler();
+            ChemLayouts.Settler(go,WetIds.FeedHash,WetChemSettings.TankOutputKgS,WetChemSettings.TankOutlet.Value,WetIds.DilutedHash,
+                inlet=>go.AddOrGet<WetSeparation>().InstallSettler(inlet));
         }
     }
 

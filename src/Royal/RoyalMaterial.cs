@@ -149,6 +149,10 @@ namespace Pudding.Slimes
             else if(old==SimHashes.Creature)
             {
                 if(SlimeGelMaterial.IsLegacy(old,g.PrefabID())) replacement=SlimeGelMaterial.HashId;
+                // Legacy loose pulps used Creature as a backing material. Keep the original
+                // prefab IDs and restore only their material, retaining quantity and heat.
+                else if(g.PrefabID()==Chemistry.BrewingGoods.Berry) replacement=Chemistry.WetIds.HashOf(Chemistry.BrewingGoods.Berry);
+                else if(g.PrefabID()==Chemistry.BrewingGoods.Lemon) replacement=Chemistry.WetIds.HashOf(Chemistry.BrewingGoods.Lemon);
                 else if(g.PrefabID()!=RoyalMaterial.Id) return;
             }
             else

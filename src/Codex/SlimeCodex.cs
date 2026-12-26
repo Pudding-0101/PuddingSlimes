@@ -13,6 +13,8 @@ namespace Pudding.Slimes
     {
         internal static string NamedId(string label)
         {
+            if(label==SlimeGelMaterial.HashId.ToString() || string.Equals(label,Goods.Gel,StringComparison.OrdinalIgnoreCase))
+                return Goods.Gel;
             foreach(var s in Species.All)
                 if(string.Equals(label,s.Name,StringComparison.OrdinalIgnoreCase))return s.Id;
             foreach(var m in SlimeGuide.Materials)
@@ -315,6 +317,7 @@ namespace Pudding.Slimes
                 CodexCache.AddEntry(m.Id,page);
                 pages.Add(page.id,page);
             }
+            GelTransition.Attach();
             int custom=pages.Count;
             // Link existing phase pages without registering them twice or changing their breadcrumbs.
             foreach(string id in SlimeElementGuide.Ids){

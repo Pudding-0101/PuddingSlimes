@@ -3,10 +3,18 @@ using System;
 
 namespace Pudding.Slimes.Chemistry
 {
+    internal static class PlantBlend
+    {
+        internal const string Id="PuddingPlantBlend";
+        internal const int PeelKg=2, FiberKg=38, WaterKg=60;
+        internal const int OilKg=25, WasteKg=60, MudKg=15;
+        internal const int Seconds=300;
+    }
+
     public static class ChemLayouts
     {
         public const int Feed=0, Concentrate=1, Water=2, CoolIn=3, CoolOut=4;
-        public const int SettledLiquid=0, SettlerFeed=1;
+        public const int SettledLiquid=0, SettlerFeed=1, SettledWaste=2;
         internal const int MixedLiquid=0;
 
         // Call from DoPostConfigurePreview and DoPostConfigureUnderConstruction
@@ -61,7 +69,8 @@ namespace Pudding.Slimes.Chemistry
             foreach(var line in bridge.ControlLines)InsulateStillTank(line.tank);
             return bridge;
         }
-        public static ChemPorts Settler(GameObject go,SimHashes nutrient,float rate,CellOffset output,SimHashes feed)
+        public static ChemPorts Settler(GameObject go,SimHashes nutrient,float rate,CellOffset output,SimHashes feed,
+            Action<ChemLine> installBins=null)
         {
             go.AddOrGet<ChemProcess>();
             var bridge=go.AddOrGet<ChemPorts>();
@@ -69,7 +78,11 @@ namespace Pudding.Slimes.Chemistry
             // use the original 100 kg feed bin and its single delivery chore.
             var product=Port(go,SettledLiquid,output.x,output.y,nutrient,80,rate).WithOutlet(LiquidOutlet.Nutrient);
             var inlet=Port(go,SettlerFeed,0,2,feed,100,10,true);
-            bridge.Bind(inlet,product);
+            // Append the second liquid tank only after all historical settlement bins.
+            installBins?.Invoke(inlet);
+            var waste=Port(go,SettledWaste,1-output.x,0,SimHashes.DirtyWater,PlantBlend.WasteKg,rate)
+                .WithOutlet(LiquidOutlet.SettledWaste);
+            bridge.Bind(inlet,product,waste);
             return bridge;
         }
 
@@ -151,8 +164,12 @@ namespace Pudding.Slimes.Chemistry
                 case Phase.Process: machine.Follow(fast?"flocculate":"settle",fast?49:97);break;
                 case Phase.Ready: machine.Pose("ready",0,1);break;
                 case Phase.Drain:
-                    machine.Follow(ports.Mode(SettledLiquid)==Route.Pipe?"pipe_out":"bottle_out",
-                        36,ChemMath.Released(ports.Stored(SettledLiquid),ports.Tank(SettledLiquid).capacityKg));
+                    float main=ports.Stored(SettledLiquid),waste=ports.Stored(SettledWaste);
+                    bool split=machine.Batch.Recipe==PlantBlend.Id;
+                    bool pipe=(main>0 && ports.Mode(SettledLiquid)==Route.Pipe) ||
+                        (waste>0 && ports.Mode(SettledWaste)==Route.Pipe);
+                    machine.Follow(pipe?"pipe_out":"bottle_out",36,ChemMath.Released(main+waste,
+                        ports.Tank(SettledLiquid).capacityKg+(split?ports.Tank(SettledWaste).capacityKg:0)));
                     break;
                 case Phase.Residue: machine.Follow("sediment_out",24);break;
             }

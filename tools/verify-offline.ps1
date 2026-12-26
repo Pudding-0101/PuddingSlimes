@@ -90,6 +90,7 @@ function Add-Expected([string]$relative,[string]$source) {
 }
 
 foreach ($file in Get-ChildItem -LiteralPath $mod -File) {
+  if ($file.Name -eq 'SlimeVale.png') { continue } # Runtime terrain uses SlimeVale.bc1.
   Add-Expected $file.Name $file.FullName
 }
 
@@ -145,7 +146,9 @@ if ([IO.Directory]::Exists($Art)) {
 }
 foreach ($root in $animRoots) {
   if (![IO.Directory]::Exists($root)) { continue }
-  foreach ($dir in Get-ChildItem -LiteralPath $root -Directory) { [void]$setNames.Add($dir.Name) }
+  foreach ($dir in Get-ChildItem -LiteralPath $root -Directory) {
+    if ($dir.Name -ne 'pudding_item_gel') { [void]$setNames.Add($dir.Name) }
+  }
 }
 if ($setNames.Count -eq 0) { Fail 'no KAnim source sets found' }
 

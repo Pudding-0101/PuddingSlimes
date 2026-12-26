@@ -26,8 +26,8 @@ namespace Pudding.Slimes
                 "\n按任务需求先从绑定的充电站和地面取料，再查找可达的存储箱、智能存储箱、存储砖和允许手动取物的运输存放器。\n建造包括建筑、砖块、背景墙、梯子、管道、运输轨道、电线、自动化线路和运输管道，也可执行替换施工。需要专门技能的工地留给复制人。",
                 "\nFor active jobs, checks its assigned station and the floor first, then reachable Storage Bins, Smart Storage Bins, Storage Tiles and Conveyor Receptacles that allow manual pickup.\nBuilds structures, tiles, backwalls, ladders, pipes, conveyor rails, wires, automation networks and transit tubes, including replacements. Leaves specialist construction to duplicants.");
             if(i==2)tasks+=SlimeText.Pick(
-                "\n操作需要有效订单。可操作的设备随已启用的内容而定。\n精炼与加工：碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n制造与能源：工作台、纺织机、太空服锻造台、人力辐射粒子发生器。\n仿生设备：钛金焊接台、仿生史莱姆组构仪和修复后的遗迹组构仪。管线和辐射粒子仍需正常供应。\n机械属性计入成长与芯片。达到 11 可操作原版焊接台，达到 21 可操作爆破弹组装机，达到 30 可在发电厂内使用电控站制作微芯片并调校发电机。",
-                "\nOperates the following machines with active orders when available.\nProcessing: Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\nProduction and energy: Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\nBionic equipment: Titanium Welding Station, Bionic Slime Assembler and restored Derelict Assembler. Supply any required utilities and Radbolts separately.\nMachinery includes training and chip bonuses. Requires 11 for the Soldering Station, 21 for the Blastshot Maker and 30 to make Microchips at the Power Control Station and tune generators in a Power Plant.");
+                "\n操作需要有效订单。可操作的设备随已启用的内容而定。\n精炼与加工：碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n制造与能源：工作台、纺织机、太空服锻造台、人力辐射粒子发生器。管线和辐射粒子仍需正常供应。\n钛金焊接台、仿生史莱姆组构仪和修复后的遗迹组构仪由复制人操作。仿生史莱姆仍可为它们供料。\n机械属性计入成长与芯片。达到 11 可操作原版焊接台，达到 21 可操作爆破弹组装机，达到 30 可在发电厂内使用电控站制作微芯片并调校发电机。",
+                "\nOperates the following machines with active orders when available.\nProcessing: Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\nProduction and energy: Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator. Supply any required utilities and Radbolts separately.\nDuplicants operate the Titanium Welding Station, Bionic Slime Assembler and restored Derelict Assembler. Bionic Slimes can still deliver ingredients to them.\nMachinery includes training and chip bonuses. Requires 11 for the Soldering Station, 21 for the Blastshot Maker and 30 to make Microchips at the Power Control Station and tune generators in a Power Plant.");
             string slots=(i+1).ToString();
             int scale=1<<i;
             string core=BionicParts.GradeCores[i].Substring("Pudding".Length);
@@ -43,7 +43,7 @@ namespace Pudding.Slimes
         internal static readonly Material[] Materials={
             new Material("Biochip",BionicParts.ChipName,
                 SlimeText.Pick("每枚提供 10 点工作属性，装入后合并分配。","Each installed chip adds 10 points to a shared pool."),
-                SlimeText.Pick("在[SlimeWorkbench]用 0.75 kg [Titanium]、0.25 kg [TungstenSteel]、1 kg 瓶装[Nitrogen]和 0.5 kg [SlimeGel]焊接，耗时 15 秒。","Weld 0.75 kg of [Titanium], 0.25 kg of [TungstenSteel], 1 kg of bottled [Nitrogen] and 0.5 kg of [SlimeGel] at a [SlimeWorkbench] in 15 seconds."),
+                SlimeText.Pick("在[SlimeWorkbench]用 0.75 kg [Titanium]、0.25 kg [TungstenSteel]、1 kg 瓶装[Nitrogen]和 0.5 kg [Flux]焊接，耗时 15 秒。","Weld 0.75 kg of [Titanium], 0.25 kg of [TungstenSteel], 1 kg of bottled [Nitrogen] and 0.5 kg of [Flux] at a [SlimeWorkbench] in 15 seconds."),
                 SlimeText.Pick("在机体面板自由分配总点数，调整力量、挖掘、建造、农业和机械。移速和权限固定。拆下保留配点。","Spend the pooled points on Strength, Digging, Construction, Botany and Machinery on the chassis. Speed and job access stay fixed. Removed chips keep their points.")),
             Frame(0),Frame(1),Frame(2),
             new Material("TenderGel",SlimeText.Pick("鲜嫩凝胶","Tender Gel"),
@@ -52,15 +52,17 @@ namespace Pudding.Slimes
                 SlimeText.Pick("在食物压制器中用 40 kg 鲜嫩凝胶、5 kg 水和 1 kg [Tin]压制一份[TenderCan]，耗时 30 秒。","At a Microbe Musher, press 40 kg of Tender Gel, 5 kg of Water and 1 kg of [Tin] into one [TenderCan] in 30 seconds.")),
             new Material("SlimeGel",SlimeText.Pick("史莱姆凝胶","Slime Gel"),
                 SlimeText.Pick("一团柔软的凝胶，轻轻一碰就会颤个不停。史莱姆果冻的弹性就来自它。","This soft gel jiggles at the slightest touch. It gives Slime Jelly its bounce."),
-                SlimeText.Pick("初阶史莱姆每摄入 500 千卡食物可产出 10 kg。部分史莱姆死亡时会留下凝胶。打蛋器加工一枚非布丁史莱姆晶体或蛋需 5 秒，可得 5 kg 生蛋和 5 kg 史莱姆凝胶。布丁晶体产出焦糖凝胶。","Basic Slimes produce 10 kg per 500 kcal eaten. Some Slimes also drop Gel on death. An Egg Cracker processes a Slime Crystal or Egg in 5 seconds for 5 kg of Raw Egg and 5 kg of Slime Gel. Pudding Slime Crystals yield Caramel Gel instead."),
-                SlimeText.Pick("在食物压制器中与水制成[SlimeJelly]，或在电烤炉中加入蔗糖制成[SlimeGummy]。也可用于烧制[GelCeramic]。每枚[Biochip]消耗 0.5 kg，每块[BioBattery]消耗 10 kg。三档仿生机体分别消耗 50、100、200 kg，复苏一枚[FossilEgg]消耗 50 kg。散放在地面并加热至 70 °C，可按等质量回收粘蛋白。","Combine with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy]. Also used to fire [GelCeramic]. Each [Biochip] uses 0.5 kg and each [BioBattery] uses 10 kg. The three bionic frames require 50, 100 and 200 kg respectively. Reviving a [FossilEgg] takes 50 kg. Heat loose Gel on the ground to 70 °C to recover an equal mass of Mucin.")),
+                SlimeText.Pick($"初阶史莱姆每摄入 500 千卡食物可产出 10 kg。部分史莱姆死亡时会留下凝胶。史莱姆蛋或晶体失活或经打蛋器处理（5 秒）后，每枚产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg 史莱姆凝胶。布丁晶体产出的凝胶为焦糖凝胶。",
+                    $"Basic Slimes produce 10 kg per 500 kcal eaten. Some Slimes also drop Gel on death. A Slime Egg or Crystal yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of Slime Gel when it loses viability or is processed in an Egg Cracker (5 s). Pudding Slime Crystals yield Caramel Gel instead."),
+                SlimeText.Pick("在食物压制器中与水制成[SlimeJelly]，或在电烤炉中加入蔗糖制成[SlimeGummy]。也可用于烧制[GelCeramic]。在基础化学调配台将 1 kg 史莱姆凝胶与 1 kg 精炼锡混合，可制成 2 kg [Flux]。三档仿生机体分别消耗 50、100、200 kg，复苏一枚[FossilEgg]消耗 50 kg。散放在地面并加热至 70 °C，可按等质量回收粘蛋白。","Combine with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy]. Also used to fire [GelCeramic]. Combine 1 kg of Slime Gel and 1 kg of Tin at a Basic Chemical Station to make 2 kg of [Flux]. The three bionic frames require 50, 100 and 200 kg respectively. Reviving a [FossilEgg] takes 50 kg. Heat loose Gel on the ground to 70 °C to recover an equal mass of Mucin.")),
             new Material("GelCeramic",SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"),
                 SlimeText.Pick("掺入史莱姆凝胶烧制的隔热陶瓷。表面覆盖着一层光滑的釉。","An insulating ceramic fired with Slime Gel. A smooth glaze seals its surface."),
                 SlimeText.Pick("用窑炉将 100 kg 陶瓷、50 kg [SlimeGel]与 25 kg 燃料烧制 40 秒，得到 100 kg 凝釉瓷。可选原版陶瓷配方中的任一种燃料。","Fire 100 kg of Ceramic, 50 kg of [SlimeGel] and 25 kg of fuel in a Kiln for 40 seconds to produce 100 kg. Any fuel accepted by the standard Ceramic recipe will work."),
                 SlimeText.Pick("可作为矿物原料建造建筑和管道，装饰 +20%，过热温度 +250 °C。建造一座固态氧化剂舱需要 500 kg [RoyalAlloy]。隔热层可用 100 kg 凝釉瓷或 100 kg 隔热质。","Use as a raw mineral for buildings and pipes. Grants +20% Decor and +250 °C overheat temperature. A Solid Oxidizer Tank requires 500 kg of [RoyalAlloy]. Insulate it with 100 kg of Gel-Glazed Ceramic or 100 kg of Insulite.")),
             new Material("CaramelGel",SlimeText.Pick("焦糖凝胶","Caramel Gel"),
                 SlimeText.Pick("布丁史莱姆留下的浓稠糖浆。浇在布丁上，恰好能裹住圆圆的顶。","A thick syrup left by Pudding Slimes. It coats the rounded top of a custard beautifully."),
-                SlimeText.Pick("[PuddingSlime]每摄入 1,000 千卡产出 5 kg，死亡时也会留下焦糖凝胶。打蛋器处理一枚布丁史莱姆晶体需 5 秒，得到 5 kg 生蛋和 5 kg 焦糖凝胶。","A [PuddingSlime] produces 5 kg per 1,000 kcal eaten and leaves Caramel Gel on death. An Egg Cracker processes a Pudding Slime Crystal in 5 seconds, yielding 5 kg each of Raw Egg and Caramel Gel."),
+                SlimeText.Pick($"[PuddingSlime]每摄入 1,000 千卡产出 5 kg，死亡时也会留下焦糖凝胶。布丁史莱姆晶体失活或经打蛋器处理（5 秒）后，每枚产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg 焦糖凝胶。",
+                    $"A [PuddingSlime] produces 5 kg per 1,000 kcal eaten and leaves Caramel Gel on death. Its Crystal yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of Caramel Gel when it loses viability or is processed in an Egg Cracker (5 s)."),
                 SlimeText.Pick("在燃气灶用一份[PlainCustard]、5 kg 焦糖凝胶和 1 g 食盐制作一份[CaramelCustard]，耗时 30 秒。","At a Gas Range, combine one [PlainCustard], 5 kg of Caramel Gel and 1 g of Table Salt to make one [CaramelCustard] in 30 seconds.")),
             new Material("RefinedGel",SlimeText.Pick("精炼合金凝胶","Refined Alloy Gel"),
                 SlimeText.Pick("光滑史莱姆消化金属后留下的凝胶。黏稠的胶质里泛着金属光泽。","A gel left behind when Smooth Slimes digest metal. Its thick surface has a metallic sheen."),
@@ -117,7 +119,7 @@ namespace Pudding.Slimes
             new Material("LightningCore",SlimeText.Pick("闪电核心","Lightning Core"),
                 SlimeText.Pick("这枚金黄色的核心偶尔会迸出微小的电火花。","Tiny sparks occasionally jump across this golden core."),
                 SlimeText.Pick("成年[LightningSlime]死亡后留下 1 枚（10 kg）。","One Core (10 kg) is left by an adult [LightningSlime] on death."),
-                SlimeText.Pick("在[SlimeWorkbench]用 1 枚闪电核心（10 kg）、20 kg [Titanium]和 10 kg [SlimeGel]制作一节[BioBattery]，耗时 20 秒。闪电核心不能用作赠礼。","At a [SlimeWorkbench], combine 1 Lightning Core (10 kg), 20 kg of [Titanium] and 10 kg of [SlimeGel] to make one [BioBattery] in 20 seconds. Lightning Cores cannot be given as gifts.")),
+                SlimeText.Pick("在[SlimeWorkbench]用 1 枚闪电核心（10 kg）、20 kg [Titanium]和 10 kg [Flux]制作一节[BioBattery]，耗时 20 秒。闪电核心不能用作赠礼。","At a [SlimeWorkbench], combine 1 Lightning Core (10 kg), 20 kg of [Titanium] and 10 kg of [Flux] to make one [BioBattery] in 20 seconds. Lightning Cores cannot be given as gifts.")),
             new Material("SteelCore",SlimeText.Pick("钢化核心","Tempered Core"),
                 SlimeText.Pick("炽钢史莱姆留下的坚硬核心。它能承受冶炼皇家合金时的高温。","A hard core left behind by a Blazing Steel Slime. It withstands the heat of refining Royal Alloy."),
                 SlimeText.Pick("成年[BlazingSteelSlime]死亡后留下 1 枚（10 kg）。","One Core (10 kg) is left by an adult [BlazingSteelSlime] on death."),
@@ -164,7 +166,7 @@ namespace Pudding.Slimes
                 SlimeText.Pick("化石蛋不能直接孵化。在[Dish]或[AdvancedDish]加入 50 kg [SlimeGel]和 100 kg 清水，可复苏出 1 枚[LightningSlimeCrystal]。普通培养皿需要 600 秒，高级培养皿需要 300 秒。","A fossil cannot hatch directly. Revive it in a [Dish] or [AdvancedDish] with 50 kg of [SlimeGel] and 100 kg of Water to obtain one [LightningSlimeCrystal]. This takes 600 seconds in the standard dish or 300 in the advanced dish.")),
             new Material("BioBattery",SlimeText.Pick("生物电池","Bio Battery"),
                 SlimeText.Pick("这节可充电电池为仿生史莱姆供能。","A rechargeable cell that powers bionic slimes."),
-                SlimeText.Pick("在[SlimeWorkbench]用 20 kg [Titanium]、1 枚[LightningCore]（10 kg）和 10 kg [SlimeGel]制作一节，耗时 20 秒。","At a [SlimeWorkbench], combine 20 kg of [Titanium], 1 [LightningCore] (10 kg) and 10 kg of [SlimeGel] to make one battery in 20 seconds."),
+                SlimeText.Pick("在[SlimeWorkbench]用 20 kg [Titanium]、1 枚[LightningCore]（10 kg）和 10 kg [Flux]制作一节，耗时 20 秒。","At a [SlimeWorkbench], combine 20 kg of [Titanium], 1 [LightningCore] (10 kg) and 10 kg of [Flux] to make one battery in 20 seconds."),
                 SlimeText.Pick("组装[BionicI]、[BionicII]和[BionicIII]分别需要 1、2、3 节。装机后可在[BionicStation]充电。","The [BionicI], [BionicII] and [BionicIII] require 1, 2 and 3 cells respectively. Installed cells recharge at a [BionicStation]."))
         };
 
@@ -176,8 +178,8 @@ namespace Pudding.Slimes
                 "在厨房备料台剥开 1 颗[Coconut]，得到 1 份椰肉和 1 个[CoconutShell]。椰肉重 2 kg，提供 1600 千卡，可直接食用。",
                 "Open one [Coconut] at a Kitchen Prep Table for one serving of Coconut Meat and one [CoconutShell]. The 2 kg serving provides 1600 kcal and can be eaten raw.")},
             {Goods.Coconut,SlimeText.Pick(
-                $"每颗重 {Goods.CoconutKg} kg，提供 {Goods.CoconutKcal} 千卡，品质 0。\n硫磺海沙岸的椰子树每串结 3 颗。整颗可播种或直接食用，基础保鲜期为 {Goods.CoconutDays} 周期。在厨房备料台剥开可得 1 份[CoconutMeat]和 1 个[CoconutShell]。",
-                $"Each {Goods.CoconutKg} kg coconut provides {Goods.CoconutKcal} kcal at quality 0.\nCoconut Palms on the shores of the Sulfur Sea bear three fruits at a time. Plant whole or eat raw. Keeps for {Goods.CoconutDays} cycles. A Kitchen Prep Table separates it into one portion of [CoconutMeat] and one [CoconutShell].")},
+                $"烹饪原料，每颗重 {Goods.CoconutKg} kg，基础保鲜期为 {Goods.CoconutDays} 周期。\n硫磺海沙岸的椰子树每串结 3 颗。整颗椰子可播种，椰肉榨出的椰汁可加蔗糖酿酒。在厨房备料台开壳可得 1 份可食用的[CoconutMeat]和 1 个[CoconutShell]。",
+                $"A cooking ingredient weighing {Goods.CoconutKg} kg per fruit. Keeps for {Goods.CoconutDays} cycles.\nCoconut Palms on the shores of the Sulfur Sea bear three fruits at a time. Plant whole coconuts or make wine from Coconut Juice and Sucrose. Crack one at a Kitchen Prep Table to obtain one serving of edible [CoconutMeat] and one [CoconutShell].")},
             {Goods.Bubbleberry,SlimeText.Pick(
                 "每串 1,600 千卡，品质 0，基础保质期 8 周期。\n可直接食用。制作 1 份[BerryJelly]需 1 串。再用这份果冻制作[RainbowJelly]时，还需另加 1 串。",
                 "1,600 kcal per cluster, quality 0, base shelf life of 8 cycles.\nEat fresh or use one cluster to make [BerryJelly]. Turning that jelly into [RainbowJelly] takes one more cluster.")},

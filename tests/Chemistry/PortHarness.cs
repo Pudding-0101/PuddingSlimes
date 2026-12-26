@@ -31,7 +31,7 @@ public class KMonoBehaviour
     public void Clean()=>OnCleanUp();
 }
 public enum GameHashes{OnStorageChange}
-public enum SimHashes{Vacuum,Water,Oil,Concentrate,Feed,Rich,Waste}
+public enum SimHashes{Vacuum,Water,Oil,Concentrate,Feed,Rich,Waste,DirtyWater}
 static class TagExt {public static SimHashes CreateTag(this SimHashes id)=>id;}
 public class Db{
     public static Db Get()=>new Db();
@@ -431,7 +431,9 @@ static class PortChecks
             s.Delivery(1).DebugStorage==s.Tank(1),"settler save order and single input storage");
         Check(s.OutputAtCell(go.GetComponent<Building>(),101).outletNumber==1,"right-side settler outlet is first");
         Check(s.OutletAt(new CellOffset(1,0))==LiquidOutlet.Nutrient &&
-            s.OutletAt(new CellOffset(0,0))==LiquidOutlet.None,"settler only colours configured outlet");
+            s.OutletAt(new CellOffset(0,0))==LiquidOutlet.SettledWaste &&
+            s.OutputAtCell(go.GetComponent<Building>(),100).outletNumber==2 &&
+            s.Cell(2)==100 && net.ports[100].kind==Endpoint.Source,"blue waste outlet beside the original green outlet");
         s.Tank(0).AddLiquid(SimHashes.Feed,80,302);s.Gate(0,true);s.Select(0,Route.Pipe);
         for(int i=0;i<3;i++){flow.RemoveElement(101,10);flow.Tick();}
         s.Select(0,Route.Bottle);Check(s.Bottle(0)==50 && s.Bottle(0)==0,"settler 80 - 30 = 50");

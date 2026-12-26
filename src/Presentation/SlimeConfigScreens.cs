@@ -13,6 +13,8 @@ namespace Pudding.Slimes
             Register<BionicSkillScreen>(__instance,___sideScreens,"PuddingBionicSkills");
             Register<BionicPostScreen>(__instance,___sideScreens,"PuddingBionicRoster");
             Register<Chemistry.LiquidControlScreen>(__instance,___sideScreens,"PuddingLiquidControl");
+            Register<Chemistry.WineSelectionScreen>(__instance,___sideScreens,"PuddingWineSelection");
+            Register<Chemistry.CaskSealScreen>(__instance,___sideScreens,"PuddingCaskSeal");
             Register<TradeScreen>(__instance,___sideScreens,"PuddingTrade");
         }
         static void Register<T>(DetailsScreen details,List<DetailsScreen.SideScreenRef> screens,string id) where T:SideScreenContent
