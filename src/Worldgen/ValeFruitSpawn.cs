@@ -92,11 +92,75 @@ namespace Pudding.Slimes
                 grid[i]|=elem.IsLiquid?Tile.Water:Terrain(elem.id,elem.IsSolid,tile.mass,tile.temperature);
             }
             Place(plan,data,claimedCells,w);
+            var world=__instance.Settings.world;
+            if(world.filePath==Dewdrop.Home && !data.otherEntities.Exists(p=>p.id==Mossy)){
+                int site=MossySite(plan,w,xy,simData);
+                // A completely covered valley still has a dry recess in our fixed starting cave.
+                if(site<0 && pod!=null && world.startingBaseTemplate==Dewdrop.ValeBase)
+                    site=PodRecess(plan,xy,data,w);
+                string note=$"[PuddingSlimes] Vale Mossy seed={__instance.data.globalTerrainSeed}";
+                if(site>=0){
+                    data.otherEntities.Add(new Prefab(Mossy,Prefab.Type.Other,site%w,site/w,(SimHashes)0));
+                    Debug.Log(note+" added="+Pos(site));
+                }else Debug.LogWarning(note+" no safe site");
+            }
             string Pos(int i)=>i<0?"-":(i%w)+","+(i/w);
             string mode=plan.Trees==0?"seed fallback":plan.AddedTree<0?"native":"planted";
             string line=$"[PuddingSlimes] Vale fruit seed={__instance.data.globalTerrainSeed} mode={mode} trees={plan.Trees} seeds={plan.Seeds} addedTree={Pos(plan.AddedTree)} addedSeeds={string.Join("/",plan.AddedSeeds.ConvertAll(Pos))} removedPuffpods={removed}";
             if(plan.Seeds<(plan.Trees>0?1:2))Debug.LogWarning(line+" no safe seed site");
             else Debug.Log(line);
+        }
+
+        const string Mossy="PuddingMossySlime";
+
+        // The small start has two Vale roles: Mini and Start. Use the final reservations,
+        // including the tree and seeds above. Never consume the game's random stream.
+        internal static int MossySite(LemonPlacement plan,int w,Vector2I pod,WorldgenSimData sim)
+        {
+            var grid=plan.tiles;
+            bool Clear(int i,Tile flags)=>(grid[i]&(flags|Tile.Blocked))==flags;
+            bool NearWater(int i){
+                for(int step=-1;step<=1;step+=2)
+                    for(int n=1;n<=4;n++){
+                        int x=i%w+n*step;
+                        if(x<0 || x>=w)break;
+                        int j=i+n*step;
+                        if(!Clear(j,Tile.Dry))break;
+                        if(Clear(j-w,Tile.Water) && ElementLoader.elements[sim.cells[j-w].elementIdx].id==SimHashes.Water)
+                            return true;
+                        if(!Clear(j-w,Tile.Ground))break;
+                    }
+                return false;
+            }
+            int best=-1,rank=-1,distance=-1;
+            for(int i=w;i<grid.Length-w;i++){
+                if(!Clear(i,Tile.Vale|Tile.Dry) || !Clear(i+w,Tile.Dry) || !Clear(i-w,Tile.Ground))continue;
+                int x=i%w,dx=x-pod.x,dy=i/w-pod.y,d2=dx*dx+dy*dy;
+                if(x==0 || x==w-1 || d2<100)continue;
+                int score=((grid[i]&Tile.Starter)==0?8:0)+(NearWater(i)?4:0)
+                    +((grid[i]&Tile.Air)!=0?2:0)+((grid[i]&Tile.Reachable)!=0?1:0);
+                if(score>rank || (score==rank && d2>distance)){
+                    best=i;rank=score;distance=d2;
+                }
+            }
+            return best;
+        }
+
+        // Only the known empty cells above dirt in bases/pudding_vale. These belong to
+        // the pod template itself, so verify terrain and occupants independently of POI claims.
+        static int PodRecess(LemonPlacement plan,Vector2I pod,GameSpawnData data,int w)
+        {
+            var grid=plan.tiles;
+            for(int x=pod.x-6;x<=pod.x-5;x++){
+                int i=plan.Cell(x,pod.y);
+                if(i<w || i+w>=grid.Length || (grid[i-w]&Tile.Dirt)==0 ||
+                    (grid[i]&grid[i+w]&Tile.Dry)==0 || (grid[i]&Tile.Starter)==0)continue;
+                bool Near(Prefab p)=>Math.Abs(p.location_x-x)<=1 && p.location_y>=pod.y-2 && p.location_y<=pod.y+3;
+                if(!data.buildings.Exists(Near) && !data.pickupables.Exists(Near) &&
+                    !data.elementalOres.Exists(Near) && !data.backwallEntities.Exists(Near) &&
+                    !data.otherEntities.Exists(Near))return i;
+            }
+            return -1;
         }
 
         internal static void Place(LemonPlacement plan,GameSpawnData data,HashSet<int> claimedCells,int w)

@@ -46,9 +46,9 @@ namespace Pudding.Slimes
         }
 
         bool WantsLiquid => !paid && !deathStarted && !Splitting && !Held &&
-            (species.Key=="Mossy" ? water<180 : NeedsMeal);
+            (species.Key=="Mossy" ? water<180 : NeedsMeal) && !RanchBusy;
         internal bool CanSeekLiquid => WantsLiquid && LiquidSource(liquidStand,out _);
-        internal bool CanSip => !paid && !deathStarted && !Splitting && !Held &&
+        internal bool CanSip => !paid && !deathStarted && !Splitting && !Held && !RanchBusy &&
             Grid.PosToCell(gameObject)==liquidStand && LiquidSource(liquidStand,out _) &&
             (species.Key=="Mossy" ? water<199.999f : energy.value<energy.GetMax()-1f);
 

@@ -85,8 +85,8 @@ namespace Pudding.Slimes.Chemistry
                      "Extract essence from core solutions with ethanol, plant oil or royal solvent. The Essence Extractor can run without a crystal catalyst."),
                 TrialFacilities.Extractor);
             var advanced = Add(extract, 0f, "PuddingAdvancedChemistry", Pick("高级化学","Advanced Chemistry"),
-                Pick("高级化学调配台支持管道和运输轨道进料。普通晶床使用史莱姆凝胶和浓缩营养液培育史莱姆结晶。",
-                     "Feed the Advanced Chemical Station through pipes and conveyor rails. Grow Slime Crystals in the Crystal Bed with Slime Gel and concentrated nutrient solution."),
+                Pick("高级化学调配台可制作肥料和助焊剂，支持管道和运输轨道进料。普通晶床使用史莱姆凝胶和浓缩营养液培育史莱姆结晶。",
+                     "The Advanced Chemical Station makes Fertilizer and Soldering Flux and accepts pipe and conveyor rail deliveries. Grow Slime Crystals in the Crystal Bed with Slime Gel and concentrated nutrient solution."),
                 AdvancedMix.Id, TrialFacilities.Bed);
             Add(advanced, 0f, "PuddingRoyalCrystallization", Pick("皇家结晶培育","Royal Crystallization"),
                 Pick("用彩虹核心作为晶种，在皇家晶床中供给皇家凝胶和浓缩营养液，培育皇家结晶。",

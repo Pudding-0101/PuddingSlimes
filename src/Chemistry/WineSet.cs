@@ -7,7 +7,7 @@ namespace Pudding.Slimes.Chemistry
     internal static class WineSet
     {
         internal const double Day=600d, Cap=50d*Day;
-        internal const float BottleKg=2f,CaskKg=1000f;
+        internal const float BottleKg=2f,CaskKg=100f;
         internal static float Portion(float remaining)=>Math.Min(remaining,BottleKg);
         internal static int PortionGerms(int count,float kg,float left)=>
             kg>=left?count:(int)Math.Floor(count*((double)kg/left));

@@ -114,8 +114,8 @@ namespace Pudding.Slimes
                 $"For 100 kg, combine 20 kg of {dust} and 80 kg of Water, or 40 kg of {dirty} and 60 kg of Water. Connect the green outlet at the bottom right of the Advanced Chemical Station to the white inlet at the top left of the Settling Tank. Select pipes at both ends and set the tank to Water.\nA Settling Tank yields 80 kg of {nutrient} and 20 kg of {sediment} in {WetChemSettings.SettleSeconds} s. Adding 1 kg of {floc} cuts settling to {WetChemSettings.AcceleratedSeconds} s and increases sediment to 21 kg.\nFreezes at -6 °C. At 110 °C, it separates into approximately 4.9% Dirt and 95.1% Steam by mass."));
             Item(W.Floc,Pick($"在化学调配台混合 1 kg {gel}和 4 kg 沙子可制成 5 kg 絮凝剂。开启沉降桶的加速选项，每批 100 kg {liquid}使用 1 kg，初级营养液的产量不变。含硫海水每 100 kg 必须配 1 kg 絮凝剂。",
                 $"Mix 1 kg of {gel} with 4 kg of Sand for 5 kg of Flocculant. Enable accelerated settling to spend 1 kg per 100 kg of {liquid}. The nutrient yield stays the same. Sulfurous Seawater requires 1 kg of Flocculant per 100 kg."));
-            Item(W.Mud,Pick($"沉降桶处理{liquid}后留下的固体。每批通常得到 20 kg，使用絮凝剂时得到 21 kg。静置 100 kg {Link(PlantBlend.Id)}可得到 15 kg 底泥。基础化学调配台可将 4 kg 底泥和 1 kg 泥土制成 5 kg 肥料。",
-                $"Settling {liquid} leaves 20 kg per batch, or 21 kg with Flocculant. Settling 100 kg of {Link(PlantBlend.Id)} yields 15 kg. A Basic Chemical Station turns 4 kg of sediment and 1 kg of Dirt into 5 kg of Fertilizer."));
+            Item(W.Mud,Pick($"沉降桶处理{liquid}后留下的固体。每批通常得到 20 kg，使用絮凝剂时得到 21 kg。静置 100 kg {Link(PlantBlend.Id)}可得到 15 kg 底泥。在{Link(AdvancedMix.Id)}将 4 kg 底泥和 1 kg 泥土混合，20 秒制成 5 kg 肥料。",
+                $"Settling {liquid} leaves 20 kg per batch, or 21 kg with Flocculant. Settling 100 kg of {Link(PlantBlend.Id)} yields 15 kg. The {Link(AdvancedMix.Id)} turns 4 kg of sediment and 1 kg of Dirt into 5 kg of Fertilizer in 20 s."));
             Entry(W.Nutrient,Pick($"沉降桶每处理 100 kg {liquid}就会排出 80 kg 初级营养液，可直接灌溉{Link(ValeRules.Berry)}。\n蒸馏器可随进随出。满速每 20 秒将 100 kg 初级营养液分成 95 kg 清水和 5 kg {concentrate}，浓缩液以 105 ℃ 排出，蒸汽与冷却液在机内换热。清水和回流液的温度取决于冷却液的温度、流量和比热。直接加热至 105 ℃ 时水以蒸汽形式析出。降至 -3 ℃ 冻结。",
                 $"A Settling Tank produces 80 kg from 100 kg of {liquid}. Irrigate a {Link(ValeRules.Berry)} directly.\nAt full speed a Distiller separates 100 kg every 20 seconds into 95 kg of Water and 5 kg of {concentrate}. Concentrate leaves at 105 °C. Coolant temperature, flow and heat capacity determine the temperatures of the condensed Water and the coolant return. Direct heating to 105 °C releases Steam. Freezes at -3 °C."));
             Entry(W.AlcoholGel,Pick($"在调配台将 40 kg {dirty}与 60 kg 乙醇混合，也可改用 20 kg {dust}与 80 kg 乙醇。沉降桶选择醇基，每批 100 kg 得 80 kg {Link(W.AlcoholFeed)}和 20 kg {sediment}。自然沉降需 {WetChemSettings.SettleSeconds} 秒，加入 1 kg {floc}只需 {WetChemSettings.AcceleratedSeconds} 秒，得到 21 kg 底泥。\n降至 -45 ℃ 冻结，89 ℃ 分解为乙醇蒸气和泥土。",
@@ -144,8 +144,8 @@ namespace Pudding.Slimes
                 $"Heating 100 kg of {sea} yields 5 kg of Industrial Sludge. In a Settling Tank, 1 kg of {floc} joins the solids for a total of 6 kg. Overheating 100 kg of Essence Extract or Slurry leaves 10 kg of sludge. Freezing or boiling 100 kg of {spent} leaves 10 kg of sludge. The same amount of {blend} leaves {ValeMatter.BlendSolidsKg} kg.\nA {Link("Compost")} converts it to {Link("Dirt")}."));
             Item(P.FiberId,Pick($"采收{Link(P.PlantId)}可获得植物纤维。在植物粉碎机将 38 kg 植物纤维、2 kg {Link(FruitPrep.Peel)}和 60 kg 清水制成 100 kg {blend}。工作台用 10 kg 植物纤维编织一张{mesh}。植物纤维不能替代芦苇纤维。",
                 $"Harvest a {Link(P.PlantId)} for Plant Fiber. Pulverize 38 kg with 2 kg of {Link(FruitPrep.Peel)} and 60 kg of Water for 100 kg of {blend}. Weave 10 kg into a {mesh} at the Crafting Station. Plant Fiber cannot replace Reed Fiber."));
-            Item("PuddingFlux",Pick($"基础化学调配台用 1 kg {Link(FieldMinerals.Tin)}和 1 kg {gel}在 20 秒内调配出 2 kg 助焊剂。{Link(BionicParts.Bench)}每制作一枚{Link(BionicParts.Chip)}消耗 0.5 kg，每制作一节{Link(FossilLockerConfig.Battery)}消耗 10 kg。冶炼记忆钢和钨钢合金时需要另行制取复合熔剂。",
-                $"A Basic Chemical Station blends 1 kg of {Link(FieldMinerals.Tin)} with 1 kg of {gel} in 20 s for 2 kg of Soldering Flux. The {Link(BionicParts.Bench)} uses 0.5 kg per {Link(BionicParts.Chip)} and 10 kg per {Link(FossilLockerConfig.Battery)}. Memory Steel and Tungsten Steel require a separate Composite Flux."));
+            Item(BionicParts.Flux,Pick($"{Link(AdvancedMix.Id)}用 1 kg {Link(FieldMinerals.Tin)}和 1 kg {gel}在 20 秒内调配出 2 kg 助焊剂。{Link(BionicParts.Bench)}每制作一枚{Link(BionicParts.Chip)}消耗 0.5 kg，每制作一节{Link(FossilLockerConfig.Battery)}消耗 10 kg。冶炼记忆钢和钨钢合金时需要另行制取复合熔剂。",
+                $"The {Link(AdvancedMix.Id)} blends 1 kg of {Link(FieldMinerals.Tin)} with 1 kg of {gel} in 20 s for 2 kg of Soldering Flux. The {Link(BionicParts.Bench)} uses 0.5 kg per {Link(BionicParts.Chip)} and 10 kg per {Link(FossilLockerConfig.Battery)}. Memory Steel and Tungsten Steel require a separate Composite Flux."));
             Item(FruitPrep.Peel,Pick($"在厨房备料台剥开 1 颗{Link(LemonRules.Fruit)}可得 1 颗{Link(FruitPrep.Peeled)}和 200 g 柠檬皮。攒够 10 颗的果皮，加入 38 kg {fiber}和 60 kg 清水，在植物粉碎机制成 100 kg {blend}。",
                 $"Peel a {Link(LemonRules.Fruit)} at a Kitchen Prep Table for a {Link(FruitPrep.Peeled)} and 200 g of peel. Pulverize peel from ten lemons with 38 kg of {fiber} and 60 kg of Water for 100 kg of {blend}."));
             Item(FruitPrep.Shell,Pick($"在厨房备料台剥开 1 颗{Link(Goods.Coconut)}可得 1 份{Link(FruitPrep.Meat)}和 1 个椰壳。每个椰壳重 2 kg，可单独储存。",
@@ -208,11 +208,12 @@ namespace Pudding.Slimes
                 string type=Link(isRoyal?"PuddingRainbowCore":"PuddingHighCore");
                 string bed=isRoyal?Pick("皇家晶床","Royal Crystal Bed"):Pick("普通晶床","Crystal Bed");
                 string input=isRoyal?royalGel:gel;
+                int gelKg=TrialBedRules.GelPerBatch(isRoyal);
                 string bonus=N(Extraction.BonusHundredths(isRoyal,grade)/100d);
                 string seconds=isRoyal?"600":"300";
                 Item(Extraction.Crystal(isRoyal,grade),Pick(
-                    $"{bed}以{type}为晶种，每批使用 10 kg {input}和 5 kg {concentrate}，生长 {seconds} 秒后可采收 15 kg 结晶。\n在精华萃取器中选用这种结晶可提高 {bonus} 个百分点的萃取率，每处理 100 kg 核心溶液消耗 500 g。\n采收时按整个生长期的环境定级。保持全暗、20～25 ℃、每格 1.5～2.5 kg 气体有利于获得完美结晶。",
-                    $"Seed a {bed} with a {type}. Each batch uses 10 kg of {input} and 5 kg of {concentrate} to grow 15 kg of crystals in {seconds} s.\nThe Essence Extractor consumes 500 g per 100 kg of Core Solution to raise extraction by {bonus} percentage "+(bonus=="1"?"point.":"points.")+
+                    $"{bed}以{type}为晶种，每批使用 {gelKg} kg {input}和 5 kg {concentrate}，生长 {seconds} 秒后可采收 15 kg 结晶。\n在精华萃取器中选用这种结晶可提高 {bonus} 个百分点的萃取率，每处理 100 kg 核心溶液消耗 500 g。\n采收时按整个生长期的环境定级。保持全暗、20～25 ℃、每格 1.5～2.5 kg 气体有利于获得完美结晶。",
+                    $"Seed a {bed} with a {type}. Each batch uses {gelKg} kg of {input} and 5 kg of {concentrate} to grow 15 kg of crystals in {seconds} s.\nThe Essence Extractor consumes 500 g per 100 kg of Core Solution to raise extraction by {bonus} percentage "+(bonus=="1"?"point.":"points.")+
                     "\nQuality at harvest reflects conditions throughout growth. For a perfect crystal, maintain darkness, 20–25 °C and 1.5–2.5 kg of gas per tile."));
             }
 

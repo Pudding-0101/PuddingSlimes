@@ -25,6 +25,11 @@ namespace Pudding.Slimes
         {
             var cache=CodexCache.entries;
             if(cache==null || string.IsNullOrEmpty(id) || cache.ContainsKey(id))return;
+            if(string.Equals(id,SlimeBuildMenu.Chemistry,StringComparison.OrdinalIgnoreCase) &&
+               cache.ContainsKey(SlimeFacilityPages.ChemistryGroup)){
+                id=SlimeFacilityPages.ChemistryGroup;
+                return;
+            }
             string label=STRINGS.UI.StripLinkFormatting(id).Trim();
             if(ValeChemBook.Resolve(label,out var chemistry)){id=chemistry;return;}
             string target=NamedId(label);
@@ -77,7 +82,7 @@ namespace Pudding.Slimes
             var cache=CodexCache.entries;
             int materials=Reveal(cache,SlimeBook.Category);
             int facilities=Reveal(cache,"PuddingSlimeFacilities");
-            Reveal(cache,SlimeBuildMenu.Chemistry);
+            Reveal(cache,SlimeFacilityPages.ChemistryGroup);
             int eggs=Reveal(cache,"PuddingSlimeEggs");
             Debug.Log($"[PuddingSlimes] Codex navigation materials={materials} facilities={facilities} eggs={eggs}");
         }
@@ -115,10 +120,14 @@ namespace Pudding.Slimes
                 new CodexSpacer(),new CodexText(title,CodexTextStyle.Subtitle),new CodexText(Expand(text))
             },ContentContainer.ContentLayout.Vertical);
 
+        internal static string LightningCharge => SlimeText.Pick(
+            $"夜间从电线吸电，每只最高 {VoltRules.Watts} 瓦，每秒最多补充 {VoltRules.KcalPerSecond} 千卡。",
+            $"At night, each Slime draws up to {VoltRules.Watts} W from a live wire, restoring up to {VoltRules.KcalPerSecond} kcal/s.");
+
         // The prefab still uses its detailed electrical status text outside the Codex.
         internal static string Special(Species s)
         {
-            if(s.Lightning) return SlimeText.Pick("夜间从电线吸收电能，不吃普通食物。清晨储能低于 85% 时会气鼓鼓，当天拒绝发电，仍可饮奶、拥抱。","Draws power from wires at night and ignores ordinary food. Below 85% charge at dawn, it sulks and refuses to generate power for the day, but can still drink milk and hug.");
+            if(s.Lightning) return LightningCharge+SlimeText.Pick("不吃普通食物。清晨储能低于 85% 时会气鼓鼓，当天拒绝发电，仍可饮奶、拥抱。"," It ignores ordinary food. Below 85% charge at dawn, it sulks and refuses to generate power for the day, but can still drink milk and hug.");
             return CritterIntro(s);
         }
 
@@ -214,6 +223,7 @@ namespace Pudding.Slimes
                 var s=Species.Lookup(id);
                 if(s==null || s.Id!=id)return "";
                 detail=CritterIntro(s);
+                if(s.Lightning)detail+="\n"+Special(s);
                 if(s.Basic)detail+="\n"+StarterLine(s);
                 return detail+"\n"+DeathLine(s);
             }

@@ -6,6 +6,8 @@ slime is a development preview for Oxygen Not Included with the Spaced Out! DLC.
 
 **[0.7.0 Chemistry & Brewing](docs/updates/0.7.0.en.md)** is on the main branch. Gather resources in the Slime Vale and Sulfur Sea, research chemistry and brewing, and sell your goods at the trading station. The fractionation tower remains unavailable.
 
+[Workshop description and images](docs/workshop/0.7.0/Workshop-en.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860300081)
+
 Follow [BUILD.md](BUILD.md) for a local build. The [0.6.1 download](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1) predates this update. The [art archive](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next) is optional. See [PROGRESS.md](PROGRESS.md) for test coverage.
 
 ## Your first ranch

@@ -54,7 +54,7 @@ namespace Pudding.Slimes
                 SlimeText.Pick("一团柔软的凝胶，轻轻一碰就会颤个不停。史莱姆果冻的弹性就来自它。","This soft gel jiggles at the slightest touch. It gives Slime Jelly its bounce."),
                 SlimeText.Pick($"初阶史莱姆每摄入 500 千卡食物可产出 10 kg。部分史莱姆死亡时会留下凝胶。史莱姆蛋或晶体失活或经打蛋器处理（5 秒）后，每枚产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg 史莱姆凝胶。布丁晶体产出的凝胶为焦糖凝胶。",
                     $"Basic Slimes produce 10 kg per 500 kcal eaten. Some Slimes also drop Gel on death. A Slime Egg or Crystal yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of Slime Gel when it loses viability or is processed in an Egg Cracker (5 s). Pudding Slime Crystals yield Caramel Gel instead."),
-                SlimeText.Pick("在食物压制器中与水制成[SlimeJelly]，或在电烤炉中加入蔗糖制成[SlimeGummy]。也可用于烧制[GelCeramic]。在基础化学调配台将 1 kg 史莱姆凝胶与 1 kg 精炼锡混合，可制成 2 kg [Flux]。三档仿生机体分别消耗 50、100、200 kg，复苏一枚[FossilEgg]消耗 50 kg。散放在地面并加热至 70 °C，可按等质量回收粘蛋白。","Combine with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy]. Also used to fire [GelCeramic]. Combine 1 kg of Slime Gel and 1 kg of Tin at a Basic Chemical Station to make 2 kg of [Flux]. The three bionic frames require 50, 100 and 200 kg respectively. Reviving a [FossilEgg] takes 50 kg. Heat loose Gel on the ground to 70 °C to recover an equal mass of Mucin.")),
+                SlimeText.Pick("在食物压制器中与水制成[SlimeJelly]，或在电烤炉中加入蔗糖制成[SlimeGummy]。也可用于烧制[GelCeramic]。在高级化学调配台将 1 kg 史莱姆凝胶与 1 kg 精炼锡混合，可制成 2 kg [Flux]。三档仿生机体分别消耗 50、100、200 kg，复苏一枚[FossilEgg]消耗 50 kg。散放在地面并加热至 70 °C，可按等质量回收粘蛋白。","Combine with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy]. Also used to fire [GelCeramic]. Combine 1 kg of Slime Gel and 1 kg of Tin at an Advanced Chemical Station to make 2 kg of [Flux]. The three bionic frames require 50, 100 and 200 kg respectively. Reviving a [FossilEgg] takes 50 kg. Heat loose Gel on the ground to 70 °C to recover an equal mass of Mucin.")),
             new Material("GelCeramic",SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"),
                 SlimeText.Pick("掺入史莱姆凝胶烧制的隔热陶瓷。表面覆盖着一层光滑的釉。","An insulating ceramic fired with Slime Gel. A smooth glaze seals its surface."),
                 SlimeText.Pick("用窑炉将 100 kg 陶瓷、50 kg [SlimeGel]与 25 kg 燃料烧制 40 秒，得到 100 kg 凝釉瓷。可选原版陶瓷配方中的任一种燃料。","Fire 100 kg of Ceramic, 50 kg of [SlimeGel] and 25 kg of fuel in a Kiln for 40 seconds to produce 100 kg. Any fuel accepted by the standard Ceramic recipe will work."),
@@ -152,10 +152,11 @@ namespace Pudding.Slimes
                 SlimeText.Pick("这种诱变食物以中阶核心为底，裹着精炼合金凝胶。光滑史莱姆吃下它后，更容易繁育出炽钢史莱姆。","An Intermediate Core coated in Refined Alloy Gel. Smooth Slimes that eat it are more likely to produce Blazing Steel Slimes."),
                 SlimeText.Pick("用 1 枚[MidCore]（10 kg）和 50 kg [RefinedGel]在[Dish]或[AdvancedDish]中制作。","Combine 1 [MidCore] (10 kg) with 50 kg of [RefinedGel] in a [Dish] or an [AdvancedDish]."),
                 SlimeText.Pick("喂给[SmoothSlime]可提高产生[BlazingSteelSlime]后代的概率。","Feed to a [SmoothSlime] to increase the chance of a [BlazingSteelSlime] hatchling.")),
+            new Material("BottledCluster",BottledCluster.Title,BottledCluster.Blurb,BottledCluster.Offer,BottledCluster.Display),
             new Material("SantaHat",SlimeText.Pick("圣诞帽","Santa Hat"),
                 SlimeText.Pick("帽檐下的小金铃还在轻响。","A tiny bell jingles under the brim."),
                 SlimeText.Pick("与喜悦的[CatSlime]拥抱后获得。","Hug a joyful [CatSlime]."),
-                SlimeText.Pick("可放在展示台上的藏品。","A collectible for the display pedestal.")),
+                SlimeText.Pick("可放在展示台上，也可在无限贸易站的「藏品」中出售，每顶 100 贸易点。","Display it on a pedestal or sell it under Collectibles at an Infinite Trading Post for 100 credits.")),
             new Material("FluoritePowder",SlimeText.Pick("萤石粉","Fluorite Powder"),
                 SlimeText.Pick("细小的晶粒在暗处泛着微光。","Tiny crystals glimmer in the dark."),
                 SlimeText.Pick("在碎石机中粉碎 100 kg [Fluorite]，40 秒得到 5 kg 萤石粉和 95 kg 沙子。","A Rock Crusher processes 100 kg of [Fluorite] into 5 kg of Fluorite Powder and 95 kg of Sand in 40 seconds."),
@@ -187,8 +188,8 @@ namespace Pudding.Slimes
                 "每份 2,400 千卡，品质 0，基础保质期 8 周期。\n采收成熟的荧光菇可获得 1 份菇伞。可直接食用，也可在电动烤炉上制成 1 份煎蘑菇。",
                 "2,400 kcal per serving, quality 0, base shelf life of 8 cycles.\nHarvest a ripe Glowcap for one crown. Eat it raw or cook it on an Electric Grill to make one Fried Mushroom.")},
             {Goods.TenderCan,SlimeText.Pick(
-                "每罐 3,000 千卡，品质 +3，基础保质期 30 周期。\n在食物压制器中用 40 kg [TenderGel]、5 kg 水和 1 kg [Tin]制成 1 罐。",
-                "3,000 kcal per can, quality +3, base shelf life of 30 cycles.\nUse 40 kg of [TenderGel], 5 kg of Water and 1 kg of [Tin] in a Microbe Musher to make one can.")},
+                "每罐 3,000 千卡，品质 +3，基础保质期 30 周期。复制人吃下的热量计入「肉食主义者」成就。\n在食物压制器中用 40 kg [TenderGel]、5 kg 水和 1 kg [Tin]制成 1 罐。",
+                "3,000 kcal per can, quality +3, base shelf life of 30 cycles. Calories eaten by Duplicants count toward Carnivore.\nUse 40 kg of [TenderGel], 5 kg of Water and 1 kg of [Tin] in a Microbe Musher to make one can.")},
             {Goods.Jelly,SlimeText.Pick(
                 "每份 1,200 千卡，品质 0，基础保质期 8 周期。\n在食物压制器中用 40 kg [SlimeGel]和 5 kg 水制成 1 份。加 1 串[Bubbleberry]，可在电动烤炉上制成[BerryJelly]。",
                 "1,200 kcal per serving, quality 0, base shelf life of 8 cycles.\nPress 40 kg of [SlimeGel] and 5 kg of Water in a Microbe Musher. Cook one serving with one [Bubbleberry] cluster on an Electric Grill to make [BerryJelly].")},
@@ -205,8 +206,8 @@ namespace Pudding.Slimes
                 "每份 4,000 千卡，品质 +3，基础保质期 8 周期。\n在电动烤炉上用 10 kg 咸乳、2 kg 蔗糖、1 kg 生蛋和 1 粒冰霜麦粒制成。可继续制作[CaramelCustard]，也可在[AdvancedDish]中用 1 份普通布丁和 1 枚[RainbowCore]（10 kg）培育 1 枚[PuddingSlimeCrystal]。",
                 "4,000 kcal per serving, quality +3, base shelf life of 8 cycles.\nCook 10 kg of Brackene, 2 kg of Sucrose, 1 kg of Raw Egg and 1 Sleet Wheat Grain on an Electric Grill. Use the pudding for [CaramelCustard] or combine one serving with 1 [RainbowCore] (10 kg) in an [AdvancedDish] to grow one [PuddingSlimeCrystal].")},
             {Goods.Caramel,SlimeText.Pick(
-                "每份 6,000 千卡，品质 +6，基础保质期 16 周期。\n在燃气灶上用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制成。这是[PuddingSlime]最喜欢的甜点，偏好热量耗尽前幸福度 +2。",
-                "6,000 kcal per serving, quality +6, base shelf life of 16 cycles.\nCombine 1 [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt at a Gas Range. This favorite dessert grants a [PuddingSlime] +2 Happiness until its calories from favorite foods run out.")}
+                "每份 6,000 千卡，品质 +6，基础保质期 16 周期。\n在燃气灶上用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制成。这是[PuddingSlime]最喜欢的甜点，偏好热量耗尽前幸福度 +2。也可在无限贸易站的「食物」中出售，每份 60 贸易点。",
+                "6,000 kcal per serving, quality +6, base shelf life of 16 cycles.\nCombine 1 [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt at a Gas Range. This favorite dessert grants a [PuddingSlime] +2 Happiness until its calories from favorite foods run out. Each serving sells for 60 credits under Food at an Infinite Trading Post.")}
         };
 
         internal static string GiftText(Material m)

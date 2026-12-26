@@ -13,12 +13,14 @@ namespace Pudding.Slimes.Chemistry
         [Serialize] double progress,gas,netKg;
         [Serialize] bool popped,bleed;
         static StatusItem status;
+        float heatDtuPerSecond;
         internal bool Popped=>popped;
         internal bool CanFinish=>batch>=0 && (popped || bleed || (progress>=1 && gas<=0));
         PrimaryElement Must=>outStorage?.FindFirst(BrewingGoods.Must)?.GetComponent<PrimaryElement>();
         protected override void OnPrefabInit()
         {
             base.OnPrefabInit();
+            SetKegStatusItems();
             choreType=Db.Get().ChoreTypes.Cook;
             fetchChoreTypeIdHash=Db.Get().ChoreTypes.CookFetch.IdHash;
         }
@@ -30,19 +32,17 @@ namespace Pudding.Slimes.Chemistry
             workable.AttributeConverter=Db.Get().AttributeConverters.CookingSpeed;
             workable.WorkerStatusItem=Db.Get().DuplicantStatusItems.Cooking;
             workable.SkillExperienceSkillGroup=Db.Get().SkillGroups.Cooking.Id;
-            Subscribe((int)GameHashes.RefreshUserMenu,Menu);
             TrialFacilities.Status(gameObject,ref status,"PuddingBrew","{Label}",
-                Pick("排气格低于 2 kg 正常排气，2～3 kg 排气减半，达到 3 kg 或淹没时堵塞。80% 降速，100% 爆塞损失 20%。",
-                     "Venting halves at 2 kg per cell and stops at 3 kg or under liquid. Slows at 80% pressure. A blown cork costs 20%."),
-                (_,o)=>((WineKeg)o).Label(),this);
+                KegPressure.Guidance,(_,o)=>((WineKeg)o).Label(),this);
+            // Without a tooltip resolver the native status reuses Label() for the hint.
+            status.resolveTooltipCallback=KegPressure.ResolveTooltip;
         }
-        void Menu(object data)
+        internal double StoredGas=>gas;
+        internal bool VentRequested=>bleed;
+        internal bool CanVent=>batch>=0 && gas>0 && !popped && !bleed;
+        internal void RequestVent()
         {
-            OutputButton();
-            if(batch<0)return;
-            CellarBuildings.Button(gameObject,Pick("手动泄压","Release pressure"),()=>{
-                if(batch>=0 && !popped && gas>0)bleed=true;
-            },Pick("由厨师排出积存的二氧化碳。","Ask a cook to vent accumulated CO₂."),!popped && !bleed && gas>0);
+            if(CanVent)bleed=true;
         }
         string Label()
         {
@@ -55,12 +55,13 @@ namespace Pudding.Slimes.Chemistry
             }
             var w=WineSet.All[batch];
             string stage=popped?Pick("等待重封","Reseal needed"):bleed?Pick("等待泄压","Vent requested"):
-                CanFinish?Pick("等待出酒","Ready to draw"):gas>=.8*FermentRule.Limit?Pick("超压","Overpressure"):
+                CanFinish?Pick("等待出酒","Ready to draw"):gas>=FermentRule.SlowAt?Pick("超压","Overpressure"):
                 FermentRule.Rate(p.Temperature)==0?Pick("温度不适","Temperature paused"):Pick("发酵","Fermenting");
             return Pick(w.Name,w.En)+" · "+stage+" "+progress.ToString("P0")+
                 $" · {netKg:0.##} kg · "+Pick("全速剩余 ","Remaining at full speed ")+$"{(1-progress)*Days:0.##}"+
                 Pick(" 周期"," cycles")+" · "+RouteName+" · "+(p.Temperature-273.15f).ToString("0.#")+
-                " ℃  "+Pick("桶压 ","Pressure ")+(gas/FermentRule.Limit).ToString("P0");
+                " ℃  "+Pick("桶压 ","Pressure ")+KegPressure.Percent(gas)+"%"+
+                Pick(" · 自产热 "," · Self-heat ")+$"{heatDtuPerSecond:0.#} DTU/s";
         }
         protected override bool HasIngredients(ComplexRecipe recipe,Storage storage)=>
             Next(recipe) && base.HasIngredients(recipe,storage);
@@ -76,6 +77,7 @@ namespace Pudding.Slimes.Chemistry
             foreach(var ingredient in recipe.ingredients)
                 if(buildStorage.GetAmountAvailable(ingredient.material)+.00001f<ingredient.amount)return result;
             batch=i;progress=gas=0;bleed=popped=false;
+            ClearKegShortage();
             var germs=Klei.SimUtil.DiseaseInfo.Invalid;
             float mass=0,heat=0;
             foreach(var ingredient in recipe.ingredients){
@@ -95,6 +97,19 @@ namespace Pudding.Slimes.Chemistry
             SetQueueDirty();
             Sim200ms(0);
             return result;
+        }
+        // Use the structure thermal simulation. The cook's operational flag describes
+        // inoculation and tapping, not fermentation. Do not also heat the must or gas.
+        void HeatKeg(double before,float dt)
+        {
+            if(!(dt>0) || !(progress>before))return;
+            float heat=(float)FermentRule.HeatKiloDtu(Days,before,progress);
+            if(!(heat>0))return;
+            var temperatures=GameComps.StructureTemperatures;
+            var handle=temperatures.GetHandle(gameObject);
+            if(!temperatures.IsValid(handle) || !temperatures.IsVersionValid(handle))return;
+            temperatures.ProduceEnergy(handle,heat,Pick("发酵","Fermentation"),dt);
+            heatDtuPerSecond=1000f*heat/dt;
         }
         int VentCell=>Grid.OffsetCell(Grid.PosToCell(this),0,2);
         void Vent(PrimaryElement p,double kg)
@@ -119,6 +134,7 @@ namespace Pudding.Slimes.Chemistry
         }
         public new void Sim200ms(float dt)
         {
+            heatDtuPerSecond=0;
             if(dt>0)base.Sim200ms(dt);
             if(batch<0){
                 if(!pipe && outStorage!=null && outStorage.items.Count>0)BottleRemainder();
@@ -132,7 +148,9 @@ namespace Pudding.Slimes.Chemistry
                 int cell=VentCell;
                 bool block=!Grid.IsValidCell(cell)||Grid.Solid[cell]||Grid.Element[cell].IsLiquid;
                 double rate=FermentRule.VentFactor(block,block?3:Grid.Mass[cell]);
+                double before=progress;
                 double loss=FermentRule.Tick(Days,GasBudget,p.Temperature,dt,rate,ref progress,ref gas,out bool pop);
+                HeatKeg(before,dt);
                 Vent(p,loss);
                 if(pop){
                     popped=true;bleed=false;
@@ -159,7 +177,7 @@ namespace Pudding.Slimes.Chemistry
             else if(job==3){if(pipe)OpenTap(p);else Draw(p,false);}
         }
     }
-    public sealed class KegFinish:Workable,ISim200ms
+    public sealed partial class KegFinish:Workable,ISim200ms
     {
         WineKeg keg;Chore chore;int job;
         protected override void OnPrefabInit()
@@ -168,7 +186,7 @@ namespace Pudding.Slimes.Chemistry
             SetOffsets(new[]{new CellOffset(0,0)});
             requireMinionToWork=true;showProgressBar=true;resetProgressOnStop=true;synchronizeAnims=false;
             requiredSkillPerk=Db.Get().SkillPerks.CanElectricGrill.Id;
-            overrideAnims=new[]{Assets.GetAnim("anim_interacts_cookstation_kanim")};
+            cooking=overrideAnims=new[]{Assets.GetAnim("anim_interacts_cookstation_kanim")};
         }
         protected override void OnSpawn(){base.OnSpawn();keg=GetComponent<WineKeg>();}
         public void Sim200ms(float dt)
@@ -176,11 +194,11 @@ namespace Pudding.Slimes.Chemistry
             if(keg==null)return;
             if(chore!=null && keg.Job!=job)chore.Cancel("Keg changed state");
             if(chore!=null || worker!=null || keg.Job==0)return;
-            job=keg.Job;SetWorkTime(job==3?8f:5f);
+            job=keg.Job;SelectMotion();SetWorkTime(job==3?8f:5f);
             chore=new WorkChore<KegFinish>(Db.Get().ChoreTypes.Cook,this,on_end:c=>{if(chore==c)chore=null;},
                 schedule_block:Db.Get().ScheduleBlockTypes.Work,allow_prioritization:true);
         }
         protected override void OnCompleteWork(WorkerBase w){keg.Finish(job);base.OnCompleteWork(w);}
-        protected override void OnCleanUp(){chore?.Cancel("Keg removed");base.OnCleanUp();}
+        protected override void OnCleanUp(){ClearCloud();chore?.Cancel("Keg removed");base.OnCleanUp();}
     }
 }

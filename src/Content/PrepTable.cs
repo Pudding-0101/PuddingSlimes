@@ -75,15 +75,25 @@ namespace Pudding.Slimes
             Refresh(null);
         }
 
-        internal static string Motion(ComplexRecipe order)
+        // Called once per selected order, after the native queue chooses it and before
+        // UpdateChore. Only change this instance, never the recipe being prefetched.
+        protected override void TransferCurrentRecipeIngredientsForBuild()
         {
-            var product=order.results[0].material;
+            duplicantOperated=JuiceClip(CurrentWorkingOrder.results[0].material)==null;
+            base.TransferCurrentRecipeIngredientsForBuild();
+        }
+
+        static string JuiceClip(Tag product)
+        {
             if(product==(Tag)BrewingGoods.Berry)return "juice_berry";
             if(product==(Tag)BrewingGoods.Lemon)return "juice_lemon";
             if(product==(Tag)BrewingGoods.CoconutJuice)return "juice_coconut";
             if(product==(Tag)BrewingGoods.Wort)return "juice_wheat";
-            return order.ingredients[0].material==(Tag)Goods.Coconut?"crack":"peel";
+            return null;
         }
+
+        internal static string Motion(ComplexRecipe order)=>
+            JuiceClip(order.results[0].material) ?? (order.ingredients[0].material==(Tag)Goods.Coconut?"crack":"peel");
 
         void Refresh(object data)
         {
@@ -119,7 +129,7 @@ namespace Pudding.Slimes
         protected override List<GameObject> SpawnOrderProduct(ComplexRecipe recipe)
         {
             string motion=Motion(recipe);
-            bool juice=motion.StartsWith("juice_",System.StringComparison.Ordinal);
+            bool juice=JuiceClip(recipe.results[0].material)!=null;
             float freshness=juice?1f:Freshness(recipe.ingredients[0]);
             var products=base.SpawnOrderProduct(recipe);
             if(juice){if(!Inlet.BottleIfDisconnected())SetQueueDirty();}

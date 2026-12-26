@@ -50,15 +50,13 @@ namespace Pudding.Slimes.Chemistry
             }
         }
         string RouteName=>pipe?Pick("管道","Pipe"):Pick("瓶装","Bottles");
-        void OutputButton()
+        internal bool PipeMode=>pipe;
+        internal void SetPipeMode(bool usePipe)
         {
-            CellarBuildings.Button(gameObject,pipe?Pick("改为瓶装出酒","Switch to bottles"):Pick("改为管道出酒","Switch to pipe"),()=>{
-                if(sending)return;
-                pipe=!pipe;
-                if(!pipe)BottleRemainder();
-                SetQueueDirty();
-            },Pick("管道模式下，未接管或堵管会暂停出酒。切回瓶装时，仅装瓶尚未排出的酒。",
-                "Pipe mode holds wine if disconnected or blocked. Switching to bottles packages only the remainder."));
+            if(sending || usePipe==pipe)return;
+            pipe=usePipe;
+            if(!pipe)BottleRemainder();
+            SetQueueDirty();
         }
         void BottleRemainder()
         {

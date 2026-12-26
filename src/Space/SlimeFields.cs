@@ -123,10 +123,10 @@ namespace Pudding.Slimes
                 string key="STRINGS.UI.SPACEDESTINATIONS.HARVESTABLE_POI."+f.id.ToUpperInvariant()+".";
                 Strings.Add(key+"NAME",Pick(f.cn,f.en));
                 Strings.Add(key+"DESC",Pick("这片矿带含有"+f.zhList+"。使用钻头前锥开采，并配备能储存对应物态的货舱。",
-                    "Contains "+f.enList+". Equip a Drillcone and cargo modules for the harvested materials."));
+                    "Contains "+f.enList+". Equip a Drillcone and cargo modules for the harvested materials.")+FieldCurio.Hint(f));
                 var type=new POIType(f.id,f.Resources(),src.initialDataBanks,new Dictionary<SimHashes,float>(),
                     src.poiCapacityMin,src.poiCapacityMax,src.poiRechargeMin,src.poiRechargeMax,
-                    src.canProvideArtifacts,src.orbitalObject,src.maxNumOrbitingObjects,src.requiredDlcIds,src.forbiddenDlcIds);
+                    true,src.orbitalObject,src.maxNumOrbitingObjects,src.requiredDlcIds,src.forbiddenDlcIds);
                 __result.Add(new POI(f.anim,type));
             }
         }

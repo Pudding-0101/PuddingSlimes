@@ -636,8 +636,14 @@ namespace Pudding.Slimes
                 Components.Uprootables.OnRemove+=RemoveRoot;
                 foreach(var root in Components.Uprootables.Items)AddRoot(root);
             }
-            foreach(var root in nearbyRoots)
-                if(root!=null && root.IsMarkedForUproot && !claimed.Contains(root))PlanCrop(root);
+            foreach(var root in nearbyRoots){
+                if(root==null || claimed.Contains(root))continue;
+                if(root.IsMarkedForUproot)PlanCrop(root);
+                // Farm tiles only index their trunk. Reuse the existing branch index
+                // and the native tool delivery/tending order, including its work offsets.
+                else if(root is LemonBranchCut && root.TryGetComponent<Tinkerable>(out var care) &&
+                    !claimed.Contains(care) && OpenFarmChore(cropJob.GetValue(care) as Chore))PlanCrop(care);
+            }
             foreach(var plant in nearby)
                 if(plant!=null && plant.CanBeHarvested && !claimed.Contains(plant))PlanCrop(plant);
         }
@@ -649,7 +655,8 @@ namespace Pudding.Slimes
             for(int i=0;i<Mathf.Max(1,count);i++){
                 int at=count==0?tile:tile+offsets[i].x+offsets[i].y*width;
                 if(!distance.ContainsKey(at))continue;
-                if(plant is Uprootable root?UprootReady(root,at,tile):HarvestReady((Harvestable)plant,at,tile))
+                if(plant is Tinkerable care)PlanTend(care,at);
+                else if(plant is Uprootable root?UprootReady(root,at,tile):HarvestReady((Harvestable)plant,at,tile))
                     Select(3,plant,at,tile);
             }
         }

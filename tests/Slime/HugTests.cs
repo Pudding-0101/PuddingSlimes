@@ -89,7 +89,8 @@ class Navigator:Listener {
 }
 class SlimeJoy:Listener {
     public const string DessertHug="PuddingDessertHug";
-    public bool IsDessert,Available=true;
+    public bool IsDessert,Available=true,RanchBusy;
+    public bool CanStartHug=>Available&&!RanchBusy;
     public int gifts;
     public bool Finish(){gifts++;Available=false;return true;}
 }
@@ -192,6 +193,10 @@ static class HugTests {
             p.hug.Update(.2f);p.End(0);
             Check(actor.CurrentAnim.name=="fall","do not replace an interrupt");
         }
+        var booked=new Pair();booked.owner.RanchBusy=true;
+        Check(!booked.hug.InternalCanBegin(booked.d,null),"skip moving duplicant during ranching");
+        booked.owner.RanchBusy=false;booked.Start();booked.owner.RanchBusy=true;
+        booked.Step();booked.Step();booked.Step();booked.End(1);
         var q=new Pair();q.d.cell++;Check(!q.hug.InternalCanBegin(q.d,null),"different cell");
         q.d.cell--;q.s.GetComponent<Navigator>().moving=true;
         Check(!q.hug.InternalCanBegin(q.d,null),"no mid-jump grab");
@@ -205,6 +210,7 @@ static class HugTests {
         var chores=idle.d.Add(new ChoreConsumer());
         var rx=idle.d.Add(new ReactionMonitor.Instance{who=idle.d});
         Check(!idle.hug.InternalCanBegin(idle.d,null),"no unauthorised stationary entry");
+        idle.owner.RanchBusy=true;Check(!idle.hug.TryIdle(idle.d),"skip idle duplicant during ranching");idle.owner.RanchBusy=false;
         rx.busy=true;Check(!idle.hug.TryIdle(idle.d),"already reacting");rx.busy=false;
         rx.deny=true;Check(!idle.hug.TryIdle(idle.d),"priority refusal");rx.deny=false;
         Check(!idle.hug.InternalCanBegin(idle.d,null),"no stale candidate");

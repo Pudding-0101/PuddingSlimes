@@ -25,7 +25,8 @@ namespace Pudding.Slimes
         static bool HotOxygen(int c) => Grid.IsWorldValidCell(c) && Grid.Temperature[c]>473.15f &&
             Grid.Element[c].id==SimHashes.Oxygen && Grid.Mass[c]>0;
         bool ForgeAllowed => !baby && !paid && !deathStarted && !Splitting && !Held && batch>0;
-        internal bool CanForge => ForgeAllowed && oxygen<batch*.04f && HotOxygen(Grid.PosToCell(gameObject));
+        bool ForgeReady => ForgeAllowed && oxygen<batch*.04f && HotOxygen(Grid.PosToCell(gameObject));
+        internal bool CanForge => ForgeReady && !RanchBusy;
         internal void StartForging()
         {
             forging=true;
@@ -35,7 +36,7 @@ namespace Pudding.Slimes
         }
         internal bool AdvanceForging(float dt)
         {
-            if(!forging || !ForgeAllowed || anim.CurrentAnim?.name!="smelt_full") return false;
+            if(!forging || !ForgeAllowed || anim.CurrentAnim?.name!="smelt_full" || RanchBusy) return false;
             // Smooth 200 ms gas callbacks at the clip's 30 Hz, without showing
             // unearned progress. Keep the last frame until the product is spawned.
             float confirmed=ForgeProgress;
@@ -48,6 +49,9 @@ namespace Pudding.Slimes
         {
             if(baby) {FinishJuvenileIron(cell);return;}
             if(pending || (queued<=0 && batch<=0)) return;
+            // Only the outstanding oxygen callback may finish during grooming.
+            // Do not process queued ore at the station or pour there.
+            if(RanchBusy) {forgeRequested=false;return;}
             bool hot=HotOxygen(cell);
             if(batch==0)
             {

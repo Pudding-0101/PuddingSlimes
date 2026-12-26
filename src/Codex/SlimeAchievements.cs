@@ -30,10 +30,9 @@ namespace Pudding.Slimes
         internal static bool UseLargeCard(ColonyAchievement goal) =>
             goal.isVictoryCondition || (Cards.TryGetValue(goal.Id,out var card) && card.Major);
 
-        internal static bool Revealed(string id,Card card,RetiredColonyData data,string[] newly,
+        internal static bool Completed(string id,Card card,RetiredColonyData data,string[] newly,
             RetiredColonyData[] history)
         {
-            if(!card.Secret) return true;
             bool Contains(string[] list)=>list!=null && Array.IndexOf(list,id)>=0;
             var save=SaveGame.Instance;
             if(save!=null)
@@ -53,11 +52,12 @@ namespace Pudding.Slimes
             return false;
         }
 
-        internal static void SetCard(GameObject row,ColonyAchievement goal,bool reveal)
+        internal static void SetCard(GameObject row,ColonyAchievement goal,bool reveal,bool showReceipt)
         {
             var refs=row.GetComponent<HierarchyReferences>();
             refs.GetReference<LocText>("nameLabel").SetText(reveal ? goal.Name : Unknown);
-            refs.GetReference<LocText>("descriptionLabel").SetText(reveal ? goal.description : Unknown);
+            var detail=showReceipt ? ClusterReceipt.Caption : goal.description;
+            refs.GetReference<LocText>("descriptionLabel").SetText(reveal ? detail : Unknown);
             var icon=refs.GetReference<Image>("icon");
             icon.sprite=reveal ? Assets.GetSprite(goal.icon) : StationIcons.Get(QuestionIcon);
             icon.enabled=icon.sprite!=null;
@@ -103,8 +103,10 @@ namespace Pudding.Slimes
                 if(!___achievementEntries.TryGetValue(e.Key,out var row) || row==null) continue;
                 var goal=Db.Get().ColonyAchievements.TryGet(e.Key);
                 if(goal==null) continue;
-                bool reveal=SlimeAchievements.Revealed(e.Key,e.Value,data,newlyAchieved,__instance.retiredColonyData);
-                SlimeAchievements.SetCard(row,goal,reveal);
+                bool receipt=e.Key==ClusterReceipt.Id;
+                bool completed=(e.Value.Secret || receipt) &&
+                    SlimeAchievements.Completed(e.Key,e.Value,data,newlyAchieved,__instance.retiredColonyData);
+                SlimeAchievements.SetCard(row,goal,!e.Value.Secret || completed,receipt && completed);
             }
         }
     }

@@ -2,7 +2,21 @@
 using System;
 enum SimHashes { Oxygen, Iron, Steel, CarbonDioxide }
 class PrimaryElement {public float Temperature=495;}
+class RanchStation {
+ public bool active=true,ready;
+ public bool IsRunning()=>active;
+}
+class RanchableMonitor {
+ public class Instance {
+  public RanchStation TargetRanchStation;
+  public class Grooming {public bool running;public bool IsRunning()=>running;}
+  public Grooming States=new Grooming();
+  public bool ShouldGoGetRanched()=>TargetRanchStation!=null&&TargetRanchStation.IsRunning()&&TargetRanchStation.ready;
+ }
+}
 class Entity {
+ public RanchableMonitor.Instance monitor;
+ public T GetSMI<T>() where T:class=>monitor as T;
  public int GetPosition()=>1;
 }
 class CreatureBrain {}
@@ -90,7 +104,41 @@ public sealed partial class SlimeLife {
   Eq(Trace.steel,88.5f);Eq(Trace.co2,5.5f);Eq(Trace.used,4f);Eq(Trace.iron,0);
   Trace.Reset();
  }
+ static void Grooming(){
+  Grid.Temperature[0]=500;Grid.Mass[0]=5;
+  // Exercise the real dispatch predicate with both orderings of the gas callback.
+  foreach(bool delayed in new[]{false,true})foreach(int step in new[]{1,20,49,50}){
+   Trace.Reset();
+   var station=new RanchStation();
+   var monitor=new RanchableMonitor.Instance{TargetRanchStation=station};
+   var a=new SlimeLife{queued=100};a.gameObject.monitor=monitor;
+   a.Tick(step);Eq(a.forging?1:0,1); // booked, rancher has not arrived
+   SimMessages.delayed=delayed;a.Forge(0,.2f);
+   float consumed=Trace.used;
+   station.ready=true;
+   Eq(a.CanForge?1:0,0);Eq(a.AdvanceForging(.033f)?1:0,0);a.StopForging();
+   a.Tick(8);
+   if(delayed){Game.Instance.cb(Game.Instance,null);SimMessages.delayed=false;}
+   Eq(a.oxygen,consumed);Eq(a.batch,100);Eq(a.pending?1:0,0);
+   monitor.States.running=true;station.ready=false;
+   a.Tick(250);
+   Eq(a.RanchBusy?1:0,1);Eq(Trace.used,consumed);Eq(Trace.steel,0);Eq(Trace.iron,0);Eq(Trace.co2,0);
+   Eq(Trace.anim,1);Eq(Trace.requests,1);
+   monitor.States.running=false;monitor.TargetRanchStation=null;
+   a.Tick();if(consumed<4)Eq(a.anim.frame,consumed/4);
+   a.Tick(110);Eq(Trace.used,4);Eq(Trace.steel,88.5f);Eq(Trace.iron,0);Eq(Trace.co2,5.5f);
+  }
+  Trace.Reset();
+  var target=new RanchStation{ready=true};
+  var waiting=new SlimeLife{queued=100};
+  waiting.gameObject.monitor=new RanchableMonitor.Instance{TargetRanchStation=target};
+  Grid.Temperature[0]=300;waiting.Tick(25);Eq(waiting.queued,100);Eq(Trace.iron,0);
+  Grid.Temperature[0]=500;target.active=false;waiting.Tick(11);Eq(Trace.used,.8f);
+  target.active=true;waiting.Tick(8);Eq(Trace.used,.8f);Eq(waiting.forging?1:0,0);
+  target.ready=false;waiting.Tick(65);Eq(Trace.used,4);Eq(Trace.steel,88.5f);Eq(Trace.co2,5.5f);
+ }
  static void Main(){
+  Grooming();
   TraceSample();
   foreach(var t in new[]{473.15f,480f,620f})foreach(var gas in new[]{0f,.5f,10f}){
    Grid.Temperature[0]=t;Grid.Mass[0]=gas;Trace.Reset();

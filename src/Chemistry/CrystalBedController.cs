@@ -65,6 +65,11 @@ namespace Pudding.Slimes.Chemistry
             concentrate = concentrateTag;
             sampleCell = trayCell;
             rules = policy;
+            // Empty beds pre-open a batch before supplies arrive. Keep the saved
+            // quantities once either ingredient has been debited, even at 0% progress.
+            if (active && !royal && progress == 0 && gelPaid == 0 && concentratePaid == 0 &&
+                rules.Recipe(royalBed, royal, out var current) && Positive(current.GelKg))
+                gelTotal = current.GelKg;
             animator = GetComponent<KBatchedAnimController>();
             motion = new CrystalBedMotion(royalBed);
             RestorePose();

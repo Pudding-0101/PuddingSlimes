@@ -30,10 +30,12 @@ namespace Pudding.Slimes
                 1,branch?1:2,default(EffectorValues),default(EffectorValues),SimHashes.Creature,tags,298.15f);
             // ExtendEntityToBasicPlant reuses the Uprootable already present on this branch.
             if(branch) plant.AddOrGet<LemonBranchCut>();
+            // Each fruiting branch owns a native FarmTinker job, like an Arbor Tree branch.
+            // Only the trunk needs rooting, irrigation and the recurring sulfur supply.
             EntityTemplates.ExtendEntityToBasicPlant(plant,new Crop.CropVal(L.Fruit,branch?L.FruitTime:L.TrunkTime),
                 258.15f,L.MinTemp,L.MaxTemp,398.15f,
                 new[]{SimHashes.Oxygen,SimHashes.ContaminatedOxygen,SimHashes.CarbonDioxide},
-                pressure_sensitive:true,pressure_warning_low:.15f,can_drown:true,can_tinker:!branch,
+                pressure_sensitive:true,pressure_warning_low:.15f,can_drown:true,can_tinker:true,
                 require_solid_tile:!branch,should_grow_old:false,max_radiation:9800f,
                 baseTraitId:id+"Original",baseTraitName:label);
             return plant;
@@ -103,8 +105,8 @@ namespace Pudding.Slimes
         public string[] GetForbiddenDlcIds()=>null;
         public GameObject CreatePrefab()
         {
-            string desc=Pick("每枝摘果时有 10% 的基础概率额外获得 1 粒柠檬籽，收割者的农业属性可提高概率。用挖掘命令砍下长成的枝条可获得 75 千克木材，未摘的果实会损失。幼枝不产木材。",
-                "Picking a lemon has a 10% base chance to yield one extra Lemon Seed. The harvester's Agriculture increases the chance. Dig cuts a mature branch for 75 kg of Wood and discards unpicked fruit. Young shoots yield no Wood.");
+            string desc=Pick("在温室内，每根枝杈可单独用微肥照料。每枝摘果时有 10% 的基础概率额外获得 1 粒柠檬籽，收割者的农业属性可提高概率。用挖掘命令砍下长成的枝条可获得 75 千克木材，未摘的果实会损失。幼枝不产木材。",
+                "Each branch can be tended separately with Micronutrient Fertilizer in a Greenhouse. Picking a lemon has a 10% base chance to yield one extra Lemon Seed. The harvester's Agriculture increases the chance. Dig cuts a mature branch for 75 kg of Wood and discards unpicked fruit. Young shoots yield no Wood.");
             string label=LemonPlant.Register(L.Branch,Pick("柠檬树枝杈","Lemon Tree Branch"),desc,desc);
             var branch=LemonPlant.Create(true,label,desc);
             // StandardCropPlant emits CropPicked only for the branch which bore fruit.
@@ -127,6 +129,10 @@ namespace Pudding.Slimes
             var view=branch.GetComponent<KBatchedAnimController>();
             view.Offset=new Vector3(-delta.x,-delta.y,0f);
             branch.GetComponent<LemonBranchCut>().Bind(L.Sites[i].Prefix);
+            // The greenhouse may predate the shoot. Replay the trunk's current room
+            // on attachment and save restoration, just as PlantBranchGrower does on room changes.
+            var room=parent.GetComponent<RoomTracker>()?.room;
+            if(room!=null)branch.gameObject.Trigger((int)GameHashes.UpdateRoom,room);
         }
         public void OnPrefabInit(GameObject inst)
         {

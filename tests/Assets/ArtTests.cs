@@ -222,8 +222,11 @@ static class ArtTests
                 Check(namesForTest.Contains(symbol),"missing "+symbol);
             Check(!namesForTest.Contains("velvet"),"no extra cape");
         }
-        if(kind=="princess" || kind=="queen") required+="react_happy reunion phone_loop queue_pre queue_loop queue_pst excited_loop grooming_pre grooming_loop grooming_pst ";
-        if(kind=="princess" || kind=="queen") required+="react_happy idle_loop walk_loop eat_pre eat_loop eat_pst poop fall trussed hit death sleep_loop look_around";
+        if(kind=="adult" || kind=="princess" || kind=="queen"){
+            required+="queue_pre queue_loop queue_pst excited_loop grooming_pre grooming_loop grooming_pst ";
+            required+="react_happy cc_working_pre cc_working cc_working_pst drink_pre drink_loop drink_pst drink_cramped_pre drink_cramped_loop drink_cramped_pst ";
+        }
+        if(kind=="princess" || kind=="queen") required+="reunion phone_loop idle_loop walk_loop eat_pre eat_loop eat_pst poop fall trussed hit death sleep_loop look_around";
         if(kind=="adult" && id.Contains("blazingsteel"))
         {
             Check(Math.Abs(clips["smelt_inhale"]-1)<.001,"adult inhale duration");
@@ -238,7 +241,10 @@ static class ArtTests
             required+="sleep_pre sleep_loop sleep_pst ";
         if(kind=="vapor") Check(Math.Abs(clips["release"]-.7)<.001 && namesForTest.Contains("vapor_4"),"one shot escape vapor");
         if(kind=="face") Check(namesForTest.Contains("hungry_eye") && namesForTest.Contains("hungry_mouth"),"hungry expression");
+        if(id=="pudding_item_bottledcluster") required+="display_pre display_loop ";
         if(kind=="item") required+="object";
+        if(id=="pudding_item_slime_figurine" || id=="pudding_item_crystal_goblet" ||
+            id=="pudding_item_royal_jewel" || id=="pudding_item_reserve_case") required+=" idle_curio entombed_curio";
         if(kind=="mineral"){
             Check(namesForTest.Contains("ui") && namesForTest.Contains(id),"mineral symbols");
             required+="idle1 idle2 idle3 object idle";
@@ -284,7 +290,7 @@ static class ArtTests
             Check(Math.Abs(clips["death"]-2)<.001,"collapse duration");
         }
         if(kind=="adult"){
-            required+=" jump lay_egg_pre lay_egg_pst growup_pst cc_working excited_loop hug_pre hug_loop hug_pst gift split_loop split_pst";
+            required+=" jump lay_egg_pre lay_egg_pst growup_pst hug_pre hug_loop hug_pst gift split_loop split_pst";
             Check(Math.Abs(clips["split_pst"]-3)<.001,"split duration");
         }
         if(kind=="baby") required+=" hatching_pst growup_pre";
@@ -307,7 +313,7 @@ static class ArtTests
         Validate(dir,"pudding_lightning_grumpy","item");
         Validate(dir,"pudding_titanium_nitrogen_vent","vent");
         Validate(dir,"pudding_tin_volcano","tin");
-        foreach(string key in new[]{"biochip","bio_battery","fossil_egg","lightning_core","fluoritepowder","santahat"})
+        foreach(string key in new[]{"biochip","bio_battery","fossil_egg","lightning_core","fluoritepowder","santahat","bottledcluster","slime_figurine","crystal_goblet","royal_jewel","reserve_case"})
             Validate(dir,"pudding_item_"+key,"item");
         foreach(string key in new[]{"gel","glow","molten","titanium","mixed"})
             Validate(dir,"pudding_"+key+"_ore_field","field");
@@ -361,7 +367,7 @@ static class ArtTests
             file.BaseStream.Position=16;
             Check(file.ReadUInt32()==0x00010000u && file.ReadUInt32()==0x00010000u,"256px category icon "+name);
         }
-        foreach(string name in new[]{"RoyalKnowledge","RoyalMetallurgy","RoyalBiology","RoyalSpace","RoyalResearch","RoyalLab","Dish","AdvancedDish","Nursery","InterstellarPhone"})
+        foreach(string name in new[]{"GoalBottledCluster","RoyalKnowledge","RoyalMetallurgy","RoyalBiology","RoyalSpace","RoyalResearch","RoyalLab","Dish","AdvancedDish","Nursery","InterstellarPhone"})
         using(var file=new BinaryReader(File.OpenRead(Path.Combine(icons,"Pudding"+name+".png"))))
         {
             Check(file.ReadUInt32()==0x474e5089u,"PNG "+name);

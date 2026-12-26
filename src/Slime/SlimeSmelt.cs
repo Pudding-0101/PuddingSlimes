@@ -21,7 +21,7 @@ namespace Pudding.Slimes
             working.EnterTransition(done,s=>!s.Life.CanForge)
                 .PlayAnim("smelt_full",KAnim.PlayMode.Paused)
                 .Enter(s=>s.Life.StartForging())
-                .ToggleStatusItem(SlimeText.Pick("炼钢中","Making Steel"),SlimeText.Pick("吸入高温氧气，将铁矿炼成钢。断氧或降温时保留进度。","Breathes in hot Oxygen to turn Iron Ore into Steel. Keeps its progress if the Oxygen runs out or cools down."),"",
+                .ToggleStatusItem(SlimeText.Pick("炼钢中","Making Steel"),SlimeText.Pick("吸入高温氧气，将铁矿炼成钢。接受照料、断氧或降温时暂停，保留进度。","Breathes in hot Oxygen to turn Iron Ore into Steel. Pauses without losing progress during ranching or if the Oxygen runs out or cools down."),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),129022,
                     null,null,Db.Get().StatusItemCategories.Main)
                 .Update("FollowOxygen",(s,dt)=>{if(!s.Life.AdvanceForging(dt)) s.GoTo(done);},UpdateRate.SIM_33ms)

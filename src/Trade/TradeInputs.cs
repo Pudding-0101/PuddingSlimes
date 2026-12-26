@@ -52,20 +52,20 @@ namespace Pudding.Slimes
             }
             base.OnCleanUp();
         }
-        internal bool Connected(int key)
+        internal bool Connected(bool pipeRoute)
         {
-            if(Liquid(key))return liquid!=null && liquid.HasConduit(pipe);
-            return Crystal(key) && solid!=null && solid.HasConduit(rail);
+            if(pipeRoute)return liquid!=null && liquid.HasConduit(pipe);
+            return solid!=null && solid.HasConduit(rail);
         }
         float Need(float kgPerUnit,float available)
-            =>AdvancedInlets.Limit(LotKg,station.Deposited,bin.capacityKg-bin.ExactMassStored(),kgPerUnit,available);
+            =>AdvancedInlets.Limit(station.Required,station.Deposited,bin.capacityKg-bin.ExactMassStored(),kgPerUnit,available);
         void ReceiveLiquid(float dt)
         {
-            if(dt<=0 || !station || !station.CanReceive || !Liquid(station.Key))return;
+            if(dt<=0 || !station || !station.CanReceive || !station.UsesPipe)return;
             station.RefreshSource();
             if(!station.Connected || !station.Ready)return;
             var packet=liquid.GetContents(pipe);
-            if(packet.mass<=0 || packet.element!=WetIds.HashOf(TradeStation.Cargo(station.Key)))return;
+            if(packet.mass<=0 || packet.element!=WetIds.HashOf(station.InputId))return;
             if(Wine(station.Key) && WineSet.Hot(packet.temperature))return;
             float take=Need(1f,packet.mass);
             if(take<=0 || packet.mass-take==packet.mass)return;
@@ -74,15 +74,16 @@ namespace Pudding.Slimes
         }
         void ReceiveSolid(float dt)
         {
-            if(dt<=0 || !station || !station.CanReceive || !Crystal(station.Key))return;
+            if(dt<=0 || !station || !station.CanReceive || station.UsesPipe)return;
             station.RefreshSource();
             if(!station.Connected || !station.Ready)return;
             var handle=solid.GetContents(rail).pickupableHandle;
             if(!handle.IsValid())return;
             var cargo=solid.GetPickupable(handle);
-            if(!cargo || !cargo.PrimaryElement || !cargo.gameObject.HasTag(TradeStation.Cargo(station.Key)))return;
+            if(!cargo || !cargo.PrimaryElement || !cargo.gameObject.HasTag(station.InputId))return;
             float available=cargo.PrimaryElement.Units;
             float take=Need(cargo.PrimaryElement.MassPerUnit,available);
+            if(station.ByPiece)take=Mathf.Floor(take);
             if(take<=0 || available-take==available)return;
             var part=take>=available?solid.RemovePickupable(rail):cargo.OnTake!=null?cargo.Take(take):null;
             if(part)bin.Store(part.gameObject,hide_popups:true,do_disease_transfer:false);

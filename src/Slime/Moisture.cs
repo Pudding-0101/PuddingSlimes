@@ -7,7 +7,7 @@ namespace Pudding.Slimes
         private int pool=-1;
         private float scanPool;
         internal int Pool => pool;
-        internal bool NeedPool => species.SeeksMoisture && moistFor<=0 && !Held && !Splitting && !paid && !deathStarted;
+        internal bool NeedPool => species.SeeksMoisture && moistFor<=0 && !Held && !Splitting && !paid && !deathStarted && !RanchBusy;
         internal bool CanVisit => NeedPool && PoolStand(pool);
 
         bool IsWet(int cell)

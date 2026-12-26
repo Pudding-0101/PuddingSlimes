@@ -16,8 +16,8 @@ namespace Pudding.Slimes.Chemistry
         static void Prefix()
         {
             Register(Bed,Pick("普通晶床","Crystal Bed"),
-                Pick("高阶史莱姆核心是晶种。每批消耗 10 kg 史莱姆凝胶和 5 kg 浓缩营养液。",
-                     "A High-Tier Core seeds the bed. Each batch consumes 10 kg of Slime Gel and 5 kg of Concentrated Nutrient Solution."));
+                Pick($"高阶史莱姆核心是晶种。每批消耗 {TrialBedRules.GelPerBatch(false)} kg 史莱姆凝胶和 5 kg 浓缩营养液，可采收 15 kg 结晶。",
+                     $"A High-Tier Core seeds the bed. Each batch consumes {TrialBedRules.GelPerBatch(false)} kg of Slime Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of crystals."));
             Register(Royal,Pick("皇家晶床","Royal Crystal Bed"),
                 Pick("彩虹核心是晶种。每批消耗 10 kg 皇家凝胶和 5 kg 浓缩营养液。",
                      "A Rainbow Core seeds the bed. Each batch consumes 10 kg of Royal Gel and 5 kg of Concentrated Nutrient Solution."));
@@ -78,7 +78,7 @@ namespace Pudding.Slimes.Chemistry
             go.AddOrGet<CrystalBedController>();
             var line=Port(go,0,1,0,WetIds.RichHash,5,5,true);
             go.AddOrGet<ChemPorts>().Bind(line);
-            go.AddOrGet<CrystalHarvest>().Install(Royal,Bin(go,10),line.tank);
+            go.AddOrGet<CrystalHarvest>().Install(Royal,Bin(go,TrialBedRules.GelPerBatch(Royal)),line.tank);
         }
         public override void DoPostConfigurePreview(BuildingDef def,GameObject go)=>Preview(go);
         public override void DoPostConfigureUnderConstruction(GameObject go)=>Preview(go);
@@ -88,9 +88,10 @@ namespace Pudding.Slimes.Chemistry
 
     internal sealed class TrialBedRules:ICrystalBedRules
     {
+        internal static int GelPerBatch(bool royal)=>royal?10:30;
         public bool Recipe(bool bed,bool royal,out CrystalBedRecipe recipe)
         {
-            recipe=new CrystalBedRecipe{GelKg=10,ConcentrateKg=5,ProductKg=15,Seconds=royal?600:300};
+            recipe=new CrystalBedRecipe{GelKg=GelPerBatch(royal),ConcentrateKg=5,ProductKg=15,Seconds=royal?600:300};
             return bed==royal;
         }
         public bool Evaluate(bool royal,float kelvin,float gasKg,int lux,out double rate,out CrystalBedExposure score)
@@ -146,6 +147,8 @@ namespace Pudding.Slimes.Chemistry
             if(gel==null || fluid==null || delivery==null || fluid!=ports.Tank(0))
                 return ports.InvalidLayout("crystal bed inputs");
             if(delivery.DebugStorage!=gel)delivery.SetStorage(gel);
+            // Rebind the old 10 kg solid bin and fetch limits on existing ordinary beds.
+            gel.capacityKg=delivery.capacity=delivery.refillMass=TrialBedRules.GelPerBatch(royal);
             return true;
         }
         protected override void OnSpawn()

@@ -13,14 +13,14 @@ namespace Pudding.Slimes.Chemistry
         {
             Strings.Add(CaskSealSlider.Title,Pick("自动封桶比例","Seal at Fill"));
             Strings.Add(CaskSealSlider.Tip,Pick("设定装入多少酒后停止配送并开始陈化。","Set the fill level at which deliveries stop and aging starts."));
-            Strings.Add(KegBatch.SliderKey,Pick("起酿装填比例","Fermentation Fill Target"));
+            Strings.Add(KegBatch.SliderKey,Pick("每批主料用量","Ingredients per Batch"));
             Strings.Add(KegBatch.HintKey,Pick("按主料质量设定每桶用量。","Set the mass of ingredients for one batch."));
             Add(KegConfig.ID,Pick("酿酒桶","Fermentation Keg"),
-                Pick("装入 50～100 kg 主料，另加 1% 活性酵母。左下白口接收配方所需的汁液，未接管时配送瓶装原料。蔗糖和酵母另行配送。厨师接种后全速发酵 4～8 周期。可选每瓶 2 kg 或管道出酒。桶内酒温 15～25 ℃ 时全速发酵，10～30 ℃ 内其余温度半速。保持上方排气通畅。",
-                    "Load 50–100 kg plus 1% Active Yeast. Supply juice or wort through the lower left inlet or deliver bottles when disconnected. Deliver sugar and yeast separately. Ferment for 4–8 cycles at full speed after inoculation. Choose 2 kg bottles or a pipe. Full speed at 15–25 °C, half speed in the rest of the 10–30 °C range. Keep the vent clear."));
+                Pick($"装入 10～50 kg 主料，另加 1% 活性酵母。左下白口接收配方所需的汁液，未接管时配送瓶装原料。蔗糖和酵母另行配送。厨师接种后全速发酵 0.8～4 周期。可选每瓶 2 kg 或管道出酒。桶内酒温 15～25 ℃ 时全速发酵，10～30 ℃ 内其余温度半速。全速时桶身自产热 {FermentRule.FullHeatDtu} DTU/s，减速时按比例降低。\n{KegPressure.Summary}",
+                    $"Load 10–50 kg plus 1% Active Yeast. Supply juice or wort through the lower left inlet or deliver bottles when disconnected. Deliver sugar and yeast separately. Ferment for 0.8–4 cycles at full speed after inoculation. Choose 2 kg bottles or a pipe. Full speed at 15–25 °C, half speed in the rest of the 10–30 °C range. The keg produces {FermentRule.FullHeatDtu} DTU/s at full speed. Heat scales with fermentation speed.\n{KegPressure.Summary}"));
             Add(CaskConfig.ID,Pick("储酒桶","Wine Cask"),
-                Pick("每桶最多 1,000 kg。选好普通酒并允许配送，左下白口接收同款酒液，断管后改送瓶装酒。达到设定比例自动封桶，默认 100%。也可点击「封桶陈化」提前封桶。封桶后只可取酒，剩余酒液陈化满 50 周期成为珍品窖藏。",
-                    "Holds 1,000 kg. Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles. The cask seals at the target fill (default 100%). Press Seal and Age to seal early. Once sealed, only withdrawals are allowed. The remainder becomes Cellar Reserve after 50 sealed cycles."));
+                Pick("每桶最多 100 kg。选好普通酒并允许配送，左下白口接收同款酒液，断管后改送瓶装酒。达到设定比例自动封桶，默认 100%。也可点击「封桶陈化」提前封桶。封桶后只可取酒，剩余酒液陈化满 50 周期成为珍品窖藏。",
+                    "Holds 100 kg. Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles. The cask seals at the target fill (default 100%). Press Seal and Age to seal early. Once sealed, only withdrawals are allowed. The remainder becomes Cellar Reserve after 50 sealed cycles."));
             Add(TavernConfig.ID,Pick("吧台","Bar Counter"),
                 Pick("休息时可独饮，也可两三人碰杯。每杯 500 g，饮用需 15 秒。普通酒使士气 +2，窖藏酒使士气 +4。微醺时艺术 +5，走路可能滑倒。",
                     "One to three Duplicants can drink together during downtime. A 500 g glass takes 15 s and grants +2 Morale, or +4 for reserve. Tipsy Duplicants gain +5 Creativity and may slip while walking."));
@@ -73,7 +73,7 @@ namespace Pudding.Slimes.Chemistry
             var fab=go.AddOrGet<WineKeg>();
             fab.duplicantOperated=true;
             fab.sideScreenStyle=ComplexFabricatorSideScreen.StyleSetting.ListQueueHybrid;
-            go.AddOrGet<FabricatorIngredientStatusManager>();
+            // WineKeg reports only the next fillable batch. The generic manager checks every queued recipe.
             go.AddOrGet<CopyBuildingSettings>();
             var work=go.AddOrGet<ComplexFabricatorWorkable>();
             work.overrideAnims=new[]{Assets.GetAnim("anim_interacts_cookstation_kanim")};

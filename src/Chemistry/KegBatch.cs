@@ -12,10 +12,11 @@ namespace Pudding.Slimes.Chemistry
     // All five recipes measure liquids and sugar in kilograms. Yeast occupies a separate allowance.
     internal static class KegBatch
     {
-        internal const int Min=50,Max=100;
-        internal const float MaxCharge=101f;
+        internal const int Min=10,Max=50;
+        internal const float MaxCharge=Max+Max/100f;
+        internal static float Capacity(float stored)=>Math.Max(MaxCharge,stored);
         internal const string SliderKey="STRINGS.UI.PUDDING_KEG.FILL",HintKey="STRINGS.UI.PUDDING_KEG.TIP";
-        internal static int Percent(float value)=>!(value>=Min)?Min:value>=Max?Max:(int)Math.Round(value,MidpointRounding.AwayFromZero);
+        internal static int ClampKg(float value)=>!(value>=Min)?Min:value>=Max?Max:(int)Math.Round(value,MidpointRounding.AwayFromZero);
         internal static float Yeast(double main)=>(float)(main/100d);
         internal static double Days(double main)=>main*2d/25d;
         static Part P(string id,float amount)=>new Part(id,amount,Part.TemperatureOperation.AverageTemperature,false);
@@ -62,32 +63,36 @@ namespace Pudding.Slimes.Chemistry
         double GasBudget=>initialKg>0?initialKg/100d:FermentRule.Gas;
         double Days=>initialKg>0?KegBatch.Days(initialKg):FermentRule.LegacyDays[batch];
         public string SliderTitleKey=>KegBatch.SliderKey;
-        public string SliderUnits=>"%";
+        public string SliderUnits=>" kg";
         public int SliderDecimalPlaces(int index)=>0;
         public float GetSliderMin(int index)=>KegBatch.Min;
         public float GetSliderMax(int index)=>KegBatch.Max;
-        public float GetSliderValue(int index)=>KegBatch.Percent(fill);
+        public float GetSliderValue(int index)=>KegBatch.ClampKg(fill);
         public string GetSliderTooltipKey(int index)=>KegBatch.HintKey;
         public string GetSliderTooltip(int index)=>Pick(
             $"备齐 {fill} kg 主料和 {fill*10} g 酵母后接种。全速需 {KegBatch.Days(fill):0.##} 周期。已开始接种的批次不变。",
             $"Wait for {fill} kg of ingredients and {fill*10} g of yeast. {KegBatch.Days(fill):0.##} cycles at full speed. A batch already under way is unaffected.");
-        public void SetSliderValue(float percent,int index)
+        public void SetSliderValue(float kg,int index)
         {
-            int target=KegBatch.Percent(percent);
+            int target=KegBatch.ClampKg(kg);
             if(fill==target)return;
             fill=target;
             ApplyFill();
         }
         void SetupBatches()
         {
-            fill=KegBatch.Percent(fill);
+            fill=KegBatch.ClampKg(fill);
             var models=GetRecipes();
             orders=Array.ConvertAll(models,r=>KegBatch.Copy(r,fill));
             // The native fabrication queue stores IDs, but its working recipe array must belong to this keg.
             AccessTools.Field(typeof(ComplexFabricator),"recipe_list").SetValue(this,orders);
             applied=fill;
             if(cursor<0 || cursor>=orders.Length)cursor=0;
-            inStorage.capacityKg=buildStorage.capacityKg=outStorage.capacityKg=KegBatch.MaxCharge;
+            // Before native OnSpawn transfers unstarted orders back to the inlet, allow
+            // room for old deliveries. An already fermenting batch retains initialKg.
+            inStorage.capacityKg=KegBatch.Capacity(inStorage.ExactMassStored()+buildStorage.ExactMassStored());
+            buildStorage.capacityKg=KegBatch.MaxCharge;
+            outStorage.capacityKg=KegBatch.Capacity(outStorage.ExactMassStored());
         }
         void ApplyFill()
         {
@@ -132,12 +137,18 @@ namespace Pudding.Slimes.Chemistry
                     }
                 }
             }
+            // Shrink temporary legacy space only after surplus was returned or the tap drained.
+            if(inStorage.capacityKg>KegBatch.MaxCharge && inStorage.ExactMassStored()<=KegBatch.MaxCharge)
+                inStorage.capacityKg=KegBatch.MaxCharge;
+            if(outStorage.capacityKg>KegBatch.MaxCharge && outStorage.ExactMassStored()<=KegBatch.MaxCharge)
+                outStorage.capacityKg=KegBatch.MaxCharge;
             base.Sim1000ms(dt);
+            RefreshKegShortage();
         }
         string Filling()
         {
             var recipe=CurrentWorkingOrder??QueuedBatch();
-            if(recipe==null)return Pick($"起酿 {fill}% · 等待订单",$"Fill {fill}% · Awaiting order");
+            if(recipe==null)return Pick($"起酿 {fill} kg · 等待订单",$"Fill {fill} kg · Awaiting order");
             var bin=CurrentWorkingOrder==null?inStorage:buildStorage;
             float stocked=0,yeast=0;
             foreach(var part in recipe.ingredients){
@@ -153,7 +164,7 @@ namespace Pudding.Slimes.Chemistry
     }
 
     // ComplexFabricator normally stages two orders for every recipe. Reserve only the next
-    // order at a keg so a second variety cannot use up its single 100 kg ingredient space.
+    // order at a keg so a second variety cannot use up its single batch of ingredients.
     [HarmonyPatch(typeof(ComplexFabricator),nameof(ComplexFabricator.GetRecipePrefetchCount))]
     internal static class KegPrefetch
     {

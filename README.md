@@ -6,6 +6,8 @@
 
 请按[构建说明](BUILD.md)生成 0.7.0 本地包。下方的 GitHub 下载链接仍指向 0.6.1。升级前请备份存档，同时只启用一份模组。
 
+[工坊介绍与配图](docs/workshop/0.7.0/Workshop-zh.md) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3860300081)
+
 ## R35 至 R42 更新
 
 - R42：更新两阶段逃生、伽马流萤条件、实验体休眠表情与百科；R42-Dev 2.9 新增湿谷植物、化学设备、元素与溶剂换热，分馏暂未开放。

@@ -14,6 +14,7 @@ namespace Pudding.Slimes
             Game.IsDlcActiveForCurrentSave(DlcManager.DLC4_ID);
         internal static void AddItems(List<GameObject> list)
         {
+            list.Add(BottledCluster.Create());
             foreach(var id in new[]{Hat,Powder}){
                 var page=Array.Find(SlimeGuide.Materials,m=>m.Id==id);
                 string art="pudding_item_"+id.Substring(7).ToLowerInvariant()+"_kanim";

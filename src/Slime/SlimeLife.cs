@@ -88,7 +88,7 @@ namespace Pudding.Slimes
         private string Details()
         {
             if(species==null)return "";
-            if(species.Lightning)return SlimeText.Pick("夜间接线吸电，白天不进食。储能 ","Charges on wires at night. Stored energy ")+(energy.value/1000f).ToString("0")+" / "+species.Capacity+SlimeText.Pick(" 千卡。"," kcal.")+
+            if(species.Lightning)return SlimeBook.LightningCharge+"\n"+SlimeText.Pick("储能 ","Stored energy ")+(energy.value/1000f).ToString("0")+" / "+species.Capacity+SlimeText.Pick(" 千卡。"," kcal.")+
                 (baby?"":SlimeText.Pick("产蛋消耗 2,500 千卡。"," Laying costs 2,500 kcal."));
             if(species.Ultimate)return SplitOutlook()+"\n\n"+UltimateDetails();
             var target=gameObject.GetSMI<SolidConsumerMonitor.Instance>()?.targetEdible;
@@ -102,7 +102,8 @@ namespace Pudding.Slimes
                 species.Key=="Gamma" ? SlimeText.Pick("\n铀矿 / 浓缩铀剩余热量 ","\nUranium Ore / Enriched Uranium remaining ")+oreFuel.ToString("0")+" / "+richFuel.ToString("0")+SlimeText.Pick(" 千卡"," kcal") :
                 species.Key=="Firefly" ? SlimeText.Pick("\n日照达标 ","\nTime in adequate light ")+litSeconds.ToString("0.0")+" / "+daySeconds.ToString("0.0")+SlimeText.Pick(" 秒"," s") :
                 species.Key=="BlazingSteel" && !baby && batch>0 ? SlimeText.Pick("\n炼钢进度 ","\nSteel production ")+ForgeProgress.ToString("P0")+
-                    (ForgeProgress>=1 ? SlimeText.Pick("，准备出钢"," · Ready to pour") : CanForge ? "" : SlimeText.Pick("，暂停，等待超过 200 °C 的氧气"," · Paused until Oxygen exceeds 200 °C")) : "";
+                    (RanchBusy ? SlimeText.Pick("，照料期间暂停"," · Paused for ranching") :
+                    ForgeProgress>=1 ? SlimeText.Pick("，准备出钢"," · Ready to pour") : ForgeReady ? "" : SlimeText.Pick("，暂停，等待超过 200 °C 的氧气"," · Paused until Oxygen exceeds 200 °C")) : "";
             return SplitOutlook()+SlimeText.Pick("\n当前取食目标　","\nFood target  ")+meal+pref+extra;
         }
         private static StatusItem electricOutlook;
@@ -332,7 +333,7 @@ namespace Pudding.Slimes
                 case "Mossy": ready=water>170;break;
                 case "Firefly": ready=!GameClock.Instance.IsNighttime() && Grid.LightIntensity[Grid.PosToCell(gameObject)]>=Comfort.DayLux;break;
                 case "Gamma": ready=oreFuel+richFuel>0;break;
-                case "BlazingSteel": ready=CanForge;break;
+                case "BlazingSteel": ready=ForgeReady;break;
                 case "Resin": ready=Thriving;break;
                 case "Starlight": ready=sunny;break;
                 default:return;

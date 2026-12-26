@@ -221,10 +221,12 @@ namespace Pudding.Slimes
             PublishChemistry(__result);
         }
 
-        // Reuse native chemical pages without adding them to the slime group.
+        // GenerateEntriesForBuildingsInCategory prefixes the PLANORDER key.
+        // The fallback and the navigator must use that same building category.
+        internal static string ChemistryGroup => CodexCache.FormatLinkID("BUILD_CATEGORY_"+SlimeBuildMenu.Chemistry);
         private static void PublishChemistry(Dictionary<string,CodexEntry> result)
         {
-            string group=CodexCache.FormatLinkID(SlimeBuildMenu.Chemistry);
+            string group=ChemistryGroup;
             if(result.ContainsKey(group) || CodexCache.entries.ContainsKey(group))return;
             var pages=new Dictionary<string,CodexEntry>();
             foreach(string id in SlimeBuildMenu.ChemicalIds){

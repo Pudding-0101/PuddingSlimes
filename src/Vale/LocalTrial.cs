@@ -7,7 +7,7 @@ namespace Pudding.Slimes
     {
         static partial void Configure()
         {
-            BerryCycles=5; BerryYield=1; WiltAt500=false; ShadeKg=10;
+            BerryCycles=3; BerryYield=1; WiltAt500=false; ShadeKg=10;
             BellDecor=15; BloomDecor=25; DecorRadius=3; TriggerRadius=3; CloseDelaySeconds=10;
             WildOnly=true; TuberKcal=800; TuberQuality=-1; TuberShelfCycles=0;
             StatueHP=30; CarveBuildSeconds=30; StoneMeltingK=1483; StoneKg=200; StatueTech="";

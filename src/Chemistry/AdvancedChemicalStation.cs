@@ -19,7 +19,7 @@ namespace Pudding.Slimes.Chemistry
             for(int i=1;i<=3;i++)if(product==CoreProcessing.Solution(i))return 5+i;
             if(product==Solvents.Royal)return 11;
             if(product=="Fertilizer")return 12;
-            return product=="PuddingFlux"?13:100;
+            return product==BionicParts.Flux?13:100;
         }
     }
 
@@ -38,11 +38,11 @@ namespace Pudding.Slimes.Chemistry
             float mix=Seconds(dilute,20),bind=Seconds(floc,10),sol=Seconds(dissolve,15);
             Tag water=SimHashes.Water.CreateTag(),sand=SimHashes.Sand.CreateTag();
             const int kg=WetSeparation.SettlingBatchKg;
-            void Add(Item[] inputs,string product,float amount,float seconds,string text)
+            void Add(Item[] inputs,string product,float amount,float seconds,string text,bool solid=false)
             {
                 // The fabricator puts each liquid lot into its native saved output
                 // storage. Solids are ejected by the original fabricator as usual.
-                var products=new[]{new Item(product,amount,Item.TemperatureOperation.AverageTemperature,product!=WetIds.Floc)};
+                var products=new[]{new Item(product,amount,Item.TemperatureOperation.AverageTemperature,!solid)};
                 string id=ComplexRecipeManager.MakeRecipeID(Id,inputs,products);
                 if(ComplexRecipeManager.Get().GetRecipe(id)!=null)return;
                 SlimeRecipeRibbon.Mark(new ComplexRecipe(id,inputs,products){
@@ -60,11 +60,16 @@ namespace Pudding.Slimes.Chemistry
                         Pick("调配 100 kg 稀释凝胶液。沉降桶需选择水基。","Mix 100 kg of Diluted Gel. Set the Settling Tank to Water."));
             }
             Add(new[]{new Item(Goods.Gel,1),new Item(sand,4)},WetIds.Floc,5,bind,
-                Pick("将史莱姆凝胶和沙子制成足够加速五批沉降的絮凝剂。","Combine Slime Gel and Sand into enough Flocculant for five batches."));
+                Pick("将史莱姆凝胶和沙子制成足够加速五批沉降的絮凝剂。","Combine Slime Gel and Sand into enough Flocculant for five batches."),solid:true);
             for(int i=1;i<=3;i++)
                 Add(new[]{new Item(CoreProcessing.Powder(i),CoreProcessing.PowderKg),new Item(water,CoreProcessing.WaterKg)},
                     CoreProcessing.Solution(i),CoreProcessing.SolutionKg,sol,
                     Pick("将核心粉末溶于清水。所得溶液与粉末同级。","Dissolve Core Powder in Water. The solution retains its grade."));
+            // These two solid recipes are exclusive to this station and keep their original work times.
+            Add(new[]{new Item(WetIds.Mud,4),new Item(SimHashes.Dirt.CreateTag(),1)},"Fertilizer",5,20,
+                Pick("将底泥与泥土混合制成肥料。","Mix Gel Sediment and Dirt to make Fertilizer."),solid:true);
+            Add(new[]{new Item(FieldMinerals.Tin,1),new Item(Goods.Gel,1)},BionicParts.Flux,2,20,
+                Pick("将精炼锡和史莱姆凝胶调配成助焊剂。","Mix refined Tin with Slime Gel to make Soldering Flux."),solid:true);
         }
     }
 
@@ -77,8 +82,8 @@ namespace Pudding.Slimes.Chemistry
             Strings.Add(k+"NAME",Pick("高级化学调配台","Advanced Chemical Station"));
             Strings.Add(k+"DESC",Pick("两根搅拌轴反向旋转，能同时处理粉料和液料。",
                 "Counter-rotating paddles mix powders and liquids together."));
-            Strings.Add(k+"EFFECT",Pick("左上接清水或乙醇，左中接污浊凝胶，右上接固体轨道。未接管的原料可人工配送。右下绿口排出稀释凝胶液或核心溶液，在「配置」中选择管道或瓶装。絮凝剂直接落地。",
-                "Connect Water or Ethanol at top left, Dirty Gel at middle left and a solid rail at top right. Unconnected inputs accept deliveries. Choose pipes or bottles in Config for Diluted Gel and Core Solutions. The green outlet is at bottom right. Flocculant drops as a solid."));
+            Strings.Add(k+"EFFECT",Pick("左上接清水或乙醇，左中接污浊凝胶，右上接固体轨道。未接管的原料可人工配送。右下绿口排出稀释凝胶液或核心溶液，在「配置」中选择管道或瓶装。絮凝剂、肥料和助焊剂直接落地。",
+                "Connect Water or Ethanol at top left, Dirty Gel at middle left and a solid rail at top right. Unconnected inputs accept deliveries. Choose pipes or bottles in Config for Diluted Gel and Core Solutions. The green outlet is at bottom right. Flocculant, Fertilizer and Soldering Flux drop as solids."));
             SlimeBuildMenu.AddChemical(AdvancedMix.Id);
         }
     }
@@ -178,7 +183,7 @@ namespace Pudding.Slimes.Chemistry
                 SetQueueDirty();
             }
             if(result!=null && result.Count>0){
-                anim.Play(recipe.results[0].material==(Tag)WetIds.Floc?"solid_out":"working_pst");
+                anim.Play(recipe.results[0].storeElement?"working_pst":"solid_out");
                 anim.Queue("idle",KAnim.PlayMode.Loop);
             }
             return result;

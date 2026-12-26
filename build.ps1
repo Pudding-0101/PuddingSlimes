@@ -89,7 +89,7 @@ Invoke-OfflineTest 'Comfort conversion' {
 }
 $forgeTest=Join-Path $base 'ForgeTests.exe'
 Invoke-OfflineTest 'Forge' {
-& $dotnet @opts -target:exe "-out:$forgeTest" @simRefs "$PSScriptRoot/tests/Slime/ForgeTests.cs" "$PSScriptRoot/src/Slime/SlimeForge.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
+& $dotnet @opts -target:exe "-out:$forgeTest" @simRefs "$PSScriptRoot/tests/Slime/ForgeTests.cs" "$PSScriptRoot/src/Slime/SlimeForge.cs" "$PSScriptRoot/src/Slime/SlimeRanch.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
   if ($LASTEXITCODE) {throw 'Smelting test build failed.'}
   & $forgeTest
   if ($LASTEXITCODE) {throw 'Smelting tests failed.'}

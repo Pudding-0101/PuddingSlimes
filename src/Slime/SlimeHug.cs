@@ -32,7 +32,7 @@ namespace Pudding.Slimes
         }
         internal bool TryIdle(GameObject who)
         {
-            if(who==null || reactor!=null || owner==null || !owner.Available ||
+            if(who==null || reactor!=null || owner==null || !owner.CanStartHug ||
                 who.HasTag(GameTags.Dead) || who.HasTag(GameTags.Dying) ||
                 who.HasTag(GameTags.PreventChoreInterruption) ||
                 !FloorIdle(who,who.GetComponent<Navigator>()) ||
@@ -46,7 +46,7 @@ namespace Pudding.Slimes
 
         public override bool InternalCanBegin(GameObject who,Navigator.ActiveTransition transition)
         {
-            if(reactor!=null || owner==null || !owner.Available || who==null) return false;
+            if(reactor!=null || owner==null || !owner.CanStartHug || who==null) return false;
             int cell=Grid.PosToCell(gameObject);
             if(!Grid.IsValidCell(cell) || Grid.PosToCell(who)!=cell) return false;
             var nav=who.GetComponent<Navigator>();

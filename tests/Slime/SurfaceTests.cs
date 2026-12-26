@@ -182,7 +182,7 @@ namespace Pudding.Slimes {
  
  public class Energy {public float value=4050000; public float GetMax()=>5000000;}
  public sealed partial class SlimeLife:KMonoBehaviour{
- public bool paid,deathStarted,Splitting,Held,pending;
+ public bool paid,deathStarted,Splitting,Held,pending,RanchBusy;
  public Energy energy=new Energy();public float water=160;public Species species=Species.Lookup("PuddingResinSlime"); public float moistFor;public void WetTick(float dt)=>TickMoisture(dt);
  public bool NeedsMeal=>energy.value<4500000;
  public void Tick()=>TickLiquid(Grid.PosToCell(gameObject),.2f,species.Key=="Mossy");
@@ -289,7 +289,11 @@ public class Verify {
    l.BeginLiquid();l.Tick();Check(!l.pending,"no draw before inhale");l.Sip(true);
    int before=SimMessages.count;l.Tick();l.Tick();
    Check(l.pending&&SimMessages.count==before+1&&SimMessages.cell==18&&SimMessages.mass==.8f,"4 kg/s single cell no overlap");
+   l.RanchBusy=true;
+   Check(!l.CanSeekLiquid&&!l.CanSip,"ranching takes precedence over oil");
    Game.Instance.massConsumedCallbackManager.Complete(.3f);
+   l.Tick();Check(!l.pending&&SimMessages.count==before+1,"no more oil during ranching");
+   l.RanchBusy=false;
    Check(!l.pending && l.energy.value==4050500f && g.events==1,"actual 300g oil credits 500 cal once");
    l.Tick();Game.Instance.massConsumedCallbackManager.Complete(0);
    Check(l.energy.value==4050500f && g.events==1,"zero delivery");
@@ -336,7 +340,10 @@ public class Verify {
   drinker.water=179;drinker.Tick();Check(drinker.CanSeekLiquid&&drinker.LiquidStand==30&&!drinker.CanSip,"moss seeks clean water from shore");
   drinker.BeginLiquid();drinker.Sip(true);drinker.Tick();Check(!drinker.pending,"moss cannot drink remotely");
   thirsty.transform.pos=Grid.CellToPosCBC(30);drinker.Tick();Check(drinker.pending&&SimMessages.cell==18,"moss drinks after arrival");
-  Game.Instance.massConsumedCallbackManager.Complete(.8f);drinker.water=199.75f;drinker.Tick();
+  Game.Instance.massConsumedCallbackManager.Complete(.8f);drinker.water=199.75f;
+  drinker.RanchBusy=true;drinker.Tick();
+  Check(!drinker.CanSeekLiquid&&!drinker.CanSip&&!drinker.pending,"yield drinking for rancher");
+  drinker.RanchBusy=false;drinker.Tick();
   Check(Math.Abs(SimMessages.mass-.25f)<.001f,"moss limits last sip");
   Game.Instance.massConsumedCallbackManager.Complete(.25f);Check(!drinker.CanSip&&drinker.water==200,"moss stops at capacity");
   Fill(18,0,1000);
@@ -359,6 +366,9 @@ public class Verify {
    Grid.Mass[18]=salt?385:350;life.WetTick(6);Check(!life.CanVisit,"strict threshold");
    Grid.Mass[18]+=1;routeToWater.reachable=new[]{16};life.WetTick(6);Check(!life.CanVisit,"unreachable");
    routeToWater.reachable=new[]{16,30};life.WetTick(6);Check(life.CanVisit&&life.Pool==30,"reach surface");
+   life.RanchBusy=true;Check(!life.CanVisit,"interrupt pool trip");life.WetTick(.2f);
+   Check(life.Pool==-1,"no pool reservation while being groomed");
+   life.RanchBusy=false;life.WetTick(6);Check(life.CanVisit,"resume seeking water");
    Grid.Mass[18]=0;life.WetTick(.2f);Check(!life.CanVisit,"dry target");
    Grid.Mass[18]=500;life.Held=true;life.WetTick(6);Check(!life.CanVisit,"bagged");
    life.Held=false;actor.transform.pos=Grid.CellToPosCBC(30);life.WetTick(.2f);

@@ -14,6 +14,7 @@ namespace Pudding.Slimes
             Register<BionicPostScreen>(__instance,___sideScreens,"PuddingBionicRoster");
             Register<Chemistry.LiquidControlScreen>(__instance,___sideScreens,"PuddingLiquidControl");
             Register<Chemistry.WineSelectionScreen>(__instance,___sideScreens,"PuddingWineSelection");
+            Register<Chemistry.KegControlScreen>(__instance,___sideScreens,"PuddingKegControls");
             Register<Chemistry.CaskSealScreen>(__instance,___sideScreens,"PuddingCaskSeal");
             Register<TradeScreen>(__instance,___sideScreens,"PuddingTrade");
         }

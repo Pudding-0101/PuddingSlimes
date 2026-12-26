@@ -36,8 +36,26 @@ namespace Pudding.Slimes
             new SlimeGoal(Milestone.Dessert,SlimeText.Pick("布丁！！！","PUDDING!!!"),
                 SlimeText.Pick("让一名复制人吃下焦糖布丁。","Have a Duplicant eat Caramel Pudding."))
         };
+        // Carnivore reads a food-ID list for both progress and completion.
+        // Keep the native calorie and cycle requirements, including any other mod's foods.
+        internal static bool IncludeTenderCan(ColonyAchievement goal)
+        {
+            if(goal?.requirementChecklist==null)return false;
+            foreach(var requirement in goal.requirementChecklist){
+                if(!(requirement is EatXCaloriesFromY calories))continue;
+                var field=typeof(EatXCaloriesFromY).GetField("fromFoodType",
+                    System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                if(!(field?.GetValue(calories) is List<string> ids))return false;
+                if(!ids.Contains(Goods.TenderCan))ids.Add(Goods.TenderCan);
+                return true;
+            }
+            return false;
+        }
         internal static void Register(Db db)
         {
+            ClusterReceipt.Register(db);
+            if(!IncludeTenderCan(db.ColonyAchievements.EatkCalFromMeatByCycle100))
+                Debug.LogWarning("[PuddingSlimes] Carnivore food list unavailable for Canned Tender Gel");
             foreach(var goal in Definitions())
             {
                 SlimeAchievements.Cards[goal.Id]=new SlimeAchievements.Card(major:false);

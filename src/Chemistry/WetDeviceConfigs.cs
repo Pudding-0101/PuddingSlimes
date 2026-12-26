@@ -147,6 +147,10 @@ namespace Pudding.Slimes.Chemistry
             BuildingTemplates.CreateComplexFabricatorStorage(go,f);
             work.overrideAnims=new[]{Assets.GetAnim("anim_interacts_musher_kanim")};
             StationMotion.ConfigureWorker(work);
+            RegisterOrders();
+        }
+        internal static void RegisterOrders()
+        {
             if(WetChemSettings.Ready(WetChemSettings.Bench) &&
                WetChemSettings.DissolveSeconds is float seconds && seconds>0 && !float.IsInfinity(seconds))
                 for(int i=1;i<=3;i++)
@@ -156,8 +160,6 @@ namespace Pudding.Slimes.Chemistry
                         Pick("将同级核心粉末溶于瓶装清水，得到同级核心溶液。","Dissolve a single grade of Core Powder in bottled Water. The solution retains its grade."));
             RegisterDilutions(WetChemSettings.DiluteSeconds);
             Recipe(new[]{new Item("PuddingRoyalGel",1),new Item(Solvents.PlantOil,1)},Solvents.Royal,2,30,Pick("调配皇家溶剂，基础萃取率 80%。","Blend Royal Solvent. Base extraction rate 80%."));
-            Recipe(new[]{new Item(WetIds.Mud,4),new Item(SimHashes.Dirt.CreateTag(),1)},"Fertilizer",5,20,Pick("将底泥混合制成肥料。","Mix sediment and dirt to produce Fertilizer."));
-            Recipe(new[]{new Item("PuddingTin",1),new Item("PuddingSlimeGel",1)},"PuddingFlux",2,20,Pick("混合精炼锡与凝胶，调配助焊剂。","Mix Tin with gel to make flux."));
             Recipe(new[]{new Item("PuddingSlimeGel",1),new Item(SimHashes.Sand.CreateTag(),4)},
                 WetIds.Floc,5,WetChemSettings.FlocSeconds,Pick("固体落地，可加速 5 批沉降。","Drops solid Flocculant for five batches."));
         }

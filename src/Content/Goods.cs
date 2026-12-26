@@ -43,7 +43,7 @@ namespace Pudding.Slimes
                     "pudding_coconut_kanim",0f,0,CoconutDays,CoconutKg),
                 Food(Bubbleberry,SlimeText.Pick("泡泡莓","Bubbleberry"),SlimeText.Pick("一串酸甜的泡泡莓。可以直接食用，也可制作浆果果冻、缤纷果冻，或加等重清水榨成果浆。","A cluster of sweet, tart Bubbleberries. Eat them fresh, make Berry Jelly or Rainbow Jelly, or blend with equal parts Water for pulp."),"pudding_item_bubbleberry_kanim",1600,0,8),
                 Food(Cap,SlimeText.Pick("荧光菇伞","Glowcap Crown"),SlimeText.Pick("刚摘下的菌伞还缀着几粒亮斑。咬开脆嫩的菌褶，舌尖会泛起一丝清甜。","A few bright flecks linger on the freshly picked cap. Its crisp gills taste faintly sweet."),"pudding_item_glowcapcrown_kanim",2400,0,8),
-                Food(TenderCan,SlimeText.Pick("鲜嫩罐头","Canned Tender Gel"),SlimeText.Pick("揭开锡盖，里面的鲜嫩凝胶还在轻轻晃动。基础保质期为 30 周期。","Pull back the tin lid to reveal a delicate, wobbly gel. Its base shelf life is 30 cycles."),"pudding_item_tendercan_kanim",Rules.TenderKcal,Rules.TenderQuality,Rules.TenderDays),
+                Food(TenderCan,SlimeText.Pick("鲜嫩罐头","Canned Tender Gel"),SlimeText.Pick("揭开锡盖，里面的鲜嫩凝胶还在轻轻晃动。基础保质期为 30 周期。食用后计入「肉食主义者」成就。","Pull back the tin lid to reveal a delicate, wobbly gel. Its base shelf life is 30 cycles. Counts as meat for Carnivore."),"pudding_item_tendercan_kanim",Rules.TenderKcal,Rules.TenderQuality,Rules.TenderDays),
                 Food(Jelly,SlimeText.Pick("史莱姆果冻","Slime Jelly"),SlimeText.Pick("轻轻一碰，整盘果冻就会跟着晃起来。","One little poke sets the whole plate quivering."),"pudding_item_jelly_kanim",1200,0,8),
                 Food(Berry,SlimeText.Pick("浆果果冻","Berry Jelly"),SlimeText.Pick("泡泡莓的酸甜味留在了果冻里。","Bubbleberries give this jelly a sweet, tart bite."),"pudding_item_berry_kanim",3000,2,12),
                 Food(Gummy,SlimeText.Pick("史莱姆软糖","Slime Gummies"),SlimeText.Pick("适合带上火箭，嚼起来很有弹性。","Chewy enough to keep a rocket crew busy for a few hexes."),"pudding_item_gummy_kanim",1600,1,30),
@@ -89,6 +89,7 @@ namespace Pudding.Slimes
             items.Add(FossilLockerConfig.Counted(FossilLockerConfig.Battery,SlimeText.Pick("生物电池","Bio Battery"),
                 SlimeText.Pick("组构时装入机体，可在充电站反复充电。","Installed during assembly and recharged at a charging station."),"pudding_item_bio_battery_kanim",40));
             Extras.AddItems(items);
+            FieldCurio.AddItems(items);
             BionicParts.AddItems(items);
             Chemistry.ValeGoods.AddItems(items);
             FruitPrep.AddItems(items); Chemistry.BrewingGoods.Items(items);
@@ -159,6 +160,8 @@ namespace Pudding.Slimes
             var go=EntityTemplates.CreateLooseEntity(id,name,desc,counted ? unitKg : 1f,counted,Assets.GetAnim(anim),"object",
                 Grid.SceneLayer.Front,EntityTemplates.CollisionShape.RECTANGLE,width??(counted ? .62f : .8f),height??(counted ? .56f : .6f),true);
             if(id==Caramel) go.AddOrGet<CaramelDiner>();
+            // "Meat" itself is a raw ingredient ID and would also enable its recipes.
+            if(id==TenderCan)go.AddTag(TagManager.Create("PuddingMeatFood",SlimeText.Pick("肉类","Meat dishes")));
             return EntityTemplates.ExtendEntityToFood(go,info);
         }
         public void OnPrefabInit(GameObject go) {}

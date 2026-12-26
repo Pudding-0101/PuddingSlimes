@@ -10,6 +10,7 @@ namespace UnityEngine {
  public class Component {
   public GameObject gameObject;
   public T GetComponent<T>() where T:class=>gameObject.GetComponent<T>();
+  public bool TryGetComponent<T>(out T value) where T:class=>gameObject.TryGetComponent(out value);
   public Transform transform=>gameObject.transform;
  }
  public class GameObject {
@@ -432,6 +433,7 @@ namespace Pudding.Slimes{
  public static class PuddingPuffpodConfig{public const string PlantId="PuddingPuffpod";}
  public static class Dewdrop{public const string Glowcap="PuddingGlowcap";}
  public static class LemonRules{public const string Branch="PuddingLemonTreeBranch";}
+ public sealed class LemonBranchCut:Uprootable{}
  public sealed partial class BionicLeash {
   internal static bool TestSowable(Pickupable p)=>Sowable(p);
   internal static void TestHarvest(Harvestable p,int level)=>HarvestCrop(p,level);
@@ -1270,6 +1272,7 @@ namespace Pudding.Slimes{
    BionicParts.TestTier=1;
   }
   static void FarmStationTest(int h){
+   foreach(bool branch in new[]{false,true})
    foreach(int grade in new[]{2,3}){
     BionicParts.TestTier=grade;
     var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
@@ -1284,7 +1287,15 @@ namespace Pudding.Slimes{
     var raw=Grid.Objects[h-2,0]=new GameObject{cell=h-2,nutrient=station.inputMaterial};
     var bag=raw.Add<Pickupable>();bag.objectLayerListItem=bag.pickupable=bag;bag.PrimaryElement.Mass=5;
     var plotObj=Grid.Objects[plotCell,1]=new GameObject{cell=plotCell};var plot=plotObj.Add<PlantablePlot>();
-    var plant=plot.Occupant=new GameObject{cell=plotCell};var crop=plant.Add<Tinkerable>();
+    var plant=new GameObject{cell=plotCell};var crop=plant.Add<Tinkerable>();
+    LemonBranchCut shoot=null;
+    if(branch){
+     // The trunk occupies the tile. Only the Uprootables index sees the shoot.
+     plot.Occupant=new GameObject{cell=plotCell};
+     plant.id=LemonRules.Branch;
+     shoot=plant.Add<LemonBranchCut>();
+     Components.Uprootables.Add(shoot);
+    }else plot.Occupant=plant;
     var cropRoom=plant.Add<RoomTracker>();var fx=plant.Add<Klei.AI.Effects>();var box=plant.Add<Storage>();
     var fetch=new FetchChore();crop.chore=fetch;
     Check(Math.Abs(BionicLeash.WorkRate(crop,4,plotCell)-1.1f)<.001f,"crop tending speed");
@@ -1324,7 +1335,14 @@ namespace Pudding.Slimes{
      Tick(90);Check(fx.active && crop.shown && box.amount==0 && crop.chore==null,"consume dose and apply native effect");
      Check(Math.Abs(fx.timeRemaining-600*(1+u.Skill(3)*.1f))<.01f,"botany duration");
      crop.chore=new FetchChore();Tick(20);Check(box.amount==0 && fx.active,"no duplicate tending");
+     if(branch){
+      Check(plot.Occupant.GetComponent<Klei.AI.Effects>()==null,"no free trunk buff");
+      fx.active=false;crop.chore=new Chore();box.amount=5;
+      shoot.Mark();Tick(25);
+      Check(motion.played=="dig_loop" && !fx.active && box.amount==5,"prune before tending a marked lemon shoot");
+     }
     }
+    if(shoot!=null)Components.Uprootables.Remove(shoot);
     u.Assign(null);Grid.Objects[tile,1]=Grid.Objects[tile,0]=Grid.Objects[plotCell,1]=Grid.Objects[h-2,0]=null;
    }
    BionicParts.TestTier=1;

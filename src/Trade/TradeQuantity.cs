@@ -16,27 +16,27 @@ namespace Pudding.Slimes
 
         void BuildQuantity()
         {
-            quantityRow=Box(options,1,-1,31,28);
-            var caption=Label(quantityRow,1,67,0,28,14);
+            quantityRow=Box(options,1,-1,37,32);
+            var caption=Label(quantityRow,1,67,0,32,16);
             caption.text=Pick("购买份数","Quantity");
             caption.rectTransform.anchorMax=new Vector2(0,1);
             caption.rectTransform.offsetMax=new Vector2(67,0);
-            minus=MakeButton(Box(quantityRow,68,97,0,28,0,0),()=>AdjustLots(-1));
-            plus=MakeButton(Box(quantityRow,-92,-63,0,28,1,1),()=>AdjustLots(1));
-            maximum=MakeButton(Box(quantityRow,-59,0,0,28,1,1),()=>AdjustLots(0));
+            minus=MakeButton(Box(quantityRow,68,97,0,32,0,0),()=>AdjustLots(-1));
+            plus=MakeButton(Box(quantityRow,-92,-63,0,32,1,1),()=>AdjustLots(1));
+            maximum=MakeButton(Box(quantityRow,-59,0,0,32,1,1),()=>AdjustLots(0));
 
             // Configure the viewport before TMP enables the field. During editing
             // the player's text belongs to the input, never the periodic redraw.
-            var box=Box(quantityRow,99,-94,0,28);
+            var box=Box(quantityRow,99,-94,0,32);
             box.gameObject.SetActive(false);
             var bg=box.gameObject.AddComponent<Image>();
-            var view=Box(box,3,-3,0,28);
+            var view=Box(box,3,-3,0,32);
             view.gameObject.AddComponent<RectMask2D>();
-            var text=Label(view,0,0,0,28,15,true);
+            var text=Label(view,0,0,0,32,17,true);
             text.color=Inky;
             text.richText=false;
             text.enableAutoSizing=false;
-            text.fontSize=15;
+            text.fontSize=17;
             text.overflowMode=TextOverflowModes.Overflow;
             lotInput=box.gameObject.AddComponent<KInputTextField>();
             lotInput.targetGraphic=bg;

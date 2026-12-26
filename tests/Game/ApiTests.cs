@@ -714,6 +714,14 @@ static class ApiTests
                     Check(message.Length>0 && message.Any(c=>c>'\u3000')!=english,"localized wine choice hint");
                 }
             }
+            const string info="Chemistry.KegPressure";
+            var details=(string)Get(info,"Guidance");
+            Check(T("Chemistry.KegControlScreen").BaseType.Name=="SideScreenContent" &&
+                  T("Chemistry.WineKeg").GetMethod("Menu",flags)==null &&
+                  T("Chemistry.WineKeg").GetMethod("OutputButton",flags)==null,"keg controls only on Config tab");
+            Check(details.Contains(english?"A cook":"厨师") && details.Contains("80%") && details.Contains("100%") &&
+                  details.Contains("64 g") && details.Contains("80 g") && details.Contains("20%") &&
+                  details.Contains("2 kg") && details.Contains("3 kg"),"CO2, cork and external vent thresholds in both languages");
             const string seal="Chemistry.CaskSealScreen";
             Check(T(seal).BaseType.Name=="SideScreenContent" && (int)Get(seal,"Order")==-1,"seal row below native slider");
             Check((string)Call(seal,"Caption")== (english?"Seal and Age":"封桶陈化"),"localized seal caption");
@@ -871,8 +879,8 @@ static class ApiTests
         foreach(var s in species) foreach(var method in new[]{"Hatch","Source","Handling"})
             ValidateLinks((string)Call("SlimeEggGuide",method,s));
         {
-            Check((float)Get("ValeRules","BerryCycles")==5f && (int)Get("ValeRules","BerryYield")==1,
-                "one Bubbleberry cluster per five cycles in darkness");
+            Check((float)Get("ValeRules","BerryCycles")==3f && (int)Get("ValeRules","BerryYield")==1,
+                "one Bubbleberry cluster per three cycles in darkness");
             Check((float)Get("CoconutTree","WaterKg")==40f && (float)Get("CoconutTree","SandKg")==10f &&
                 (int)Get("CoconutTree","Cluster")==3 && (float)Get("CoconutTree","First")==16f &&
                 (float)Get("CoconutTree","Fruit")==6f,"palm irrigation, fertilizer, cluster and regrowth");
@@ -911,8 +919,27 @@ static class ApiTests
                 Check(last.Contains("["+gel+"]") && (core==null ? key=="Pudding" && !last.Contains("Core]") :
                     last.Contains("["+core.Substring("Pudding".Length)+"]")),"death product links "+key);
                 Check(last.Contains(splitText)==(key!="Lightning"),"only splitting species mention crystals "+key);
-                if(key=="Lightning")
+                if(key=="Lightning"){
                     Check(!((string)Call("SlimeEggGuide","Source",kind)).Contains(english?"split":"分裂"),"lightning egg source");
+                    Check(detail.Contains(english?"480 W":"480 瓦") && detail.Contains(english?"48 kcal/s":"48 千卡")
+                        && detail.Contains("85%"),"nighttime charge and morning threshold");
+                    Check((float)Get("VoltRules","Watts")==480 && (float)Get("VoltRules","JPerKcal")==10 &&
+                        (float)Get("VoltRules","Output")==400 && (float)Get("VoltRules","Period")==2,"charging and button ratings");
+                    float Request(float cal)=>(float)Call("VoltRules","Demand",cal,5000000f);
+                    float Credit(float watts)=>(float)Call("VoltRules","Calories",watts);
+                    Check(Request(0)==480 && Credit(480)==9600 && Credit(0)==0,"200 ms powered and unpowered charge");
+                    Check(Request(5000000)==0 && Request(5000001)==0 && Request(4999000)==50 &&
+                        Credit(Request(4999000))==1000,"limit final charge to remaining capacity");
+                    float energyCal=2000000f,joules=0;
+                    for(int tick=0;tick<312;tick++){
+                        float draw=Request(energyCal);
+                        joules+=draw*.2f;
+                        energyCal+=Credit(draw);
+                    }
+                    Check(energyCal==4995200 && Request(energyCal)==240,"half tick remaining after 62.4 seconds");
+                    float tail=Request(energyCal);
+                    Check(energyCal+Credit(tail)==5000000 && joules+tail*.2f==30000,"recover 3000 kcal for 30 kJ");
+                }
                 else if(key=="Starlight" || key=="Experiment")
                     Check(last.Contains(english?"1 Crystal":"1 枚同种晶体"),"ultimate crystal count "+key);
                 else Check(last.Contains(english?"1–4 Crystals":"1～4 枚同种晶体"),"regular crystal count "+key);
@@ -935,6 +962,12 @@ static class ApiTests
         foreach(var part in (Array)Get("RocketSpecs","Parts")) Text(notes[Field(part,"Id")],"rocket note");
         foreach(var part in (Array)Get("RocketSpecs","Parts"))
             foreach(var field in new[]{"Name","Effect"})Text(Field(part,field),"rocket "+field);
+        Check((string)Get("BottledCluster","Title")==(english?"A Cluster in a Bottle":"瓶中星群"),"collectible name");
+        Check((string)Get("ClusterReceipt","Title")==(english?"Buy the Whole Universe!":"买下整个宇宙！"),"achievement title");
+        Check(((string)Get("ClusterReceipt","Task")).Contains(" 888,888 ") &&
+            ((string)Get("BottledCluster","Offer")).Contains(" 888,888 "),"same shop and goal price");
+        Check(((string)Get("BottledCluster","Display")).Contains("+240") &&
+            ((string)Get("BottledCluster","Display")).Contains("10"),"pedestal decor");
         Check((string)Get("SlimeAchievements","Unknown")== (english?"?":"？"),"secret placeholder");
         Check((string)Get("FamilyAchievement","Title")== (english?"A Family Reunited":"母女团圆"),"unlocked title");
         Text((string)Get("FamilyAchievement","Description"),"unlocked description");
@@ -985,6 +1018,70 @@ static class ApiTests
             Check(choose(world,id,skin)==expected,"printing pod scope "+world+" "+id+" "+skin);
         }
         Console.WriteLine("PASS 80 printing pod world, type and saved facade combinations");
+    }
+    static void CheckKegControls(Assembly game,Assembly mod)
+    {
+        const BindingFlags instance=BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Instance;
+        const BindingFlags stat=BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static;
+        Type T(string name)=>mod.GetType("Pudding.Slimes.Chemistry."+name,true);
+        object Empty(Type type)=>System.Runtime.Serialization.FormatterServices.GetUninitializedObject(type);
+        var keg=T("WineKeg");
+        var k=Empty(keg);
+        void Put(string field,object v)=>keg.GetField(field,instance).SetValue(k,v);
+        bool Get(string key)=>(bool)keg.GetProperty(key,instance).GetValue(k);
+        void Vent()=>keg.GetMethod("RequestVent",instance).Invoke(k,null);
+        Put("batch",-1);Put("gas",.012d);Vent();
+        Check(!Get("CanVent") && !Get("VentRequested"),"idle keg refuses vent");
+        Put("batch",1);Put("gas",0d);Vent();
+        Check(!Get("CanVent") && !Get("VentRequested"),"no empty vent");
+        Put("gas",.0144d);Put("popped",true);Vent();
+        Check(!Get("CanVent") && !Get("VentRequested"),"resealing cannot vent");
+        Put("popped",false);
+        Check(Get("CanVent"),"18% pressure accepts a cook request");
+        Vent();Vent();
+        Check(Get("VentRequested") && !Get("CanVent") && (int)keg.GetProperty("Job",instance).GetValue(k)==2,
+              "one pending manual vent job");
+        var route=keg.GetMethod("SetPipeMode",instance);
+        Put("sending",true);route.Invoke(k,new object[]{true});
+        Check(!Get("PipeMode"),"route locked while sending");
+        Put("sending",false);Put("pipe",true);route.Invoke(k,new object[]{true});
+        Check(Get("PipeMode"),"reselecting pipe preserves it");
+        var other=Empty(keg);
+        Check(!(bool)keg.GetProperty("PipeMode",instance).GetValue(other) &&
+              !(bool)keg.GetProperty("VentRequested",instance).GetValue(other),"separate selection and vent requests");
+        var pressure=T("KegPressure");
+        int Percent(double gas)=>(int)pressure.GetMethod("Percent",stat).Invoke(null,new object[]{gas});
+        Check(Percent(0)==0 && Percent(.0144)==18 && Percent(.063999)==79 &&
+              Percent(.064)==80 && Percent(.079999)==99 && Percent(.08)==100,"meter does not round up across thresholds");
+        var status=game.GetType("StatusItem",true);
+        var item=Empty(status);
+        status.GetField("tooltipText").SetValue(item,"hint");
+        status.GetField("resolveStringCallback").SetValue(item,new Func<string,object,string>((s,o)=>"fermenting"));
+        status.GetField("resolveTooltipCallback").SetValue(item,Delegate.CreateDelegate(typeof(Func<string,object,string>),
+            pressure.GetMethod("ResolveTooltip",stat)));
+        Check((string)status.GetMethod("GetTooltip").Invoke(item,new[]{k})=="hint","pressure guidance survives native title resolver");
+        var finish=T("KegFinish");
+        var target=Empty(finish);
+        var bank=finish.GetField("overrideAnims",instance).FieldType.GetElementType();
+        var cook=Array.CreateInstance(bank,1);
+        var well=Array.CreateInstance(bank,1);
+        finish.GetField("cooking",instance).SetValue(target,cook);
+        finish.GetField("venting",instance).SetValue(target,well);
+        foreach(int job in new[]{2,1,2,3}){
+            finish.GetField("job",instance).SetValue(target,job);
+            finish.GetMethod("SelectMotion",instance).Invoke(target,null);
+            Check(ReferenceEquals(finish.GetField("overrideAnims",instance).GetValue(target),job==2?well:cook),"restore work anim for job "+job);
+            if(job!=2)continue;
+            var work=(Array)finish.GetMethod("GetWorkAnims",instance).Invoke(target,new object[]{null});
+            var post=(Array)finish.GetMethod("GetWorkPstAnims",instance).Invoke(target,new object[]{null,true});
+            object Hash(string s)=>Activator.CreateInstance(work.GetType().GetElementType(),new object[]{s});
+            Check(work.Length==2 && post.Length==1 && work.GetValue(0).Equals(Hash("steam_out_pre")) &&
+                  work.GetValue(1).Equals(Hash("steam_out_loop")) && post.GetValue(0).Equals(Hash("steam_out_pst")),"oil well pre/loop/post");
+        }
+        var gasOnly=T("KegVenting").GetMethod("GasOnly",stat);
+        bool Shows(string s)=>(bool)gasOnly.Invoke(null,new[]{Activator.CreateInstance(gasOnly.GetParameters()[0].ParameterType,new object[]{s})});
+        Check(Shows("gasframes copy") && Shows("co2_fx") && !Shows("tank") && !Shows("base") && !Shows("hammer"),"only native gas symbols");
+        Console.WriteLine("PASS keg panel, pressure guidance, task switching and oil well animation");
     }
     delegate double FermentStep(double days,double budget,float temperature,double seconds,double vent,ref double done,ref double stored,out bool pop);
     static void CheckFruitPrep(Assembly game,Assembly mod)
@@ -1051,13 +1148,42 @@ static class ApiTests
             brewing.Invoke(null,null);
             Check(Count()==beforeBrewing+13,"thirteen brewing recipes, repeat-safe");
         }
-        var prep=mod.GetType("Pudding.Slimes.PrepTable",true).GetMethod("Motion",flags);
+        var prepType=mod.GetType("Pudding.Slimes.PrepTable",true);
+        var prep=prepType.GetMethod("Motion",flags);
+        const BindingFlags hidden=BindingFlags.Instance|BindingFlags.NonPublic;
+        var machine=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(prepType);
+        var native=prepType.BaseType;
+        var startOrder=prepType.GetMethod("TransferCurrentRecipeIngredientsForBuild",hidden);
+        Check(startOrder.DeclaringType==prepType && startOrder.GetBaseDefinition().DeclaringType==native,"native prep start hook");
+        // Use the real order transition on one table, with an empty transfer list so this
+        // offline check needs neither grid storage nor Unity objects. Leave recipes intact.
+        void OperatorMode(object recipe,bool manual){
+            var copy=typeof(object).GetMethod("MemberwiseClone",hidden).Invoke(recipe,null);
+            var input=copy.GetType().GetField("ingredients");
+            input.SetValue(copy,Array.CreateInstance(input.FieldType.GetElementType(),0));
+            var recipes=Array.CreateInstance(copy.GetType(),1);
+            recipes.SetValue(copy,0);
+            native.GetField("recipe_list",hidden).SetValue(machine,recipes);
+            native.GetField("workingOrderIdx",hidden).SetValue(machine,0);
+            startOrder.Invoke(machine,null);
+            Check((bool)Member(machine,"duplicantOperated")==manual,"operator mode "+Member(copy,"id"));
+            if(!manual){
+                native.GetMethod("UpdateChore",hidden).Invoke(machine,null);
+                Check((bool)Member(machine,"HasWorker") && !(bool)Member(machine,"WaitingForWorker") &&
+                    native.GetField("chore",hidden).GetValue(machine)==null,"no cook chore for juice");
+            }
+        }
+        OperatorMode(lemon,true);
         void Press(string food,string output,float mass,string action){
             var order=Recipe(table,food+"_Water",output,10);
             Check(Qty(order,"ingredients",0)==1 && Qty(order,"ingredients",1)==mass &&
                   Qty(order,"results",0)==mass*2 && ((Array)Member(order,"results")).Length==1,"juice mass "+output);
             Check((bool)Member(((Array)Member(order,"results")).GetValue(0),"storeElement"),"buffered liquid "+output);
             Check((string)prep.Invoke(null,new[]{order})=="juice_"+action,"juice animation "+action);
+            OperatorMode(order,false);
+            OperatorMode(order,false);
+            OperatorMode(coconut,true);
+            OperatorMode(lemon,true);
         }
         Press("PuddingPeeledLemon","PuddingLemonPulp",.8f,"lemon");
         Press("PuddingBubbleberry","PuddingBubbleberryPulp",1,"berry");
@@ -1073,7 +1199,7 @@ static class ApiTests
                   ((Array)Member(isolated,"results")).Length==1,"2 kg yeast, no byproduct");
         }
         var ale=Recipe("PuddingFermentationKeg","PuddingWort_PuddingBrewersYeast","PuddingWineWheat",12);
-        Check(Qty(ale,"ingredients",0)==50 && Qty(ale,"ingredients",1)==.5f && Qty(ale,"results",0)==50,"wort only, no extra water");
+        Check(Qty(ale,"ingredients",0)==10 && Qty(ale,"ingredients",1)==.1f && Qty(ale,"results",0)==10,"wort only, no extra water");
         var port=mod.GetType("Pudding.Slimes.PrepLiquidPorts",true);
         object inlet=port.GetField("Port",flags).GetValue(null),outlet=port.GetField("Outlet",flags).GetValue(null);
         Check(Convert.ToInt32(Member(inlet,"x"))==1 && Convert.ToInt32(Member(inlet,"y"))==0 &&
@@ -1089,8 +1215,8 @@ static class ApiTests
         float Left(float kg,float sent)=>(float)rem.Invoke(null,new object[]{kg,sent});
         Check(Left(4,0)==4 && Left(4,1)==3 && Left(3,3)==0 && Left(Left(4,1),3)==0 && Left(2,2)==0,"green outlet blocked, partial, resume, empty");
         var setWine=mod.GetType("Pudding.Slimes.Chemistry.WineSet",true);
-        Check((float)setWine.GetField("CaskKg",flags).GetRawConstantValue()==1000f,"one tonne");
-        foreach(float amount in new[]{.5f,1.6f,2,4,4.5f,999.5f,1000f}){
+        Check((float)setWine.GetField("CaskKg",flags).GetRawConstantValue()==100f,"100 kg wine cask");
+        foreach(float amount in new[]{.5f,1.6f,2,4,4.5f,99.5f,100f,999.5f,1000f}){
             int germs=1573,totalGerms=0,bottles=0;
             float left=amount;
             while(left>0){
@@ -1101,7 +1227,7 @@ static class ApiTests
             }
             Check(totalGerms==1573 && left==0 && bottles==Math.Ceiling(amount/2),"bottle count and balance");
         }
-        Console.WriteLine("PASS 4 juices, water intake, 2 yeast recipes, wort beer, 1000 kg cask / 500 bottles and remainders");
+        Console.WriteLine("PASS 4 juices, water intake, 2 yeast recipes, wort beer, 100 kg cask / 50 bottles, remainders and old 1000 kg batches");
         var wine=Recipe("PuddingFermentationKeg","PuddingLemonPulp_Sucrose_PuddingBrewersYeast","PuddingWineLemon",12);
         var blend=Recipe("PuddingFermentationKeg","PuddingBubbleberryPulp_PuddingLemonPulp_PuddingBrewersYeast","PuddingWineBlend",12);
         const string keg="PuddingFermentationKeg";
@@ -1112,14 +1238,16 @@ static class ApiTests
         var batchType=mod.GetType("Pudding.Slimes.Chemistry.KegBatch",true);
         var kegType=mod.GetType("Pudding.Slimes.Chemistry.WineKeg",true);
         var rules=mod.GetType("Pudding.Slimes.Chemistry.FermentRule",true);
-        int Target(float v)=>(int)batchType.GetMethod("Percent",flags).Invoke(null,new object[]{v});
+        int Target(float v)=>(int)batchType.GetMethod("ClampKg",flags).Invoke(null,new object[]{v});
         double Days(double kg)=>(double)batchType.GetMethod("Days",flags).Invoke(null,new object[]{kg});
         object Resize(object r,int kg)=>batchType.GetMethod("Copy",flags).Invoke(null,new object[]{r,kg});
         double Remaining(double net,double d,double g,double budget)=>(double)rules.GetMethod("Remaining",flags).Invoke(null,new object[]{net,d,g,budget});
         float Balance(float a,float b)=>(float)kegType.GetMethod("Balance",flags).Invoke(null,new object[]{a,b});
         Check(kegType.GetInterfaces().Any(t=>t.Name=="ISingleSliderControl") &&
-              Target(10)==50 && Target(50)==50 && Target(73.6f)==74 && Target(100)==100 && Target(110)==100,"native 50 to 100 percent slider");
-        Check(Days(50)==4 && Days(75)==6 && Days(100)==8,"linear fermentation");
+              Target(0)==10 && Target(10)==10 && Target(23.6f)==24 && Target(50)==50 && Target(100)==50,"10 to 50 kg slider and old saved value");
+        Check(Days(10)==.8 && Days(25)==2 && Days(50)==4 && Days(75)==6 && Days(100)==8,"linear fermentation including legacy batches");
+        float Bin(float stored)=>(float)batchType.GetMethod("Capacity",flags).Invoke(null,new object[]{stored});
+        Check(Bin(0)==50.5f && Bin(50)==50.5f && Bin(75)==75 && Bin(101)==101,"yeast headroom and saved cargo");
         var wineInlet=kegType.GetField("Inlet",flags).GetValue(null);
         Check(Convert.ToInt32(Member(wineInlet,"x"))==-1 && Convert.ToInt32(Member(wineInlet,"y"))==0,"keg liquid input on lower left");
         var feeds=mod.GetType("Pudding.Slimes.Chemistry.KegFeed",true);
@@ -1128,21 +1256,21 @@ static class ApiTests
         var takeJuice=feeds.GetMethod("Intake",flags);
         string[] juiceIds={"PuddingBubbleberryPulp","PuddingLemonPulp","PuddingCoconutJuice","PuddingWort"};
         object FeedPart(object rec,string liquid)=>getPart.Invoke(null,new[]{rec,toHash.Invoke(null,new object[]{liquid})});
-        float Feed(object rec,string id,float present=0,float room=101,float packet=10,float dt=.2f)
+        float Feed(object rec,string id,float present=0,float room=50.5f,float packet=10,float dt=.2f)
             =>(float)takeJuice.Invoke(null,new object[]{FeedPart(rec,id),present,room,packet,dt});
         Check(Feed(null,juiceIds[0])==0 && Feed(wine,"Water")==0 && Feed(wine,"PuddingWineLemon")==0 &&
               Feed(wine,"PuddingBrewersYeast")==0 && Feed(wine,"Sucrose")==0 &&
-              Feed(wine,juiceIds[1],0,101,10,0)==0,"inactive and non-ingredient packets stay in the pipe");
-        Check(Feed(wine,juiceIds[1])==2 && Feed(wine,juiceIds[1],44.5f)==.5f &&
-              Feed(wine,juiceIds[1],45)==0 && Feed(wine,juiceIds[1],60)==0 &&
+              Feed(wine,juiceIds[1],0,50.5f,10,0)==0,"inactive and non-ingredient packets stay in the pipe");
+        Check(Feed(wine,juiceIds[1])==2 && Feed(wine,juiceIds[1],8.5f)==.5f &&
+              Feed(wine,juiceIds[1],9)==0 && Feed(wine,juiceIds[1],60)==0 &&
               Feed(wine,juiceIds[1],0,0)==0 && Feed(wine,juiceIds[1],0,.25f)==.25f &&
-              Feed(wine,juiceIds[1],0,101,.75f)==.75f,"flow rate, inventory, lowered target, free space and packet limit");
-        float berryHeld=23f,lemonHeld=21f;
+              Feed(wine,juiceIds[1],0,50.5f,.75f)==.75f,"flow rate, inventory, lowered target, free space and packet limit");
+        float berryHeld=3f,lemonHeld=1f;
         berryHeld+=Feed(blend,juiceIds[0],berryHeld);
         lemonHeld+=Feed(blend,juiceIds[1],lemonHeld);
-        var loadedBlend=Resize(blend,50);
+        var loadedBlend=Resize(blend,10);
         Check(Feed(loadedBlend,juiceIds[0],berryHeld)==0 && Feed(loadedBlend,juiceIds[1],lemonHeld)==2 &&
-              Feed(loadedBlend,juiceIds[2])==0 && Feed(Resize(blend,100),juiceIds[0],berryHeld)==2,
+              Feed(loadedBlend,juiceIds[2])==0 && Feed(Resize(blend,50),juiceIds[0],berryHeld)==2,
               "one inlet, two saved quotas, reselect and resize");
         var needsType=feeds.GetMethod("Filter",flags).GetParameters()[0].ParameterType;
         var feedNeeds=(System.Collections.IDictionary)Activator.CreateInstance(needsType);
@@ -1156,13 +1284,13 @@ static class ApiTests
         var wineOutlet=kegType.GetField("Outlet",flags).GetValue(null);
         Check(Convert.ToInt32(Member(wineOutlet,"x"))==1 && Convert.ToInt32(Member(wineOutlet,"y"))==0,"keg outlet");
         Check(Balance(100,0)==100 && Balance(100,3)==97 && Balance(97,97)==0 && Balance(75,2.5f)==72.5f,"keg pipe only removes accepted amount");
-        foreach(int kg in Enumerable.Range(50,51)){
+        foreach(int kg in Enumerable.Range(10,41)){
             Check(Math.Abs(Days(kg)-kg*.08)<1e-10,"duration "+kg);
             for(int kind=0;kind<5;kind++){
                 object original=recipes[kind],r=Resize(original,kg);
                 for(int j=0;j<4;j++){
                     float wanted=kind==4?(j<=1?kg/2f:0):kind!=j?0:kind==1||kind==2?kg*9/10f:kg;
-                    float accepted=Feed(r,juiceIds[j],0,101,101,11);
+                    float accepted=Feed(r,juiceIds[j],0,50.5f,50.5f,6);
                     Check(accepted==wanted && Feed(r,juiceIds[j],wanted)==0,"juice intake "+kg+"/"+kind+"/"+j);
                 }
                 float[] expected=kind==1||kind==2?new[]{kg*9/10f,kg/10f,kg/100f}:kind==4?new[]{kg/2f,kg/2f,kg/100f}:new[]{(float)kg,kg/100f};
@@ -1170,22 +1298,54 @@ static class ApiTests
                     !ReferenceEquals(Member(original,"ingredients"),Member(r,"ingredients")) &&
                     ((Array)Member(r,"ingredients")).Length==expected.Length &&
                     expected.SequenceEqual(Enumerable.Range(0,expected.Length).Select(i=>Qty(r,"ingredients",i))) &&
-                    Qty(original,"results",0)==50 && Qty(r,"results",0)==kg &&
+                    Qty(original,"results",0)==10 && Qty(r,"results",0)==kg &&
                     Math.Abs(expected.Sum()-kg*1.01)<1e-5,"isolated ingredients and yield "+kind+"/"+kg);
             }
         }
-        Console.WriteLine("PASS keg inlet, 5 wines x 51 fill targets x 4 liquids, quotas, partial packets, mismatches and delivery filters");
+        Console.WriteLine("PASS keg inlet, 5 wines x 41 fill targets x 4 liquids, quotas, partial packets, mismatches and delivery filters");
         var tick=(FermentStep)Delegate.CreateDelegate(typeof(FermentStep),rules.GetMethod("Tick",flags));
-        foreach(int kg in new[]{50,51,75,99,100}){
+        var heatStep=(Func<double,double,double,double>)Delegate.CreateDelegate(typeof(Func<double,double,double,double>),
+            rules.GetMethod("HeatKiloDtu",flags));
+        foreach(int kg in Enumerable.Range(10,41).Concat(new[]{51,75,99,100})){
+            double accumulatedHeat=0;
             double done=0,gasNow=0,vented=0,budget=kg/100d;
             int frames=kg*240;
             for(int j=1;j<=frames;j++){
+                double previous=done;
                 vented+=tick(Days(kg),budget,293.15f,.2d,1,ref done,ref gasNow,out bool pop);
+                accumulatedHeat+=heatStep(Days(kg),previous,done);
                 if(pop || (j<frames && done>=1))throw new Exception("early completion or blowout at "+kg);
                 if(j==frames/2)Check(Math.Abs(done-.5)<1e-8 && Math.Abs(Remaining(kg,done,gasNow,budget)+vented-kg-budget)<1e-8,"halfway mass "+kg);
             }
+            Check(Math.Abs(accumulatedHeat-24*kg)<1e-6,"heat proportional to charge "+kg);
             Check(done==1 && gasNow==0 && Math.Abs(vented-budget)<1e-8 && Remaining(kg,done,gasNow,budget)==kg,"full batch and CO2 "+kg);
         }
+        double HeatAt(float temperature,double initial,double held)
+        {
+            double current=initial;
+            tick(4,.5,temperature,.2,1,ref current,ref held,out _);
+            return heatStep(4,initial,current)*1000/.2;
+        }
+        Check(Math.Abs(HeatAt(293.15f,0,0)-500)<1e-6 && Math.Abs(HeatAt(285.15f,0,0)-250)<1e-6,"full and half reaction heat");
+        Check(Math.Abs(HeatAt(293.15f,0,.07)-250)<1e-6 && Math.Abs(HeatAt(285.15f,0,.07)-125)<1e-6,"pressure and combined slowdown");
+        Check(HeatAt(280,0,0)==0 && HeatAt(305,0,0)==0 && HeatAt(325,0,0)==0 && HeatAt(293.15f,1,.06)==0,"pause, spoilage, residual vent and no work");
+        Check(Math.Abs(HeatAt(293.15f,1-.1/2400,0)-250)<1e-6 && heatStep(4,1,0)==0,"partial last tick and reset");
+        Check(Math.Abs(heatStep(4,0,.3)+heatStep(4,.3,1)-1200)<1e-6,"resume with no repeated heat");
+        // Production uses float-sized time steps and heat packets. Half-speed must
+        // double the elapsed time, not the energy of a finished batch.
+        foreach(int charge in new[]{10,25,50}){
+            double fraction=0,heldGas=0,heatSum=0;
+            int updates=0;
+            while(fraction<1 && updates<charge*480+1){
+                double prior=fraction;
+                tick(Days(charge),charge/100d,285.15f,.2f,1,ref fraction,ref heldGas,out bool pop);
+                if(pop)throw new Exception("unexpected cork loss at half speed");
+                heatSum+=(float)heatStep(Days(charge),prior,fraction);
+                updates++;
+            }
+            Check(fraction==1 && updates==charge*480 && Math.Abs(heatSum-charge*24)<.001,"half-speed energy "+charge);
+        }
+        Console.WriteLine("PASS fermentation heat: 500/250/125/0 DTU/s, partial last tick, resume and 24 kDTU/kg");
         double progress=0,pressure=0;
         tick(4,.5,281,100,1,ref progress,ref pressure,out bool burst);
         Check(progress==0 && pressure==0 && !burst,"cold pause");
@@ -1196,7 +1356,7 @@ static class ApiTests
         for(int j=0;j<10000&&!burst;j++)released+=tick(8,1,293.15f,.2,0,ref progress,ref pressure,out burst);
         Check(burst && pressure==0 && Math.Abs(Remaining(80,progress,pressure,1)+20+released-101)<1e-8,"blocked vent cork loss and conserved mass");
         Check(Math.Abs(Remaining(2,.5,0,.2)-2.1)<1e-9,"legacy two kilogram batch");
-        Console.WriteLine("PASS five wines x 51 fill targets, one percent yeast, 4/6/8 cycles, real 200 ms ticks, partial output, overpressure and conservation");
+        Console.WriteLine("PASS five wines x 41 fill targets, one percent yeast, 0.8/2/4 cycles and legacy loads, real 200 ms ticks, partial output, overpressure and conservation");
         Console.WriteLine("PASS fruit prep, plant blend instead of direct oil, Rainbow Jelly, 2 legacy IDs and duplicate registration");
         Console.WriteLine("PASS four equal-mass juice orders, retired pulverizer recipes, lemon and mixed wines");
     }
@@ -1408,7 +1568,7 @@ static class ApiTests
         var items=(Array)guide.GetField("Materials",find).GetValue(null);
         var foods=(Dictionary<string,string>)guide.GetField("Foods",find).GetValue(null);
         var materialIds=items.Cast<object>().Select(x=>(string)x.GetType().GetField("Id",find).GetValue(x)).ToList();
-        Check(materialIds.Count==34 && materialIds.Distinct().Count()==34 && materialIds.Contains("PuddingTenderGel") && materialIds.Contains("PuddingBiochip") && materialIds.Contains("PuddingTungstenSteel") && materialIds.Contains("PuddingLightningCore") && materialIds.Contains("PuddingMemorySteel") && materialIds.Contains("PuddingGelCeramic"),"34 distinct codex material pages");
+        Check(materialIds.Count==35 && materialIds.Distinct().Count()==35 && materialIds.Contains("PuddingBottledCluster") && materialIds.Contains("PuddingTenderGel") && materialIds.Contains("PuddingBiochip") && materialIds.Contains("PuddingTungstenSteel") && materialIds.Contains("PuddingLightningCore") && materialIds.Contains("PuddingMemorySteel") && materialIds.Contains("PuddingGelCeramic"),"35 distinct codex material pages");
         string BookField(object m,string field)=>(string)m.GetType().GetField(field,find).GetValue(m);
         var elementBook=mod.GetType("Pudding.Slimes.SlimeElementGuide",true);
         var nativeIds=(string[])elementBook.GetField("Ids",find).GetValue(null);
@@ -1436,10 +1596,45 @@ static class ApiTests
             }
             var reveal=mod.GetType("Pudding.Slimes.SlimeNavigator",true).GetMethod("Reveal",find);
             for(int pass=0;pass<2;pass++)
-                Check((int)reveal.Invoke(null,new object[]{cache,"PuddingSlimeMaterials"})==48,"all material links reachable");
+                Check((int)reveal.Invoke(null,new object[]{cache,"PuddingSlimeMaterials"})==49,"all material links reachable");
             foreach(string entryId in materialIds.Concat(nativeIds))
                 Check(!(bool)only.GetValue(cache[entryId]),"listed without search "+entryId);
             Check((bool)only.GetValue(cache["VanillaControl"]),"unrelated entries unchanged");
+
+            // The native PLANORDER group is already in GenerateBuildingEntries' result
+            // by the time the facilities postfix runs. Never add the old, unprefixed card.
+            var facilityType=mod.GetType("Pudding.Slimes.SlimeFacilityPages",true);
+            var publish=facilityType.GetMethod("PublishChemistry",find);
+            var nativeKey=(string)facilityType.GetProperty("ChemistryGroup",find).GetValue(null);
+            Check(nativeKey=="BUILDCATEGORYPUDDINGCHEMISTRY","native chemistry category key");
+            var groups=(System.Collections.IDictionary)Activator.CreateInstance(cache.GetType());
+            var chemRoot=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(groupType);
+            var links=(System.Collections.IList)Activator.CreateInstance(children.GetType());
+            groupType.GetField("entriesInCategory").SetValue(chemRoot,links);
+            groups.Add(nativeKey,chemRoot);
+            foreach(var building in new[]{"BasicChemicalStation","SettlingTank","Distiller","AdvancedChemicalStation",
+                "EssenceExtractor","CrystalBed","RoyalCrystalBed"}){
+                string key=("Pudding"+building).ToUpperInvariant();
+                var row=Activator.CreateInstance(entryType);
+                entryType.GetProperty("id").SetValue(row,key);
+                only.SetValue(row,true);
+                links.Add(row);cache.Add(key,row);
+            }
+            var cacheField=game.GetType("CodexCache",true).GetField("entries",find);
+            var previousCache=cacheField.GetValue(null);
+            try{
+                cacheField.SetValue(null,cache);
+                for(int pass=0;pass<2;pass++){
+                    publish.Invoke(null,new object[]{groups});
+                    Check(groups.Count==1 && ReferenceEquals(groups[nativeKey],chemRoot),"one chemistry card, preserve original");
+                }
+                cache.Add(nativeKey,chemRoot);
+                Check((int)reveal.Invoke(null,new object[]{cache,nativeKey})==7,"all seven chemical building pages reachable");
+                var oldLink=new object[]{"PUDDINGCHEMISTRY"};
+                mod.GetType("Pudding.Slimes.SlimeArticleTarget",true).GetMethod("Prefix",find).Invoke(null,oldLink);
+                Check((string)oldLink[0]==nativeKey && !cache.Contains("PUDDINGCHEMISTRY"),"old chemistry link without duplicate");
+                Check((bool)only.GetValue(cache["VanillaControl"]),"other building entries untouched");
+            }finally{cacheField.SetValue(null,previousCache);}
         }
         var revival=mod.GetType("Pudding.Slimes.DishBase",true).GetMethod("RevivalSeconds",find);
         Check((int)revival.Invoke(null,new object[]{false})==600,"standard fossil revival");
@@ -1488,6 +1683,20 @@ static class ApiTests
         var fluxEntry=items.GetValue(materialIds.IndexOf("PuddingMetalAdhesive"));
         Check((string)fluxEntry.GetType().GetField("Name",find).GetValue(fluxEntry)==(language=="en"?"Composite Flux":"复合熔剂"),"flux display name");
         Check(foods.Count==12 && foods.ContainsKey("PuddingBubbleberry") && foods.ContainsKey("PuddingGlowcapCrown") && foods.ContainsKey("PuddingTenderCan") && !foods.Keys.Intersect(materialIds).Any(),"twelve separate food pages");
+        Check(foods["PuddingTenderCan"].Contains(language=="en"?"Carnivore":"肉食主义者"),"tender can counts as meat");
+        var carnivore=game.GetType("Database.EatXCaloriesFromY",true);
+        var meatIds=new List<string>{"Meat","CookedMeat","ThirdPartyFood"};
+        var caloriesRequirement=Activator.CreateInstance(carnivore,new object[]{400000,meatIds});
+        var achievement=game.GetType("Database.ColonyAchievement",true);
+        var specimen=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(achievement);
+        var requirements=achievement.GetField("requirementChecklist");
+        var conditions=(System.Collections.IList)Activator.CreateInstance(requirements.FieldType);
+        conditions.Add(caloriesRequirement);
+        requirements.SetValue(specimen,conditions);
+        var addCan=mod.GetType("Pudding.Slimes.SlimeGoal",true).GetMethod("IncludeTenderCan",find);
+        for(int i=0;i<2;i++)Check((bool)addCan.Invoke(null,new[]{specimen}) &&
+            meatIds.SequenceEqual(new[]{"Meat","CookedMeat","ThirdPartyFood","PuddingTenderCan"}),
+            "Carnivore food list preserves previous entries and adds canned gel once");
         Check(foods["PuddingRainbowJelly"].Contains("[PeeledLemon]") && !foods["PuddingRainbowJelly"].Contains("Nosh Bean") &&
             !foods["PuddingRainbowJelly"].Contains("小吃豆") && foods["PuddingPeeledLemon"].Contains("[LemonPeel]") &&
             foods["PuddingCoconutMeat"].Contains("[CoconutShell]"),"separate fruit and peel in recipes");
@@ -1600,17 +1809,17 @@ static class ApiTests
             for(int pass=0;pass<2;pass++)install.Invoke(null,new object[]{12f,10f,30f});
             var chem=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>()
                 .Where(x=>Tags(x,"fabricators").Contains(bench)).ToArray();
-            Check(chem.Length==8 && chem.Select(r=>Read(r,"id")).Distinct().Count()==8,"eight distinct advanced mixes");
-            var expectedTime=new[]{6f,6f,6f,6f,5f,15f,15f,15f};
-            Check(chem.Select(r=>(int)Read(r,"sortOrder")).OrderBy(x=>x).SequenceEqual(Enumerable.Range(1,8)),"advanced recipe ranks");
+            Check(chem.Length==10 && chem.Select(r=>Read(r,"id")).Distinct().Count()==10,"ten distinct advanced mixes");
+            var expectedTime=new Dictionary<int,float>{{1,6},{2,6},{3,6},{4,6},{5,5},{6,15},{7,15},{8,15},{12,20},{13,20}};
+            Check(chem.Select(r=>(int)Read(r,"sortOrder")).OrderBy(x=>x).SequenceEqual(expectedTime.Keys.OrderBy(x=>x)),"advanced recipe ranks");
             foreach(var r in chem){
                 int rank=(int)Read(r,"sortOrder");
                 var ins=Materials(r,"ingredients");
                 var outs=Materials(r,"results");
-                Check(Tags(r,"fabricators").Length==1 && (float)Read(r,"time")==expectedTime[rank-1],"dedicated faster recipe "+rank);
+                Check(Tags(r,"fabricators").Length==1 && (float)Read(r,"time")==expectedTime[rank],"advanced recipe time "+rank);
                 Check(outs.Count==1 && ins.Count==2 && Math.Abs(ins.Values.Sum()-outs.Values.Sum())<.0001f,"single output and mix conservation "+rank);
                 var result=((Array)Read(r,"results")).GetValue(0);
-                Check((bool)Read(result,"storeElement")==(rank!=5) && Read(result,"temperatureOperation").ToString()=="AverageTemperature",
+                Check((bool)Read(result,"storeElement")==(rank<=8 && rank!=5) && Read(result,"temperatureOperation").ToString()=="AverageTemperature",
                     "native liquid storage or solid drop "+rank);
                 if(rank<=4){
                     bool alcohol=rank>2,dry=rank%2==1;
@@ -1621,9 +1830,22 @@ static class ApiTests
                         Materials(x,"ingredients").All(kv=>ins.TryGetValue(kv.Key,out float qty) && qty==kv.Value)),
                         "basic and advanced order match "+rank);
                 }else if(rank==5)Check(ins["PuddingSlimeGel"]==1 && ins["Sand"]==4 && outs["PuddingFlocculant"]==5,"normal flocculant");
+                else if(rank==12)Check(ins["PuddingGelSediment"]==4 && ins["Dirt"]==1 && outs["Fertilizer"]==5,"solid fertilizer batch");
+                else if(rank==13)Check(ins["PuddingTin"]==1 && ins["PuddingSlimeGel"]==1 && outs["PuddingFlux"]==2,"solid soldering flux batch");
                 else Check(ins["PuddingCorePowder"+(rank-5)]==1 && ins["Water"]==9 &&
                     outs["PuddingCoreSolution"+(rank-5)]==10,"solution grade "+rank);
             }
+            var registerBasic=dilutions.DeclaringType.GetMethod("RegisterOrders",find);
+            for(int pass=0;pass<2;pass++)registerBasic.Invoke(null,null);
+            var basicMixes=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>()
+                .Where(r=>Tags(r,"fabricators").Contains("PuddingBasicChemicalStation")).ToArray();
+            Check(basicMixes.Select(r=>(int)Read(r,"sortOrder")).OrderBy(x=>x)
+                .SequenceEqual(new[]{1,2,3,4,5,6,7,8,11}),"basic retains dilutions, flocculant, core solutions and royal solvent");
+            foreach(var product in new[]{"Fertilizer","PuddingFlux"}){
+                Check(!basicMixes.Any(r=>Materials(r,"results").ContainsKey(product)) &&
+                    chem.Count(r=>Materials(r,"results").ContainsKey(product))==1,"advanced-only product "+product);
+            }
+            Console.WriteLine("PASS 9 basic / 10 advanced mixes, advanced-only Fertilizer and Soldering Flux, 20 s, solid drops");
             Check(batches.All(r=>(float)Read(r,"time")==12 && Tags(r,"fabricators").Length==1),"basic orders unchanged");
             var inlets=mod.GetType("Pudding.Slimes.Chemistry.AdvancedInlets",true);
             var ports=(Array)inlets.GetField("Ports",find).GetValue(null);
@@ -2335,6 +2557,7 @@ static class ApiTests
         Check(all.Where(t=>t.GetInterfaces().Any(i=>i.Name=="IMultiEntityConfig")).Select(t=>t.Name).OrderBy(n=>n)
                 .SequenceEqual(new[]{"Adults","Babies","Goods","PuddingPuffpodConfig","ValePlants"}),"entity loader identities");
         CheckFruitPrep(game,mod);
+        CheckKegControls(game,mod);
         Console.WriteLine("PASS: "+checks+" API checks, "+hooks+" patch targets, "+samples+" real Diet.Info conversions");
     }
 }

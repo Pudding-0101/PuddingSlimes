@@ -34,15 +34,16 @@ namespace Pudding.Slimes
             internal TradeArt coin;
             internal string sprite;
         }
-        readonly Choice[] tabs=new Choice[3],groups=new Choice[4],grades=new Choice[2];
+        readonly Choice[] tabs=new Choice[3],groups=new Choice[SaleGroups],grades=new Choice[2];
         readonly Image[] lines=new Image[3];
-        readonly Card[] cards=new Card[WineCount];
+        readonly Card[] cards=new Card[ShelfCount(1)];
         TradeStation target;
         TMP_FontAsset font;
         TextMeshProUGUI balance,hint,status,summary;
         Choice stop,once,again;
         LayoutElement sizing;
-        RectTransform options,footer,actions;
+        RectTransform options,footer,actions,rootCanvas;
+        const int FooterSpace=94;
         int tab=Sell,group,quantity=1,displayDay,selected;
         bool reserve;
         float refresh;
@@ -61,8 +62,9 @@ namespace Pudding.Slimes
             tab=target.Kind==0?Sell:target.Kind;
             int pos=tab==Buy?ShelfPosition(target.Key):-1;
             SetQuantity(pos>=0?target.Lots:1);
-            group=pos>=0?ShelfGroup(pos):tab==Sell?SaleGroup(target.Key):0;
-            selected=pos>=0?pos-group*4:tab==Buy?0:SaleSlot(target.Key);
+            group=tab==Buy && target.Key==BottledCluster.Key?BottledCluster.Category:pos>=0?ShelfGroup(pos):tab==Sell?SaleGroup(target.Key):0;
+            selected=pos>=0?ShelfSlot(group,pos):tab==Barter?target.Key-1:tab==Buy?0:SaleSlot(target.Key);
+            listTab=-1;
             reserve=tab==Sell && Reserve(target.Key);
             Draw();
         }
@@ -74,13 +76,14 @@ namespace Pudding.Slimes
             }
         }
         // Don't show a replacement product or new price on an outstanding pre-update purchase.
-        bool OldPurchase=>tab==Buy && target.Kind==Buy && ShelfPosition(target.Key)<0;
-        int Key(int slot)=>tab==Buy?(OldPurchase?target.Key:ShelfKey(group,slot)):
+        bool OldPurchase=>tab==Buy && target.Kind==Buy && target.Key!=BottledCluster.Key && (ShelfPosition(target.Key)<0 || target.LegacyTerms);
+        int Key(int slot)=>tab==Buy?(OldPurchase?target.Key:Collection?BottledCluster.Key:ShelfKey(group,slot)):
             tab==Barter?slot+1:SaleKey(group,slot,reserve);
         void Order(bool repeat)
         {
             if(target==null || !isActiveAndEnabled || target.Kind!=0)return;
-            target.Request(tab,Key(selected),tab==Buy?quantity:1,repeat,displayDay);
+            if(Collection){ConfirmCluster();return;}
+            target.Request(tab,Key(selected),tab==Buy?quantity:1,repeat,displayDay,tab==Barter?displayedOffers[selected]:0);
             Draw();
         }
         void Build()
@@ -89,71 +92,76 @@ namespace Pudding.Slimes
             if(sample!=null)font=sample.font;
             sizing=gameObject.AddOrGet<LayoutElement>();
             sizing.flexibleWidth=1;
+            sizing.preferredWidth=420;
+            var canvas=GetComponentInParent<Canvas>();
+            if(canvas!=null)rootCanvas=canvas.rootCanvas.transform as RectTransform;
             var back=Box(transform,2,-2,0,1);
             back.anchorMin=Vector2.zero;
             back.offsetMin=new Vector2(2,0);
             Tint(back,Navy);
-            var head=Box(transform,2,-2,0,47);
+            var head=Box(transform,2,-2,0,52);
             head.gameObject.AddComponent<TradeArt>().raycastTarget=false;
-            Coin(head,9,26,16,0);
-            balance=Label(head,31,-24,0,47,16);
+            Coin(head,9,26,18,0);
+            balance=Label(head,31,-24,0,52,19);
             balance.rectTransform.anchorMax=new Vector2(.5f,1);
             balance.color=Gold;
-            summary=Label(head,24,-10,0,47,14);
+            summary=Label(head,24,-10,0,52,16);
             summary.rectTransform.anchorMin=new Vector2(.5f,1);
             summary.alignment=TextAlignmentOptions.MidlineRight;
             var mascot=Assets.TryGetPrefab("PuddingBlueSlime");
             if(mascot!=null){
                 var icon=Def.GetUISprite(mascot);
                 if(icon.first!=null){
-                    var face=Tint(Box(head,-21,21,5,42,.5f,.5f),icon.second);
+                    var face=Tint(Box(head,-22,22,4,44,.5f,.5f),icon.second);
                     face.sprite=icon.first;face.preserveAspect=true;
                 }
             }
-            options=Box(transform,6,-6,87,60);
+            options=Box(transform,6,-6,95,107);
             for(int i=0;i<3;i++){
                 int k=i;
-                tabs[i]=Third(transform,k,49,()=>{
+                tabs[i]=Third(transform,k,54,()=>{
                     if(tab==k+1)return;
                     EndQuantityEdit();
                     tab=k+1;selected=group=0;reserve=false;Draw();
                 });
-                lines[i]=Tint(Box(tabs[i].button.transform,1,-1,26,2),Mint);
+                lines[i]=Tint(Box(tabs[i].button.transform,1,-1,32,2),Mint);
             }
             BuildQuantity();
             for(int i=0;i<groups.Length;i++){
                 int k=i;
-                groups[i]=MakeButton(Box(options,1,-1,0,27,i/4f,(i+1)/4f),()=>{group=k;selected=0;reserve=false;Draw();});
+                groups[i]=MakeButton(Box(options,1,-1,(i/3)*37,33,(i%3)/3f,(i%3+1)/3f),()=>{EndQuantityEdit();group=k;selected=0;reserve=false;Draw();});
             }
             for(int i=0;i<2;i++){
                 int k=i;
-                grades[i]=MakeButton(Box(options,1,-1,31,27,i/2f,(i+1)/2f),()=>{reserve=k==1;Draw();});
+                grades[i]=MakeButton(Box(options,1,-1,74,33,i/2f,(i+1)/2f),()=>{reserve=k==1;Draw();});
             }
-            hint=Label(transform,7,-7,80,23,12,true);
+            hint=Label(transform,7,-7,94,26,14,true);
             hint.color=Muted;
+            BuildList();
+            BuildExhibit();
             for(int i=0;i<cards.Length;i++){
                 int k=i;
                 var c=cards[i]=new Card();
-                c.root=Box(transform,8,-8,0,44);
+                c.root=Box(rows,0,0,0,44);
                 MakeButton(c.root,()=>{selected=k;Draw();},false);
                 c.background=c.root.GetComponent<Image>();
                 c.marker=Tint(Box(c.root,0,3,0,44,0,0),Mint);
-                c.icon=Tint(Box(c.root,7,43,4,36,0,0),Color.white);
+                c.icon=Tint(Box(c.root,7,51,5,44,0,0),Color.white);
                 c.icon.preserveAspect=true;
-                c.name=Label(c.root,49,-72,0,44,14);
-                c.detail=Label(c.root,49,-4,22,20,12);
+                c.name=Label(c.root,57,-72,0,54,17);
+                c.detail=Label(c.root,57,-4,27,25,14);
                 c.detail.color=Muted;
-                c.price=Label(c.root,-77,-28,0,44,16,false,1);
+                c.price=Label(c.root,-77,-28,0,54,18,false,1);
                 c.price.color=Gold;c.price.alignment=TextAlignmentOptions.MidlineRight;
-                c.coin=Coin(c.root,-24,-8,14,1);
+                c.coin=Coin(c.root,-24,-8,19,1);
             }
-            actions=Box(transform,8,-8,0,35);
-            once=MakeButton(Box(actions,0,-3,0,35,0,.5f),()=>Order(false));
-            again=MakeButton(Box(actions,3,0,0,35,.5f,1),()=>Order(true));
-            footer=Box(transform,8,-8,0,34);
-            status=Label(footer,1,-77,0,34,12);
+            actions=Box(transform,8,-8,0,42);
+            once=MakeButton(Box(actions,0,-3,0,42,0,.5f),()=>Order(false));
+            again=MakeButton(Box(actions,3,0,0,42,.5f,1),()=>Order(true));
+            footer=Box(transform,8,-8,0,42);
+            status=Label(footer,1,-77,0,42,14);
             status.color=Muted;
-            stop=MakeButton(Box(footer,-70,0,2,29,1,1),()=>{if(target!=null){target.Cancel();Draw();}});
+            stop=MakeButton(Box(footer,-70,0,3,36,1,1),()=>{if(target!=null){target.Cancel();Draw();}});
             stop.Show(Pick("停止","Stop"),true);
         }
         static Image Tint(RectTransform r,Color tint)
@@ -184,6 +192,10 @@ namespace Pudding.Slimes
         }
         static string SaleName(int sku)
         {
+            if(FieldCurio.Sale(sku) is FieldCurio art)return art.Name;
+            if(sku==HatSale)return Pick("圣诞帽","Santa Hat");
+            if(sku==MugSale)return Pick("办公马克杯","Office Mug");
+            if(sku==CustardSale)return Pick("焦糖布丁","Caramel Pudding");
             if(Wine(sku)){
                 var w=WineSet.All[StyleIndex(sku)];
                 return Pick(w.ZhTitle(Reserve(sku)),w.Title(Reserve(sku)));
@@ -201,8 +213,9 @@ namespace Pudding.Slimes
             displayDay=account.Day;
             bool free=target.Kind==0,buy=tab==Buy,sell=tab==Sell,wine=sell && group==3;
             balance.text=Pick($"贸易点  {account.Points:N0}",$"Credits  {account.Points:N0}");
+            account.PrepareOffers();
             int left=0;
-            for(int i=1;i<=Offers;i++)if(Available(displayDay,displayDay,account.Completed,i))left++;
+            for(int i=1;i<=Offers;i++)if(Available(displayDay,displayDay,account.Completed,i) && (account.Code(i)!=0 || account.Owner(i)!=null))left++;
             summary.text=Pick($"易货 {left}/3",$"Deals {left}/3");
             for(int i=0;i<3;i++){
                 bool on=tab==i+1;
@@ -213,51 +226,66 @@ namespace Pudding.Slimes
             }
             bool old=OldPurchase;
             options.gameObject.SetActive((buy && !old) || sell);
-            int cols=sell?4:3;
+            int shown=sell?SaleGroups:4;
+            int columns=sell?3:4;
             for(int i=0;i<groups.Length;i++){
                 var g=groups[i];
-                g.button.gameObject.SetActive(i<cols);
-                if(i>=cols)continue;
-                var r=(RectTransform)g.button.transform;
-                r.anchorMin=new Vector2(i/(float)cols,1);
-                r.anchorMax=new Vector2((i+1f)/cols,1);
-                g.text.text=i==0?(sell?Pick("精华原浆","Slurry"):Pick("原料","Supplies")):
+                g.button.gameObject.SetActive(i<shown);
+                if(i>=shown)continue;
+                var gr=(RectTransform)g.button.transform;
+                gr.anchorMin=new Vector2((i%columns)/(float)columns,1);
+                gr.anchorMax=new Vector2((i%columns+1)/(float)columns,1);
+                gr.offsetMin=new Vector2(1,-33-(i/columns)*37);
+                gr.offsetMax=new Vector2(-1,-(i/columns)*37);
+                g.text.text=buy && i==BottledCluster.Category?Pick("典藏","Collection"):i==0?(sell?Pick("精华原浆","Slurry"):Pick("原料","Supplies")):
                     i==1?(sell?Pick("史莱姆结晶","Slime"):Pick("矿石","Ores")):
-                    i==2?(sell?Pick("皇家结晶","Royal"):Pick("工业辅料","Industrial")):Pick("酒类","Wine");
+                    i==2?(sell?Pick("皇家结晶","Royal"):Pick("工业辅料","Industrial")):i==3?Pick("酒类","Wine"):
+                    i==Collectibles?Pick("藏品","Collectibles"):Pick("食物","Food");
                 g.text.color=group==i?Color.white:Muted;
                 g.button.image.color=group==i?Pill:Panel;
             }
-            quantityRow.gameObject.SetActive(buy && !old);
+            bool special=Collection;
+            quantityRow.gameObject.SetActive(buy && !old && !special);
+            exhibit.gameObject.SetActive(special);
+            list.gameObject.SetActive(!special);
             for(int i=0;i<2;i++){
                 grades[i].button.gameObject.SetActive(wine);
                 if(wine)grades[i].Show(i==0?Pick("普通酒","Standard"):Pick("珍品窖藏 · 50 周期","Reserve · 50 cycles"),reserve==(i==1));
             }
             if(wine && reserve)grades[1].button.image.color=Gold;
-            int top=old?81:buy || wine?147:sell?116:81;
-            int count=old?1:wine?WineCount:buy?ShelfCount(group):sell && group>0?4:3;
-            selected=Mathf.Clamp(selected,0,count-1);
-            Position(hint.rectTransform,top,23);
-            hint.text=old?Pick("更新前的订单 · 保留原商品与原价","Existing order · Original item and price"):
+            int top=special?133:old?94:wine?206:buy || sell?169:94;
+            int count=special?0:old?1:buy?ShelfCount(group):sell?SaleCount(group):Offers;
+            selected=special?0:Mathf.Clamp(selected,0,count-1);
+            Position(hint.rectTransform,top,26);
+            hint.text=special?Pick("终极藏品   ·   全星群限购 1 件   ·   不可回售","Unique collectible  ·  One per cluster  ·  No resale"):old?Pick("更新前的订单 · 保留原商品与原价","Existing order · Original item and price"):
                 buy?QuantityHint(account.Points,Key(selected)):
+                sell && group==Collectibles?Pick("每次 1 件 · 右上轨道或人工配送","1 item · Upper right rail or delivery"):
+                sell && group==Foods?Pick("每次 1 份 · 右上轨道或人工配送","1 serving · Upper right rail or delivery"):
                 sell?(group==0 || wine?Pick("每份 10 kg · 左上液管或瓶装配送","10 kg per sale · Upper left pipe or bottles"):
                     Pick("每份 10 kg · 右上轨道或人工配送","10 kg per sale · Upper right rail or delivery")):
-                Pick("每周期刷新 · 每单全星群限一次 · 钢和塑料仅易货","Once per cycle across all posts · Steel and plastic only here");
-            top+=24;
+                Pick("每周期刷新 · 每单全星群限一次","New each cycle · Once per deal across all posts");
+            top+=28;
+            int pitch=tab==Barter?82:58;
+            int listHeight=special?158:ArrangeList(top,count,pitch);
             bool valid=false;
             string action=sell?Pick("出售一份","Sell once"):buy?Pick("购买","Buy"):Pick("交换","Trade");
+            if(special)valid=ShowExhibit(account,out action);
             for(int i=0;i<cards.Length;i++){
                 var c=cards[i];
                 c.root.gameObject.SetActive(i<count);
                 if(i>=count)continue;
-                Position(c.root,top+i*48,44);
+                Position(c.root,i*pitch,pitch-4);
+                Position(c.marker.rectTransform,0,pitch-4);
+                Position(c.icon.rectTransform,tab==Barter?17:5,44);
+                Position(c.detail.rectTransform,27,25);
                 bool on=i==selected;
                 c.background.color=on?Active:Panel;
                 c.marker.enabled=on;c.name.color=on?Mint:Color.white;
                 c.detail.gameObject.SetActive(!sell);
                 c.coin.gameObject.SetActive(tab!=Barter);
-                c.name.rectTransform.offsetMin=new Vector2(49,sell?-44:-23);
+                c.name.rectTransform.offsetMin=new Vector2(57,sell?-54:-27);
                 c.name.rectTransform.offsetMax=new Vector2(buy?-108:-74,0);
-                c.price.rectTransform.offsetMin=new Vector2(buy?-108:-76,tab==Barter?-23:-44);
+                c.price.rectTransform.offsetMin=new Vector2(buy?-108:-76,tab==Barter?-27:-54);
                 c.price.rectTransform.offsetMax=new Vector2(tab==Barter?-6:-28,0);
                 c.price.color=tab==Barter?Muted:Gold;
                 int key=Key(i);
@@ -267,9 +295,15 @@ namespace Pudding.Slimes
                     c.name.text=wine?Pick(w.Name,w.En):SaleName(key);
                     bool prior=target.Kind==Sell && target.Key==key && target.LegacyTerms;
                     c.price.text="+"+Value(key,prior);
-                    if(on)valid=CanAfford(account.Points,Sell,key,1);
+                    bool missing=SingleSale(key) && !BarterBook.Exists(TradeStation.Cargo(key));
+                    if(missing)c.name.color=Muted;
+                    if(on){
+                        valid=!missing && CanAfford(account.Points,Sell,key,1);
+                        if(missing)action=Pick("物品不可用","Unavailable");
+                        else if(group==Collectibles)action=Pick("出售一件","Sell one");
+                    }
                 }else if(buy){
-                    var good=Purchase(key);
+                    var good=Purchase(key,old);
                     int qty=old?target.Lots:quantity;
                     bool locked=!old && !Unlocked(key,TradeStation.Researched);
                     SetIcon(c,good.Element);
@@ -295,36 +329,32 @@ namespace Pudding.Slimes
                         else if(!valid)action=Pick("贸易点不足","Not enough credits");
                     }
                 }else{
-                    var quote=Quote(displayDay,key);
-                    SetIcon(c,quote.Element);
-                    c.name.text=PartnerName(Partner(displayDay,key));
-                    c.detail.text=$"{Grades[key]}"+Pick("级原浆"," Slurry")+$" 10 kg → {MaterialName(quote)} {quote.Kg} kg";
-                    bool done=!Available(displayDay,displayDay,account.Completed,key);
-                    bool held=account.Owner(key)!=null;
-                    c.price.text=done?Pick("已成交","Filled"):held?Pick("已接单","Claimed"):"";
-                    if(on){valid=!done && !held;if(!valid)action=c.price.text;}
+                    bool possible=ShowOffer(c,key,account,out string label);
+                    if(on){valid=possible;action=label;}
                 }
             }
-            int y=top+count*48+3;
-            Position(actions,y,35);
+            int y=top+listHeight+3;
+            Position(actions,y,42);
             again.button.gameObject.SetActive(sell);
             var onceRect=(RectTransform)once.button.transform;
             onceRect.anchorMax=new Vector2(sell ? .5f : 1f,1);
             onceRect.offsetMax=new Vector2(sell?-3:0,0);
             once.Show(action,true,free && valid);
             if(sell)again.Show(Pick("连续出售","Repeat sale"),false,free && valid);
-            Position(footer,y+38,34);
-            float height=y+74;
+            Position(footer,y+46,42);
+            float height=top+listHeight+FooterSpace;
             if(sizing.preferredHeight!=height)sizing.minHeight=sizing.preferredHeight=height;
             stop.button.gameObject.SetActive(!free);
             status.rectTransform.offsetMax=new Vector2(free?-2:-74,0);
             if(free)status.text=Pick("等待交易  ·  贸易点由所有贸易站共享","Ready · All trading posts share credits");
             else {
-                string job=target.Kind==Buy?MaterialName(Purchase(target.Key))+" ×"+target.Lots:
-                    (target.Kind==Barter?Pick("易货 ","Trade "):target.Repeat?Pick("连续 ","Repeat "):"")+SaleName(target.Key);
-                string route=!target.Connected?Pick("配送","Delivery"):Liquid(target.Key)?Pick("液管","Pipe"):Pick("轨道","Rail");
-                string stage=!target.Ready?Pick("暂停","Paused"):target.Kind!=Buy && target.Deposited<LotKg?
-                    $"{route} {target.Deposited:0.##}/10 kg":
+                string job=target.Kind==Buy && target.Key==BottledCluster.Key?BottledCluster.Title:
+                    target.Kind==Buy?MaterialName(Purchase(target.Key))+" ×"+target.Lots:
+                    target.Kind==Barter?SwapName(target.InputId):
+                    (target.Repeat?Pick("连续 ","Repeat "):"")+SaleName(target.Key);
+                string route=!target.Connected?Pick("配送","Delivery"):target.UsesPipe?Pick("液管","Pipe"):Pick("轨道","Rail");
+                string stage=!target.Ready?Pick("暂停","Paused"):target.Kind!=Buy && target.Deposited<target.Required?
+                    $"{route} {target.Deposited:0.##}/{target.Required}"+(target.ByPiece?"":" kg"):
                     Pick($"结算 {target.Percent}%",$"Processing {target.Percent}%");
                 status.text=job+" · "+stage;
             }
@@ -343,12 +373,12 @@ namespace Pudding.Slimes
         }
         static void Position(RectTransform r,int top,int h)
         {
-            if(r.offsetMax.y==-top)return;
+            if(r.offsetMax.y==-top && r.offsetMin.y==-top-h)return;
             r.offsetMin=new Vector2(r.offsetMin.x,-top-h);
             r.offsetMax=new Vector2(r.offsetMax.x,-top);
         }
         Choice Third(Transform parent,int n,int y,UnityAction action)
-            =>MakeButton(Box(parent,3,-3,y,28,n/3f,(n+1)/3f),action);
+            =>MakeButton(Box(parent,3,-3,y,34,n/3f,(n+1)/3f),action);
         Choice MakeButton(RectTransform r,UnityAction action,bool label=true)
         {
             var img=r.gameObject.AddComponent<Image>();
@@ -356,7 +386,7 @@ namespace Pudding.Slimes
             b.targetGraphic=img;
             b.navigation=new Navigation{mode=Navigation.Mode.None};
             b.onClick.AddListener(action);
-            return new Choice{button=b,text=label?Label(r,2,-2,0,r.sizeDelta.y,14,true):null};
+            return new Choice{button=b,text=label?Label(r,2,-2,0,r.sizeDelta.y,16,true):null};
         }
         RectTransform Box(Transform p,float left,float right,float top,float h,float min=0,float max=1)
         {

@@ -31,7 +31,9 @@ namespace Pudding.Slimes
         }
         private Guid status;
         internal bool Available => remaining>0 && life.EligibleForJoy && !life.NeedsMeal;
-        internal bool Seek => Available && ((Rules.Cycle-remaining)%180f)<60f &&
+        // An existing embrace must finish normally, including its single reward.
+        internal bool CanStartHug => Available && !life.RanchBusy;
+        internal bool Seek => CanStartHug && ((Rules.Cycle-remaining)%180f)<60f &&
             (reaction==null || !reaction.IsReacting);
         protected override void OnSpawn()
         {
@@ -61,6 +63,7 @@ namespace Pudding.Slimes
             if(remaining>0 && status==Guid.Empty) status=GetComponent<KSelectable>().AddStatusItem(IsDessert?puddingJoy:joyStatus,this);
             if(remaining<=0 && status!=Guid.Empty) status=GetComponent<KSelectable>().RemoveStatusItem(status);
             if(!Available) { Clear(); return; }
+            if(life.RanchBusy) return;
             if(reaction==null)
             {
                 reaction=new SlimeHug(gameObject,this);
