@@ -6,16 +6,32 @@ using UnityEngine;
 using Pudding.Slimes.Chemistry;
 namespace Pudding.Slimes
 {
+    [HarmonyPatch(typeof(Database.Techs),nameof(Database.Techs.PostProcess))]
+    static class TrialChemistryChecks
+    {
+        static void Postfix(Database.Techs __instance)
+        {
+            int nodes=0,items=0;
+            foreach(var tech in __instance.resources)
+                if(tech.category==ChemistryResearch.Category){
+                    nodes++;
+                    items+=tech.unlockedItems.Count;
+                }
+            Debug.Log($"[PuddingSlimes] Chemistry research: {nodes}/5 technologies, {items}/7 building unlocks");
+        }
+    }
+
     // Verify the real registry once per launch, without loading a colony.
     [HarmonyPatch(typeof(Assets),"CreatePrefabs")]
     static class TrialChecks
     {
         static void Postfix(){
             var missing=new List<string>();
-            string[] plants={ValeRules.Berry,ValeRules.Bell,ValeRules.Root,"PuddingLemonTree","PuddingPuffpod"};
-            string[] extras={ValeRules.Fruit,ValeRules.Tuber,"PuddingLemon","PuddingPlantFiber","PuddingLemonTreeBranch",
+            string[] plants={ValeRules.Berry,ValeRules.Bell,ValeRules.Root,"PuddingLemonTree","PuddingPuffpod",Dewdrop.Palm};
+            string[] extras={ValeRules.Fruit,ValeRules.Tuber,Goods.Coconut,LemonRules.Fruit,FruitPrep.Peeled,FruitPrep.Peel,FruitPrep.Meat,FruitPrep.Shell,"PuddingPlantFiber","PuddingLemonTreeBranch",
                 "PuddingLemonTreeSeed","PuddingPuffpodSeed",WetIds.Dust,WetIds.Mud,WetIds.Floc,"PuddingFlux"};
             int p=0,items=0,liquids=0;
+            if(Assets.TryGetPrefab("GeyserGeneric_"+Dewdrop.SpringId)==null)missing.Add(Dewdrop.SpringId);
             foreach(var id in plants)if(Assets.TryGetPrefab(id)!=null)p++;else missing.Add(id);
             foreach(var id in extras)if(Assets.TryGetPrefab(id)!=null)items++;else missing.Add(id);
             for(int i=1;i<=4;i++)foreach(bool royal in new[]{false,true}){
@@ -31,7 +47,7 @@ namespace Pudding.Slimes
                 "PuddingFrozenDirtyGel","PuddingFrozenDilutedGel","PuddingFrozenBasicNutrient","PuddingFrozenConcentratedNutrient",
                 Solvents.PlantOil,Solvents.Royal,ExtractOrder.Spent,"PuddingSlimeGel"})
                 if(ElementLoader.FindElementByHash(WetIds.HashOf(id))==null)missing.Add(id);
-            Debug.Log($"[PuddingSlimes] Playtest registry: plants {p}/5, items {items}/19, extract liquids {liquids}/9, missing: "+string.Join(",",missing));
+            Debug.Log($"[PuddingSlimes] Playtest registry: plants {p}/{plants.Length}, items {items}/{extras.Length+8}, extract liquids {liquids}/9, missing: "+string.Join(",",missing));
         }
     }
     // Count the final derived orders only after ComplexRecipeManager.PostProcess.
@@ -41,17 +57,18 @@ namespace Pudding.Slimes
         static void Postfix(){
             var missing=new List<string>();
             foreach(var id in new[]{WetIds.Mix,AdvancedMix.Id,WetIds.Settle,WetIds.Distill,TrialFacilities.Bed,
-                TrialFacilities.Royal,TrialFacilities.Extractor,ValeRules.Statue})
+                TrialFacilities.Royal,TrialFacilities.Extractor,ValeRules.Statue,PrepTableConfig.ID,TradeStationConfig.ID})
                 if(Assets.GetBuildingDef(id)?.BuildingComplete==null)missing.Add(id);
             var recipes=ComplexRecipeManager.Get().recipes;
             int Count(string id)=>recipes.FindAll(r=>r.fabricators!=null && r.fabricators.Contains(id)).Count;
-            Debug.Log($"[PuddingSlimes] Playtest buildings {8-missing.Count}/8, basic orders {Count(WetIds.Mix)}, advanced {Count(AdvancedMix.Id)}, missing: "+string.Join(",",missing));
+            Debug.Log($"[PuddingSlimes] Playtest buildings {10-missing.Count}/10, prep orders {Count(PrepTableConfig.ID)}, basic orders {Count(WetIds.Mix)}, advanced {Count(AdvancedMix.Id)}, missing: "+string.Join(",",missing));
             if(System.IO.File.Exists(System.IO.Path.Combine(PrincessCinema.DirectoryPath,"check-ports.once"))){
                 try{CheckMenuAndWater();}
                 catch(Exception e){Debug.LogWarning("[PuddingSlimes] Menu/water FAIL "+e);}
                 CheckPorts(TrialFacilities.Extractor,4);
                 CheckPorts(WetIds.Distill,5);
-                CheckPorts(WetIds.Settle,1);
+                CheckPorts(WetIds.Settle,2);
+                CheckPorts(AdvancedMix.Id,1);
                 CheckPorts(TrialFacilities.Bed,1);
                 CheckPorts(TrialFacilities.Royal,1);
             }
@@ -113,7 +130,9 @@ namespace Pudding.Slimes
                 var ports=clone.GetComponent<ChemPorts>();
                 var extractor=clone.GetComponent<LocalExtraction>();
                 var wet=clone.GetComponent<WetSeparation>();
-                bool ok=extractor!=null?extractor.ResolveSetup():wet!=null?wet.ResolveSetup():clone.GetComponent<CrystalHarvest>().ResolveSetup();
+                bool ok=extractor!=null?extractor.ResolveSetup():wet!=null?wet.ResolveSetup():
+                    id==AdvancedMix.Id?ports.Resolve() && ports.Tank(ChemLayouts.MixedLiquid)==clone.GetComponent<AdvancedMixer>().outStorage:
+                    clone.GetComponent<CrystalHarvest>().ResolveSetup();
                 if(!ok)throw new InvalidOperationException("Could not bind clone");
                 if(extractor!=null)extractor.Apply();
                 var distinct=new HashSet<Storage>();
@@ -124,7 +143,7 @@ namespace Pudding.Slimes
                 foreach(var d in clone.GetComponents<ManualDeliveryKG>())
                     if(d.DebugStorage==null || d.DebugStorage.gameObject!=clone)throw new InvalidOperationException("Invalid delivery storage");
                 int colours=CheckOutletColours(clone,ports,prefab);
-                if(colours!=(id==TrialFacilities.Extractor?2:id==WetIds.Distill?3:id==WetIds.Settle?1:0))
+                if(colours!=(id==TrialFacilities.Extractor?2:id==WetIds.Distill?3:id==WetIds.Settle || id==AdvancedMix.Id?1:0))
                     throw new InvalidOperationException("Unexpected outlet count "+colours);
                 Debug.Log($"[PuddingSlimes] Port clone PASS {id} slots={slots} colours={colours}");
             }catch(Exception e){

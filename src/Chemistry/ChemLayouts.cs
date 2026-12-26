@@ -6,7 +6,8 @@ namespace Pudding.Slimes.Chemistry
     public static class ChemLayouts
     {
         public const int Feed=0, Concentrate=1, Water=2, CoolIn=3, CoolOut=4;
-        public const int SettledLiquid=0;
+        public const int SettledLiquid=0, SettlerFeed=1;
+        internal const int MixedLiquid=0;
 
         // Call from DoPostConfigurePreview and DoPostConfigureUnderConstruction
         // when an unpowered building would otherwise have no port overlay.
@@ -36,6 +37,14 @@ namespace Pudding.Slimes.Chemistry
             float bufferKg,float productRate,float coolantRate)
             => Still(go,nutrient,100,concentrate,5,SimHashes.Water,95,bufferKg,productRate,coolantRate);
 
+        // Like the aquatuner and steam turbine, insulate stored parcels only.
+        // Storage reapplies this on spawn and restores ambient exchange on removal.
+        internal static Storage InsulateStillTank(Storage tank)
+        {
+            tank.SetDefaultStoredItemModifiers(Storage.StandardInsulatedStorage);
+            return tank;
+        }
+
         // The two recipes share port coordinates. Bind once per prefab.
         internal static ChemPorts Still(GameObject go,SimHashes input,float inputKg,
             SimHashes left,float leftKg,SimHashes right,float rightKg,
@@ -49,14 +58,46 @@ namespace Pudding.Slimes.Chemistry
                 Port(go,Water,1,0,right,rightKg,productRate).WithOutlet(LiquidOutlet.Condensate),
                 Port(go,CoolIn,1,1,SimHashes.Vacuum,bufferKg,coolantRate,true,true),
                 Port(go,CoolOut,1,2,SimHashes.Vacuum,bufferKg,coolantRate,false,true).WithOutlet(LiquidOutlet.CoolantReturn));
+            foreach(var line in bridge.ControlLines)InsulateStillTank(line.tank);
             return bridge;
         }
-        public static ChemPorts Settler(GameObject go,SimHashes nutrient,float rate,CellOffset output)
+        public static ChemPorts Settler(GameObject go,SimHashes nutrient,float rate,CellOffset output,SimHashes feed)
         {
             go.AddOrGet<ChemProcess>();
             var bridge=go.AddOrGet<ChemPorts>();
-            bridge.Bind(Port(go,SettledLiquid,output.x,output.y,nutrient,80,rate).WithOutlet(LiquidOutlet.Nutrient));
+            // Preserve the old storage ordinals and route bit 0. Both input modes
+            // use the original 100 kg feed bin and its single delivery chore.
+            var product=Port(go,SettledLiquid,output.x,output.y,nutrient,80,rate).WithOutlet(LiquidOutlet.Nutrient);
+            var inlet=Port(go,SettlerFeed,0,2,feed,100,10,true);
+            bridge.Bind(inlet,product);
             return bridge;
+        }
+
+        internal static ChemPorts Mixer(GameObject go,Storage product,SimHashes initial)
+        {
+            var bridge=go.AddOrGet<ChemPorts>();
+            product.capacityKg=100;
+            bridge.Bind(new ChemLine{slot=MixedLiquid,x=2,y=0,tank=product,
+                element=initial,kgPerSecond=10}.WithOutlet(LiquidOutlet.Mixture));
+            return bridge;
+        }
+
+        // The queue may already point at a different recipe on load. The
+        // actual parcel is authoritative, including after partial discharge.
+        internal static void DrainMix(ChemPorts ports)
+        {
+            var tank=ports.Tank(MixedLiquid);
+            foreach(var item in tank.items){
+                if(item==null)continue;
+                var e=item.GetComponent<PrimaryElement>();
+                if(e==null || e.Mass<=0 || !e.Element.IsLiquid)continue;
+                if(ports.Material(MixedLiquid)!=e.ElementID)
+                    ports.SetMaterial(MixedLiquid,e.ElementID,tank.capacityKg);
+                ports.Gate(MixedLiquid,true);
+                ports.Bottle(MixedLiquid);
+                return;
+            }
+            ports.Gate(MixedLiquid,false);
         }
 
         // Exchange one real coolant packet. If there is no return capacity

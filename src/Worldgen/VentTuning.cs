@@ -9,6 +9,8 @@ namespace Pudding.Slimes
     {
         static void Prefix()
         {
+            GeoTunerConfig.geotunerGeyserSettings[Dewdrop.SpringId]=
+                GeoTunerConfig.geotunerGeyserSettings[GeyserGenericConfig.SaltWater];
             // Copy the value types so the original metal volcano settings stay untouched.
             var settings=GeoTunerConfig.CategorySettings[GeoTunerConfig.Category.METALS_CATEGORY];
             GeoTunerConfig.geotunerGeyserSettings[TinVolcano.Id]=settings;

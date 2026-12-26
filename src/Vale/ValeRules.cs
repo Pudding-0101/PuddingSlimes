@@ -50,7 +50,9 @@ namespace Pudding.Slimes
         {
             switch(original){
                 case "PrickleFlower":return berry?Berry:null;
+                case "PrickleFlowerSeed":return berry?Berry+"Seed":null;
                 case "PrickleGrass":return bell?Bell:null;
+                case "PrickleGrassSeed":return bell?Bell+"Seed":null;
                 case "BasicForagePlantPlanted":return tuber?Root:null;
                 case "BasicForagePlant":return tuber?Tuber:null;
                 default:return null;

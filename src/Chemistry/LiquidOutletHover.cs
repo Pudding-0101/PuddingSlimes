@@ -57,6 +57,7 @@ namespace Pudding.Slimes.Chemistry
         static string Material(ChemLine line)
         {
             var id=line.element;
+            if(line.outlet==LiquidOutlet.Mixture && (line.tank==null || line.tank.ExactMassStored()<=0))return null;
             // The coolant circuit accepts more than one element. Never display
             // the wildcard Vacuum or a liquid already in the external pipe.
             if(line.outlet==LiquidOutlet.CoolantReturn && line.tank!=null){
@@ -84,6 +85,7 @@ namespace Pudding.Slimes.Chemistry
                 case LiquidOutlet.Extract:return known?material:Pick("精华萃取液","Essence Extract");
                 case LiquidOutlet.Raffinate:return Pick("萃余液","Raffinate");
                 case LiquidOutlet.Nutrient:return known?material:Pick("初级营养液","Basic Nutrient Solution");
+                case LiquidOutlet.Mixture:return known?material:Pick("稀释凝胶液或核心溶液","Diluted Gel or Core Solution");
                 case LiquidOutlet.Concentrate:return known?material:
                     Pick("浓缩营养液或精华原浆","Concentrate or essence slurry");
                 case LiquidOutlet.Condensate:

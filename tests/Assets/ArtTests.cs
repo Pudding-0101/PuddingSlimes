@@ -120,7 +120,11 @@ static class ArtTests
                 bool directIntake=liquidEater && (label=="inhale_pre" || label=="inhale_loop" || label=="inhale_pst");
                 for(int j=0;j<len;j++)
                 {
-                    b.BaseStream.Position+=16;
+                    if(id=="pudding_prep_table"){
+                        float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
+                        Check(x==0 && (label=="ui"? y==0 && w==200 && Math.Abs(h*3-400)<.01f :
+                              y==-200 && w==600 && h==400),"3x2 kitchen frame "+label);
+                    }else b.BaseStream.Position+=16;
                     int size=b.ReadInt32();peak=Math.Max(size,peak);elements-=size;
                     if(building && label=="place"){
                         Check(size==1,"one blueprint layer per placement frame");
@@ -162,6 +166,10 @@ static class ArtTests
             Names(b);
         }
         var required=building?"ui place ":"ui ";
+        if(id=="pudding_coconut_tree")
+            required+="place idle_empty grow grow_pst idle_full harvest wilt1 wilt2 wilt3 recover1 recover2 recover3 waning ";
+        if(id=="pudding_prep_table")required+="idle off peel_loop crack_loop peel_pst crack_pst ";
+        if(id=="pudding_trade_station")required+="idle off working_pre working_loop working_pst ";
         if(kind=="pod"){
             required+="idle meter upgrade working_pre working_loop working_pst bionic_working_pre bionic_working_loop bionic_working_pst";
             if(id.EndsWith("minipod")) required+=" activate_pre activate_loop activate_pst";
@@ -359,9 +367,11 @@ static class ArtTests
             file.BaseStream.Position=16;
             Check(file.ReadUInt32()==0x90010000u && file.ReadUInt32()==0x90010000u,"icon size "+name);
         }
-        var valeBuildings=new HashSet<string>{"pudding_advanced_chemical_station","pudding_basic_chemical_station","pudding_settling_tank","pudding_distiller","pudding_crystal_bed","pudding_royal_crystal_bed","pudding_extractor","pudding_fractionator_base","pudding_fractionator_tier","pudding_fractionator_cap","pudding_gelstone_statue"};
+        var valeBuildings=new HashSet<string>{"pudding_prep_table","pudding_advanced_chemical_station","pudding_basic_chemical_station","pudding_settling_tank","pudding_distiller","pudding_crystal_bed","pudding_royal_crystal_bed","pudding_extractor","pudding_fractionator_base","pudding_fractionator_tier","pudding_fractionator_cap","pudding_gelstone_statue"};
         var banks=File.ReadAllLines(args[1]);
-        Check(banks.Distinct().Count()==80 && banks.Length==80,"Vale bank manifest");
+        valeBuildings.Add("pudding_trade_station");
+        Check(banks.Distinct().Count()==88 && banks.Length==88 && banks.Contains("pudding_trade_station") &&
+            new[]{"pudding_prep_table","pudding_coconut","pudding_coconut_tree","pudding_peeled_lemon","pudding_lemon_peel","pudding_coconut_meat","pudding_coconut_shell"}.All(banks.Contains),"Vale bank manifest");
         foreach (var bank in banks)
             Validate(dir,bank,valeBuildings.Contains(bank)?"valeBuilding":"valeArt");
         Check(Directory.GetDirectories(dir).Length==count,"unexpected folders");

@@ -38,9 +38,15 @@ namespace Pudding.Slimes.Chemistry {
   static WetSeparation Setup(bool still){
    Game.Instance=new Game();
    var go=new GameObject();go.AddComponent<Building>();go.AddComponent<EnergyConsumer>();go.AddComponent<Operational>();go.AddComponent<KBatchedAnimController>();
-   var p=still?ChemLayouts.Distiller(go,SimHashes.Feed,SimHashes.Concentrate,10,10,10):ChemLayouts.Settler(go,SimHashes.Feed,10,new CellOffset(1,1));
+   var p=still?ChemLayouts.Distiller(go,SimHashes.Feed,SimHashes.Concentrate,10,10,10):ChemLayouts.Settler(go,SimHashes.Feed,10,new CellOffset(1,0),SimHashes.Diluted);
    var ctrl=go.AddComponent<WetSeparation>();if(still)ctrl.InstallStill();else ctrl.InstallSettler();
-   p.Spawn();ctrl.Spawn();return ctrl;
+   p.Spawn();ctrl.Spawn();
+   var bins=ctrl.GetComponents<Storage>();
+   Check(bins.Length==(still?7:5),"storage ordinals unchanged");
+   foreach(var bin in bins)
+    Check(bin.StoredFlags==(still?Storage.StandardInsulatedStorage:Storage.StandardSealedStorage),
+          still?"all seven still stores insulated":"settler remains sealed only");
+   return ctrl;
   }
   void Tick(int count=1){for(int i=0;i<count;i++)Sim200ms(.2f);}
   void Until(Phase target){for(int i=0;i<1600 && Batch.Stage!=target;i++)Tick();Check(Batch.Stage==target,"wanted "+target+" got "+Batch.Stage);}
@@ -107,6 +113,74 @@ namespace Pudding.Slimes.Chemistry {
    ChooseBase(0);
    Check(BaseMode==0 && liquidFetch.RequestedItemTag==SimHashes.Diluted && PreferFloc==prefer,"water preference unchanged");
   }
+  void PipedSettling(int mode){
+   const int input=ChemLayouts.SettlerFeed;
+   var flow=Game.Instance.liquidConduitFlow;
+   ChooseBase(mode);
+   SimHashes feed=mode==2?SeaHash:mode==1?SimHashes.AlcoholGel:SimHashes.Diluted;
+   int cell=ports.Cell(input);
+   Check(ports.Mode(input)==Route.Bottle && !liquidFetch.paused && ports.Tank(input)==solution,"bottle default on original storage");
+   ports.Select(input,Route.Pipe);
+   Check(liquidFetch.paused && ports.Material(input)==feed && cell==120,"pipe blocks manual delivery, selected phase only");
+   flow.AddElement(cell,SimHashes.Oil,10,300);flow.Tick();
+   Check(flow.GetContents(cell).mass==10 && solution.ExactMassStored()==0,"no consumption of mismatched liquid");
+   flow.packets.Clear();flow.AddElement(cell,feed,10,300);
+   power.IsOperational=false;Tick();flow.Tick();
+   Check(solution.ExactMassStored()==0,"disabled inlet shut");
+   power.IsOperational=true;Tick();flow.Tick(.2f);
+   Check(solution.ExactMassStored()==2 && flow.GetContents(cell).mass==8,"2 kg per 200 ms");
+   ports.Select(input,Route.Bottle);flow.Tick();
+   Check(solution.ExactMassStored()==2 && !liquidFetch.paused,"route switch stops pipe and keeps partial feed");
+   solution.AddLiquid(feed,3,300);
+   ports.Select(input,Route.Pipe);
+   for(int j=0;j<10;j++){flow.AddElement(cell,feed,10,300);flow.Tick();Tick();}
+   Check(solution.ExactMassStored()==100 && flow.GetContents(cell).mass==5,"one 100 kg lot, 5 kg stays in pipe");
+   if(mode==2){
+    Check(Batch.Stage==Phase.Empty && !solidFetch.paused,"piped seawater still needs flocculant");
+    additive.AddLiquid(SimHashes.Floc,1,300);Tick();
+   }
+   Check(Batch.Stage==Phase.Fill && liquidFetch.paused,"full lot started");
+   Until(Phase.Ready);flow.Tick();
+   Check(solution.ExactMassStored()==0 && flow.GetContents(cell).mass==5,"no refill during separation");
+   SimHashes target=mode==2?SimHashes.DirtyWater:mode==1?SimHashes.AlcoholFeed:SimHashes.Feed;
+   Check(ports.Tank(0).GetMassAvailable(target)==(mode==2?85:80),"correct output for each solvent");
+   Until(Phase.Empty);flow.Tick();Check(solution.ExactMassStored()==5,"remaining feed available for next lot");
+   ChooseBase((mode+1)%3);
+   Check(solution.dropped==5 && solution.ExactMassStored()==0 && liquidFetch.paused &&
+    ports.Mode(input)==Route.Pipe && ports.Material(input)!=feed,"switching recipe returns only partial input and preserves routing");
+  }
+  void StationToTank(int mode){
+   var bench=new GameObject();
+   bench.AddComponent<Building>();
+   var product=ChemLayouts.Bin(bench,20000);
+   var mixer=ChemLayouts.Mixer(bench,product,SimHashes.Diluted);
+   mixer.Spawn();
+   ChooseBase(mode);
+   var feed=mode==1?SimHashes.AlcoholGel:SimHashes.Diluted;
+   ports.Select(ChemLayouts.SettlerFeed,Route.Pipe);
+   mixer.Select(0,Route.Pipe);
+   var flow=Game.Instance.liquidConduitFlow;
+   int source=mixer.Cell(0),sink=ports.Cell(ChemLayouts.SettlerFeed);
+   product.AddLiquid(feed,100,300,1,100);
+   ChemLayouts.DrainMix(mixer);
+   for(int i=0;i<100 && Batch.Stage==Phase.Empty;i++){
+    flow.Tick(.2f);
+    var packet=flow.GetContents(source);
+    if(packet.mass>0 && i>=12){
+     float take=flow.AddElement(sink,packet.element,packet.mass,packet.temperature,packet.diseaseIdx,packet.diseaseCount);
+     if(take>0)flow.RemoveElement(source,take);
+    }
+    if(i==11)Check(mixer.Stored(0)==90 && flow.GetContents(source).mass==10,"blocked line keeps undelivered mix");
+    Tick();
+    Check(mixer.Stored(0)+flow.GetContents(source).mass+flow.GetContents(sink).mass+solution.ExactMassStored()==100,
+     "entire transfer conserved for each 200 ms network tick");
+   }
+   Check(Batch.Stage==Phase.Fill && solution.GetMassAvailable(feed)==100 && product.dropped==0 &&
+    solution.items[0].GetComponent<PrimaryElement>().DiseaseCount==100,"one correct lot, all germs, no extra bottle");
+   Until(Phase.Empty);
+   Check(ports.Tank(0).dropped==80 && sediment.dropped==20,"full station to tank cycle");
+   mixer.Clean();
+  }
   void OneBottle(){
    Check(solution.capacityKg==100 && liquidFetch.capacity==100,"one full dilution bottle fits the settling tank");
    solution.AddLiquid(SimHashes.Diluted,100,300);Tick();
@@ -146,6 +220,8 @@ namespace Pudding.Slimes.Chemistry {
    ExerciseStill();
    ExerciseExtraction();
    Setup(false).OneBottle();
+   for(int i=0;i<3;i++)Setup(false).PipedSettling(i);
+   for(int i=0;i<2;i++)Setup(false).StationToTank(i);
    foreach(bool prefer in new[]{false,true})
     foreach(float temperature in new[]{300f,385.15f,400f})Setup(false).SeaRoute(prefer,temperature);
    Setup(false).Settling(false);Setup(false).Settling(true);

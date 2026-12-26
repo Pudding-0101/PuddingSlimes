@@ -16,18 +16,28 @@ namespace Pudding.Slimes
             Strings.Add(key+"DESC",desc);
             Strings.Add(key+"EFFECT",effect);
             string group="Farm",section="ranching",after="EggIncubator";
-            if(id==BionicParts.Bench || id==BionicParts.Assembly){
+            if(id==BionicParts.Bench || id==BionicParts.Assembly || id==TradeStationConfig.ID){
                 group="Equipment";section="manufacturing";after="CraftingTable";
             }else if(id==BigButtonConfig.ID){
                 group="Power";section="generators";after="ManualGenerator";
             }else if(id==BionicChargerConfig.ID){
                 group="Power";section="batteries";after="BatteryMedium";
+            }else if(id==PrepTableConfig.ID){
+                group="Food";section="cooking";after="MicrobeMusher";
             }
             ModUtil.AddBuildingToPlanScreen(group,id,section,after);
             TUNING.BUILDINGS.PLANSUBCATEGORYSORTING[id]=section;
         }
         static void Prefix()
         {
+            Add(TradeStationConfig.ID,STRINGS.UI.FormatAsLink(SlimeText.Pick("无限贸易站","Infinite Trading Post"),CodexCache.FormatLinkID(TradeStationConfig.ID)),
+                SlimeText.Pick("殖民地之间流通的不止是信号，还有一箱箱好东西。","A busy counter for shipments between distant colonies."),
+                SlimeText.Pick("在「配置」中出售精华原浆和结晶，或与其他殖民地交易。左上液管接收原浆，右上运输轨道接收结晶。未接管的货物可人工配送。每周期三份易货报价，所有贸易站共用余额与报价。",
+                    "Sell slurry or crystals, spend credits or barter in Config. Slurry enters by pipe at top left and crystals by rail at top right. Disconnected inputs allow deliveries. All posts share credits and three offers per cycle."));
+            Add(PrepTableConfig.ID,STRINGS.UI.FormatAsLink(SlimeText.Pick("厨房备料台","Kitchen Prep Table"),CodexCache.FormatLinkID(PrepTableConfig.ID)),
+                SlimeText.Pick("刀具挂在手边，案板够厚，连椰子也敲得开。","A rack of utensils and a board sturdy enough to crack coconuts on."),
+                SlimeText.Pick("复制人可以在这里给柠檬剥皮、给椰子开壳。果肉保留原果的新鲜度，果皮和椰壳可分开收集。无需电力。",
+                    "Duplicants peel lemons and crack coconuts here by hand. The flesh retains its freshness. Peels and shells can be collected separately."));
             Add(BigButtonConfig.ID,SlimeText.Pick("大按钮","Big Button"),SlimeText.Pick("为闪电史莱姆准备的弹簧踏板。","A spring pad for Lightning Slimes."),SlimeText.Pick("白天空闲的成年闪电史莱姆踩下时发电。","Idle adult Lightning Slimes generate electricity by jumping on it during daytime."));
             string desc=SlimeText.Pick("左侧给归来的小家伙充电，右侧收好它们带回的物品。","Recharge on the left and store collected items on the right.");
             string effect=SlimeText.Pick("在「配置」分配最多 3 只机体，在「储存」勾选要主动清扫的物品。机体按供应优先级收集工作范围内的地面物品。工作范围以左下角充电基座为中心。每次充一只，其余在旁边排队，消耗待机电量。储货上限 10,000 kg。仓满仍可充电，断电仍可卸货。","Assign up to 3 units in Config. In Storage, select loose items for automatic collection at Supply priority. Work range starts at the lower-left charging bay. One unit charges while others wait at idle power. Holds 10,000 kg. Full storage allows charging and power outages allow unloading.");
@@ -58,7 +68,9 @@ namespace Pudding.Slimes
             PreferredMeal.Register(__instance);
             // Keep the POI unlock record on AnimalControl for colonies that already repaired the ruin.
             Add(__instance,"Smelting",BionicParts.Bench);
+            Add(__instance,"FineDining",PrepTableConfig.ID);
             Add(__instance,"Acoustics",BionicChargerConfig.ID);
+            Add(__instance,"Acoustics",TradeStationConfig.ID);
             Add(__instance,"Ranching",BigButtonConfig.ID);
             Add(__instance,"AnimalControl",BionicParts.Assembly);
             Add(__instance,"AnimalControl","PuddingDish");
@@ -133,8 +145,8 @@ namespace Pudding.Slimes
             var result=new[]{new Item(output,mass,Item.TemperatureOperation.AverageTemperature)};
             var id=ComplexRecipeManager.MakeRecipeID(station,input,result);
             if(ComplexRecipeManager.Get().GetRecipe(id)!=null) return id;
-            new ComplexRecipe(id,input,result){time=time,description=desc,requiredTech=tech,
-                nameDisplay=display,fabricators=new List<Tag>{station}};
+            SlimeRecipeRibbon.Mark(new ComplexRecipe(id,input,result){time=time,description=desc,requiredTech=tech,
+                nameDisplay=display,fabricators=new List<Tag>{station}});
             return id;
         }
         internal static void RegisterMetallurgy()

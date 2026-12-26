@@ -110,8 +110,8 @@ namespace Pudding.Slimes
                 System.Array.Copy(input,previous,previous.Length);
                 ComplexRecipeManager.Get().AddObsoleteIDMapping(ComplexRecipeManager.MakeRecipeID(machine,previous,result),id);
             }
-            new ComplexRecipe(id,input,result){time=time,description=desc,sortOrder=index,
-                nameDisplay=ComplexRecipe.RecipeNameDisplay.Result,fabricators=machine==Assembly?new List<Tag>{machine,Ruin}:new List<Tag>{machine}};
+            SlimeRecipeRibbon.Mark(new ComplexRecipe(id,input,result){time=time,description=desc,sortOrder=index,
+                nameDisplay=ComplexRecipe.RecipeNameDisplay.Result,fabricators=machine==Assembly?new List<Tag>{machine,Ruin}:new List<Tag>{machine}});
         }
     }
 

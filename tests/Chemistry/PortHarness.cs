@@ -87,9 +87,10 @@ public class Storage:KMonoBehaviour
         return id==SimHashes.Concentrate?null:stored;
     }
     public bool showInUI;
-    public static int StandardSealedStorage;
+    public const int StandardSealedStorage=3,StandardInsulatedStorage=7;
+    public int StoredFlags{get;private set;}
     public readonly List<GameObject> items=new List<GameObject>();
-    public void SetDefaultStoredItemModifiers(int flags){}
+    public void SetDefaultStoredItemModifiers(int flags){StoredFlags=flags;}
     public float ExactMassStored()=>items.Sum(o=>o.GetComponent<PrimaryElement>().Mass);
     public void Trigger(int code,object value){}
     public void DropAll(bool vent_gas,bool dump_liquid,bool do_disease_transfer=true){
@@ -187,6 +188,7 @@ static class PortChecks
             SimHashes.Rich,SimHashes.Waste);
         var g=new GameObject();g.AddComponent<Building>();
         var p=recipe.Extractor(g,10);
+        Check(p.ControlLines.All(l=>l.tank.StoredFlags==Storage.StandardSealedStorage),"extractor remains sealed only");
         Check(!p.CanConfigure,"do not edit a prefab");
         p.Spawn();
         Check(p.CanConfigure && p.ControlLines.Count==4 && p.ControlLines.All(l=>!l.pipeOnly),"four configurable extractor lines");
@@ -241,6 +243,7 @@ static class PortChecks
         p.Clean();flow.packets.Clear();
         var d=new GameObject();d.AddComponent<Building>();
         p=recipe.Still(d,10,10,10,10,out var residue);p.Spawn();
+        Check(residue.StoredFlags==Storage.StandardInsulatedStorage,"essence waste insulated");
         CheckStillOutlets(p);
         Check(net.ports.Count==5 && net.ports.Values.Count(v=>v.kind==Endpoint.Source)==3 &&
             p.Cell(0)==119 && p.Cell(1)==99 && p.Cell(2)==101 && p.Cell(3)==111 && p.Cell(4)==121,"unchanged still ports");
@@ -265,6 +268,8 @@ static class PortChecks
         p.Clean();flow.packets.Clear();
     }
     static void CheckStillOutlets(ChemPorts p){
+        Check(p.ControlLines.Count==5 && p.ControlLines.All(l=>l.tank.StoredFlags==Storage.StandardInsulatedStorage),
+              "feed, concentrate, condensate, coolant inlet and return insulated");
         var building=p.GetComponent<Building>();
         Check(p.OutputAtCell(building,p.Cell(1)).outletNumber==1 &&
               p.OutputAtCell(building,p.Cell(2)).outletNumber==2 &&
@@ -287,7 +292,8 @@ static class PortChecks
         go.AddComponent<ChemProcess>();
         go.AddComponent<KBatchedAnimController>();
         var clone=go.AddComponent<ChemPorts>();
-        foreach(var bin in template.GetComponents<Storage>())ChemLayouts.Bin(go,bin.capacityKg);
+        foreach(var bin in template.GetComponents<Storage>())
+            ChemLayouts.Bin(go,bin.capacityKg).SetDefaultStoredItemModifiers(bin.StoredFlags);
         foreach(var request in template.GetComponents<ManualDeliveryKG>()){
             var d=go.AddComponent<ManualDeliveryKG>();d.SetStorage(request.DebugStorage);
             d.RequestedItemTag=request.RequestedItemTag;
@@ -354,6 +360,7 @@ static class PortChecks
         var p=ClonePorts(ChemLayouts.Distiller(go,SimHashes.Feed,SimHashes.Concentrate,25,10,10));
         Check(KSerialization.Deserializer.Deserialize(p,new FastReader(payload)),"restore routes");
         var next=p.GetComponents<Storage>();
+        Check(next.Length==5 && next.All(s=>s.StoredFlags==Storage.StandardInsulatedStorage),"cloned still preserves insulation");
         for(int i=0;i<next.Length;i++)next[i].items.AddRange(stores[i]);
         p.Spawn();return p;
     }
@@ -417,7 +424,11 @@ static class PortChecks
         p.Clean();p=Create(true);Check(p.Cell(1)==101 && p.Cell(2)==99 && p.Cell(4)==119,"rotation");
         CheckStillOutlets(p);p.Clean();
         var go=new GameObject();go.AddComponent<Building>();go.AddComponent<KBatchedAnimController>();
-        var s=ChemLayouts.Settler(go,SimHashes.Feed,10,new CellOffset(1,0));s.Spawn();
+        var s=ChemLayouts.Settler(go,SimHashes.Feed,10,new CellOffset(1,0),SimHashes.Water);s.Spawn();
+        Check(s.Cell(1)==120 && net.ports[120].kind==Endpoint.Sink && net.ports[101].kind==Endpoint.Source &&
+            s.OutletAt(new CellOffset(0,2))==LiquidOutlet.None,"white inlet and original green outlet");
+        Check(s.Tank(0)==s.GetComponents<Storage>()[0] && s.Tank(1)==s.GetComponents<Storage>()[1] &&
+            s.Delivery(1).DebugStorage==s.Tank(1),"settler save order and single input storage");
         Check(s.OutputAtCell(go.GetComponent<Building>(),101).outletNumber==1,"right-side settler outlet is first");
         Check(s.OutletAt(new CellOffset(1,0))==LiquidOutlet.Nutrient &&
             s.OutletAt(new CellOffset(0,0))==LiquidOutlet.None,"settler only colours configured outlet");
@@ -432,6 +443,27 @@ static class PortChecks
         s.Select(0,Route.Bottle);Check(s.Bottle(0)==75 && s.Bottle(0)==0,"seawater 85 - 10 = 75");
         s.SetMaterial(0,SimHashes.Feed,80);Check(s.Tank(0).capacityKg==80,"restore old tank capacity");
         s.Clean();
+        var bench=new GameObject();bench.AddComponent<Building>();
+        var bin=ChemLayouts.Bin(bench,20000);
+        var mix=ChemLayouts.Mixer(bench,bin,SimHashes.Water);
+        mix.Spawn();
+        Check(mix.Tank(0)==bin && bin.capacityKg==100 && mix.Cell(0)==102 && net.ports[102].kind==Endpoint.Source &&
+            mix.OutputAt(new CellOffset(2,0)).outletNumber==1 && mix.OutletAt(new CellOffset(2,0))==LiquidOutlet.Mixture,
+            "one lower-right green output on native product storage");
+        flow.packets.Clear();
+        bin.AddLiquid(SimHashes.Feed,100,303,1,100);
+        ChemLayouts.DrainMix(mix);ChemLayouts.DrainMix(mix);
+        Check(bin.dropped==100 && mix.Stored(0)==0 && mix.Mode(0)==Route.Bottle,"old saves bottle once");
+        mix.Select(0,Route.Pipe);
+        bin.AddLiquid(SimHashes.Oil,10,310,2,100);
+        ChemLayouts.DrainMix(mix);
+        flow.AddElement(102,SimHashes.Water,1,310);flow.Tick();
+        Check(mix.Stored(0)==10 && mix.Material(0)==SimHashes.Oil,"read saved product, reject wrong pipe fluid");
+        flow.RemoveElement(102,1);flow.AddElement(102,SimHashes.Oil,7,310);flow.Tick();flow.Tick();
+        Check(mix.Stored(0)==7 && flow.GetContents(102).diseaseCount==30,"accept 3 kg, retain 7 under backpressure");
+        mix.Select(0,Route.Bottle);ChemLayouts.DrainMix(mix);ChemLayouts.DrainMix(mix);
+        Check(bin.dropped==107 && bin.ExactMassStored()==0,"bottle only the 7 kg remainder once");
+        mix.Clean();
         Check(net.ports.Count==0 && flow.actions.Count==0,"clean");
         foreach(bool fast in new[]{false,true}){
             var a=ChemLayouts.Bin(go,100);var b=ChemLayouts.Bin(go,1);

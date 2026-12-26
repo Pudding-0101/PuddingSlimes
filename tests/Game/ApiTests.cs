@@ -414,6 +414,8 @@ static class ApiTests
                 (string)Call("Chemistry.LiquidControlLabels","Caption",Enum.Parse(T("Chemistry.LiquidDevice"),machine),
                     Enum.Parse(T("Chemistry.LiquidOutlet"),port),slot);
             Check(T("Chemistry.LiquidControlScreen").BaseType.Name=="SideScreenContent","native Config side screen");
+            Check(Caption("Mixer","Mixture")== (english?"Mixed liquid":"调配液") &&
+                Caption("Settler","None")== (english?"Diluted gel":"稀释凝胶液"),"new mixer output and settler inlet");
             Check(Caption("Extractor","None")== (english?"Core solution":"核心溶液") &&
                 Caption("Extractor","None",1)== (english?"Solvent":"萃取剂"),"extractor inlet switches");
             Check(Caption("Extractor","Extract")== (english?"Essence Extract":"精华萃取液") &&
@@ -566,7 +568,7 @@ static class ApiTests
         foreach(var f in ((Dictionary<string,string>)Get("SlimeGuide","Foods")).Values)Text(f,"food");
         var fixtures=(string[])Get("SlimeFacilityPages","Fixtures");
         var notes=(Dictionary<string,string>)Get("DewBook","Notes");
-        Check(fixtures.Distinct().Count()==11,"11 ground facilities and ruins");
+        Check(fixtures.Distinct().Count()==12 && fixtures.Contains("PuddingTradeStation"),"12 ground facilities and ruins");
         foreach(var id in fixtures) Text(notes[id],id);
         var targets=new HashSet<string>(fixtures);
         foreach(var s in species) {
@@ -681,6 +683,148 @@ static class ApiTests
         }
         Console.WriteLine("PASS 80 printing pod world, type and saved facade combinations");
     }
+    static void CheckFruitPrep(Assembly game,Assembly mod)
+    {
+        const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Public;
+        var manager=game.GetType("ComplexRecipeManager",true);
+        var db=manager.GetMethod("Get",flags).Invoke(null,null);
+        object Member(object obj,string field)=>obj.GetType().GetField(field)?.GetValue(obj) ?? obj.GetType().GetProperty(field).GetValue(obj);
+        var set=Member(db,"preProcessRecipes");
+        int Count()=>(int)set.GetType().GetProperty("Count").GetValue(set);
+        int initial=Count();
+        for(int pass=0;pass<2;pass++){
+            mod.GetType("Pudding.Slimes.FruitPrep",true).GetMethod("Register",flags).Invoke(null,null);
+            mod.GetType("Pudding.Slimes.Chemistry.BasicChemicalStationConfig",true).GetMethod("RegisterPlantOils",flags).Invoke(null,null);
+            Check(Count()==initial+5,"exactly five fruit and oil recipes, repeat-safe");
+        }
+        object Recipe(string station,string input,string output,float seconds)
+        {
+            string id=station+"_I_"+input+"_O_"+output;
+            var record=manager.GetMethod("GetRecipe").Invoke(db,new object[]{id});
+            Check(record!=null && (float)Member(record,"time")==seconds,"recipe "+id);
+            Check(((System.Collections.IList)Member(record,"fabricators"))[0].ToString()==station,"station "+id);
+            return record;
+        }
+        float Qty(object r,string list,int i)=>(float)Member(((Array)Member(r,list)).GetValue(i),"amount");
+        const string table="PuddingPrepTable";
+        var config=mod.GetType("Pudding.Slimes.PrepTableConfig",true);
+        Check(config.BaseType.Name=="IBuildingConfig" && (string)config.GetField("ID").GetRawConstantValue()==table,"prep building registration");
+        Check((int)config.GetField("Width",flags).GetRawConstantValue()==3 &&
+              (int)config.GetField("Height",flags).GetRawConstantValue()==2,"three by two kitchen footprint");
+        Check(mod.GetType("Pudding.Slimes.PrepTable",true).BaseType.Name=="ComplexFabricator","prep order queue");
+        var lemon=Recipe(table,"PuddingLemon","PuddingPeeledLemon_PuddingLemonPeel",10);
+        var coconut=Recipe(table,"PuddingCoconut","PuddingCoconutMeat_PuddingCoconutShell",10);
+        foreach(var r in new[]{lemon,coconut}){
+            var old=((string)Member(r,"id")).Replace(table,"CraftingTable");
+            Check(manager.GetMethod("GetRecipe").Invoke(db,new object[]{old})==null,"no duplicate workbench order "+old);
+            Check(Member(r,"nameDisplay").ToString()=="IngredientToResult","prep recipe display");
+        }
+        foreach(var recipe in new[]{lemon,coconut})
+            Check(Qty(recipe,"ingredients",0)==1 && Qty(recipe,"results",0)==1,"one fruit, one serving");
+        Check(Qty(coconut,"results",1)==1 && Math.Abs(Qty(lemon,"results",1)-.2f)<1e-6,"shell and peel quantities");
+        const string mix="PuddingBasicChemicalStation";
+        var oil=Recipe(mix,"PuddingLemonPeel_Ethanol","PuddingPlantOil",20);
+        var fiber=Recipe(mix,"PuddingPlantFiber_Ethanol","PuddingPlantOil",20);
+        foreach(var recipe in new[]{oil,fiber})
+            Check(Qty(recipe,"ingredients",0)==1 && Qty(recipe,"ingredients",1)==1 &&
+                  Qty(recipe,"results",0)==2 && Member(recipe,"nameDisplay").ToString()=="IngredientToResult","oil routes");
+        Check(Math.Abs(5*Qty(lemon,"results",1)-Qty(oil,"ingredients",0))<1e-6,"five peels per oil batch");
+        const string gas="GourmetCookingStation",start="PuddingBerryJelly_ColdWheatSeed_SpiceNut_",end="_WormSuperFruit_Sucrose";
+        var jelly=Recipe(gas,start+"PuddingBubbleberry_PuddingPeeledLemon"+end,"PuddingRainbowJelly",50);
+        Check(Enumerable.Range(0,7).Select(i=>Qty(jelly,"ingredients",i)).SequenceEqual(new float[]{1,3,1,1,2,1,2}) &&
+              Qty(jelly,"results",0)==1,"rainbow jelly quantities");
+        foreach(string berry in new[]{"PuddingBubbleberry","PrickleFruit"}){
+            string old=gas+"_I_"+start+berry+"_BeanPlantSeed"+end+"_O_PuddingRainbowJelly";
+            Check(manager.GetMethod("GetRecipe").Invoke(db,new object[]{old})==null &&
+                  manager.GetMethod("GetObsoleteRecipe").Invoke(db,new object[]{old})==jelly,"legacy queue "+berry);
+        }
+        Console.WriteLine("PASS fruit prep, peel + fiber oil, Rainbow Jelly, 2 legacy IDs and duplicate registration");
+    }
+    static void CheckChemistryTree(Assembly game, Assembly mod, bool english)
+    {
+        // Exercise the native Tech and TechTreeTitle types without creating a
+        // live Db or calling a platform DLC service in the offline test runner.
+        var patch=mod.GetType("Pudding.Slimes.Chemistry.ChemistryResearch",true);
+        var install=patch.GetMethod("Install",BindingFlags.Static|BindingFlags.NonPublic);
+        var techs=game.GetType("Database.Techs",true);
+        var tech=game.GetType("Tech",true);
+        var title=game.GetType("TechTreeTitle",true);
+        var node=tech.GetMethod("SetNode").GetParameters()[0].ParameterType;
+        object Field(object o,string key)=>o.GetType().GetField(key).GetValue(o);
+        object Set(Type t){
+            var set=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(t);
+            var f=t.GetField("resources");
+            f.SetValue(set,Activator.CreateInstance(f.FieldType));
+            var guid=tech.BaseType.GetProperty("Guid");
+            guid.SetValue(set,Activator.CreateInstance(guid.PropertyType,t.Name,null));
+            return set;
+        }
+        object Node(float x,float y){
+            var n=Activator.CreateInstance(node);
+            node.GetField("width").SetValue(n,250f);node.GetField("height").SetValue(n,72f);
+            node.GetField("nodeX").SetValue(n,x);node.GetField("nodeY").SetValue(n,y);
+            return n;
+        }
+        var tree=Set(techs);
+        var labels=Set(game.GetType("Database.TechTreeTitles",true));
+        var nodes=(System.Collections.IList)Field(tree,"resources");
+        var names=(System.Collections.IList)Field(labels,"resources");
+        Activator.CreateInstance(title,"_Food",labels,"Food",Node(-150,-7));
+        void Anchor(string key,float x,float y){
+            var entry=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(tech);
+            tech.GetField("Id").SetValue(entry,key);
+            tech.GetField("unlockedItemIDs").SetValue(entry,new List<string>());
+            tech.GetMethod("SetNode").Invoke(entry,new[]{Node(x,y),"_Food"});
+            nodes.Add(entry);
+        }
+        Anchor("FarmingTech",200,-7);Anchor("AdvancedResearch",550,-2919);
+        Anchor("Smelting",1250,-7119);Anchor("PuddingRoyalKnowledge",2650,-7539);
+        var tiers=(System.Collections.IList)Activator.CreateInstance(install.GetParameters()[2].ParameterType);
+        var rowType=tiers.GetType().GetGenericArguments()[0];
+        var units=rowType.GetGenericArguments()[0];
+        int[] basic={0,15,20,30,35,40},advanced={0,0,0,20,30,50};
+        for(int i=0;i<=5;i++){
+            var row=(System.Collections.IList)Activator.CreateInstance(rowType);
+            if(i>0)row.Add(Activator.CreateInstance(units,"basic",(float)basic[i]));
+            if(i>2)row.Add(Activator.CreateInstance(units,"advanced",(float)advanced[i]));
+            if(i==5){
+                row.Add(Activator.CreateInstance(units,"orbital",0f));
+                row.Add(Activator.CreateInstance(units,"nuclear",20f));
+            }
+            tiers.Add(row);
+        }
+        for(int pass=0;pass<2;pass++)install.Invoke(null,new[]{tree,labels,tiers});
+        const string cat="_PuddingChemistry";
+        Check(nodes.Count==9 && names.Count==2 && (string)Field(names[1],"Id")==cat &&
+            (string)Field(names[1],"Name")==(english?"Chemistry":"化学"),"one chemical research category");
+        var expected=new[]{new[]{"PuddingBasicChemicalStation","PuddingSettlingTank"},new[]{"PuddingDistiller"},
+            new[]{"PuddingEssenceExtractor"},new[]{"PuddingAdvancedChemicalStation","PuddingCrystalBed"},new[]{"PuddingRoyalCrystalBed"}};
+        var captions=english?new[]{"Basic Chemistry","Distillation","Solvent Extraction","Advanced Chemistry","Royal Crystallization"}:
+            new[]{"基础化学","蒸馏技术","溶剂萃取","高级化学","皇家结晶培育"};
+        for(int i=0;i<5;i++){
+            var n=nodes[i+4];
+            var xy=tech.GetProperty("center").GetValue(n);
+            var origin=title.GetProperty("center").GetValue(names[1]);
+            Check((float)Field(xy,"x")==325+350*i && (float)Field(xy,"y")== (float)Field(origin,"y") &&
+                (float)Field(xy,"y")< -7300 && (float)Field(xy,"y")> -7450,"aligned chemistry node "+i);
+            Check((string)Field(n,"category")==cat && (string)Field(n,"Name")==captions[i] &&
+                !string.IsNullOrWhiteSpace((string)Field(n,"desc")) && (int)Field(n,"tier")==i+1,"chemical title and tier "+i);
+            var parents=(System.Collections.IList)Field(n,"requiredTech");
+            var children=(System.Collections.IList)Field(n,"unlockedTech");
+            Check(i==0?parents.Count==0:parents.Count==1 && parents[0]==nodes[i+3],"chemical prerequisite "+i);
+            Check(i==4?children.Count==0:children.Count==1 && children[0]==nodes[i+5],"chemical successor "+i);
+            var costs=(Dictionary<string,float>)Field(n,"costsByResearchTypeID");
+            Check(costs["basic"]==basic[i+1] && (i<2 || costs["advanced"]==advanced[i+1]) &&
+                (i!=4 || costs["nuclear"]==20) && costs.Count==(i<2?1:i<4?2:3),"native tier cost "+i);
+            Check(((List<string>)Field(n,"unlockedItemIDs")).SequenceEqual(expected[i]),"unlock order "+i);
+            foreach(string id in expected[i])
+                Check(techs.GetMethod("TryGetTechForTechItem").Invoke(tree,new object[]{id})==n,"chemical building owner "+id);
+        }
+        Check(mod.GetType("Pudding.Slimes.Chemistry.AdvancedChemicalResearch")==null &&
+            mod.GetType("Pudding.Slimes.Chemistry.WetUnlocks")==null,"no second chemical tech registration");
+        Console.WriteLine("PASS chemistry: one title, five linked native tiers, seven building unlocks");
+    }
+
     static void Main(string[] args)
     {
         var managed=Path.GetFullPath(args[0]);
@@ -692,6 +836,7 @@ static class ApiTests
         var mod=Assembly.LoadFrom(Path.GetFullPath(args[1]));
         string language=args.Length>2 ? args[2] : "zh_klei";
         CheckLanguage(mod,Path.GetDirectoryName(Path.GetFullPath(args[1])),language);
+        CheckChemistryTree(game,mod,language=="en");
         CheckMetalElectrobank(game,mod);
         CheckDoorModels(game,mod);
         CheckPrintingPods(mod);
@@ -794,7 +939,7 @@ static class ApiTests
         foreach(var key in new[]{"FossilEgg","BioBattery","SantaHat","FluoritePowder"})
             Check(materialIds.Contains("Pudding"+key),"registered "+key);
         var facilities=((IEnumerable<string>)mod.GetType("Pudding.Slimes.SlimeFacilityPages",true).GetMethod("AllIds",find).Invoke(null,null)).ToList();
-        Check(facilities.Count==21 && facilities.Distinct().Count()==21 && facilities.Contains("PuddingRocketSolidOxidizer") && !facilities.Contains("PuddingRocketSolidOxidizerCeramic"),"all buildings, locker and rockets");
+        Check(facilities.Count==22 && facilities.Distinct().Count()==22 && facilities.Contains("PuddingRocketSolidOxidizer") && !facilities.Contains("PuddingRocketSolidOxidizerCeramic"),"all buildings, locker and rockets");
         {
             var entryType=game.GetType("CodexEntry",true);
             var groupType=game.GetType("CategoryEntry",true);
@@ -830,6 +975,13 @@ static class ApiTests
             Check(materialIds.Contains(id) && BookField(items.GetValue(materialIds.IndexOf(id)),"Name")==(string)bionic.GetMethod("FrameName",find).Invoke(null,new object[]{i}),"exact bionic page "+id);
         }
         var targets=new HashSet<string>(materialIds.Concat(foods.Keys).Concat(nativeIds));
+        // These source and byproduct pages are generated outside SlimeGuide.Foods.
+        targets.Add((string)mod.GetType("Pudding.Slimes.LemonRules",true).GetField("Fruit",find).GetRawConstantValue());
+        var prep=mod.GetType("Pudding.Slimes.FruitPrep",true);
+        foreach(var field in new[]{"Peel","Shell"})targets.Add((string)prep.GetField(field,find).GetRawConstantValue());
+        float Kg(string field)=>(float)prep.GetField(field,find).GetRawConstantValue();
+        Check(Math.Abs(Kg("PeeledKg")+Kg("PeelKg")-1f)<1e-6 && Math.Abs(Kg("MeatKg")+Kg("ShellKg")-4f)<1e-6,
+            "peeling mass balance");
         foreach(var k in (Array)mod.GetType("Pudding.Slimes.Species",true).GetField("All",find).GetValue(null))
             {
                 targets.Add((string)k.GetType().GetProperty("Id").GetValue(k));
@@ -856,7 +1008,12 @@ static class ApiTests
         }),"loose materials include sandbox industrial ingredient field");
         var fluxEntry=items.GetValue(materialIds.IndexOf("PuddingMetalAdhesive"));
         Check((string)fluxEntry.GetType().GetField("Name",find).GetValue(fluxEntry)==(language=="en"?"Composite Flux":"复合熔剂"),"flux display name");
-        Check(foods.Count==9 && foods.ContainsKey("PuddingBubbleberry") && foods.ContainsKey("PuddingGlowcapCrown") && foods.ContainsKey("PuddingTenderCan") && !foods.Keys.Intersect(materialIds).Any(),"nine separate food pages");
+        Check(foods.Count==12 && foods.ContainsKey("PuddingBubbleberry") && foods.ContainsKey("PuddingGlowcapCrown") && foods.ContainsKey("PuddingTenderCan") && !foods.Keys.Intersect(materialIds).Any(),"twelve separate food pages");
+        Check(foods["PuddingRainbowJelly"].Contains("[PeeledLemon]") && !foods["PuddingRainbowJelly"].Contains("Nosh Bean") &&
+            !foods["PuddingRainbowJelly"].Contains("小吃豆") && foods["PuddingPeeledLemon"].Contains("[LemonPeel]") &&
+            foods["PuddingCoconutMeat"].Contains("[CoconutShell]"),"separate fruit and peel in recipes");
+        Check(foods["PuddingCoconut"].Contains("1600") && foods["PuddingCoconut"].Contains("20") && foods["PuddingCoconut"].Contains("4 kg"),"whole coconut serving and storage");
+        Check(foods["PuddingBubbleberry"].Contains("1,600") && !foods["PuddingBubbleberry"].Contains("\\n"),"bubbleberry nutrition and line breaks");
         foreach(string id in new[]{"PuddingSlimeJelly","PuddingBerryJelly","PuddingRainbowJelly"})
             Check(foods[id].Contains("[Bubbleberry]") && !foods[id].Contains("毛刺浆果") && !foods[id].Contains("Bristle Berry"),"Bubbleberry dessert link "+id);
         Check(materialIds.Concat(foods.Keys).All(id=>!id.EndsWith("Crystal") && (!id.EndsWith("Egg") || id=="PuddingFossilEgg")),"no incubatable eggs duplicated in food or materials");
@@ -961,31 +1118,29 @@ static class ApiTests
             for(int pass=0;pass<2;pass++)install.Invoke(null,new object[]{12f,10f,30f});
             var chem=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>()
                 .Where(x=>Tags(x,"fabricators").Contains(bench)).ToArray();
-            Check(chem.Length==11 && chem.Select(r=>Read(r,"id")).Distinct().Count()==11,"eleven distinct advanced mixes");
-            var expectedTime=new[]{6f,6f,5f,15f,15f,15f,6f,7f,7f,6f,6f};
-            var comboNames=new HashSet<string>();
+            Check(chem.Length==8 && chem.Select(r=>Read(r,"id")).Distinct().Count()==8,"eight distinct advanced mixes");
+            var expectedTime=new[]{6f,6f,6f,6f,5f,15f,15f,15f};
+            Check(chem.Select(r=>(int)Read(r,"sortOrder")).OrderBy(x=>x).SequenceEqual(Enumerable.Range(1,8)),"advanced recipe ranks");
             foreach(var r in chem){
                 int rank=(int)Read(r,"sortOrder");
                 var ins=Materials(r,"ingredients");
                 var outs=Materials(r,"results");
                 Check(Tags(r,"fabricators").Length==1 && (float)Read(r,"time")==expectedTime[rank-1],"dedicated faster recipe "+rank);
-                Check(Math.Abs(ins.Values.Sum()-outs.Values.Sum())<.0001f,"mix conservation "+rank);
-                Check(((Array)Read(r,"results")).Cast<object>().All(o=>!(bool)Read(o,"storeElement") &&
-                    Read(o,"temperatureOperation").ToString()=="AverageTemperature"),"outputs leave station "+rank);
-                if(rank==10 || rank==11){
-                    Check(outs.Single().Key=="PuddingEthanolDilutedGel" && outs.Single().Value==100 &&
-                        ins["Ethanol"]==(rank==10?80:60) && !ins.ContainsKey("Water"),"alcohol route "+rank);
-                    continue;
-                }
-                if(rank==1 || rank==8)Check(ins["PuddingDirtyGelDust"]==20 && ins["Water"]==80,"dry charge");
-                if(rank==2 || rank==9)Check(ins["PuddingDirtyGel"]==40 && ins["Water"]==60,"liquid charge");
-                if(rank==3)Check(ins["PuddingSlimeGel"]==1 && ins["Sand"]==4 && outs["PuddingFlocculant"]==5,"normal flocculant");
-                if(rank>=4 && rank<=6)Check(ins["PuddingCorePowder"+(rank-3)]==1 && ins["Water"]==9 &&
-                    outs["PuddingCoreSolution"+(rank-3)]==10,"solution grade "+rank);
-                if(rank==7)Check(ins["PuddingDirtyGelDust"]==10 && ins["PuddingDirtyGel"]==20 && ins["Water"]==70,"mixed dilution");
-                if(rank==1 || rank==2 || rank>=7)Check(outs["PuddingDilutedGel"]==100,"one settling batch");
-                if(rank>=7)Check(comboNames.Add((string)Read(r,"customName")) && Read(r,"nameDisplay").ToString()=="Custom","separate labels");
-                if(rank>=8)Check(outs.Count==2 && outs["PuddingFlocculant"]==1 && ins["PuddingSlimeGel"]==.2f && ins["Sand"]==.8f,"separate flocculant");
+                Check(outs.Count==1 && ins.Count==2 && Math.Abs(ins.Values.Sum()-outs.Values.Sum())<.0001f,"single output and mix conservation "+rank);
+                var result=((Array)Read(r,"results")).GetValue(0);
+                Check((bool)Read(result,"storeElement")==(rank!=5) && Read(result,"temperatureOperation").ToString()=="AverageTemperature",
+                    "native liquid storage or solid drop "+rank);
+                if(rank<=4){
+                    bool alcohol=rank>2,dry=rank%2==1;
+                    Check(outs[alcohol?"PuddingEthanolDilutedGel":"PuddingDilutedGel"]==100 &&
+                        ins[alcohol?"Ethanol":"Water"]==(dry?80:60) && ins[dry?"PuddingDirtyGelDust":"PuddingDirtyGel"]==(dry?20:40),
+                        "solvent then dry or wet feed "+rank);
+                    Check(batches.Concat(alcoholBatches).Any(x=>(int)Read(x,"sortOrder")==rank &&
+                        Materials(x,"ingredients").All(kv=>ins.TryGetValue(kv.Key,out float qty) && qty==kv.Value)),
+                        "basic and advanced order match "+rank);
+                }else if(rank==5)Check(ins["PuddingSlimeGel"]==1 && ins["Sand"]==4 && outs["PuddingFlocculant"]==5,"normal flocculant");
+                else Check(ins["PuddingCorePowder"+(rank-5)]==1 && ins["Water"]==9 &&
+                    outs["PuddingCoreSolution"+(rank-5)]==10,"solution grade "+rank);
             }
             Check(batches.All(r=>(float)Read(r,"time")==12 && Tags(r,"fabricators").Length==1),"basic orders unchanged");
             var inlets=mod.GetType("Pudding.Slimes.Chemistry.AdvancedInlets",true);
@@ -1567,6 +1722,7 @@ static class ApiTests
         }
         Check(all.Where(t=>t.GetInterfaces().Any(i=>i.Name=="IMultiEntityConfig")).Select(t=>t.Name).OrderBy(n=>n)
                 .SequenceEqual(new[]{"Adults","Babies","Goods","PuddingPuffpodConfig","ValePlants"}),"entity loader identities");
+        CheckFruitPrep(game,mod);
         Console.WriteLine("PASS: "+checks+" API checks, "+hooks+" patch targets, "+samples+" real Diet.Info conversions");
     }
 }

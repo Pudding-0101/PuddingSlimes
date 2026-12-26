@@ -169,9 +169,18 @@ namespace Pudding.Slimes
         };
 
         internal static readonly Dictionary<string,string> Foods=new Dictionary<string,string>{
+            {FruitPrep.Peeled,SlimeText.Pick(
+                "在厨房备料台剥开 1 颗[Lemon]，得到 1 颗去皮柠檬和 200 g [LemonPeel]。果肉重 800 g，提供 600 千卡，基础保鲜期为 8 周期。每份[RainbowJelly]需要 2 颗去皮柠檬。",
+                "Peel one [Lemon] at a Kitchen Prep Table for one Peeled Lemon and 200 g of [LemonPeel]. The fruit weighs 800 g, provides 600 kcal and keeps for 8 cycles. Each [RainbowJelly] takes two peeled lemons.")},
+            {FruitPrep.Meat,SlimeText.Pick(
+                "在厨房备料台剥开 1 颗[Coconut]，得到 1 份椰肉和 1 个[CoconutShell]。椰肉重 2 kg，提供 1600 千卡，可直接食用。",
+                "Open one [Coconut] at a Kitchen Prep Table for one serving of Coconut Meat and one [CoconutShell]. The 2 kg serving provides 1600 kcal and can be eaten raw.")},
+            {Goods.Coconut,SlimeText.Pick(
+                $"每颗重 {Goods.CoconutKg} kg，提供 {Goods.CoconutKcal} 千卡，品质 0。\n硫磺海沙岸的椰子树每串结 3 颗。整颗可播种或直接食用，基础保鲜期为 {Goods.CoconutDays} 周期。在厨房备料台剥开可得 1 份[CoconutMeat]和 1 个[CoconutShell]。",
+                $"Each {Goods.CoconutKg} kg coconut provides {Goods.CoconutKcal} kcal at quality 0.\nCoconut Palms on the shores of the Sulfur Sea bear three fruits at a time. Plant whole or eat raw. Keeps for {Goods.CoconutDays} cycles. A Kitchen Prep Table separates it into one portion of [CoconutMeat] and one [CoconutShell].")},
             {Goods.Bubbleberry,SlimeText.Pick(
-                "每串 1,400 千卡，品质 0，基础保质期 8 周期。\\n可直接食用。制作 1 份[BerryJelly]需 1 串。再用这份果冻制作[RainbowJelly]时，还需另加 1 串。",
-                "1,400 kcal per cluster, quality 0, base shelf life of 8 cycles.\\nEat fresh or use one cluster to make [BerryJelly]. Turning that jelly into [RainbowJelly] takes one more cluster.")},
+                "每串 1,600 千卡，品质 0，基础保质期 8 周期。\n可直接食用。制作 1 份[BerryJelly]需 1 串。再用这份果冻制作[RainbowJelly]时，还需另加 1 串。",
+                "1,600 kcal per cluster, quality 0, base shelf life of 8 cycles.\nEat fresh or use one cluster to make [BerryJelly]. Turning that jelly into [RainbowJelly] takes one more cluster.")},
             {Goods.Cap,SlimeText.Pick(
                 "每份 2,400 千卡，品质 0，基础保质期 8 周期。\n采收成熟的荧光菇可获得 1 份菇伞。可直接食用，也可在电动烤炉上制成 1 份煎蘑菇。",
                 "2,400 kcal per serving, quality 0, base shelf life of 8 cycles.\nHarvest a ripe Glowcap for one crown. Eat it raw or cook it on an Electric Grill to make one Fried Mushroom.")},
@@ -188,8 +197,8 @@ namespace Pudding.Slimes
                 "每份 1,600 千卡，品质 +1，基础保质期 30 周期。\n在电动烤炉上用 40 kg [SlimeGel]和 2 kg 蔗糖熬制。保质期长，适合长途运输。",
                 "1,600 kcal per serving, quality +1, base shelf life of 30 cycles.\nCook 40 kg of [SlimeGel] with 2 kg of Sucrose on an Electric Grill. The gummies keep well on long trips.")},
             {Goods.RoyalFood,SlimeText.Pick(
-                "每份 8,000 千卡，品质 +6，基础保质期 20 周期。\n在燃气灶上用 1 份[BerryJelly]、3 粒冰霜麦粒、1 粒火椒粒、1 串[Bubbleberry]、2 颗小吃豆、1 颗虫果和 2 kg 蔗糖制成。\n[PrincessSlime]和[QueenSlime]只吃这种果冻。每消化完整一份，公主产出 40 kg [RoyalGel]，女王产出 100 kg。偏好热量可以累积，耗尽前幸福度 +2。",
-                "8,000 kcal per serving, quality +6, base shelf life of 20 cycles.\nAt a Gas Range, combine 1 [BerryJelly], 3 Sleet Wheat Grains, 1 Pincha Peppernut, 1 [Bubbleberry] cluster, 2 Nosh Beans, 1 Grubfruit and 2 kg of Sucrose.\nThe [PrincessSlime] and [QueenSlime] eat only this jelly. Digesting a full serving yields 40 kg of [RoyalGel] from the Princess or 100 kg from the Queen. Calories from favorite foods accumulate and grant +2 Happiness until depleted.")},
+                "每份 8,000 千卡，品质 +6，基础保质期 20 周期。\n在燃气灶上用 1 份[BerryJelly]、3 粒冰霜麦粒、1 粒火椒粒、1 串[Bubbleberry]、2 颗[PeeledLemon]、1 颗虫果和 2 kg 蔗糖制成。\n[PrincessSlime]和[QueenSlime]只吃这种果冻。每消化完整一份，公主产出 40 kg [RoyalGel]，女王产出 100 kg。偏好热量可以累积，耗尽前幸福度 +2。",
+                "8,000 kcal per serving, quality +6, base shelf life of 20 cycles.\nAt a Gas Range, combine 1 [BerryJelly], 3 Sleet Wheat Grains, 1 Pincha Peppernut, 1 [Bubbleberry] cluster, 2 [PeeledLemon]s, 1 Grubfruit and 2 kg of Sucrose.\nThe [PrincessSlime] and [QueenSlime] eat only this jelly. Digesting a full serving yields 40 kg of [RoyalGel] from the Princess or 100 kg from the Queen. Calories from favorite foods accumulate and grant +2 Happiness until depleted.")},
             {Goods.Plain,SlimeText.Pick(
                 "每份 4,000 千卡，品质 +3，基础保质期 8 周期。\n在电动烤炉上用 10 kg 咸乳、2 kg 蔗糖、1 kg 生蛋和 1 粒冰霜麦粒制成。可继续制作[CaramelCustard]，也可在[AdvancedDish]中用 1 份普通布丁和 1 枚[RainbowCore]（10 kg）培育 1 枚[PuddingSlimeCrystal]。",
                 "4,000 kcal per serving, quality +3, base shelf life of 8 cycles.\nCook 10 kg of Brackene, 2 kg of Sucrose, 1 kg of Raw Egg and 1 Sleet Wheat Grain on an Electric Grill. Use the pudding for [CaramelCustard] or combine one serving with 1 [RainbowCore] (10 kg) in an [AdvancedDish] to grow one [PuddingSlimeCrystal].")},

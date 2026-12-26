@@ -35,11 +35,11 @@ namespace Pudding.Slimes.Chemistry
             var output=new[]{new Item(Id,1f,Item.TemperatureOperation.AverageTemperature)};
             string id=ComplexRecipeManager.MakeRecipeID(CraftingTableConfig.ID,input,output);
             if(ComplexRecipeManager.Get().GetRecipe(id)!=null)return;
-            new ComplexRecipe(id,input,output){
+            SlimeRecipeRibbon.Mark(new ComplexRecipe(id,input,output){
                 time=20f,sortOrder=889,nameDisplay=ComplexRecipe.RecipeNameDisplay.Result,
                 description=Pick("将 10 kg 植物纤维编成一张滤网。","Weave 10 kg of Plant Fiber into one Filter Mesh."),
                 fabricators=new List<Tag>{CraftingTableConfig.ID}
-            };
+            });
         }
     }
 }

@@ -24,8 +24,7 @@ namespace Pudding.Slimes.Chemistry
 
         void ConfigureSettler()
         {
-            liquidFetch.Pause(true,"Change settling solvent");
-            liquidFetch.RequestedItemTag=DilutionId.CreateTag();
+            ports.SetMaterial(SettlerFeed,DilutionId,SettlingBatchKg);
             ports.SetMaterial(SettledLiquid,NutrientId,SeaMode?Seawater.WaterKg:80);
         }
 
@@ -38,7 +37,7 @@ namespace Pudding.Slimes.Chemistry
                 if(ports.Stored(Feed)>0 || !EmptyProducts()){Gates();return;}
                 flowRemainder=0;
             }else{
-                liquidFetch.Pause(true,"Change settling solvent");
+                ports.Gate(SettlerFeed,false);
                 solidFetch.Pause(true,"Change settling solvent");
                 if(mode!=2 && !preferFloc && additive.ExactMassStored()>0)
                     additive.DropAll(vent_gas:false,dump_liquid:false,do_disease_transfer:false);
@@ -78,13 +77,19 @@ namespace Pudding.Slimes.Chemistry
             }
         }
 
-        internal void InstallStill(){distiller=true;vapor=Bin(gameObject,95);residue=Bin(gameObject,Extraction.WasteKg);}
+        internal void InstallStill()
+        {
+            distiller=true;
+            vapor=InsulateStillTank(Bin(gameObject,95));
+            residue=InsulateStillTank(Bin(gameObject,Extraction.WasteKg));
+        }
         internal void InstallSettler()
         {
-            solution=Bin(gameObject,SettlingBatchKg);
+            var bridge=GetComponent<ChemPorts>();
+            solution=bridge.Tank(SettlerFeed);
+            liquidFetch=bridge.Delivery(SettlerFeed);
             additive=Bin(gameObject,1);
             sediment=Bin(gameObject,SedimentKg+1);
-            liquidFetch=Delivery(solution,WetIds.Diluted);
             solidFetch=Delivery(additive,WetIds.Floc);
             sulfurBin=Bin(gameObject,Seawater.SulfurKg);
         }
@@ -144,7 +149,7 @@ namespace Pudding.Slimes.Chemistry
             bool fill=run && phase==Phase.Empty;
             bool drain=run && phase==Phase.Drain;
             if(!distiller){
-                liquidFetch.Pause(!fill,"Settling batch");
+                ports.Gate(SettlerFeed,fill);
                 bool needFloc=SeaMode?run && SeaNeedsFloc:fill && preferFloc;
                 solidFetch.Pause(!needFloc,"Settling mode");
                 ports.Gate(SettledLiquid,drain);

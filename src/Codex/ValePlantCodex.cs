@@ -61,17 +61,23 @@ namespace Pudding.Slimes
                 Pick($"成熟的绒囊蒲把柔软的{Link(P.FiberId)}裹在薄薄的果囊里。果囊一裂开，白绒便会蓬松起来。",
                      $"A thin husk wraps the soft {Link(P.FiberId)} of a Puffpod. When the pod splits, the tuft fluffs up."),
                 Pick("种植与采收","Cultivation and Harvest"),
-                Pick($"留出 1×3 格空间。人工种植每周期需要 40 kg 污染水，每 4 周期可收获 80 kg 植物纤维。叶丛会留在原地继续生长。\n在基础化学调配台将 1 kg 植物纤维和 1 kg 乙醇调配成 2 kg {Link(Chemistry.Solvents.PlantOil)}。",
-                     $"Allow 1×3 tiles. A farmed Puffpod uses 40 kg of Polluted Water per cycle and yields 80 kg of Plant Fiber every 4 cycles. The leaves regrow after harvest.\nCombine 1 kg of Plant Fiber with 1 kg of Ethanol at a Basic Chemical Station to make 2 kg of {Link(Chemistry.Solvents.PlantOil)}."));
+                Pick($"留出 1×3 格空间。人工种植每周期需要 40 kg 污染水，每 4 周期可收获 40 kg 植物纤维。叶丛会留在原地继续生长。\n在基础化学调配台将 1 kg 植物纤维和 1 kg 乙醇调配成 2 kg {Link(Chemistry.Solvents.PlantOil)}。",
+                     $"Allow 1×3 tiles. A farmed Puffpod uses 40 kg of Polluted Water per cycle and yields 40 kg of Plant Fiber every 4 cycles. The leaves regrow after harvest.\nCombine 1 kg of Plant Fiber with 1 kg of Ethanol at a Basic Chemical Station to make 2 kg of {Link(Chemistry.Solvents.PlantOil)}."));
 
 #if PUDDING_LEMON_CULTIVATION
             Plant(L.Tree,Pick("果树","Fruit Tree"),
                 Pick($"柠檬树的枝条各有自己的花期。同一棵树上，一根枝条可能刚刚开花，另一根已经结出了{Link(L.Fruit)}。",
                      $"Each branch flowers on its own schedule. One may be in bloom while its neighbor already bears a ripe {Link(L.Fruit)}."),
                 Pick("摘果与砍枝","Picking Fruit and Cutting Branches"),
-                Pick($"主干占 1×2 格，树冠完全展开需要 3×3 格。整棵树每周期合计消耗 {L.Water} kg 清水和 {L.Dirt} kg 泥土。\n收割只摘果，每根枝条每 {L.FruitTime/L.Cycle} 周期结 1 颗柠檬。用挖掘命令砍下生长满 {L.WoodyTime/L.Cycle} 周期的枝条，可得到 {L.WoodKg} kg 木材。幼枝不出木材，砍枝会损失未摘的果实。",
-                     $"The trunk occupies 1×2 tiles. Reserve 3×3 for the full canopy. The entire farmed tree uses {L.Water} kg of Water and {L.Dirt} kg of Dirt per cycle.\nHarvest picks fruit only. Each branch yields one lemon every {L.FruitTime/L.Cycle} cycles. Dig a branch at least {L.WoodyTime/L.Cycle} cycles old for {L.WoodKg} kg of Lumber. Younger branches yield no wood. Cutting loses any unpicked fruit."));
+                Pick($"主干占 1×2 格，树冠完全展开需要 3×3 格。主干成熟需要 {L.TrunkTime/L.Cycle} 周期（人工种植）或 30 周期（野生）。整棵树每周期合计消耗 {L.Water} kg 清水和 {L.Dirt} kg 泥土。\n收割只摘果，每根枝条每 {L.FruitTime/L.Cycle} 周期结 1 颗柠檬。用挖掘命令砍下生长满 {L.WoodyTime/L.Cycle} 周期的枝条，可得到 {L.WoodKg} kg 木材。幼枝不出木材，砍枝会损失未摘的果实。",
+                     $"The trunk occupies 1×2 tiles. Reserve 3×3 for the full canopy. The trunk matures in {L.TrunkTime/L.Cycle} cycles when farmed or 30 cycles in the wild. The entire farmed tree uses {L.Water} kg of Water and {L.Dirt} kg of Dirt per cycle.\nHarvest picks fruit only. Each branch yields one lemon every {L.FruitTime/L.Cycle} cycles. Dig a branch at least {L.WoodyTime/L.Cycle} cycles old for {L.WoodKg} kg of Lumber. Younger branches yield no wood. Cutting loses any unpicked fruit."));
 #endif
+            Plant(Dewdrop.Palm,Pick("果树","Fruit Tree"),
+                Pick($"硫磺海沙岸上的椰子树每串结 3 颗{Link(Goods.Coconut)}。整颗椰子可播种，可直接食用，也可在厨房备料台剥开。",
+                     $"Coconut Palms grow on the shores of the Sulfur Sea and bear three {Link(Goods.Coconut)} fruits per harvest. Plant a whole fruit, eat it fresh or open it at a Kitchen Prep Table."),
+                Pick("栽培、采果与伐木","Cultivation, Harvest and Lumber"),
+                Pick("树根只占 1 格，顶部两层需 3 格宽，总高 4 格。温度 20～40 °C，气压至少 150 g。每生长周期消耗 20 kg 污染水和 5 kg 沙子。\n人工种植第 10 周期主干成熟，第 16 周期首熟，此后每 6 周期采一串。野生主干需 40 周期，首次结果需 64 周期，此后每 24 周期一串。熟果 1 周期后自动掉落。挖除成熟树干可获得 300 kg 木材。",
+                     "Reserve one root tile and three tiles across the upper two rows of the four-tile palm. Keep it at 20–40 °C with at least 150 g of gas. Supply 20 kg of Polluted Water and 5 kg of Sand per growing cycle.\nFarmed trunks mature in 10 cycles and first bear fruit at 16, then every 6 cycles. Wild trunks mature in 40 cycles and fruit at 64, then every 24 cycles. Ripe fruit falls after one cycle. Uproot a mature palm for 300 kg of Lumber."));
             Plant(Dewdrop.Glowcap,edible,
                 Pick("荧光菇生长在幽暗的洞窟里。成熟的菌伞透出柔光，成片的荧光菇能照亮脚下的岩石。",
                      "Glowcaps grow in dark caverns. Ripe caps cast a soft light across the rocks below."),

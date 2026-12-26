@@ -96,6 +96,157 @@ class MapTests
         string path=System.IO.Path.Combine(root,"../StreamingAssets",name.StartsWith("expansion1::")?"dlc/expansion1/worldgen":"worldgen",name.Replace("expansion1::","")+".yaml");
         Console.WriteLine(name); return Klei.YamlIO.Parse<T>(File.ReadAllText(path),default,(error,warn)=>{throw new Exception(error.message);});
     }
+    static void CheckSea(ProcGen.World home,ProcGen.World parent,string original,string sea,
+        Dictionary<string,SubWorld> zones,Dictionary<string,ElementBandConfiguration> bands,
+        Dictionary<string,FeatureSettings> features,MobSettings fauna)
+    {
+        void Require(bool pass,string note){if(!pass)throw new Exception(sea+" "+note);}
+        bool Jungle(string n)=>n==Dewdrop.SmallJungle || n==Dewdrop.ClassicJungle;
+        var stock=parent.subworldFiles.Single(x=>x.name==original);
+        var target=home.subworldFiles.Single(x=>x.name==sea);
+        Require(target.minCount==5 && target.minCount==stock.minCount && target.maxCount==stock.maxCount &&
+                target.weight==stock.weight && !home.subworldFiles.Any(x=>Jungle(x.name)) &&
+                !parent.subworldFiles.Any(x=>Dewdrop.IsSea(x.name)),"source weights");
+        Func<ProcGen.World,string,int[]> slots=(w,id)=>w.unknownCellsAllowedSubworlds.Select((f,i)=>
+            f.subworldNames!=null && f.subworldNames.Contains(id)?i:-1).Where(i=>i>=0).ToArray();
+        Require(slots(home,sea).Length==(sea==Dewdrop.SmallSea?1:3) && slots(home,sea).SequenceEqual(slots(parent,original)),
+                "distance filters");
+        var z=zones[sea];var native=zones[original];
+        Require(z.nameKey.Contains("SULFUR_SEA") && z.zoneType==SubWorld.ZoneType.Ocean &&
+                z.biomeNoise=="noise/subworldOcean" && File.Exists(Path.Combine(root,"../StreamingAssets/worldgen",z.biomeNoise+".yaml")) &&
+                native.zoneType==SubWorld.ZoneType.ToxicJungle && native.biomeNoise=="noise/subworldJungle" &&
+                z.tags.Contains("IgnoreCaveOverride"),"ocean background and terrain noise");
+        Require(native.biomes.All(b=>b.name.StartsWith("biomes/Jungle/")) &&
+                native.centralFeature.type=="features/jungle/SmallRoom" && native.features.Count==3,"stock isolation");
+        var filters=home.unknownCellsAllowedSubworlds.Concat(home.worldTemplateRules.SelectMany(r=>r.allowedCellsFilter))
+            .Concat(home.modifyLayoutTags.SelectMany(r=>r.allowedCellsFilter)).Concat(z.subworldTemplateRules.SelectMany(r=>r.allowedCellsFilter));
+        Require(!filters.Any(f=>f.subworldNames!=null && f.subworldNames.Any(Jungle) ||
+            f.zoneTypes!=null && f.zoneTypes.Contains(SubWorld.ZoneType.ToxicJungle)),"stale zone or implicit filter");
+        var paths=home.subworldFiles.Select(p=>p.name).Concat(home.worldTemplateRules.SelectMany(r=>r.names))
+            .Concat(z.subworldTemplateRules.SelectMany(r=>r.names)).Concat(z.features.Select(f=>f.type))
+            .Concat(z.biomes.Select(b=>b.name));
+        Require(!paths.Any(s=>s.IndexOf("/jungle/",StringComparison.OrdinalIgnoreCase)>=0),"jungle reference");
+        var jungleLife=new HashSet<string>(native.biomes.SelectMany(b=>b.tags));
+        var jungleGas=new HashSet<SimHashes>{SimHashes.ChlorineGas,SimHashes.Hydrogen};
+        Require(!z.biomes.SelectMany(b=>b.tags).Any(jungleLife.Contains) &&
+            !z.features.SelectMany(f=>features[f.type].internalMobs).Any(m=>jungleLife.Contains(m.type)),"jungle wildlife");
+        Require(features[Dewdrop.Shoal].GetWeightedSimHashAtChoice("RoomCenterElements",.85f).element==Dewdrop.SeaWater,
+            "shoal instead of chlorine cavern");
+        Require(z.subworldTemplateRules.Any() && z.subworldTemplateRules.All(r=>r.names.Count>=3 &&
+            r.allowedCellsFilter.Any(f=>f.subworldNames.Contains(sea))) &&
+            native.subworldTemplateRules.All(r=>r.names.Count==7 && r.allowedCellsFilter.Any(f=>f.subworldNames.Contains(original))),"ruins");
+        TemplateContainer LoadSite(string name,bool local){
+            var folder=local?"mod/templates":Path.Combine(root,"../StreamingAssets",
+                name.StartsWith("expansion1::")?"dlc/expansion1/templates":"templates");
+            var handle=new Klei.FileHandle{full_path=Path.Combine(folder,name.Replace("expansion1::","")+".yaml")};
+            if(!KYaml.LoadFile<TemplateContainer>(handle,out var t,(key,error)=>{throw error;}))
+                throw new Exception("failed to load "+name);
+            t.ApplyVYamlDefaults();
+            Require(!t.cells.Any(c=>jungleGas.Contains(c.element)) &&
+                (t.otherEntities==null || !t.otherEntities.Any(e=>jungleLife.Contains(e.id))),"jungle stamp "+name);
+            return t;
+        }
+        var props=new HashSet<string>();
+        foreach(var template in z.subworldTemplateRules.SelectMany(r=>r.names)){
+            var ruin=LoadSite(template,false);
+            if(ruin.otherEntities!=null)foreach(var item in ruin.otherEntities)props.Add(item.id);
+        }
+        Require(new[]{"GeneShuffler","SetLocker","VendingMachine"}.All(props.Contains),"coastal ruins");
+        var coastal=home.worldTemplateRules.Single(r=>r.names.Contains(Dewdrop.Spring));
+        Require(coastal.listRule==ProcGen.World.TemplateSpawnRules.ListRule.GuaranteeOne &&
+            coastal.times==1 && coastal.names.Count==1 && !coastal.allowDuplicates && !coastal.allowNearStart &&
+            coastal.allowedCellsFilter.Single().subworldNames.SequenceEqual(new[]{sea}) &&
+            !parent.worldTemplateRules.Any(r=>r.names.Contains(Dewdrop.Spring)),"one sulfur spring per starting world");
+        Require(z.biomes.Single(b=>b.tags.Contains(Dewdrop.Palm))==z.biomes[1] &&
+            fauna.GetMob(Dewdrop.Palm).width==3 && fauna.GetMob(Dewdrop.Palm).height==4 &&
+            !native.biomes.Any(b=>b.tags.Contains(Dewdrop.Palm)),"coastal palm");
+        var vents=home.worldTemplateRules.Where(r=>r.names.Any(n=>n.StartsWith(Dewdrop.SeaVent))).ToArray();
+        var originalVents=parent.worldTemplateRules.Where(r=>r.names.Any(n=>n.Contains("poi/jungle/geyser_"))).ToArray();
+        Require(vents.Length==2 && originalVents.Length==2 &&
+                vents.All(r=>r.allowedCellsFilter.Single().subworldNames.SequenceEqual(new[]{sea}) &&
+                    r.allowedCellsFilter.Single().zoneTypes.Count==0) &&
+                vents.Select(v=>v.listRule).SequenceEqual(originalVents.Select(v=>v.listRule)) &&
+                vents.Select(v=>v.priority).SequenceEqual(originalVents.Select(v=>v.priority)) &&
+                vents.Select(v=>v.times).SequenceEqual(originalVents.Select(v=>v.times)),"vent slots");
+        Require(vents[0].names.SequenceEqual(new[]{Dewdrop.SeaVent+"steam"}) &&
+            vents[1].names.SequenceEqual(new[]{Dewdrop.SeaVent+(sea==Dewdrop.SmallSea?"hot_hydrogen":"methane"),
+                Dewdrop.SeaVent+"chlorine_gas"}),"vent types and order");
+        foreach(var name in vents.SelectMany(r=>r.names)){
+            var t=LoadSite(name,true);
+            var v=t.otherEntities.Single();
+            var pad=t.cells.ToDictionary(c=>(c.location_x,c.location_y));
+            var fill=name==Dewdrop.SeaVent+"steam"?SimHashes.CarbonDioxide:SimHashes.IgneousRock;
+            Require(v.id=="GeyserGeneric_"+name.Substring(Dewdrop.SeaVent.Length) &&
+                t.cells.Count(c=>c.element==(SimHashes)Hash.SDBMLower(Dewdrop.SeaWater))==3 &&
+                Enumerable.Range(-1,4).All(dx=>pad[(v.location_x+dx,v.location_y-1)].element==SimHashes.Unobtanium) &&
+                Enumerable.Range(0,2).All(dx=>Enumerable.Range(0,4).All(dy=>
+                    pad[(v.location_x+dx,v.location_y+dy)].element==fill)), "vent base or cap "+name);
+            foreach(var c in t.cells.Where(c=>c.element==SimHashes.CarbonDioxide || c.element==(SimHashes)Hash.SDBMLower(Dewdrop.SeaWater)))
+                Require(pad.ContainsKey((c.location_x-1,c.location_y)) && pad.ContainsKey((c.location_x+1,c.location_y)) &&
+                    pad.ContainsKey((c.location_x,c.location_y+1)) && pad.ContainsKey((c.location_x,c.location_y-1)),"unsealed "+name);
+        }
+        if(sea==Dewdrop.ClassicSea){
+            var salt=home.worldTemplateRules.Single(r=>r.names.Contains("poi/poi_ocean_geyser_saltwater"));
+            Require(salt.allowedCellsFilter.First().zoneTypes.Contains(SubWorld.ZoneType.Ocean) &&
+                salt.allowedCellsFilter.Last().command==ProcGen.World.AllowedCellsFilter.Command.ExceptWith &&
+                salt.allowedCellsFilter.Last().subworldNames.SequenceEqual(new[]{sea}),"ordinary ocean salt spring isolation");
+        }
+        Console.WriteLine("PASS "+sea+" ocean noise and zone, four ruins, open steam and sealed gas vents, no jungle tags, terrain, gas or residents");
+        Require(home.worldTemplateRules.Any(r=>r.names.Any(n=>n.Contains("poi/warp/")) &&
+                r.allowedCellsFilter.Any(f=>f.zoneTypes!=null && f.zoneTypes.Contains(z.zoneType))),"warp filter");
+        Require(z.centralFeature.type==Dewdrop.Lagoon && z.features.All(x=>features.ContainsKey(x.type)) &&
+            z.biomes.Select(x=>x.weight).SequenceEqual(new[]{5f,3f,2f}),"feature dependencies");
+        var pool=features[Dewdrop.Lagoon];
+        var water=pool.GetWeightedSimHashAtChoice("RoomCenterElements",.95f);
+        Require(water.element==Dewdrop.SeaWater && water.overrides.massOverride==1150f &&
+            pool.GetWeightedSimHashAtChoice("RoomCenterElements",.05f).element=="CarbonDioxide" &&
+            pool.ElementChoiceGroups["RoomBorderChoices0"].choices.All(x=>x.element=="SedimentaryRock"),"lagoon water or seal");
+        Require(z.biomes.All(b=>b.tags.All(fauna.HasMob) && !b.tags.Contains("PuddingLemonTree") &&
+            bands.ContainsKey(b.name) && Math.Abs(bands[b.name].Last().maxValue-1f)<1e-5f),"tags and bands");
+#if PUDDING_VALE_LOCAL
+        Require(z.biomes[1].tags.Contains("PuddingPuffpod") &&
+            features[Dewdrop.ReedBank].internalMobs.Any(m=>m.type=="PuddingPuffpod"),"puffpod shore");
+#endif
+        float min=0,span=0;Dewdrop.Climate(sea,ref min,ref span);
+        Require(min==297.15f && span==9f,"climate");
+        var strata=z.biomes.SelectMany(b=>bands[b.name]).ToArray();
+        var elements=new HashSet<string>(Enum.GetNames(typeof(SimHashes)));
+        elements.Add(Dewdrop.SeaWater);
+        foreach(var name in strata.Select(a=>a.content).Concat(z.features.SelectMany(f=>
+                features[f.type].ElementChoiceGroups.Values.SelectMany(g=>g.choices.Select(c=>c.element)))))
+            Require(elements.Contains(name) && name!="Hydrogen" && name!="ChlorineGas","unexpected sea element "+name);
+        foreach(var room in z.features.Select(f=>features[f.type]))
+            Require(room.internalMobs.All(m=>fauna.HasMob(m.type)),"unknown feature occupant");
+        Require(z.tags.SequenceEqual(native.tags) && z.biomes.All(b=>!native.biomes.Any(n=>b.name==n.name)) &&
+                !native.subworldTemplateRules.Any(r=>r.allowedCellsFilter.Any(f=>f.subworldNames.Contains(sea))),
+                "native isolation and retained subworld tags");
+        Require(strata.Single(a=>a.content==Dewdrop.SeaWater).overrides.massOverride==1150f,"background seawater");
+        foreach(string resource in new[]{"IronOre","Phosphorite","Carbon","Sulfur","Algae","BleachStone","DirtyWater"})
+            Require(strata.Any(e=>e.content==resource),"missing "+resource);
+        // Exercise actual weighted bands and the horizontal-slice lookup, not a full Unity render.
+        var samples=new int[3];int brine=0;
+        int offset=sea==Dewdrop.SmallSea?0:10000;
+        for(int seed=0;seed<256;seed++){
+            var rng=new SeededRandom(seed+offset);
+            int filled=0;
+            for(int j=0;j<64;j++){
+                float roll=rng.RandomRange(0,10000)*.001f;
+                int pick=0;
+                while(pick<2 && roll>=z.biomes[pick].weight)roll-=z.biomes[pick++].weight;
+                samples[pick]++;
+                var band=bands[z.biomes[pick].name];
+                float value=rng.RandomRange(0,10000)*.0001f;
+                if(band.First(e=>e.maxValue>=value).content==Dewdrop.SeaWater)brine++;
+            }
+            int height=rng.RandomRange(9,20);
+            for(int y=0;y<height;y++)
+                if(pool.GetWeightedSimHashAtChoice("RoomCenterElements",(y+.5f)/height).element==Dewdrop.SeaWater)filled++;
+            Require(filled>=height*.60f && filled<=height*.76f,"water depth at seed "+seed);
+        }
+        Require(brine>2100 && brine<3100 && samples.All(n=>n>2000),"band coverage");
+        Console.WriteLine("PASS "+sea+" 256 seeded samples, basin/shore/ridge="+string.Join("/",samples)+
+            ", brine="+brine+"/16384, five-site minimum, geysers, warp, ruins and unmodified native world");
+    }
     static void Run()
     {
         const string c=Dewdrop.SmallBase;
@@ -115,7 +266,9 @@ class MapTests
             zones[zone.name].name=zone.name;
         }
         worlds.Add(Dewdrop.MoonBase,Read<ProcGen.World>(Dewdrop.MoonBase));
-        foreach(string id in Dewdrop.Sources.Concat(new[]{Dewdrop.CrustBase,"subworlds/magma/Bottom","expansion1::subworlds/magma/BottomSmall"})){zones[id]=Read<SubWorld>(id);zones[id].name=id;}
+        foreach(string id in Dewdrop.Sources.Concat(new[]{Dewdrop.SmallJungle,Dewdrop.ClassicJungle,Dewdrop.CrustBase,"subworlds/magma/Bottom","expansion1::subworlds/magma/BottomSmall"})){zones[id]=Read<SubWorld>(id);zones[id].name=id;}
+        foreach(string id in new[]{Dewdrop.SmallJungle,Dewdrop.ClassicJungle})
+            zones[id].EnforceTemplateSpawnRuleSelfConsistency();
         var fauna=Read<MobSettings>("mobs");
         fauna.Merge(Read<MobSettings>("expansion1::mobs"));
         const string b="expansion1::biomes/Sedimentary";
@@ -191,6 +344,8 @@ class MapTests
            !classic.clusterTags.SequenceEqual(large.clusterTags.Concat(blocked)))throw new Exception("Unrelated mixing tags");
         Console.WriteLine("PASS mixed field lock: both Dewdrop starts, both original starts and return");
         var big=worlds[Dewdrop.ClassicHome];
+        CheckSea(home,planet,Dewdrop.SmallJungle,Dewdrop.SmallSea,zones,bands,features,fauna);
+        CheckSea(big,forest,Dewdrop.ClassicJungle,Dewdrop.ClassicSea,zones,bands,features,fauna);
         if(map.clusterCategory.ToString()!="SpacedOutStyle" || classic.clusterCategory.ToString()!="SpacedOutVanillaStyle")
             throw new Exception("Dewdrop start categories");
         if(planet.nameTables.Single()!="SWAMP" || forest.nameTables.Single()!="FOREST" ||
@@ -308,20 +463,109 @@ class MapTests
         }
         int count=0;
         foreach(var zone in zones.Values){
-            if(Dewdrop.Replacements.Contains(zone.name))continue;
+            if(Dewdrop.IsSea(zone.name) || Dewdrop.Replacements.Contains(zone.name))continue;
             bool custom=zone.name.StartsWith(Dewdrop.Valley);
             if(custom && (!zone.features.Any(f=>f.type==Dewdrop.Pool) || zone.biomes.First().name!=Dewdrop.Band)) throw new Exception("ecology");
             foreach(var biome in zone.biomes){
                 var entries=biome.tags.Where(t=>t.StartsWith("Pudding")).ToList();
                 if(!custom && entries.Count>0)throw new Exception("leak");
                 if(!custom)continue;
-                if(entries.Count!=3 || entries.Any(t=>fauna.GetMob(t).prefabName!=t) ||
-                    Math.Abs(entries.Sum(t=>fauna.GetMob(t).density.min)/fauna.GetMob("Hatch").density.min-5.5)>0.001||
-                    Math.Abs(entries.Sum(t=>fauna.GetMob(t).density.max)/fauna.GetMob("Hatch").density.max-5.5)>0.001)throw new Exception("density");
+                bool nearPod=zone.name==Dewdrop.Valley+"Start";
+                bool main=biome==zone.biomes.First();
+                var slimes=entries.Where(k=>k.EndsWith("Slime")).ToArray();
+                string[] types=nearPod?new[]{"Blue","Verdant"}:new[]{"Blue","Verdant","Mossy"};
+                if(slimes.Length!=types.Length || types.Any(k=>!slimes.Contains("Pudding"+k+"Slime")))
+                    throw new Exception("wrong residents: "+zone.name);
+                foreach(var k in slimes) {
+                    var m=fauna.GetMob(k);
+                    float rate=k=="PuddingBlueSlime"?3f:k=="PuddingVerdantSlime"?1.5f:1f;
+                    if(m.prefabName!=k || Math.Abs(m.density.min-.015f*rate)>.00001f ||
+                        Math.Abs(m.density.max-.02f*rate)>.00001f)throw new Exception("slime density "+k);
+                }
+                if(biome.tags.Any(k=>k=="Hatch" || k=="HatchBuried" ||
+                    (fauna.HasMob(k) && fauna.GetMob(k).prefabName=="Hatch")))throw new Exception("Vale Hatch");
+                if(!biome.tags.Contains("LightBug") || biome.tags.Contains("BasicSingleHarvestPlant") ||
+                    !entries.Contains("PuddingVale_BasicSingleHarvestPlant"))throw new Exception("Vale plants");
+                var meal=fauna.GetMob("PuddingVale_BasicSingleHarvestPlant");
+                if(meal.prefabName!="BasicSingleHarvestPlant" || Math.Abs(meal.density.min-.08f)>.00001f ||
+                    Math.Abs(meal.density.max-.125f)>.00001f)throw new Exception("mealwood density");
+                if(nearPod && entries.Contains("PuddingLemonTree"))throw new Exception("starter tree");
+#if PUDDING_VALE_LOCAL
+                if(entries.Contains("PuddingLemonTree")!=(!nearPod && main) ||
+                    entries.Contains("PuddingPuffpod")!=main)throw new Exception("Vale trees and fiber");
+                foreach(string id in new[]{"PrickleFlower","PrickleGrass","PrickleFlowerSeed","PrickleGrassSeed",
+                    "BasicForagePlant","BasicForagePlantPlanted"}){
+                    bool expect=id=="PrickleGrass" || id=="PrickleGrassSeed" ? main :
+                        id=="PrickleFlowerSeed" ? main || nearPod : true;
+                    string key="PuddingVale_"+id;
+                    if(entries.Contains(key)!=expect || biome.tags.Contains(id))throw new Exception("Vale replacement "+id);
+                    if(!expect)continue;
+                    var actual=fauna.GetMob(key);
+                    var originalMob=fauna.GetMob(id);
+                    if(actual.prefabName!=ValeRules.Replacement(id,true,true,true) ||
+                        actual.density.min!=originalMob.density.min || actual.density.max!=originalMob.density.max)
+                        throw new Exception("wrong plant or seed "+id);
+                }
+#endif
                 count++;
             }
         }
         if(count!=15||Dewdrop.Install(layouts,worlds,zones,bands,fauna,features)||layouts.Count!=4)throw new Exception("reload");
+        var nativeMeal=fauna.GetMob("BasicSingleHarvestPlant");
+        if(Math.Abs(nativeMeal.density.min-.16f)>.00001f || Math.Abs(nativeMeal.density.max-.25f)>.00001f ||
+            !fauna.HasMob("Hatch") || !fauna.HasMob("HatchBuried") ||
+            !zones["expansion1::subworlds/sandstone/SandstoneStart"].biomes.First().tags.Contains("Hatch"))
+            throw new Exception("native ecology changed");
+        if(home.startingBaseTemplate!=Dewdrop.ValeBase || big.startingBaseTemplate!=Dewdrop.ClassicValeBase ||
+           planet.startingBaseTemplate!="expansion1::bases/swampBase" || forest.startingBaseTemplate!="bases/forestBase")
+            throw new Exception("pod template leaked");
+        var coast=new Klei.FileHandle{full_path=Path.Combine("mod","templates",Dewdrop.Spring+".yaml")};
+        if(!KYaml.LoadFile<TemplateContainer>(coast,out var site,(key,error)=>{throw error;}))
+            throw new Exception("missing sulfur spring");
+        site.ApplyVYamlDefaults();
+        var vent=site.otherEntities.Single(x=>x.id=="GeyserGeneric_"+Dewdrop.SpringId);
+        var palm=site.otherEntities.Single(x=>x.id==Dewdrop.Palm);
+        var pad=site.cells.ToDictionary(c=>(c.location_x,c.location_y));
+        if(site.otherEntities.Count!=2 || palm.amounts.Single(a=>a.id=="Maturity").value!=16 ||
+            pad[(palm.location_x,palm.location_y-1)].element!=SimHashes.Sand ||
+            !Enumerable.Range(-1,4).All(dx=>pad[(vent.location_x+dx,vent.location_y-1)].element==SimHashes.Unobtanium &&
+                Enumerable.Range(0,2).All(dy=>pad[(vent.location_x+dx,vent.location_y+dy)].element==SimHashes.IgneousRock)) ||
+            !Enumerable.Range(-1,3).All(dx=>Enumerable.Range(0,4).All(dy=>
+                pad[(palm.location_x+dx,palm.location_y+dy)].element==SimHashes.Oxygen)))
+            throw new Exception("spring cap, platform or palm clearance");
+        Console.WriteLine("PASS spring: 4x2 capped geyser, four neutronium tiles, 3x4 ripe coconut tree");
+        foreach(string path in new[]{Dewdrop.ValeBase,Dewdrop.ClassicValeBase}){
+            // Same SimHashes formatter as TemplateCache. It also understands custom element names.
+            var handle=new Klei.FileHandle{full_path=Path.Combine("mod","templates",path+".yaml")};
+            if(!KYaml.LoadFile<TemplateContainer>(handle,out var pod,(key,error)=>{throw error;}))
+                throw new Exception("could not load "+path);
+            pod.ApplyVYamlDefaults();
+            var rock=(SimHashes)Hash.SDBMLower(Dewdrop.Rock);
+            var soil=Pudding.Slimes.Chemistry.ValeSoil.SoilHash;
+            var head=pod.buildings.Single(x=>x.id=="Headquarters");
+            var starter=pod.otherEntities.Single(x=>x.id=="PuddingBlueSlime");
+            var tiles=pod.buildings.Where(x=>x.id=="Tile").OrderBy(x=>x.location_x).ToList();
+            if(pod.cells.Count!=141 || pod.cells.Select(c=>(c.location_x,c.location_y)).Distinct().Count()!=pod.cells.Count ||
+                pod.buildings.Count!=10 || (pod.pickupables!=null && pod.pickupables.Count!=0) ||
+                head.location_x!=0 || head.location_y!=0 ||
+                pod.buildings.Single(x=>x.id=="RationBox").storage.Single(x=>x.id=="FieldRation").units!=20 ||
+                pod.otherEntities.Count!=2 ||
+                !pod.otherEntities.Any(x=>x.id==(path==Dewdrop.ValeBase?"SwampVista":"ForestVista")))
+                throw new Exception("wetland start "+path);
+            if(tiles.Count!=8 || tiles.Where((t,i)=>t.location_x!=i-3 || t.location_y!=-1 || t.element!=rock).Any() ||
+                tiles.Any(t=>!pod.cells.Any(c=>c.location_x==t.location_x && c.location_y==t.location_y && c.element==rock)) ||
+                pod.cells.Count(c=>c.element==soil)!=5 ||
+                pod.cells.Any(c=>c.element==SimHashes.IgneousRock) || pod.buildings.Any(t=>t.element==SimHashes.IgneousRock))
+                throw new Exception("wetland material "+path);
+            if(starter.type!=TemplateClasses.Prefab.Type.Other || starter.units!=1 ||
+                starter.location_x!=head.location_x+3 || starter.location_y!=head.location_y ||
+                !tiles.Any(t=>t.location_x==starter.location_x && t.location_y==starter.location_y-1) ||
+                pod.cells.Count(c=>c.location_x==starter.location_x && c.location_y>=0 && c.location_y<=1 &&
+                    c.element==SimHashes.Oxygen)!=2)
+                throw new Exception("wetland starter slime "+path);
+            Console.WriteLine("PASS "+path+" blue slime (+3,0), 8 Gelstone tiles, 5 Gel Soil cells, zero igneous rock");
+        }
+        Console.WriteLine("PASS Vale: both starting templates, no Hatch, outer residents and isolated mealwood density");
         var pool=features[Dewdrop.Pool];
         if(pool.ElementChoiceGroups["RoomBorderChoices1"].choices.Single().element!=Dewdrop.Rock ||
            original.ElementChoiceGroups["RoomBorderChoices1"].choices.Any(o=>o.element==Dewdrop.Rock) ||

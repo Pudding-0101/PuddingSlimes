@@ -83,8 +83,8 @@ class DewdropTerrainChecks
         var shares=new List<double>();
         int[] counts=new int[8];
         int n=w==160?64:110;
-        var names=w==160?new[]{"expansion1::subworlds/jungle/JungleGassy","expansion1::subworlds/barren/CoalyGranite",Dewdrop.Sources[1],Dewdrop.Sources[2],Dewdrop.Sources[3]}:
-            new[]{"subworlds/jungle/Jungle","subworlds/rust/Rust","subworlds/ocean/Ocean","subworlds/frozen/Frozen","expansion1::subworlds/swamp/Swamp"};
+        var names=w==160?new[]{Dewdrop.SmallSea,"expansion1::subworlds/barren/CoalyGranite",Dewdrop.Sources[1],Dewdrop.Sources[2],Dewdrop.Sources[3]}:
+            new[]{Dewdrop.ClassicSea,"subworlds/rust/Rust","subworlds/ocean/Ocean","subworlds/frozen/Frozen","expansion1::subworlds/swamp/Swamp"};
         for(int seed=1;seed<=128;seed++){
             var random=new Random(seed);
             int height=54;
@@ -121,6 +121,7 @@ class DewdropTerrainChecks
             DewdropDistribution.Balance(cells,w==240);
             Check(cells[0].id==Dewdrop.Valley+"Start" && cells[n].id==Dewdrop.Melt && cells[n+1].kind==-2,"protected zones");
             Check(names.All(name=>cells.Any(c=>c.id==name)),"native source erased");
+            Check(cells.Count(c=>c.id==names[0])>=5 && !cells.Any(c=>c.id.Contains("/jungle/")),"sea surface preserved");
             var ratio=cells.Where(c=>c.kind>0).Sum(c=>c.area)*100d/cells.Where(c=>c.kind>=0).Sum(c=>c.area);
             Check(ratio>56 && ratio<64,"habitat ratio "+ratio);
             shares.Add(ratio);
@@ -129,6 +130,7 @@ class DewdropTerrainChecks
             DewdropDistribution.Balance(cells,w==240);
             ratio=cells.Where(c=>c.kind>0).Sum(c=>c.area)*100d/cells.Where(c=>c.kind>=0).Sum(c=>c.area);
             Check(ratio>56 && ratio<64,"reverse habitat ratio "+ratio);
+            Check(!cells.Any(c=>c.id.Contains("/jungle/")),"no jungle reintroduced by balance");
             Check(cells[0].id==Dewdrop.Valley+"Start" && cells[n].id==Dewdrop.Melt && cells[n+1].kind==-2,"reverse protected");
         }
         for(int i=1;i<=7;i++)Check(Math.Abs(counts[i]*100d/counts.Sum()-DewdropMelt.Shares[i-1])<.25,"share drift");

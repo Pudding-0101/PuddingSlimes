@@ -88,7 +88,7 @@ namespace Pudding.Slimes.Chemistry
         {
             var ports=ChemLayouts.Still(go,extract,capacity,slurry,capacity,solvent,capacity/2,
                 buffer,rate,coolantRate);
-            residue=ChemLayouts.Bin(go,capacity/2);
+            residue=ChemLayouts.InsulateStillTank(ChemLayouts.Bin(go,capacity/2));
             return ports;
         }
 

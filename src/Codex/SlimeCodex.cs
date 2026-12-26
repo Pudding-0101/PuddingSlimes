@@ -260,7 +260,7 @@ namespace Pudding.Slimes
                 string source=item.Value;
                 if(DewBook.HasFrost && (item.Key==Goods.Gummy || item.Key==Goods.Plain || item.Key==Goods.RoyalFood))source+=SlimeText.Pick("在[RockCrusher]中粉碎 100 kg [FrostRock]可获得 5 kg 蔗糖和 95 kg 沙子。"," A [RockCrusher] turns 100 kg of [FrostRock] into 5 kg of Sucrose and 95 kg of Sand.");
                 bool harvest=item.Key==Goods.Cap || item.Key==Goods.Bubbleberry;
-                bool feed=item.Key!=Goods.TenderCan && !harvest;
+                bool feed=item.Key!=Goods.TenderCan && item.Key!=Goods.Coconut && item.Key!=FruitPrep.Meat && item.Key!=FruitPrep.Peeled && !harvest;
                 if(feed && item.Key!=Goods.Caramel)
                     source+=SlimeText.Pick("\n[PuddingSlime]也可以食用。","\nA [PuddingSlime] can also eat this food.");
                 string title=harvest ? SlimeText.Pick("收获与烹饪","Harvesting and Cooking") :

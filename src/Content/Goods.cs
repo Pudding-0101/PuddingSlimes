@@ -14,6 +14,9 @@ namespace Pudding.Slimes
         public const string MetalAdhesive = "PuddingMetalAdhesive";
         public const string GelCeramic = "PuddingGelCeramic";
         public const string Bubbleberry="PuddingBubbleberry";
+        public const string Coconut="PuddingCoconut";
+        internal const float CoconutKg=4f;
+        internal const int CoconutKcal=1600,CoconutDays=20;
         public const string Cap="PuddingGlowcapCrown";
         public const string TenderGel="PuddingTenderGel", TenderCan="PuddingTenderCan";
         public const string Jelly = "PuddingSlimeJelly", Berry = "PuddingBerryJelly";
@@ -32,13 +35,17 @@ namespace Pudding.Slimes
                 MaterialArt(Core),10f);
             core.AddTag(GameTags.Organics);
             var items=new List<GameObject> { core,
-                Food(Bubbleberry,SlimeText.Pick("泡泡莓","Bubbleberry"),SlimeText.Pick("一串酸甜的泡泡莓。可以直接食用，也可用来制作浆果果冻和缤纷果冻。","A cluster of sweet, tart Bubbleberries. Eat them fresh or use them in Berry Jelly and Rainbow Jelly."),"pudding_item_bubbleberry_kanim",1400,0,8),
+                Food(Coconut,SlimeText.Pick("椰子","Coconut"),
+                    SlimeText.Pick("整颗可播种或直接食用，也可在厨房备料台剥出椰肉，留下完整的椰壳。",
+                        "Plant it whole, eat it fresh or open it at a Kitchen Prep Table to separate the meat from the shell."),
+                    "pudding_coconut_kanim",CoconutKcal,0,CoconutDays,CoconutKg),
+                Food(Bubbleberry,SlimeText.Pick("泡泡莓","Bubbleberry"),SlimeText.Pick("一串酸甜的泡泡莓。可以直接食用，也可用来制作浆果果冻和缤纷果冻。","A cluster of sweet, tart Bubbleberries. Eat them fresh or use them in Berry Jelly and Rainbow Jelly."),"pudding_item_bubbleberry_kanim",1600,0,8),
                 Food(Cap,SlimeText.Pick("荧光菇伞","Glowcap Crown"),SlimeText.Pick("刚摘下的菌伞还缀着几粒亮斑。咬开脆嫩的菌褶，舌尖会泛起一丝清甜。","A few bright flecks linger on the freshly picked cap. Its crisp gills taste faintly sweet."),"pudding_item_glowcapcrown_kanim",2400,0,8),
                 Food(TenderCan,SlimeText.Pick("鲜嫩罐头","Canned Tender Gel"),SlimeText.Pick("揭开锡盖，里面的鲜嫩凝胶还在轻轻晃动。基础保质期为 30 周期。","Pull back the tin lid to reveal a delicate, wobbly gel. Its base shelf life is 30 cycles."),"pudding_item_tendercan_kanim",Rules.TenderKcal,Rules.TenderQuality,Rules.TenderDays),
                 Food(Jelly,SlimeText.Pick("史莱姆果冻","Slime Jelly"),SlimeText.Pick("轻轻一碰，整盘果冻就会跟着晃起来。","One little poke sets the whole plate quivering."),"pudding_item_jelly_kanim",1200,0,8),
                 Food(Berry,SlimeText.Pick("浆果果冻","Berry Jelly"),SlimeText.Pick("泡泡莓的酸甜味留在了果冻里。","Bubbleberries give this jelly a sweet, tart bite."),"pudding_item_berry_kanim",3000,2,12),
                 Food(Gummy,SlimeText.Pick("史莱姆软糖","Slime Gummies"),SlimeText.Pick("适合带上火箭，嚼起来很有弹性。","Chewy enough to keep a rocket crew busy for a few hexes."),"pudding_item_gummy_kanim",1600,1,30),
-                Food(RoyalFood,SlimeText.Pick("缤纷果冻","Rainbow Jelly"),SlimeText.Pick("一层接一层的果香中，藏着一点火椒的辣味。","Layers of fruit hide a little kick of Pincha Peppernut. A royal favorite."),"pudding_item_rainbow_kanim",8000,6,20),
+                Food(RoyalFood,SlimeText.Pick("缤纷果冻","Rainbow Jelly"),SlimeText.Pick("去皮柠檬的清酸衬出泡泡莓的甜味，最后还有一点火椒的辣味。","Peeled lemons balance sweet Bubbleberries with a hint of Pincha Peppernut. A royal favorite."),"pudding_item_rainbow_kanim",8000,6,20),
                 Food(Plain,SlimeText.Pick("普通布丁","Plain Pudding"),SlimeText.Pick("轻轻一碰就会摇晃的柔软甜品。它看起来似乎有点眼熟。","A soft dessert that wobbles at the slightest touch. Haven't we met somewhere before?"),"pudding_item_custard_kanim",4000,3,8),
                 Food(Caramel,SlimeText.Pick("焦糖布丁","Caramel Pudding"),SlimeText.Pick("覆盖着一层香甜浓郁的焦糖凝胶。没有一只布丁史莱姆能够抵挡它的诱惑。","A thick layer of sweet Caramel Gel makes this dessert irresistible to Pudding Slimes."),"pudding_item_caramel_kanim",6000,6,16)
             };
@@ -82,6 +89,8 @@ namespace Pudding.Slimes
             Extras.AddItems(items);
             BionicParts.AddItems(items);
             Chemistry.ValeGoods.AddItems(items);
+            FruitPrep.AddItems(items);
+            items.Add(CoconutTree.Create(items.Find(item=>item.PrefabID()==Coconut)));
             return items;
         }
         internal static bool OrganicExtra(string key) =>
@@ -131,7 +140,7 @@ namespace Pudding.Slimes
             go.AddTag(GameTags.IndustrialIngredient);
             return go;
         }
-        static GameObject Food(string id,string name,string desc,string anim,float kcal,int quality,float days)
+        internal static GameObject Food(string id,string name,string desc,string anim,float kcal,int quality,float days,float unitKg=0f)
         {
             string key="STRINGS.ITEMS.FOOD."+id.ToUpperInvariant();
             // Native conversion and recipe panels extract the article ID from the display name.
@@ -140,8 +149,10 @@ namespace Pudding.Slimes
             Strings.Add(key+".DESC",desc);
             var info=EdiblesManager.GetFoodInfo(id) ?? new EdiblesManager.FoodInfo(id,kcal*1000f,
                 quality,255.15f,277.15f,days*Rules.Cycle,true,id!=Cap && id!=Bubbleberry);
-            var go=EntityTemplates.CreateLooseEntity(id,name,desc,1f,false,Assets.GetAnim(anim),"object",
-                Grid.SceneLayer.Front,EntityTemplates.CollisionShape.RECTANGLE,.8f,.6f,true);
+            // Recipes and Edible use units. Keep one serving per fruit even when its mass changes.
+            bool counted=unitKg>0f;
+            var go=EntityTemplates.CreateLooseEntity(id,name,desc,counted ? unitKg : 1f,counted,Assets.GetAnim(anim),"object",
+                Grid.SceneLayer.Front,EntityTemplates.CollisionShape.RECTANGLE,counted ? .62f : .8f,counted ? .56f : .6f,true);
             if(id==Caramel) go.AddOrGet<CaramelDiner>();
             return EntityTemplates.ExtendEntityToFood(go,info);
         }
@@ -199,8 +210,8 @@ namespace Pudding.Slimes
                 ComplexRecipeManager.Get().AddObsoleteIDMapping(ComplexRecipeManager.MakeRecipeID(station,previous,output),id);
             }
             if(ComplexRecipeManager.Get().GetRecipe(id)!=null) return;
-            new ComplexRecipe(id,input,output) { time=seconds,description=text,
-                nameDisplay=ComplexRecipe.RecipeNameDisplay.Result, fabricators=new List<Tag>{station},sortOrder=order };
+            SlimeRecipeRibbon.Mark(new ComplexRecipe(id,input,output) { time=seconds,description=text,
+                nameDisplay=ComplexRecipe.RecipeNameDisplay.Result, fabricators=new List<Tag>{station},sortOrder=order });
         }
         static void Postfix()
         {
@@ -208,6 +219,7 @@ namespace Pudding.Slimes
             if(Assets.TryGetPrefab(Goods.Core)==null) return;
             BionicParts.Recipes();
             Chemistry.ValeGoods.CrushingAndSeparation();
+            FruitPrep.Register();
             Register("CookingStation",new[]{Input(Goods.Cap)},new[]{new Item("FriedMushroom",1f,Item.TemperatureOperation.Heated)},
                 TUNING.FOOD.RECIPES.STANDARD_COOK_TIME,SlimeText.Pick("将一份荧光菇伞煎至菌褶微微卷起。","Fry a Glowcap Crown until its gills curl at the edges."),809);
             Register("RockCrusher",new[]{Input(SlimeField.Fluorite,100)},new[]{Output(Extras.Powder,5),Output("Sand",95)},40,
@@ -219,9 +231,6 @@ namespace Pudding.Slimes
             Register("MicrobeMusher",new[]{Input(Goods.Gel,40),Input("Water",5)},new[]{Output(Goods.Jelly)},30,SlimeText.Pick("将凝胶和水压成史莱姆果冻。","Press Slime Gel and Water into a serving of Slime Jelly."),801);
             Register("CookingStation",new[]{Input(Goods.Jelly),Input(Goods.Bubbleberry)},new[]{Output(Goods.Berry)},40,SlimeText.Pick("用泡泡莓为果冻增添酸甜味。","Give Slime Jelly a sweet, tart bite with a cluster of Bubbleberries."),802,replaceBristle:true);
             Register("CookingStation",new[]{Input(Goods.Gel,40),Input("Sucrose",2)},new[]{Output(Goods.Gummy)},40,SlimeText.Pick("用蔗糖熬制耐储存的软糖。","Boil Slime Gel with Sucrose to make long-lasting gummies."),803);
-            Register("GourmetCookingStation",new[]{Input(Goods.Berry),Input("ColdWheatSeed",3),Input("SpiceNut"),
-                Input(Goods.Bubbleberry),Input("BeanPlantSeed",2),Input("WormSuperFruit"),Input("Sucrose",2)},
-                new[]{Output(Goods.RoyalFood)},50,SlimeText.Pick("加入多种食材，制成皇族钟爱的缤纷果冻。","Layer several ingredients to make the royal family's favorite Rainbow Jelly."),804,replaceBristle:true);
             Register("CookingStation",new[]{Input("Milk",10),Input("Sucrose",2),Input("RawEgg"),Input("ColdWheatSeed")},
                 new[]{Output(Goods.Plain)},40,SlimeText.Pick("烤制一份普通布丁，也可用于高级培养皿。","Bake a Plain Pudding. It can also be used in an Advanced Culture Dish."),805);
             Register("GourmetCookingStation",new[]{Input(Goods.Plain),Input(Goods.CaramelGel,5),Input("TableSalt",.001f)},

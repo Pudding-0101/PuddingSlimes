@@ -78,3 +78,11 @@ pudding_fiber_filter
 pudding_industrial_sludge
 pudding_sulfur_sea_ice
 pudding_sulfur_seawater
+pudding_coconut
+pudding_coconut_tree
+pudding_peeled_lemon
+pudding_lemon_peel
+pudding_coconut_meat
+pudding_coconut_shell
+pudding_prep_table
+pudding_trade_station

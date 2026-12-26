@@ -28,6 +28,8 @@ namespace Pudding.Slimes
         internal const string DedicatedFieldsTag="PuddingDewdropDedicatedOreFields";
         internal static bool IsCluster(string id)=>id==Cluster || id==ClassicCluster;
         internal const string Valley = Root+"subworlds/slime/Dewdrop";
+        internal const string ValeBase = "bases/pudding_vale";
+        internal const string ClassicValeBase = "bases/pudding_vale_classic";
         internal const string Rock="PuddingGelstone";
         internal const string Pool=Root+"features/slime/GelLake";
         internal const string BasePool="features/sedimentary/FlatLake";
@@ -70,10 +72,10 @@ namespace Pudding.Slimes
             Strings.Add(index+"NAME",SlimeText.Pick("凝露星","Dewdrop"));
             Strings.Add(index+"DESC",SlimeText.Pick("蓝绿色的凝胶岩沿着清水潭露出地面。","Blue-green Gelstone lines the freshwater pools."));
             Strings.Add(index+"UTILITY",SlimeText.Pick("在湿谷收集食物和建材，也可派火箭开采矿带。","Find food and materials in Slime Vale or send a rocket to the ore fields."));
-            Strings.Add(Title+"CLASSIC_DESCRIPTION",SlimeText.Pick("广阔的史莱姆湿谷环绕着打印舱。向下开掘，可以找到原油区。","The Printing Pod lies in a wide Slime Vale. Dig down to find oil pockets."));
+            Strings.Add(Title+"CLASSIC_DESCRIPTION",SlimeText.Pick("广阔的史莱姆湿谷环绕着打印舱。越过谷缘可见硫磺海，向下开掘可以找到原油区。","The Printing Pod lies in a wide Slime Vale. The Sulfur Sea lies beyond the valley, with oil pockets deep below."));
             Strings.Add(Title+"DESCRIPTION",SlimeText.Pick(
-                "打印舱落在了史莱姆湿谷。清水池间长着米虱木和毛刺花，大群野生史莱姆也盯上了第一季收成。",
-                "The Printing Pod sits in Slime Vale. Mealwood and Bristle Blossoms grow between freshwater pools. Wild Slimes have their eyes on the first harvest."));
+                "打印舱落在了史莱姆湿谷。蓝史莱姆和翠绿史莱姆在清水潭边觅食，远处的湿谷里还生活着绒苔史莱姆。谷外的硫磺海由工业排水汇成。",
+                "The Printing Pod sits in Slime Vale. Blue and Verdant Slimes forage by freshwater pools, while Mossy Slimes live farther out in the vale. Beyond the valley, industrial runoff has collected in the Sulfur Sea."));
             Strings.Add(PlanetText+"NAME",SlimeText.Pick("凝露星","Dewdrop"));
             Strings.Add(PlanetText+"DESCRIPTION",SlimeText.Pick(
                 "清澈的水潭在半透明的凝胶岩上汇聚。蓝史莱姆、翠绿史莱姆和绒苔史莱姆在远古同伴的巨型化石旁繁衍。",
@@ -192,6 +194,7 @@ namespace Pudding.Slimes
             Set(planet,"nameTables",new[]{DewNames});
             Set(planet,"description",PlanetText+"DESCRIPTION");
             Set(planet,"startSubworldName",Valley+"Start");
+            Set(planet,"startingBaseTemplate",classic?ClassicValeBase:ValeBase);
             // Preserve the parent world's counts, start weights, warp rules and trait exclusions.
             string prefix=classic?"subworlds/forest/Forest":Root+"subworlds/swamp/Swamp";
             foreach(string role in classic?new[]{"Start","MiniWater","MiniOxy","MiniMetal",""}:new[]{"Start","Mini"}){
@@ -278,8 +281,13 @@ namespace Pudding.Slimes
                 green.weight=7;
                 foreach(var biome in zone.biomes)
                 {
-                    foreach(var tag in extra.MobLookupTable.Keys.Concat(new[]{"BasicSingleHarvestPlant","PrickleFlower","LightBug"}))
-                        if(!biome.tags.Contains(tag)) biome.tags.Add(tag);
+                    // This list belongs to the deep copy. Hatch still supplies the slime placement profile.
+                    biome.tags.RemoveAll(tag=>tag=="Hatch" || tag=="HatchBuried" ||
+                        (suffix=="Start" && (tag=="PuddingMossySlime" || tag=="PuddingLemonTree")));
+                    foreach(var tag in extra.MobLookupTable.Keys.Concat(new[]{"BasicSingleHarvestPlant","PrickleFlower","LightBug"})){
+                        if(suffix=="Start" && tag=="PuddingMossySlime")continue;
+                        if(!biome.tags.Contains(tag))biome.tags.Add(tag);
+                    }
                 }
                 // Keep the two ordinary starter lakes. Only the extra pool has a gelstone lining.
                 if(suffix=="Start") zone.features.Add(new Feature{type=Pool});
@@ -303,40 +311,49 @@ namespace Pudding.Slimes
                 if(zone.name!=Valley+"Start" && !tags.Contains("PuddingLemonTree"))tags.Add("PuddingLemonTree");
             }
 #endif
-            // Only rewrite cloned wetland biome references. Keep global mobs and
-            // the original spawn density, placement and other ecosystems intact.
+            // Isolate Vale seeds and crop densities from the native registry.
+            // Preserve the source placement mode and every other region.
             // World settings can be loaded on a worker before the element table.
 #if PUDDING_VALE_LOCAL
             bool valeBerry=ValeRules.BerryReady;
 #else
             bool valeBerry=Chemistry.ValeSoil.CanBerry;
 #endif
-            if(valeBerry || ValeRules.BellReady || ValeRules.TuberReady){
-                foreach(var wetland in wetlands)
-                foreach(var biome in wetland.biomes){
-                    for(int i=0;i<biome.tags.Count;i++){
-                        string key=biome.tags[i];
-                        if(!fauna.HasMob(key))continue;
-                        var sourceMob=fauna.GetMob(key);
-                        if(sourceMob==null)continue;
-                        string native=string.IsNullOrEmpty(sourceMob.prefabName)?key:sourceMob.prefabName;
-                        string replacement=ValeRules.Replacement(native,valeBerry,ValeRules.BellReady,ValeRules.TuberReady);
-                        if(replacement==null)continue;
-                        string cloneKey="PuddingVale_"+key;
-                        if(fauna.HasMob(cloneKey))continue;
-                        if(!extra.HasMob(cloneKey)){
-                            var copy=SerializingCloner.Copy(sourceMob);
-                            copy.name=cloneKey;
-                            Set(copy,"prefabName",replacement);
-                            extra.MobLookupTable.Add(cloneKey,copy);
+            // Mealwood also changes in builds without the optional crop prefabs.
+            foreach(var wetland in wetlands)
+            foreach(var biome in wetland.biomes){
+                for(int i=0;i<biome.tags.Count;i++){
+                    string key=biome.tags[i];
+                    if(!fauna.HasMob(key))continue;
+                    var sourceMob=fauna.GetMob(key);
+                    if(sourceMob==null)continue;
+                    string native=string.IsNullOrEmpty(sourceMob.prefabName)?key:sourceMob.prefabName;
+                    string replacement=ValeRules.Replacement(native,valeBerry,ValeRules.BellReady,ValeRules.TuberReady);
+                    bool mealwood=native=="BasicSingleHarvestPlant";
+                    if(!mealwood && replacement==null)continue;
+                    string cloneKey="PuddingVale_"+key;
+                    if(fauna.HasMob(cloneKey))continue;
+                    if(!extra.HasMob(cloneKey)){
+                        var copy=SerializingCloner.Copy(sourceMob);
+                        copy.name=cloneKey;
+                        Set(copy,"prefabName",replacement??native);
+                        if(mealwood){
+                            const float rate=.5f;
+                            Set<SampleDescriber>(copy,"density",new ProcGen.MinMax(
+                                sourceMob.density.min*rate,sourceMob.density.max*rate));
                         }
-                        biome.tags[i]=cloneKey;
+                        extra.MobLookupTable.Add(cloneKey,copy);
                     }
+                    biome.tags[i]=cloneKey;
                 }
             }
             if(!Regions(planet,zones,bands,fauna,extra,features,wetlands,out var strata,out var pockets))return false;
             PlaceRegions(planet,false);
             PlaceRegions(classicPlanet,true);
+            // PlaceRegions first borrows the native jungle eligibility for the other biomes.
+            // Rewrite only the two cloned starter worlds, after that borrowing is complete.
+            ReplaceJungle(planet,SmallJungle,SmallSea);
+            ReplaceJungle(classicPlanet,ClassicJungle,ClassicSea);
             if(features.ContainsKey(Pool)||worlds.ContainsKey(Home)||bands.ContainsKey(Band)||wetlands.Any(z=>zones.ContainsKey(z.name))||
                 extra.MobLookupTable.Keys.Any(fauna.HasMob)) return false;
             if(tinBands.Keys.Any(bands.ContainsKey)||deposits.Keys.Any(features.ContainsKey))return false;

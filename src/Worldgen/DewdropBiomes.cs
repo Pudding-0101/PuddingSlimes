@@ -9,7 +9,7 @@ using Range = ProcGen.Temperature.Range;
 
 namespace Pudding.Slimes
 {
-    // Keep the source world's zone types and placement rules for geysers, POIs and teleporters.
+    // The sea uses Ocean rendering, with its own placement filters and terrain.
     internal static partial class Dewdrop
     {
         internal const string Grotto=Root+"subworlds/slime/Glimmer", Cold=Root+"subworlds/slime/Frosting",
@@ -21,6 +21,15 @@ namespace Pudding.Slimes
         internal const string GlowBed=Root+"features/slime/GlowBed", Sump=Root+"features/slime/Sump",
             OrchardBed=Root+"features/slime/Grove", WormBed=Root+"features/slime/WormBed", Drift=Root+"features/slime/Drift";
         const string Origin=Root+"biomes/PuddingSlime/";
+        internal const string SmallJungle=Root+"subworlds/jungle/JungleGassy",ClassicJungle="subworlds/jungle/Jungle";
+        internal const string SmallSea=Root+"subworlds/slime/SulfurSeaSmall",ClassicSea=Root+"subworlds/slime/SulfurSea";
+        internal const string SeaWater="PuddingSulfurSeawater", Lagoon=Root+"features/slime/SulfurLagoon",
+            ReedBank=Root+"features/slime/ReedBank", Shoal=Root+"features/slime/SulfurShoal";
+        internal const string SeaVent="poi/pudding/sea_vent_";
+        internal const string Palm="PuddingCoconutTree", Spring="poi/pudding/sulfur_spring";
+        internal const string SpringId="pudding_sulfur_spring";
+        const string SeaText="STRINGS.SUBWORLDS.PUDDING_SULFUR_SEA.";
+        internal static bool IsSea(string id)=>id==SmallSea || id==ClassicSea;
         internal static readonly string[] Sources={"subworlds/marsh/HotMarsh",Root+"subworlds/frozen/FrozenSlush",
             Root+"subworlds/wasteland/WastelandBeetle",Root+"subworlds/wasteland/WastelandWorm"};
         internal static readonly string[] Replacements={Grotto,Cold,Orchard,Terrace};
@@ -29,7 +38,8 @@ namespace Pudding.Slimes
         // interval for the new subworlds and keep global temperature presets unchanged.
         internal static void Climate(string id,ref float min,ref float range)
         {
-            if(id==Grotto){min=288.15f;range=15f;}
+            if(IsSea(id)){min=297.15f;range=9f;}
+            else if(id==Grotto){min=288.15f;range=15f;}
             else if(id==Cold){min=258.15f;range=15f;}
             else if(id==Orchard || id==Terrace){min=293.15f;range=10f;}
         }
@@ -37,6 +47,10 @@ namespace Pudding.Slimes
         static bool HasCat=>Species.Lookup(Cat)?.Id==Cat;
         static void RegionNames()
         {
+            Strings.Add(SeaText+"NAME",SlimeText.Pick("硫磺海","Sulfur Sea"));
+            Strings.Add(SeaText+"DESCRIPTION",SlimeText.Pick(
+                "工业排水在沉积岩盆地里积成了黄绿色的海。泥岸上长着绒囊蒲，沙岸上生长着椰子树。岩层下埋着一座 95 °C 的含硫海水泉。每 100 kg 含硫海水需要 1 kg 絮凝剂才能在沉降桶中分离。",
+                "Industrial runoff pools in sedimentary basins. Puffpods grow in the mud and Coconut Palms on the sand. A buried geyser erupts 95 °C Sulfurous Seawater. A Settling Tank needs 1 kg of Flocculant per 100 kg of Sulfurous Seawater."));
             Strings.Add(MeltText+"NAME",SlimeText.Pick("熔胶深层","Molten Gel Depths"));
             Strings.Add(MeltText+"DESCRIPTION",SlimeText.Pick("深渊晶石封住熔融金属和高温金属蒸气。开掘前请做好隔热。","Abyssalite seals in molten metals and superheated metal vapors. Insulate before digging."));
             Strings.Add(GlowText+"NAME",SlimeText.Pick("流光洞窟","Glimmer Grotto"));
@@ -95,16 +109,127 @@ namespace Pudding.Slimes
                 choices.Clear();
                 foreach(var e in entries)choices.Add(new WeightedSimHash(e.id,e.weight,new Override(e.kg,null,temp,null,null,null)));
             }
-            Paint("RoomCenterElements",(gas,top,1.25f),(floor,1-top,floor=="DirtyWater"?350f:(float?)null));
+            Paint("RoomCenterElements",(gas,top,1.25f),(floor,1-top,floor==SeaWater?1150f:floor=="DirtyWater"?350f:(float?)null));
             for(int i=0;i<f.borders.Count;i++) Paint("RoomBorderChoices"+i,(shell,1,shell==Fluorite?480f:shell==FrostRock?500f:(float?)null));
             return f;
         }
+        static string SeaVentTemplate(string name)
+        {
+            // Preserve the source world's vent types, counts and placement priorities.
+            // Steam stays open. Gas outlets are capped so the new rooms stay clear until mined.
+            switch(name){
+                case "poi/jungle/geyser_steam":return SeaVent+"steam";
+                case "poi/jungle/geyser_chlorine":return SeaVent+"chlorine_gas";
+                case "poi/jungle/geyser_methane":return SeaVent+"methane";
+                case Root+"poi/jungle/geyser_hydrogen":return SeaVent+"hot_hydrogen";
+                default:return name;
+            }
+        }
+        static void ReplaceJungle(Planet planet,string old,string id)
+        {
+            // Preserve min/max, weight, mixing order and the original distance filters.
+            Set(planet.subworldFiles.Single(f=>f.name==old),"name",id);
+            Remap(planet.unknownCellsAllowedSubworlds,old,id);
+            foreach(var rule in planet.worldTemplateRules){
+                Remap(rule.allowedCellsFilter,old,id);
+                for(int i=0;i<rule.names.Count;i++)rule.names[i]=SeaVentTemplate(rule.names[i]);
+                foreach(var filter in rule.allowedCellsFilter){
+                    var zones=filter.zoneTypes;
+                    if(zones==null || !zones.Remove(SubWorld.ZoneType.ToxicJungle))continue;
+                    // Dedicated vents must not migrate to the classic salt ocean.
+                    if(zones.Count==0)filter.subworldNames.Add(id);
+                    // Warp sites already allow Ocean in both starting layouts.
+                    else if(!zones.Contains(SubWorld.ZoneType.Ocean))zones.Add(SubWorld.ZoneType.Ocean);
+                }
+                // Preserve the stock salt spring's original ocean candidates, including
+                // trait-added oceans. This exception only removes the new Sulfur Sea.
+                if(rule.names.Contains("poi/poi_ocean_geyser_saltwater")){
+                    var skip=new Planet.AllowedCellsFilter();
+                    Set(skip,"command",Planet.AllowedCellsFilter.Command.ExceptWith);
+                    skip.subworldNames.Add(id);
+                    rule.allowedCellsFilter.Add(skip);
+                }
+            }
+            foreach(var rule in planet.modifyLayoutTags)Remap(rule.allowedCellsFilter,old,id);
+
+            // One per starting world, not per node. Reserve the original vents and warp POIs first.
+            // Exact subworld matching avoids picking any other ToxicJungle added by world mixing.
+            var spring=new Planet.TemplateSpawnRules();
+            Set(spring,"names",new List<string>{Spring});
+            Set(spring,"listRule",Planet.TemplateSpawnRules.ListRule.GuaranteeOne);
+            Set(spring,"priority",85f);
+            var site=new Planet.AllowedCellsFilter();
+            site.subworldNames.Add(id);
+            spring.allowedCellsFilter.Add(site);
+            planet.worldTemplateRules.Add(spring);
+        }
+
+        static void AddSea(Dictionary<string,SubWorld> zones,List<SubWorld> regions,
+            Dictionary<string,ElementBandConfiguration> strata,Dictionary<string,FeatureSettings> pockets,
+            FeatureSettings cave,FeatureSettings den)
+        {
+            // Retain mineral access in a solid ridge, without the old gas biome.
+            // Both the normal noise and a central short-wide basin carry real seawater.
+            strata[Origin+"SulfurBasin"]=Layers(("IgneousRock",.14f,null),("IronOre",.08f,null),
+                ("Sulfur",.08f,null),("SedimentaryRock",.12f,null),(SeaWater,.32f,1150f),
+                ("SedimentaryRock",.10f,null),("Phosphorite",.06f,null),("CarbonDioxide",.10f,1.25f));
+            strata[Origin+"ReedShore"]=Layers(("SedimentaryRock",.16f,null),("Sand",.08f,null),
+                ("Clay",.12f,null),("Algae",.09f,null),("Dirt",.13f,null),("DirtyWater",.08f,650f),
+                ("Dirt",.08f,null),("ContaminatedOxygen",.14f,1.2f),("Oxygen",.12f,1.3f));
+            strata[Origin+"SulfurRidge"]=Layers(("IgneousRock",.19f,null),("Carbon",.12f,null),
+                ("IronOre",.14f,null),("Phosphorite",.16f,null),("Sulfur",.16f,null),
+                ("BleachStone",.04f,null),("IgneousRock",.07f,null),("SedimentaryRock",.12f,null));
+            pockets[Lagoon]=Pocket(cave,9f,.32f,301.15f,"CarbonDioxide",SeaWater,"SedimentaryRock");
+            pockets[Lagoon].tags.Add("Wet");
+#if PUDDING_VALE_LOCAL
+            pockets[ReedBank]=Pocket(den,5f,.76f,300.15f,"Oxygen","Dirt","Clay",Residents("PuddingPuffpod",1,2,0));
+#else
+            pockets[ReedBank]=Pocket(den,5f,.76f,300.15f,"Oxygen","Dirt","Clay",Residents("BasicFabricPlant",1,2,0));
+#endif
+            pockets[Shoal]=Pocket(den,5f,.56f,300.15f,"CarbonDioxide",SeaWater,"SedimentaryRock");
+            pockets[Shoal].tags.Add("Wet");
+
+            foreach(string original in new[]{SmallJungle,ClassicJungle}){
+                var zone=SerializingCloner.Copy(zones[original]);
+                zone.name=original==SmallJungle?SmallSea:ClassicSea;
+                Set(zone,"nameKey",SeaText+"NAME");
+                Set(zone,"descriptionKey",SeaText+"DESCRIPTION");
+                Set(zone,"temperatureRange",Range.Room);
+                Set(zone,"zoneType",SubWorld.ZoneType.Ocean);
+                Set(zone,"biomeNoise","noise/subworldOcean");
+                zone.biomes.Clear();
+                zone.biomes.Add(RegionBand("SulfurBasin",5));
+                var shore=RegionBand("ReedShore",3,"BasicFabricPlant",Palm);
+#if PUDDING_VALE_LOCAL
+                shore.tags.Add("PuddingPuffpod");
+#endif
+                zone.biomes.Add(shore);
+                zone.biomes.Add(RegionBand("SulfurRidge",2));
+                Set(zone,"centralFeature",new Feature{type=Lagoon});
+                zone.features.Clear();
+                foreach(var name in new[]{Lagoon,ReedBank,Shoal})zone.features.Add(new Feature{type=name});
+                // Draw the optional ruins from installed labs. Never replace a guaranteed template.
+                if(zone.subworldTemplateRules!=null){
+                    foreach(var rule in zone.subworldTemplateRules){
+                        // The loader inserts an implicit original-subworld filter before Worlds.Validate.
+                        Remap(rule.allowedCellsFilter,original,zone.name);
+                        // These installed ruins retain a gene shuffler, lockers and vending
+                        // machines without any jungle gas or jungle plant spawns.
+                        rule.names.Clear();
+                        rule.names.AddRange(new[]{"poi/hotmarsh/lab_burrow","poi/poi_old_pool",
+                            "poi/poi_broken_farm",Root+"poi/genericGravitas/poi_gift_shop"});
+                    }
+                }
+                regions.Add(zone);
+            }
+        }
+
         static void PlaceRegions(Planet planet,bool classic)
         {
             ReplaceBottom(planet,classic);
             // Keep native zones available to required geysers. Add our own choices alongside them.
             foreach(string id in Replacements){
-                string anchor=classic?(id==Cold?"subworlds/frozen/Frozen":"subworlds/jungle/Jungle"):
+                string anchor=classic?(id==Cold?"subworlds/frozen/Frozen":ClassicJungle):
                     (id==Cold?Sources[1]:id==Orchard?Sources[2]:Sources[3]);
                 var clone=SerializingCloner.Copy(planet.subworldFiles.Single(w=>w.name==anchor));
                 Set(clone,"name",id);
@@ -121,11 +246,16 @@ namespace Pudding.Slimes
         {
             strata=new Dictionary<string,ElementBandConfiguration>();
             pockets=new Dictionary<string,FeatureSettings>();
-            if(Sources.Any(k=>!zones.ContainsKey(k))
+            if(!zones.ContainsKey(SmallJungle) || !zones.ContainsKey(ClassicJungle) ||
+                Sources.Any(k=>!zones.ContainsKey(k))
                 || !features.TryGetValue(CaveBase,out var cave) || !features.TryGetValue(DenBase,out var den)
-                || new[]{"DivergentBeetle","WormPlant","WormPlantSeed","ColdBreather","LightBug","MushroomPlant"}.Any(k=>!fauna.HasMob(k)))
+                || new[]{"ForestTree","DivergentBeetle","WormPlant","WormPlantSeed","ColdBreather","LightBug","MushroomPlant"}.Any(k=>!fauna.HasMob(k)))
                 return false;
 
+            AddLife(fauna,extra,Palm,"ForestTree",Palm,.025f,.05f);
+            var palm=extra.GetMob(Palm);
+            Set(palm,"width",3);
+            Set(palm,"height",4);
             AddLife(fauna,extra,Glowcap,"MushroomPlant",Glowcap,.065f,.11f);
             AddLife(fauna,extra,Firefly,"Hatch",Firefly,.012f,.022f);
             // Explicit room placement only. Do not add an ambient spawn or modify native zones.
@@ -160,6 +290,7 @@ namespace Pudding.Slimes
             pockets[WormBed]=Pocket(cave,8,.67f,299f,"CarbonDioxide","Dirt",FrostRock,
                 Residents("WormPlant",1,2,0),Residents("DivergentBeetle",1,1,1));
 
+            AddSea(zones,regions,strata,pockets,cave,den);
             AddDepths(zones,regions,strata);
             if(strata.Keys.Any(bands.ContainsKey)||pockets.Keys.Any(features.ContainsKey))return false;
             for(int n=0;n<Sources.Length;n++)

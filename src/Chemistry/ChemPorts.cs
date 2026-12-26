@@ -7,7 +7,7 @@ namespace Pudding.Slimes.Chemistry
     // Outlet purpose is independent of its colour and the current recipe.
     internal enum LiquidOutlet
     {
-        None, Extract, Raffinate, Nutrient, Concentrate, Condensate, CoolantReturn
+        None, Extract, Raffinate, Nutrient, Concentrate, Condensate, CoolantReturn, Mixture
     }
 
     [Serializable]
@@ -247,6 +247,7 @@ namespace Pudding.Slimes.Chemistry
             return true;
         }
         public Storage Tank(int slot)=>Line(slot).tank;
+        internal ManualDeliveryKG Delivery(int slot)=>Line(slot).fetch;
         internal bool Dispensed(int slot)=>Line(slot).dispensed;
         internal SimHashes Material(int slot)=>Line(slot).element;
         public float Stored(int slot)=>Tank(slot).ExactMassStored();

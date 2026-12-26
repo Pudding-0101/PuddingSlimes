@@ -1,0 +1,99 @@
+name: pudding_sea_vent_steam
+info:
+  size: {X: 11, Y: 9}
+  min: {X: -5, Y: -4}
+  area: 85
+cells:
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -3, location_y: 4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -2, location_y: 4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -1, location_y: 4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 0, location_y: 4}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: 1, location_y: 4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 2, location_y: 4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 3, location_y: 4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -4, location_y: 3}
+- {element: IronOre, mass: 840, temperature: 301.15, location_x: -3, location_y: 3}
+- {element: IronOre, mass: 840, temperature: 301.15, location_x: -2, location_y: 3}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -1, location_y: 3}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 0, location_y: 3}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 1, location_y: 3}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: 2, location_y: 3}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 3, location_y: 3}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 4, location_y: 3}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -4, location_y: 2}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -3, location_y: 2}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -2, location_y: 2}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -1, location_y: 2}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 0, location_y: 2}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 1, location_y: 2}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 2, location_y: 2}
+- {element: IronOre, mass: 840, temperature: 301.15, location_x: 3, location_y: 2}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 4, location_y: 2}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 5, location_y: 2}
+- {element: Sulfur, mass: 740, temperature: 301.15, location_x: -5, location_y: 1}
+- {element: Sulfur, mass: 740, temperature: 301.15, location_x: -4, location_y: 1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -3, location_y: 1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -2, location_y: 1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -1, location_y: 1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 0, location_y: 1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 1, location_y: 1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 2, location_y: 1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 3, location_y: 1}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: 4, location_y: 1}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 5, location_y: 1}
+- {element: Sulfur, mass: 740, temperature: 301.15, location_x: -5, location_y: 0}
+- {element: Sulfur, mass: 740, temperature: 301.15, location_x: -4, location_y: 0}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -3, location_y: 0}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -2, location_y: 0}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -1, location_y: 0}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 0, location_y: 0}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 1, location_y: 0}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 2, location_y: 0}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 3, location_y: 0}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 4, location_y: 0}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: 5, location_y: 0}
+- {element: Sulfur, mass: 740, temperature: 301.15, location_x: -5, location_y: -1}
+- {element: Sulfur, mass: 740, temperature: 301.15, location_x: -4, location_y: -1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -3, location_y: -1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -2, location_y: -1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: -1, location_y: -1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 0, location_y: -1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 1, location_y: -1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 2, location_y: -1}
+- {element: CarbonDioxide, mass: 1.0, temperature: 301.15, location_x: 3, location_y: -1}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 4, location_y: -1}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 5, location_y: -1}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -5, location_y: -2}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -4, location_y: -2}
+- {element: PuddingSulfurSeawater, mass: 950, temperature: 301.15, location_x: -3, location_y: -2}
+- {element: PuddingSulfurSeawater, mass: 950, temperature: 301.15, location_x: -2, location_y: -2}
+- {element: Unobtanium, mass: 20000, temperature: 301.15, location_x: -1, location_y: -2}
+- {element: Unobtanium, mass: 20000, temperature: 301.15, location_x: 0, location_y: -2}
+- {element: Unobtanium, mass: 20000, temperature: 301.15, location_x: 1, location_y: -2}
+- {element: Unobtanium, mass: 20000, temperature: 301.15, location_x: 2, location_y: -2}
+- {element: PuddingSulfurSeawater, mass: 950, temperature: 301.15, location_x: 3, location_y: -2}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 4, location_y: -2}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 5, location_y: -2}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: -4, location_y: -3}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: -3, location_y: -3}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: -2, location_y: -3}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: -1, location_y: -3}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: 0, location_y: -3}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: 1, location_y: -3}
+- {element: Sulfur, mass: 740, temperature: 301.15, location_x: 2, location_y: -3}
+- {element: Sulfur, mass: 740, temperature: 301.15, location_x: 3, location_y: -3}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -3, location_y: -4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: -2, location_y: -4}
+- {element: IgneousRock, mass: 1840, temperature: 301.15, location_x: -1, location_y: -4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 0, location_y: -4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 1, location_y: -4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 2, location_y: -4}
+- {element: SedimentaryRock, mass: 1840, temperature: 301.15, location_x: 3, location_y: -4}
+otherEntities:
+- id: GeyserGeneric_steam
+  location_x: 0
+  location_y: -1
+  element: Katairite
+  temperature: 372.15
+  units: 1
+  type: Other

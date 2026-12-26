@@ -17,7 +17,7 @@ namespace Pudding.Slimes
 
     internal static partial class LemonRules
     {
-        internal static float TrunkTime=>5*Cycle;
+        internal static float TrunkTime=>7.5f*Cycle;
         internal static float Water=>20;
         internal static float Dirt=>5;
         internal static float MinTemp=>288.15f;
@@ -28,9 +28,9 @@ namespace Pudding.Slimes
     {
         static partial void ResolveCultivation(ref Cultivation settings)
         {
-            settings=new Cultivation(2400,80,SeedProducer.ProductionType.Harvest,1,
-                SlimeText.Pick("15～35 ℃，人工种植时每周期消耗 40 kg 污染水。每 4 周期产 80 kg 植物纤维。",
-                    "15–35 °C. Uses 40 kg of Polluted Water per cycle when farmed. Yields 80 kg of Plant Fiber every 4 cycles."),
+            settings=new Cultivation(2400,40,SeedProducer.ProductionType.Harvest,1,
+                SlimeText.Pick("15～35 ℃，人工种植时每周期消耗 40 kg 污染水。每 4 周期产 40 kg 植物纤维。",
+                    "15–35 °C. Uses 40 kg of Polluted Water per cycle when farmed. Yields 40 kg of Plant Fiber every 4 cycles."),
                 (plant,crop,name)=>{
                     EntityTemplates.ExtendEntityToBasicPlant(plant,crop,253.15f,288.15f,308.15f,373.15f,
                         new[]{SimHashes.Oxygen,SimHashes.ContaminatedOxygen,SimHashes.CarbonDioxide},
@@ -62,7 +62,7 @@ namespace Pudding.Slimes.Chemistry
         }
         static void Setup(Build spec,float kg,string tag)
         {
-            spec.Tech=""; spec.HP=60; spec.Seconds=30; spec.MeltK=1600;
+            spec.HP=60; spec.Seconds=30; spec.MeltK=1600;
             spec.Materials=new[]{tag}; spec.Mass=new[]{kg};
         }
     }

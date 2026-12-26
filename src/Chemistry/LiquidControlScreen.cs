@@ -7,7 +7,7 @@ using static Pudding.Slimes.SlimeText;
 
 namespace Pudding.Slimes.Chemistry
 {
-    internal enum LiquidDevice { Bed, Extractor, Settler, NutrientStill, EssenceStill }
+    internal enum LiquidDevice { Bed, Extractor, Settler, NutrientStill, EssenceStill, Mixer }
 
     internal static class LiquidControlLabels
     {
@@ -16,6 +16,7 @@ namespace Pudding.Slimes.Chemistry
             bool essence=device==LiquidDevice.EssenceStill;
             switch(outlet){
                 case LiquidOutlet.None:
+                    if(device==LiquidDevice.Settler)return Pick("稀释凝胶液","Diluted gel");
                     if(device==LiquidDevice.Extractor)
                         return slot==EssenceRecipe.Solvent?Pick("萃取剂","Solvent"):Pick("核心溶液","Core solution");
                     if(device==LiquidDevice.Bed)return Pick("浓缩营养液","Concentrate");
@@ -25,6 +26,7 @@ namespace Pudding.Slimes.Chemistry
                 case LiquidOutlet.Condensate:
                     return essence?Pick("回收溶剂","Recovered solvent"):Pick("清水","Water");
                 case LiquidOutlet.Nutrient:return Pick("初级营养液","Basic nutrient");
+                case LiquidOutlet.Mixture:return Pick("调配液","Mixed liquid");
                 default:return LiquidOutletHover.Product(outlet,null,false);
             }
         }
@@ -132,12 +134,16 @@ namespace Pudding.Slimes.Chemistry
             if(separator!=null)
                 device=separator.IsSettler?LiquidDevice.Settler:
                     separator.EssenceMode?LiquidDevice.EssenceStill:LiquidDevice.NutrientStill;
-            else device=extractor!=null?LiquidDevice.Extractor:LiquidDevice.Bed;
+            else device=extractor!=null?LiquidDevice.Extractor:
+                ports.GetComponent<AdvancedMixer>()!=null?LiquidDevice.Mixer:LiquidDevice.Bed;
             foreach(var row in rows){
                 var line=row.line;
                 if(line==null)continue;
                 bool ethanol=separator!=null && separator.EthanolBase;
-                row.label.text=separator!=null && separator.SeaMode?Pick("污染水","Polluted Water"):
+                row.label.text=device==LiquidDevice.Settler && line.input?
+                    (separator.SeaMode?Pick("含硫海水","Sulfurous seawater"):
+                        ethanol?Pick("醇基稀释凝胶液","Ethanol-diluted gel"):LiquidControlLabels.Caption(device,line.outlet,line.slot)):
+                    separator!=null && separator.SeaMode?Pick("污染水","Polluted Water"):
                     ethanol && (line.outlet==LiquidOutlet.None || line.outlet==LiquidOutlet.Nutrient)
                     ?Pick("醇基营养液","Ethanol nutrient"):
                     ethanol && line.outlet==LiquidOutlet.Condensate?Pick("回收乙醇","Ethanol"):

@@ -137,9 +137,19 @@ $dll=Join-Path $target 'PuddingSlimes.dll'
 if ($LASTEXITCODE) {throw 'Mod build failed.'}
 }
 Copy-Item -LiteralPath "$PSScriptRoot\mod\mod.yaml","$PSScriptRoot\mod\mod_info.yaml" -Destination $target -Force
+$coast=Join-Path $target 'templates/poi/pudding'
+New-Item -ItemType Directory -Path $coast -Force | Out-Null
+foreach ($site in 'sulfur_spring','sea_vent_steam','sea_vent_chlorine_gas','sea_vent_methane','sea_vent_hot_hydrogen') {
+    Copy-Item -LiteralPath "$PSScriptRoot/mod/templates/poi/pudding/$site.yaml" -Destination $coast -Force
+}
 $rooms=Join-Path $target 'templates/interiors'
 New-Item -ItemType Directory -Path $rooms -Force | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot/mod/templates/interiors/pudding_rocket_habitat.yaml" -Destination $rooms -Force
+$bases=Join-Path $target 'templates/bases'
+New-Item -ItemType Directory -Path $bases -Force | Out-Null
+foreach ($pod in 'pudding_vale','pudding_vale_classic') {
+    Copy-Item -LiteralPath "$PSScriptRoot/mod/templates/bases/$pod.yaml" -Destination $bases -Force
+}
 $movies=Join-Path $target 'movies'
 New-Item -ItemType Directory $movies -Force | Out-Null
 $movieNames=@('Anomaly.webm','Anomaly_loop.webm','Anomaly.frames','Anomaly.wav','Anomaly_en.webm','Anomaly_loop_en.webm','Anomaly_en.frames')

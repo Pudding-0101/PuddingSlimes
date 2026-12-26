@@ -67,10 +67,10 @@ namespace Pudding.Slimes.Chemistry
                 var products = output.ToArray();
                 string id = ComplexRecipeManager.MakeRecipeID(station,input,products);
                 if(ComplexRecipeManager.Get().GetRecipe(id)!=null)return;
-                new ComplexRecipe(id,input,products) {
+                SlimeRecipeRibbon.Mark(new ComplexRecipe(id,input,products) {
                     time=seconds,description=desc,nameDisplay=ComplexRecipe.RecipeNameDisplay.Result,
                     fabricators=new List<Tag>{station},sortOrder=sort
-                };
+                });
             }
             Order("SludgePress",ValeSoil.Soil,100,new List<Item>{Product("Dirt",90),Product(ValeMatter.Dirty,10,true)},20f,
                 Pick("将 100 千克凝胶土分离成 90 千克泥土和 10 千克污浊凝胶。","Separate 100 kg of Gel Soil into 90 kg of Dirt and 10 kg of Dirty Gel."),875);

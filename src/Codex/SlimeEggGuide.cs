@@ -69,6 +69,8 @@ namespace Pudding.Slimes
             var rows=new List<ContentContainer>();
             CodexEntryGenerator.GenerateTitleContainers(title,rows);
             var icon=Def.GetUISprite(obj);
+            if(id=="PuddingCatSlimeCrystal" && icon.first!=null)
+                icon=new Tuple<Sprite,Color>(SlimeEggPages.CatIcon(icon.first),icon.second);
             if(icon.first!=null)CodexEntryGenerator.GenerateImageContainers(new[]{icon},rows,ContentContainer.ContentLayout.Horizontal);
             rows.AddRange(body);
             var page=new CodexEntry(group,rows,title){parentId=group,name=title,icon=icon.first,iconColor=icon.second};
@@ -89,6 +91,51 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(CodexEntryGenerator_Creatures),nameof(CodexEntryGenerator_Creatures.GenerateEntries))]
     internal static class SlimeEggPages
     {
+        // Standard crystals occupy ~50% of their 104x118 UI cells.
+        // Jinglepaws is packed tightly (152x167 in 164x176). Restore the same
+        // margins and baseline only for the codex, without changing its tile size.
+        static Sprite catIcon;
+        internal static Sprite CatIcon(Sprite source)
+        {
+            const int w=164,h=176, canvasW=300,canvasH=340, left=71,bottom=63;
+            var rect=source.rect;
+            if(rect.width!=w || rect.height!=h)return source;
+            if(catIcon!=null)return catIcon;
+            var atlas=source.texture;
+            if(atlas==null)return source;
+            Texture2D padded=null;
+            try{
+                padded=new Texture2D(canvasW,canvasH,TextureFormat.RGBA32,true);
+                padded.wrapMode=TextureWrapMode.Clamp;
+                padded.SetPixels32(new Color32[canvasW*canvasH]);
+                if(atlas.isReadable){
+                    padded.SetPixels(left,bottom,w,h,atlas.GetPixels((int)rect.x,(int)rect.y,w,h));
+                }else{
+                    var previous=RenderTexture.active;
+                    var rt=RenderTexture.GetTemporary(atlas.width,atlas.height,0,
+                        RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+                    try{
+                        Graphics.Blit(atlas,rt);
+                        RenderTexture.active=rt;
+                        padded.ReadPixels(rect,left,bottom,false);
+                    }finally{
+                        RenderTexture.active=previous;
+                        RenderTexture.ReleaseTemporary(rt);
+                    }
+                }
+                padded.Apply(true,true);
+                catIcon=Sprite.Create(padded,new Rect(0,0,canvasW,canvasH),new Vector2(.5f,.5f),100f,0u,SpriteMeshType.FullRect);
+                if(catIcon!=null){
+                    catIcon.name="PuddingCatSlimeCrystal_Codex";
+                    return catIcon;
+                }
+            }catch(System.Exception ex){
+                Debug.LogWarning("[PuddingSlimes] Jinglepaws codex icon fallback: "+ex.Message);
+            }
+            if(padded!=null)UnityEngine.Object.Destroy(padded);
+            return source;
+        }
+
         static void Postfix(ref Dictionary<string,CodexEntry> __result)
         {
             var group=CodexCache.FormatLinkID("PuddingSlimeEggs");
@@ -115,7 +162,7 @@ namespace Pudding.Slimes
     {
         internal static readonly string[] Fixtures={
             BionicParts.Ruin,FossilLockerConfig.ID,BigButtonConfig.ID,BionicParts.Bench,BionicParts.Assembly,
-            BionicChargerConfig.ID,"PuddingDish","PuddingAdvancedDish","PuddingNursery",RoyalLabConfig.ID,InterstellarPhoneConfig.ID
+            BionicChargerConfig.ID,"PuddingDish","PuddingAdvancedDish","PuddingNursery",RoyalLabConfig.ID,InterstellarPhoneConfig.ID,TradeStationConfig.ID
         };
         internal static IEnumerable<string> AllIds()
         {

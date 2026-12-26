@@ -191,9 +191,9 @@ namespace Pudding.Slimes
         }
         static bool CanConvert(string id)
         {
-            return id=="subworlds/jungle/Jungle" || id=="subworlds/frozen/Frozen" || id=="subworlds/ocean/Ocean" ||
+            return Dewdrop.IsSea(id) || id=="subworlds/frozen/Frozen" || id=="subworlds/ocean/Ocean" ||
                 id=="subworlds/rust/Rust" || id=="expansion1::subworlds/swamp/Swamp" ||
-                id=="expansion1::subworlds/jungle/JungleGassy" || id=="expansion1::subworlds/barren/CoalyGranite" ||
+                id=="expansion1::subworlds/barren/CoalyGranite" ||
                 Dewdrop.Sources.Contains(id);
         }
         internal static void Balance(List<Patch> cells,bool classic=false)
@@ -202,9 +202,9 @@ namespace Pudding.Slimes
             if(total<=0)return;
             var unclaimed=new List<Patch>();
             foreach(var group in cells.Where(x=>CanConvert(x.id)).GroupBy(x=>x.id)){
-                // Preserve ample contiguous candidates for two guaranteed jungle and three cold templates.
-                int keep=group.Key.EndsWith("/JungleGassy") || group.Key.EndsWith("/FrozenSlush")?3:
-                    group.Key.Contains("/jungle/") || group.Key.Contains("/rust/")?2:1;
+                // Preserve the five largest sea sites, including candidates for the original geysers.
+                int keep=Dewdrop.IsSea(group.Key)?5:group.Key.EndsWith("/FrozenSlush")?3:
+                    group.Key.Contains("/rust/")?2:1;
                 unclaimed.AddRange(group.OrderByDescending(x=>x.area).Skip(keep).Where(x=>x.available));
             }
             int target=(int)Math.Round(total*.60);
@@ -218,8 +218,8 @@ namespace Pudding.Slimes
             }
             int left=target-used.Sum();
             // Preserve wet starter rooms and each region's last patch when a seed rolls excessive coverage.
-            var anchors=classic?new[]{"subworlds/jungle/Jungle","subworlds/jungle/Jungle","subworlds/frozen/Frozen",
-                "subworlds/jungle/Jungle","subworlds/jungle/Jungle"}:
+            var anchors=classic?new[]{Dewdrop.ClassicSea,Dewdrop.ClassicSea,"subworlds/frozen/Frozen",
+                Dewdrop.ClassicSea,Dewdrop.ClassicSea}:
                 new[]{Dewdrop.Sources[3],Dewdrop.Sources[3],Dewdrop.Sources[1],Dewdrop.Sources[2],Dewdrop.Sources[3]};
             while(left<0){
                 var surplus=cells.Where(c=>c.available && c.kind>0 && c.area< -2*left &&
