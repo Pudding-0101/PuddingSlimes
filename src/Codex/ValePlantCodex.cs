@@ -29,6 +29,13 @@ namespace Pudding.Slimes
                     new CodexText(category,CodexTextStyle.Subtitle),new CodexDividerLine(),new CodexText(intro)
                 };
                 rows.Insert(0,new ContentContainer(first,ContentContainer.ContentLayout.Vertical));
+                var offer=SlimeSupplyPackages.SeedFor(id);
+                if(offer!=null){
+                    string seed=id==Dewdrop.Palm?Pick("可直接种植的整颗椰子","a whole Coconut for planting"):
+                        id==Dewdrop.Glowcap?Pick("孢子","a spore"):Pick("种子","a seed");
+                    care+=Pick($"\n任何星球开局，第 {offer.Cycle} 周期起，打印舱补给中都有机会出现{seed}。",
+                        $"\nOn any starting asteroid, the Printing Pod may offer {seed} from cycle {offer.Cycle} onward.");
+                }
                 rows.Add(SlimeBook.Section(heading,care));
                 count++;
             }

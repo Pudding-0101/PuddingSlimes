@@ -31,6 +31,8 @@ namespace Pudding.Slimes
             var table=go.AddOrGet<PrepTable>();
             table.duplicantOperated=true;
             table.storeProduced=false;
+            // The inlet filters only Water from fetch requests. Fruit liquids always arrive in bottles.
+            table.allowManualFluidDelivery=true;
             table.sideScreenStyle=ComplexFabricatorSideScreen.StyleSetting.ListQueueHybrid;
             // The building origin is the middle tile. The right tile is the juicer.
             table.outputOffset=new Vector3(-.5f,.4f,0);
@@ -93,7 +95,8 @@ namespace Pudding.Slimes
         }
 
         internal static string Motion(ComplexRecipe order)=>
-            JuiceClip(order.results[0].material) ?? (order.ingredients[0].material==(Tag)Goods.Coconut?"crack":"peel");
+            JuiceClip(order.results[0].material) ?? FruitKitchen.DrinkClip(order.results[0].material) ??
+            (order.ingredients[0].material==(Tag)Goods.Coconut?"crack":"peel");
 
         void Refresh(object data)
         {
@@ -130,10 +133,12 @@ namespace Pudding.Slimes
         {
             string motion=Motion(recipe);
             bool juice=JuiceClip(recipe.results[0].material)!=null;
-            float freshness=juice?1f:Freshness(recipe.ingredients[0]);
+            // Only the peeled and cracked foods inherit raw fruit freshness. Drinks start fresh.
+            bool cut=motion=="peel" || motion=="crack";
+            float freshness=cut?Freshness(recipe.ingredients[0]):1f;
             var products=base.SpawnOrderProduct(recipe);
             if(juice){if(!Inlet.BottleIfDisconnected())SetQueueDirty();}
-            else foreach(var item in products){
+            else if(cut)foreach(var item in products){
                 if(item==null)continue;
                 bool flesh=item.HasTag(recipe.results[0].material);
                 item.transform.SetPosition(item.transform.GetPosition()+new Vector3(flesh?-.35f:.35f,0,0));

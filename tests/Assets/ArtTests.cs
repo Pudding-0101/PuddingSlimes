@@ -341,7 +341,7 @@ static class ArtTests
                 Check(f.ReadUInt32()==0x40000u && f.ReadUInt32()==0x40000u,"1024px mineral terrain");
             }
         }
-        foreach(string key in new[]{"core","jelly","berry","gummy","rainbow","custard","caramel","caramelgel","stardust","royalalloy","memorysteel","tungstensteel","metaladhesive","slimegel","royalgel","gelceramic","refinedgel","poorgel"})
+        foreach(string key in new[]{"core","jelly","berry","gummy","rainbow","custard","caramel","amberberries","caramelcoconutcup","lemoncoconutdew","fruitpunch","caramelgel","stardust","royalalloy","memorysteel","tungstensteel","metaladhesive","slimegel","royalgel","gelceramic","refinedgel","poorgel"})
             Validate(dir,"pudding_item_"+key,"item");
         Check(RoyalGift.All.Select(g=>g.art).Distinct().Count()==13,"13 independent core animations");
         Validate(dir,"pudding_item_tendergel","item");

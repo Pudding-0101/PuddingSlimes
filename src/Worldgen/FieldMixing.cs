@@ -24,7 +24,9 @@ namespace Pudding.Slimes
         }
         public override List<string> forbiddenClusterTags=>new List<string>{Dewdrop.DedicatedFieldsTag};
     }
-    [HarmonyPatch(typeof(CustomGameSettings),"OnPrefabInit")]
+    // Patching OnPrefabInit on Mono initializes CustomGameSettingConfigs before
+    // localization. Register at its final validation call, after the native lists exist.
+    [HarmonyPatch(typeof(CustomGameSettings),nameof(CustomGameSettings.VerifySettingCoordinates))]
     internal static class AddFieldSetting
     {
         static void Postfix(CustomGameSettings __instance){

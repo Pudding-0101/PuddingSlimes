@@ -74,7 +74,7 @@ namespace Pudding.Slimes.Chemistry
             var list=new List<Type>(types);
             Register(typeof(BasicChemicalStationConfig),WetChemSettings.Bench,WetIds.Mix,
                 Pick("基础化学调配台","Basic Chemical Station"),
-                Pick("用瓶装清水或乙醇稀释瓶装污浊凝胶或污浊凝胶粉尘，也可将沙子与史莱姆凝胶混合制成絮凝剂。","Dilute bottled Dirty Gel or Dirty Gel Dust with bottled Water or Ethanol, or mix Sand with Slime Gel to make Flocculant."),
+                Pick("史莱姆凝胶可用清水稀释。污浊凝胶和污浊凝胶粉尘可用清水或乙醇稀释。也可用沙子与史莱姆凝胶制作絮凝剂。","Dilute Slime Gel with Water. Dirty Gel and Dirty Gel Dust accept Water or Ethanol. Mix Sand with Slime Gel to make Flocculant."),
                 Pick("复制人按订单操作。稀释凝胶液装瓶落地，絮凝剂以固体落地。","Duplicants fill orders. Drops bottled Diluted Gel or solid Flocculant."));
             Register(typeof(SettlingTankConfig),WetChemSettings.Tank,WetIds.Settle,
                 Pick("沉降桶","Settling Tank"),
@@ -163,11 +163,21 @@ namespace Pudding.Slimes.Chemistry
             Recipe(new[]{new Item("PuddingSlimeGel",1),new Item(SimHashes.Sand.CreateTag(),4)},
                 WetIds.Floc,5,WetChemSettings.FlocSeconds,Pick("固体落地，可加速 5 批沉降。","Drops solid Flocculant for five batches."));
         }
+        // Both stations share this water-only recipe. Its product uses the regular settling order.
+        internal static Item[] SlimeDilution(Tag water)
+        {
+            const int slimeGelKg=40;
+            return new[]{new Item(Goods.Gel,slimeGelKg),new Item(water,WetSeparation.SettlingBatchKg-slimeGelKg)};
+        }
+        internal static string SlimeDilutionText=>Pick(
+            "将 40 kg 史莱姆凝胶与 60 kg 清水混合，得到 100 kg 稀释凝胶液。在沉降桶选择水基，可分离出 80 kg 初级营养液。",
+            "Mix 40 kg of Slime Gel with 60 kg of Water to make 100 kg of Diluted Gel. Select Water at the Settling Tank to obtain 80 kg of Basic Nutrient Solution.");
+
         internal static void RegisterDilutions(float seconds)
         {
             const int kg=WetSeparation.SettlingBatchKg;
-            // Keep the original dust order first. Each order bottles exactly one settling batch.
             var water=SimHashes.Water.CreateTag();
+            Recipe(SlimeDilution(water),WetIds.Diluted,kg,seconds,SlimeDilutionText);
             Recipe(new[]{new Item(WetIds.Dust,WetSeparation.DustKg),new Item(water,kg-WetSeparation.DustKg)},
                 WetIds.Diluted,kg,seconds,
                 Pick("将 20 kg 粉尘与 80 kg 清水混合，装瓶供沉降桶使用。","Mix 20 kg of dust with 80 kg of Water and bottle for settling."));

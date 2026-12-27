@@ -63,6 +63,22 @@ namespace Pudding.Slimes
             Juice(FruitPrep.Meat,BrewingGoods.CoconutJuice,Find(pages,BrewingGoods.CoconutJuice,true),"2","4");
             Juice("ColdWheatSeed",BrewingGoods.Wort,Find(pages,BrewingGoods.Wort,true),"1","2");
             string juice=L(BrewingGoods.CoconutJuice);
+            string drinks=Pick("调制饮品","Mixing Drinks"),shell=L(FruitPrep.Shell);
+            string Serve(string id,string inputs)=>Pick(
+                $"{press}　{inputs} + {shell} × 1 → {L(id)} × 4",
+                $"{press}    {inputs} + 1 {shell} → 4 {L(id)}");
+            string dew=Serve(FruitKitchen.Dew,$"{juice} 2.4 kg + {l} 1.6 kg");
+            string punch=Serve(FruitKitchen.Punch,$"{b} 2 kg + {l} 1.6 kg + {waterLink} 0.4 kg");
+            string both=dew+"\n"+punch;
+            On(PrepTableConfig.ID,drinks,both+Pick(
+                "\n复制人操作，每批 15 秒。椰汁和果浆用瓶装配送，白口只收清水。每批消耗 1 个椰壳，4 份成品落在台旁。",
+                "\nA Duplicant takes 15 s per batch. Deliver juice and pulps in bottles. The inlet accepts only Water. Each batch uses one Coconut Shell and drops four edible servings."));
+            Add(Find(pages,BrewingGoods.CoconutJuice,true),drinks,dew);
+            Add(berry,drinks,punch);
+            Add(lemon,drinks,both);
+            On(FruitPrep.Shell,Pick("烹饪与调饮","Cooking and Drinks"),Pick(
+                $"在燃气灶上用 1 份{L(FruitPrep.Meat)}、1 个{shell}和 5 kg {L(Goods.CaramelGel)}制作 1 份{L(FruitKitchen.Toast)}。\n",
+                $"At a Gas Range, bake one serving of {L(FruitPrep.Meat)} in one {shell} with 5 kg of {L(Goods.CaramelGel)} for one {L(FruitKitchen.Toast)}.\n")+both);
             string[] ingredients={b+" 10 kg",l+" 9 kg + "+sugar+" 1 kg",
                 juice+" 9 kg + "+sugar+" 1 kg",L(BrewingGoods.Wort)+" 10 kg",b+" 5 kg + "+l+" 5 kg"};
             string fill=Pick(

@@ -35,23 +35,30 @@ namespace Pudding.Slimes
 
         // The vanilla spawner counts prefabs for non-elements and kg for elements.
         // A coconut is one intact 4 kg seed. Fiber and yeast use 1 kg prefabs.
+        // Planting stock enters the lottery by cycle alone, regardless of the starting world.
         internal static readonly Offer[] All = {
             new Offer("PuddingStickyTuber",           10,   3),
             new Offer("PuddingSlimeGel",              15,  40),
-            new Offer("PuddingDewbellSeed",           15,   1),
+            new Offer(ValeRules.Bell+"Seed",          15,   1),
             new Offer("PuddingBubbleberry",           20,   2),
             new Offer("PuddingGlowcapCrown",          20,   1),
-            new Offer("PuddingGlowcapSeed",           25,   1),
-            new Offer("PuddingCoconut",               25,   1),
+            new Offer(PuddingGlowcapConfig.Seed,      25,   1),
+            new Offer(Goods.Coconut,                  25,   1),
             new Offer("PuddingGelstone",              25, 200, discover: "PuddingGelstone"),
-            new Offer("PuddingBubbleberryPlantSeed",  30,   1, discover: "PuddingBasicNutrient"),
+            new Offer(ValeRules.Berry+"Seed",         30,   1),
             new Offer("PuddingFlocculant",            30,   5, tech: "PuddingBasicChemistry"),
-            new Offer("PuddingLemonTreeSeed",         35,   1, discover: "PuddingBasicNutrient"),
+            new Offer(LemonRules.Seed,                35,   1),
             new Offer("PuddingPlantFiber",            35,  10, tech: "PuddingBasicChemistry"),
-            new Offer("PuddingPuffpodSeed",           40,   1, discover: "PuddingSulfurSeawater"),
+            new Offer(PuddingPuffpodConfig.SeedId,    40,   1),
             new Offer("PuddingBrewersYeast",          40,   1, tech: "PuddingBrewing"),
             new Offer("PuddingSlimeGummy",            45,   2)
         };
+
+        internal static Offer SeedFor(string plantId)
+        {
+            string item=plantId==Dewdrop.Palm ? Goods.Coconut : plantId+"Seed";
+            return Array.Find(All,offer=>offer.Package.id==item);
+        }
 
         // Only the currently generating card can see a supplemental candidate.
         [ThreadStatic] internal static Offer Active;

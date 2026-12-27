@@ -13,6 +13,7 @@ namespace Pudding.Slimes.Chemistry
         // Both stations show matching recipes at matching positions.
         internal static int Rank(Tag first,string product)
         {
+            if(product==WetIds.Diluted && first==(Tag)Goods.Gel)return 0;
             if(product==WetIds.Diluted || product==WetIds.AlcoholGel)
                 return (product==WetIds.Diluted?1:3)+(first==(Tag)WetIds.Dust?0:1);
             if(product==WetIds.Floc)return 5;
@@ -50,6 +51,8 @@ namespace Pudding.Slimes.Chemistry
                     nameDisplay=(product==WetIds.Diluted || product==WetIds.AlcoholGel)?ComplexRecipe.RecipeNameDisplay.IngredientToResult:
                         ComplexRecipe.RecipeNameDisplay.Result,fabricators=new List<Tag>{Id}});
             }
+            Add(BasicChemicalStationConfig.SlimeDilution(water),WetIds.Diluted,kg,mix,
+                BasicChemicalStationConfig.SlimeDilutionText);
             foreach(bool alcohol in new[]{false,true})
             foreach(bool dry in new[]{true,false}){
                 int mass=dry?WetSeparation.DustKg:WetSeparation.GelKg;
@@ -82,8 +85,8 @@ namespace Pudding.Slimes.Chemistry
             Strings.Add(k+"NAME",Pick("高级化学调配台","Advanced Chemical Station"));
             Strings.Add(k+"DESC",Pick("两根搅拌轴反向旋转，能同时处理粉料和液料。",
                 "Counter-rotating paddles mix powders and liquids together."));
-            Strings.Add(k+"EFFECT",Pick("左上接清水或乙醇，左中接污浊凝胶，右上接固体轨道。未接管的原料可人工配送。右下绿口排出稀释凝胶液或核心溶液，在「配置」中选择管道或瓶装。絮凝剂、肥料和助焊剂直接落地。",
-                "Connect Water or Ethanol at top left, Dirty Gel at middle left and a solid rail at top right. Unconnected inputs accept deliveries. Choose pipes or bottles in Config for Diluted Gel and Core Solutions. The green outlet is at bottom right. Flocculant, Fertilizer and Soldering Flux drop as solids."));
+            Strings.Add(k+"EFFECT",Pick("左上接清水或乙醇，左中接污浊凝胶，右上用轨道接收史莱姆凝胶等固体。未接管的原料可人工配送。右下绿口排出稀释凝胶液或核心溶液，在「配置」中选择管道或瓶装。絮凝剂、肥料和助焊剂直接落地。",
+                "Connect Water or Ethanol at top left, Dirty Gel at middle left and a conveyor rail for Slime Gel and other solids at top right. Unconnected inputs accept deliveries. Choose pipes or bottles in Config for Diluted Gel and Core Solutions. The green outlet is at bottom right. Flocculant, Fertilizer and Soldering Flux drop as solids."));
             SlimeBuildMenu.AddChemical(AdvancedMix.Id);
         }
     }

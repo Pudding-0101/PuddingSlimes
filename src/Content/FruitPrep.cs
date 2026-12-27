@@ -15,19 +15,20 @@ namespace Pudding.Slimes
 
         internal static void AddItems(List<GameObject> items)
         {
+            FruitKitchen.AddItems(items);
             items.Add(Goods.Food(Peeled,Pick("去皮柠檬","Peeled Lemon"),
                 Pick("厨房备料台剥出的柠檬果肉。可以直接吃、在燃气灶上制作缤纷果冻，或在备料台加 800 g 清水榨出 1.6 kg 柠檬果浆。",
                      "Peeled at a Kitchen Prep Table. Eat it fresh, make Rainbow Jelly at a Gas Range or blend with 800 g of Water at the table for 1.6 kg of Lemon Pulp."),
                 "pudding_peeled_lemon_kanim",LemonRules.Kcal,LemonRules.Quality,LemonRules.FreshCycles,PeeledKg));
             items.Add(Goods.Food(Meat,Pick("椰肉","Coconut Meat"),
-                Pick("从硬壳中剥出的白色果肉，清甜爽脆。可以直接食用，也可在备料台加 2 kg 清水榨出 4 kg 椰汁。",
-                     "Sweet, crisp white flesh from inside a coconut. Eat it fresh or blend with 2 kg of Water for 4 kg of Coconut Juice."),
+                Pick("从硬壳中剥出的白色果肉，清甜爽脆。可以直接食用、烤成焦糖烤椰盏，或在备料台加 2 kg 清水榨出 4 kg 椰汁。",
+                     "Sweet, crisp white flesh from inside a coconut. Eat it fresh, bake a Caramel Coconut Cup or blend with 2 kg of Water for 4 kg of Coconut Juice."),
                 "pudding_coconut_meat_kanim",Goods.CoconutKcal,0,Goods.CoconutDays,MeatKg));
             AddByproduct(Peel,Pick("柠檬皮","Lemon Peel"),Pick("剥柠檬时留下的芳香果皮。与植物纤维、清水一起送入植物粉碎机，制成植物混合液。",
                 "Fragrant lemon rind. Combine with Plant Fiber and Water in a Plant Pulverizer for Plant Blend."),
                 "pudding_lemon_peel_kanim",PeelKg,false);
-            AddByproduct(Shell,Pick("椰壳","Coconut Shell"),Pick("取出椰肉后留下的硬壳，可以单独储存。",
-                "A hard shell left after removing the meat. Can be stored separately."),
+            AddByproduct(Shell,Pick("椰壳","Coconut Shell"),Pick("取出椰肉后留下的硬壳。制作一份焦糖烤椰盏或调制四份果饮都要用一个。",
+                "A hard shell left after removing the meat. Use one for a Caramel Coconut Cup or a batch of four fruit drinks."),
                 "pudding_coconut_shell_kanim",ShellKg,true);
 
             void AddByproduct(string id,string title,string desc,string bank,float mass,bool counted)
@@ -58,6 +59,7 @@ namespace Pudding.Slimes
         internal static void Register()
         {
             const string table=PrepTableConfig.ID,gas="GourmetCookingStation";
+            FruitKitchen.Register();
             // Only the peel uses kg. Flesh and shell are separate counted outputs.
             Add(table,new[]{new Part(LemonRules.Fruit,1)},new[]{Output(Peeled),Output(Peel,PeelKg)},PrepSeconds,890,
                 Pick("剥开 1 颗柠檬，得到 1 颗去皮柠檬和 200 g 柠檬皮。","Peel one Lemon to obtain a Peeled Lemon and 200 g of Lemon Peel."));
@@ -81,7 +83,7 @@ namespace Pudding.Slimes
                     ComplexRecipeManager.MakeRecipeID(gas,Dessert(berry,"BeanPlantSeed"),result),current);
         }
 
-        static string Add(string station,Part[] input,Part[] output,float seconds,int sort,string description)
+        internal static string Add(string station,Part[] input,Part[] output,float seconds,int sort,string description)
         {
             string id=ComplexRecipeManager.MakeRecipeID(station,input,output);
             if(ComplexRecipeManager.Get().GetRecipe(id)==null)

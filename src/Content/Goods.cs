@@ -51,7 +51,7 @@ namespace Pudding.Slimes
                 Food(Plain,SlimeText.Pick("普通布丁","Plain Pudding"),SlimeText.Pick("轻轻一碰就会摇晃的柔软甜品。它看起来似乎有点眼熟。","A soft dessert that wobbles at the slightest touch. Haven't we met somewhere before?"),"pudding_item_custard_kanim",4000,3,8),
                 Food(Caramel,SlimeText.Pick("焦糖布丁","Caramel Pudding"),SlimeText.Pick("覆盖着一层香甜浓郁的焦糖凝胶。没有一只布丁史莱姆能够抵挡它的诱惑。","A thick layer of sweet Caramel Gel makes this dessert irresistible to Pudding Slimes."),"pudding_item_caramel_kanim",6000,6,16)
             };
-            var syrup=Loose(CaramelGel,SlimeText.Pick("焦糖凝胶","Caramel Gel"),SlimeText.Pick("布丁史莱姆产出的焦糖，可在燃气灶制作焦糖布丁。","Sweet caramel produced by Pudding Slimes. Use it at a Gas Range to make Caramel Pudding."),
+            var syrup=Loose(CaramelGel,SlimeText.Pick("焦糖凝胶","Caramel Gel"),SlimeText.Pick("布丁史莱姆产出的焦糖。可用于制作焦糖布丁、琥珀糖莓和焦糖烤椰盏。","Sweet caramel produced by Pudding Slimes. Use it in Caramel Pudding, Amber Berries and Caramel Coconut Cups."),
                 MaterialArt(CaramelGel),1f);
             syrup.AddTag(GameTags.Organics);
             items.Add(syrup);

@@ -54,7 +54,7 @@ namespace Pudding.Slimes
                 SlimeText.Pick("一团柔软的凝胶，轻轻一碰就会颤个不停。史莱姆果冻的弹性就来自它。","This soft gel jiggles at the slightest touch. It gives Slime Jelly its bounce."),
                 SlimeText.Pick($"初阶史莱姆每摄入 500 千卡食物可产出 10 kg。部分史莱姆死亡时会留下凝胶。史莱姆蛋或晶体失活或经打蛋器处理（5 秒）后，每枚产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg 史莱姆凝胶。布丁晶体产出的凝胶为焦糖凝胶。",
                     $"Basic Slimes produce 10 kg per 500 kcal eaten. Some Slimes also drop Gel on death. A Slime Egg or Crystal yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of Slime Gel when it loses viability or is processed in an Egg Cracker (5 s). Pudding Slime Crystals yield Caramel Gel instead."),
-                SlimeText.Pick("在食物压制器中与水制成[SlimeJelly]，或在电烤炉中加入蔗糖制成[SlimeGummy]。也可用于烧制[GelCeramic]。在高级化学调配台将 1 kg 史莱姆凝胶与 1 kg 精炼锡混合，可制成 2 kg [Flux]。三档仿生机体分别消耗 50、100、200 kg，复苏一枚[FossilEgg]消耗 50 kg。散放在地面并加热至 70 °C，可按等质量回收粘蛋白。","Combine with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy]. Also used to fire [GelCeramic]. Combine 1 kg of Slime Gel and 1 kg of Tin at an Advanced Chemical Station to make 2 kg of [Flux]. The three bionic frames require 50, 100 and 200 kg respectively. Reviving a [FossilEgg] takes 50 kg. Heat loose Gel on the ground to 70 °C to recover an equal mass of Mucin.")),
+                SlimeText.Pick("在食物压制器中与水制成[SlimeJelly]，或在电烤炉中加入蔗糖制成[SlimeGummy]。也可用于烧制[GelCeramic]。在基础或高级化学调配台用 40 kg 史莱姆凝胶加 60 kg 清水制成 100 kg 稀释凝胶液，沉降后得到 80 kg 初级营养液。在高级化学调配台将 1 kg 史莱姆凝胶与 1 kg 精炼锡混合，可制成 2 kg [Flux]。三档仿生机体分别消耗 50、100、200 kg，复苏一枚[FossilEgg]消耗 50 kg。散放在地面并加热至 70 °C，可按等质量回收粘蛋白。","Combine with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy]. Also used to fire [GelCeramic]. Mix 40 kg of Slime Gel with 60 kg of Water at either Chemical Station to make 100 kg of Diluted Gel. Settling yields 80 kg of Basic Nutrient Solution. Combine 1 kg of Slime Gel and 1 kg of Tin at an Advanced Chemical Station to make 2 kg of [Flux]. The three bionic frames require 50, 100 and 200 kg respectively. Reviving a [FossilEgg] takes 50 kg. Heat loose Gel on the ground to 70 °C to recover an equal mass of Mucin.")),
             new Material("GelCeramic",SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"),
                 SlimeText.Pick("掺入史莱姆凝胶烧制的隔热陶瓷。表面覆盖着一层光滑的釉。","An insulating ceramic fired with Slime Gel. A smooth glaze seals its surface."),
                 SlimeText.Pick("用窑炉将 100 kg 陶瓷、50 kg [SlimeGel]与 25 kg 燃料烧制 40 秒，得到 100 kg 凝釉瓷。可选原版陶瓷配方中的任一种燃料。","Fire 100 kg of Ceramic, 50 kg of [SlimeGel] and 25 kg of fuel in a Kiln for 40 seconds to produce 100 kg. Any fuel accepted by the standard Ceramic recipe will work."),
@@ -63,7 +63,7 @@ namespace Pudding.Slimes
                 SlimeText.Pick("布丁史莱姆留下的浓稠糖浆。浇在布丁上，恰好能裹住圆圆的顶。","A thick syrup left by Pudding Slimes. It coats the rounded top of a custard beautifully."),
                 SlimeText.Pick($"[PuddingSlime]每摄入 1,000 千卡产出 5 kg，死亡时也会留下焦糖凝胶。布丁史莱姆晶体失活或经打蛋器处理（5 秒）后，每枚产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg 焦糖凝胶。",
                     $"A [PuddingSlime] produces 5 kg per 1,000 kcal eaten and leaves Caramel Gel on death. Its Crystal yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of Caramel Gel when it loses viability or is processed in an Egg Cracker (5 s)."),
-                SlimeText.Pick("在燃气灶用一份[PlainCustard]、5 kg 焦糖凝胶和 1 g 食盐制作一份[CaramelCustard]，耗时 30 秒。","At a Gas Range, combine one [PlainCustard], 5 kg of Caramel Gel and 1 g of Table Salt to make one [CaramelCustard] in 30 seconds.")),
+                SlimeText.Pick("在燃气灶用一份[PlainCustard]、5 kg 焦糖凝胶和 1 g 食盐制作一份[CaramelCustard]，耗时 30 秒。制作[AmberBerries]和[CaramelCoconutCup]每份也各需 5 kg 焦糖凝胶。","At a Gas Range, combine one [PlainCustard], 5 kg of Caramel Gel and 1 g of Table Salt to make one [CaramelCustard] in 30 seconds. A serving of [AmberBerries] or a [CaramelCoconutCup] also uses 5 kg of Caramel Gel.")),
             new Material("RefinedGel",SlimeText.Pick("精炼合金凝胶","Refined Alloy Gel"),
                 SlimeText.Pick("光滑史莱姆消化金属后留下的凝胶。黏稠的胶质里泛着金属光泽。","A gel left behind when Smooth Slimes digest metal. Its thick surface has a metallic sheen."),
                 SlimeText.Pick("[SmoothSlime]消化铜、铁、金、铝、钴、镍、锌、钨、[Tin]或[Titanium]时，将一半质量转化为这种凝胶。[BlazingSteelSlime]死亡后也会留下它。","A [SmoothSlime] converts half the mass of the Copper, Iron, Gold, Aluminum, Cobalt, Nickel, Zinc, Tungsten, [Tin] or [Titanium] it eats into this Gel. A [BlazingSteelSlime] also leaves some behind when it dies."),
@@ -172,18 +172,22 @@ namespace Pudding.Slimes
         };
 
         internal static readonly Dictionary<string,string> Foods=new Dictionary<string,string>{
+            {FruitKitchen.Amber,FruitKitchen.Berries.Guide},
+            {FruitKitchen.Toast,FruitKitchen.Coconut.Guide},
+            {FruitKitchen.Dew,FruitKitchen.Lemon.Guide},
+            {FruitKitchen.Punch,FruitKitchen.Fruit.Guide},
             {FruitPrep.Peeled,SlimeText.Pick(
                 "在厨房备料台剥开 1 颗[Lemon]，得到 1 颗去皮柠檬和 200 g [LemonPeel]。果肉重 800 g，提供 600 千卡，基础保鲜期为 8 周期。每份[RainbowJelly]需要 2 颗去皮柠檬。",
                 "Peel one [Lemon] at a Kitchen Prep Table for one Peeled Lemon and 200 g of [LemonPeel]. The fruit weighs 800 g, provides 600 kcal and keeps for 8 cycles. Each [RainbowJelly] takes two peeled lemons.")},
             {FruitPrep.Meat,SlimeText.Pick(
-                "在厨房备料台剥开 1 颗[Coconut]，得到 1 份椰肉和 1 个[CoconutShell]。椰肉重 2 kg，提供 1600 千卡，可直接食用。",
-                "Open one [Coconut] at a Kitchen Prep Table for one serving of Coconut Meat and one [CoconutShell]. The 2 kg serving provides 1600 kcal and can be eaten raw.")},
+                "在厨房备料台剥开 1 颗[Coconut]，得到 1 份椰肉和 1 个[CoconutShell]。椰肉重 2 kg，提供 1600 千卡，可直接食用，也可配上椰壳烤成[CaramelCoconutCup]。",
+                "Open one [Coconut] at a Kitchen Prep Table for one serving of Coconut Meat and one [CoconutShell]. The 2 kg serving provides 1600 kcal. Eat it raw or bake it in its shell for a [CaramelCoconutCup].")},
             {Goods.Coconut,SlimeText.Pick(
                 $"烹饪原料，每颗重 {Goods.CoconutKg} kg，基础保鲜期为 {Goods.CoconutDays} 周期。\n硫磺海沙岸的椰子树每串结 3 颗。整颗椰子可播种，椰肉榨出的椰汁可加蔗糖酿酒。在厨房备料台开壳可得 1 份可食用的[CoconutMeat]和 1 个[CoconutShell]。",
                 $"A cooking ingredient weighing {Goods.CoconutKg} kg per fruit. Keeps for {Goods.CoconutDays} cycles.\nCoconut Palms on the shores of the Sulfur Sea bear three fruits at a time. Plant whole coconuts or make wine from Coconut Juice and Sucrose. Crack one at a Kitchen Prep Table to obtain one serving of edible [CoconutMeat] and one [CoconutShell].")},
             {Goods.Bubbleberry,SlimeText.Pick(
-                "每串 1,600 千卡，品质 0，基础保质期 8 周期。\n可直接食用。制作 1 份[BerryJelly]需 1 串。再用这份果冻制作[RainbowJelly]时，还需另加 1 串。",
-                "1,600 kcal per cluster, quality 0, base shelf life of 8 cycles.\nEat fresh or use one cluster to make [BerryJelly]. Turning that jelly into [RainbowJelly] takes one more cluster.")},
+                "每串 1,600 千卡，品质 0，基础保质期 8 周期。\n可直接食用。制作 1 份[AmberBerries]或[BerryJelly]均需 1 串。再用这份果冻制作[RainbowJelly]时，还需另加 1 串。",
+                "1,600 kcal per cluster, quality 0, base shelf life of 8 cycles.\nEat fresh or use one cluster to make [AmberBerries] or [BerryJelly]. Turning that jelly into [RainbowJelly] takes one more cluster.")},
             {Goods.Cap,SlimeText.Pick(
                 "每份 2,400 千卡，品质 0，基础保质期 8 周期。\n采收成熟的荧光菇可获得 1 份菇伞。可直接食用，也可在电动烤炉上制成 1 份煎蘑菇。",
                 "2,400 kcal per serving, quality 0, base shelf life of 8 cycles.\nHarvest a ripe Glowcap for one crown. Eat it raw or cook it on an Electric Grill to make one Fried Mushroom.")},

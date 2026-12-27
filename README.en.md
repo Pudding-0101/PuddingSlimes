@@ -4,6 +4,9 @@ Author: Pudding
 
 slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
 
+**[0.7.0 update · Seeds and New Recipes](docs/updates/0.7.0-food.en.md)**
+The Printing Pod offers six planting supplies on all starts. Use ordinary Slime Gel for Diluted Gel and try two new desserts and two fruit drinks.
+
 **[0.7.0 Chemistry & Brewing](docs/updates/0.7.0.en.md)** is on the main branch. Gather resources in the Slime Vale and Sulfur Sea, research chemistry and brewing, and sell your goods at the trading station. The fractionation tower remains unavailable.
 
 [Workshop description and images](docs/workshop/0.7.0/Workshop-en.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860300081)

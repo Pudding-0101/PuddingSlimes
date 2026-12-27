@@ -29,7 +29,8 @@ namespace Pudding.Slimes
         }
     }
 
-    [HarmonyPatch(typeof(CustomGameSettings),"OnPrefabInit")]
+    // As in AddFieldSetting, avoid compiling OnPrefabInit before language loading.
+    [HarmonyPatch(typeof(CustomGameSettings),nameof(CustomGameSettings.VerifySettingCoordinates))]
     internal static class AddTitaniumSetting
     {
         static void Postfix(CustomGameSettings __instance){
