@@ -257,7 +257,8 @@ namespace Pudding.Slimes
         static void Prefix(WorldLayout __instance)
         {
             var settings=__instance.worldGen.Settings;
-            if(!Dewdrop.IsHome(settings.world.filePath))return;
+            // The escape route uses exact regional filters, without the normal biome quotas.
+            if(settings.world.filePath!=Dewdrop.Home && settings.world.filePath!=Dewdrop.ClassicHome)return;
             var patches=new List<Patch>();
             foreach(var node in __instance.GetVoronoiTree().ImmediateChildren()){
                 var c=__instance.overworldGraph.FindNodeByID(node.site.id);
@@ -455,7 +456,7 @@ namespace Pudding.Slimes
         static void Postfix(WorldGen __instance,ref bool __result,ref WorldgenSimData simData,ref HashSet<int> borderCells)
         {
             var world=__instance.Settings.world;
-            if(!__result || !Dewdrop.IsHome(world.filePath))return;
+            if(!__result || (!Dewdrop.IsHome(world.filePath) && world.filePath!=Dewdrop.EscapeOil))return;
             int width=world.worldsize.X,height=world.worldsize.Y;
             var core=new bool[width*height];
             var counts=new int[6];var seen=new bool[core.Length];
@@ -491,6 +492,7 @@ namespace Pudding.Slimes
                     simData.cells[index].elementIdx=soil.idx;
             int custom=counts[3]+counts[4]+counts[5],usable=custom+counts[2];
             Debug.Log($"[PuddingSlimes] Dewdrop terrain {world.filePath} {width}x{height} Vale={counts[3]} Grotto={counts[4]} Frosting={counts[5]} Other={counts[2]} Habitat={custom}/{usable} ({100d*custom/Math.Max(1,usable):F2}%) Core={counts[1]} Surface={counts[0]}");
+            if(world.filePath==Dewdrop.EscapeOil)return;
             var slots=Chambers(core,width,height);
             var elements=Array.ConvertAll(Elements,hash=>ElementLoader.FindElementByHash(hash));
             var rock=ElementLoader.FindElementByHash(SimHashes.Katairite);

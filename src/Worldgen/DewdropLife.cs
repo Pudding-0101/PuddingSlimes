@@ -13,7 +13,8 @@ namespace Pudding.Slimes
     {
         static void Prefix(TerrainCell __instance,WorldGen worldGen,ref float temperatureMin,ref float temperatureRange)
         {
-            if(!Dewdrop.IsHome(worldGen.Settings.world.filePath))return;
+            var world=worldGen.Settings.world.filePath;
+            if(!Dewdrop.IsHome(world) && world!=Dewdrop.EscapeOil)return;
             var centre=__instance.site.poly.Centroid();
             var region=worldGen.GetSubWorldType(new Vector2I((int)centre.x,(int)centre.y));
             Dewdrop.Climate(region,ref temperatureMin,ref temperatureRange);

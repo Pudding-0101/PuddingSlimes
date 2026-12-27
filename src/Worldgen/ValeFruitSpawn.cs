@@ -13,7 +13,7 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(WorldGen),"SpawnMobsAndTemplates")]
     internal static class ValeFruitSpawn
     {
-        internal static bool Eligible(bool start,string world)=>start && Dewdrop.IsHome(world);
+        internal static bool Eligible(bool start,string world)=>world==Dewdrop.Refuge || (start && Dewdrop.IsHome(world));
         static void Prefix(WorldGen __instance,out int __state)
         {
             __state=Eligible(__instance.isStartingWorld,__instance.Settings.world.filePath)
@@ -93,7 +93,7 @@ namespace Pudding.Slimes
             }
             Place(plan,data,claimedCells,w);
             var world=__instance.Settings.world;
-            if(world.filePath==Dewdrop.Home && !data.otherEntities.Exists(p=>p.id==Mossy)){
+            if((world.filePath==Dewdrop.Home || world.filePath==Dewdrop.Refuge) && !data.otherEntities.Exists(p=>p.id==Mossy)){
                 int site=MossySite(plan,w,xy,simData);
                 // A completely covered valley still has a dry recess in our fixed starting cave.
                 if(site<0 && pod!=null && world.startingBaseTemplate==Dewdrop.ValeBase)

@@ -294,18 +294,25 @@ public class Verify {
    Game.Instance.massConsumedCallbackManager.Complete(.3f);
    l.Tick();Check(!l.pending&&SimMessages.count==before+1,"no more oil during ranching");
    l.RanchBusy=false;
-   Check(!l.pending && l.energy.value==4050500f && g.events==1,"actual 300g oil credits 500 cal once");
+   Check(!l.pending && l.energy.value==4051250f && g.events==1,"actual 300g oil credits 1250 cal once");
    l.Tick();Game.Instance.massConsumedCallbackManager.Complete(0);
-   Check(l.energy.value==4050500f && g.events==1,"zero delivery");
+   Check(l.energy.value==4051250f && g.events==1,"zero delivery");
    foreach(var liquid in new[]{SimHashes.SugarWater,SimHashes.NaturalResin}){
     Grid.Element[18].id=liquid;float prev=l.energy.value;l.Tick();Game.Instance.massConsumedCallbackManager.Complete(.3f);
-    Check(l.energy.value-prev==2500,"nectar / natural resin 5x");
+    Check(l.energy.value-prev==2500,"nectar / natural resin give twice the calories per kg of oil");
    }
    foreach(var wrong in new[]{SimHashes.Resin,SimHashes.DirtyWater,SimHashes.Water}){
     Grid.Element[18].id=wrong;l.Tick();Check(!l.CanSip&&!l.pending,"wrong liquid ignored");
    }
    Grid.Element[18].id=SimHashes.PhytoOil;
-   l.energy.value=4999900;l.Tick();Check(Math.Abs(SimMessages.mass-.06f)<.0001f,"clamp to remaining capacity");
+   l.energy.value=4999900;l.Tick();
+   float oilToFull=SimMessages.mass;
+   Check(Math.Abs(oilToFull-.024f)<.0001f,"oil intake limited to remaining 100 cal");
+   Game.Instance.massConsumedCallbackManager.Complete(oilToFull);
+   Check(!l.CanSip && l.energy.value==5000000,"full stop on oil");
+   Grid.Element[18].id=SimHashes.SugarWater;
+   l.energy.value=4999900;l.Tick();
+   Check(l.pending && Math.Abs(2f*SimMessages.mass-oilToFull)<.00001f,"same deficit needs twice as much oil as nectar");
    Game.Instance.massConsumedCallbackManager.Complete(SimMessages.mass);
    Check(!l.CanSip && !l.CanSeekLiquid && l.energy.value==5000000,"full stop");
    l.EndLiquid(); l.energy.value=4250000;

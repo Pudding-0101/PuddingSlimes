@@ -24,9 +24,9 @@ namespace Pudding.Slimes
         const string MoonText="STRINGS.WORLDS.PUDDING_TITANIUM_MOONLET.";
         internal const string ClassicCluster=Cluster+"Classic", ClassicHome=Home+"Classic";
         internal const string SmallBase=Root+"clusters/SwampStartCluster", ClassicBase=Root+"clusters/VanillaArboriaCluster";
-        internal static bool IsHome(string world)=>world==Home || world==ClassicHome;
+        internal static bool IsHome(string world)=>world==Home || world==ClassicHome || world==Wreck || world==Refuge;
         internal const string DedicatedFieldsTag="PuddingDewdropDedicatedOreFields";
-        internal static bool IsCluster(string id)=>id==Cluster || id==ClassicCluster;
+        internal static bool IsCluster(string id)=>id==Cluster || id==ClassicCluster || id==EscapeCluster;
         internal const string Valley = Root+"subworlds/slime/Dewdrop";
         internal const string ValeBase = "bases/pudding_vale";
         internal const string ClassicValeBase = "bases/pudding_vale_classic";
@@ -69,6 +69,7 @@ namespace Pudding.Slimes
         {
             RegionNames();
             RegisterPlanetNames();
+            EscapeNames();
             Strings.Add(ClassicWelcome,SlimeText.Pick(
                 "打印舱在凝露星的湿谷里重新启动了。这里有许多从未见过的可爱外星生物，它们或许能帮我重建家园。\n\n"+
                 "我把舱外那只蓝史莱姆登记为“小型生物”。然而，当我看到岩壁上那块巨型化石也露着一模一样的笑容时，我默默删掉了“小型”两个字。",
@@ -123,6 +124,7 @@ namespace Pudding.Slimes
                     (Dictionary<string,FeatureSettings>)AccessTools.Field(typeof(SettingsCache),"featureSettings").GetValue(null)))
                 {
                     Names();
+                    InstallEscape(SettingsCache.clusterLayouts.clusterCache,SettingsCache.worlds.worldCache);
                     Debug.Log("[PuddingSlimes] Dewdrop SLIME-C and V-SLIME-C registered");
                 }
             }

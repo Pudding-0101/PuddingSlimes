@@ -95,7 +95,7 @@ namespace Pudding.Slimes
             if(s.Key=="BlazingSteel") desc=baby ? SlimeText.Pick("吃铁矿，只产出铁。满 5 周期长大后才会吸氧炼钢。","Youngsters eat Iron Ore and produce only Iron. They learn to breathe in Oxygen and make Steel at 5 cycles.") :
                 SlimeText.Pick("吃铁矿，通常产出铁。环境温度超过 200 °C 且有氧气时，吸入氧气炼钢。","Eats Iron Ore and usually produces Iron. In Oxygen hotter than 200 °C, it takes a deep breath and makes Steel instead.");
             if(s.Key=="Resin") desc=(baby?SlimeText.Pick("幼体满 5 周期后长大。","Hatchlings mature at 5 cycles. "):SlimeText.Pick("成年后可剪取塑料。","Adults can be sheared for Plastic. "))+
-                SlimeText.Pick("饥饿时会主动寻找可达的液面。每 60 kg 植物润滑油提供 100 千卡，同量花蜜或树脂提供 500 千卡。不能吸收树液。","When hungry, it seeks out a reachable liquid surface. Each 60 kg supplies 100 kcal from Phyto Oil or 500 kcal from Nectar or Resin. It can't absorb Sap.");
+                SlimeText.Pick("饥饿时会主动寻找可达的液面。每 60 kg 植物润滑油提供 250 千卡，同量花蜜或树脂提供 500 千卡。不能吸收树液。","When hungry, it seeks out a reachable liquid surface. Each 60 kg supplies 250 kcal from Phyto Oil or 500 kcal from Nectar or Resin. It can't absorb Sap.");
             if(s.Experiment) desc=baby?SlimeText.Pick("爱吃各种食物，长大后占据两格宽、两格高的空间。","Eats a bit of everything. Once grown, it needs two tiles of width and two of height."):SlimeText.Pick("吸食脚下的食物，每摄入 1,000 千卡产生 10 kg 树液。饥肠辘辘又找不到食物时会休眠。","Draws in food from the ground and produces 10 kg of Sap per 1,000 kcal consumed. If it runs out of food while starving, it goes dormant.");
             int size=s.Size(baby);
             string traitId = id + "BaseTrait";

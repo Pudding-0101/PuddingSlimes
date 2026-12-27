@@ -36,7 +36,13 @@ namespace Pudding.Slimes
         }
         static void Postfix(WorldContainer __instance,ref List<string> __result)
         {
-            __result=Dewdrop.IsHome(__instance.worldName)
+            if(__instance.worldName==Dewdrop.Wreck){
+                __result=Display(Dewdrop.Moon,__result);
+                if(__result!=null && !__result.Contains("puddingvalley"))
+                    __result=new List<string>(__result){"puddingvalley"};
+                return;
+            }
+            __result=(Dewdrop.IsHome(__instance.worldName) || __instance.worldName==Dewdrop.EscapeOil)
                 ?DewdropBiomeRows.Display(__result,__instance.GeneratedBiomes)
                 :Display(__instance.worldName,__result);
         }

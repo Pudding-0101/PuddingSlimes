@@ -438,7 +438,7 @@ namespace Pudding.Slimes
         public static Species Lookup(string id) =>
             id != null && ById.TryGetValue(id, out var match) ? match : null;
         // Liquid mass for 500 kcal. Only phyto oil has reduced energy density.
-        public static float PlasticMealKg(bool phytoOil) => phytoOil ? 300f : 60f;
+        public static float PlasticMealKg(bool phytoOil) => phytoOil ? 120f : 60f;
         public bool Lightning=>Key=="Lightning";
         public bool SplitsAtOldAge=>!Lightning;
         public bool Star => Key=="Starlight";

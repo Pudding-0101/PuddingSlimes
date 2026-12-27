@@ -721,6 +721,87 @@ class MapTests
             }
         }
         if(count!=15||Dewdrop.Install(layouts,worlds,zones,bands,fauna,features)||layouts.Count!=4)throw new Exception("reload");
+        worlds.Add(Dewdrop.MetalSource,Read<ProcGen.World>(Dewdrop.MetalSource));
+        worlds.Add(Dewdrop.OilSource,Read<ProcGen.World>(Dewdrop.OilSource));
+        Dewdrop.InstallEscape(layouts,worlds);
+        Dewdrop.InstallEscape(layouts,worlds);
+        var escape=layouts[Dewdrop.EscapeCluster];
+        var remnant=worlds[Dewdrop.Wreck];
+        var refuge=escape.worldPlacements.Single(p=>p.world==Dewdrop.Refuge);
+        if(layouts.Count!=5 || escape.GetCoordinatePrefix()!="TIREM-C" ||
+            escape.clusterCategory!=ClusterLayout.ClusterCategory.Special || escape.difficulty!=5 ||
+            escape.GetStartWorld()!=Dewdrop.Wreck || remnant.worldsize.x!=128 || remnant.worldsize.y!=192 ||
+            remnant.startingBaseTemplate!=Dewdrop.ValeBase || refuge.allowedRings.min!=3 || refuge.allowedRings.max!=3 ||
+            escape.worldPlacements.Any(p=>p.world==Dewdrop.Moon) || TitaniumMix.CanAdd(escape) ||
+            worlds[Dewdrop.Home].startingBaseTemplate!=Dewdrop.ValeBase || !map.worldPlacements.Any(p=>p.world==Dewdrop.Moon))
+            throw new Exception("Remnant cluster or original map changed");
+        foreach(string id in new[]{Dewdrop.Refuge,Dewdrop.EscapeOil})
+            if(!String.IsNullOrEmpty(worlds[id].startingBaseTemplate) ||
+               worlds[id].worldTemplateRules.Any(r=>r.names.Any(n=>n.Contains("/warp/"))))
+                throw new Exception("unwanted second start/warp on "+id);
+        var landing=worlds[Dewdrop.Refuge];
+        var ridge=worlds[Dewdrop.EscapeOil];
+        if(landing.asteroidIcon!="pudding_dewdrop_shard_kanim" || ridge.asteroidIcon!="pudding_frost_ridge_kanim" ||
+           landing.name!=Dewdrop.DestinationTitle(Dewdrop.Refuge) || ridge.name!=Dewdrop.DestinationTitle(Dewdrop.EscapeOil) ||
+           home.asteroidIcon!=Dewdrop.HomeArt || big.asteroidIcon!=Dewdrop.ClassicArt ||
+           worlds[Dewdrop.OilSource].asteroidIcon==ridge.asteroidIcon ||
+           new[]{Dewdrop.Home,Dewdrop.ClassicHome,Dewdrop.Moon,Dewdrop.OilSource,Dewdrop.Wreck,null}.Any(k=>Dewdrop.DestinationTitle(k)!=null))
+            throw new Exception("Remnant destinations leaked into other asteroids");
+        foreach(var language in new[]{"en","zh_klei"}){
+            SlimeText.Select(language);
+            Dewdrop.Names();
+            bool zh=language=="zh_klei";
+            string shard=zh?"凝露星碎片":"Dewdrop Shard",frost=zh?"霜脊星":"Frost Ridge";
+            if(!Strings.TryGet(landing.name,out var titleA) || titleA.String!=shard ||
+               !Strings.TryGet(ridge.name,out var titleB) || titleB.String!=frost ||
+               !Strings.TryGet(escape.welcomeMessage,out var opening) ||
+               !opening.String.Contains(shard) || !opening.String.Contains(frost) ||
+               !Strings.TryGet(home.name,out var homeTitle) || homeTitle.String!=(zh?"小凝露星":"Little Dewdrop"))
+                throw new Exception("Remnant localized asteroid names "+language);
+        }
+        Console.WriteLine("PASS distinct destination art, localized EN/ZH names and unchanged original maps");
+        var inner=escape.worldPlacements.Take(3).Select(p=>p.world);
+        if(!inner.SequenceEqual(new[]{Dewdrop.Wreck,Dewdrop.Refuge,Dewdrop.EscapeOil}) ||
+           escape.worldPlacements[2].allowedRings.min!=4 || escape.worldPlacements[2].allowedRings.max!=4 ||
+           escape.worldPlacements.Any(p=>p.world==Dewdrop.MetalSource || p.world==Dewdrop.OilSource) ||
+           !escape.worldPlacements.Skip(3).Select(p=>p.world).SequenceEqual(layout.worldPlacements.Skip(3).Select(p=>p.world)))
+            throw new Exception("Remnant route or outer worlds changed");
+        foreach(var target in new[]{landing,ridge}){
+            var allowed=new HashSet<string>(target==landing?
+                new[]{"subworlds/space/Space",Dewdrop.Valley+"Start",Dewdrop.Valley+"Mini",Dewdrop.SmallSea,Dewdrop.MeltSmall}:
+                new[]{"subworlds/space/Space",Dewdrop.Cold,Dewdrop.OilFields,Dewdrop.Wells,Dewdrop.Rad,Dewdrop.Uranium});
+            if(target.worldsize.x!=128 || target.worldsize.y!=192 || target.disableWorldTraits ||
+               target.worldTraitRules.Count!=1 || target.subworldMixingRules.Count!=0 ||
+               !allowed.SetEquals(target.subworldFiles.Select(r=>r.name)) ||
+               target.unknownCellsAllowedSubworlds.Any(f=>f.subworldNames.Any(n=>!allowed.Contains(n))))
+                throw new Exception("Remote biome whitelist failed for "+target.filePath);
+        }
+        foreach(var target in new[]{remnant,landing,ridge}){
+            var eligible=stockTraits.Values.Where(target.IsValidTrait).Select(t=>t.filePath).ToList();
+            if(eligible.Count!=2 || !eligible.All(Dewdrop.MetalTrait))throw new Exception("Only MetalRich and MetalPoor expected");
+            var rolled=new HashSet<string>();
+            for(int seed=1;seed<=4096;seed++){
+                var picks=SettingsCache.GetRandomTraits(seed,target);
+                if(picks.Count!=1 || picks.Any(t=>!eligible.Contains(t)) ||
+                   (picks.Contains("traits/MetalRich") && picks.Contains("traits/MetalPoor")))
+                    throw new Exception("Unsafe roll "+target.filePath+" "+seed);
+                rolled.UnionWith(picks);
+            }
+            if(!rolled.SetEquals(eligible))throw new Exception("unreachable trait");
+            Console.WriteLine("PASS 4096 trait rolls "+target.filePath+" count="+rolled.Count);
+        }
+        var springRule=landing.worldTemplateRules.Single();
+        var oilRule=ridge.worldTemplateRules.Single();
+        if(springRule.names.Single()!=Dewdrop.Spring ||
+           springRule.listRule!=ProcGen.World.TemplateSpawnRules.ListRule.GuaranteeOne ||
+           !springRule.allowedCellsFilter.Single().subworldNames.SequenceEqual(new[]{Dewdrop.SmallSea}) ||
+           oilRule.listRule!=ProcGen.World.TemplateSpawnRules.ListRule.GuaranteeSomeTryMore || oilRule.someCount!=2 ||
+           oilRule.names.Count!=8 || oilRule.names.Any(n=>!n.StartsWith("poi/oil/small_oilpockets_geyser_")) ||
+           home.worldsize.x!=160 || home.worldsize.y!=274 || !home.subworldFiles.Any(f=>f.name==Dewdrop.Grotto) ||
+           !worlds[Dewdrop.OilSource].startingBaseTemplate.Contains("warpworld") ||
+           !worlds[Dewdrop.MetalSource].subworldFiles.Any(f=>f.name==Dewdrop.Uranium))
+            throw new Exception("Remnant resource or source-world guard failed");
+        Console.WriteLine("PASS Titanium Remnant: Lab 5, Dewdrop Shard ring 3, Frost Ridge ring 4, exact biome lists, spring and oil rules, unchanged outer worlds");
         var nativeMeal=fauna.GetMob("BasicSingleHarvestPlant");
         if(Math.Abs(nativeMeal.density.min-.16f)>.00001f || Math.Abs(nativeMeal.density.max-.25f)>.00001f ||
             !fauna.HasMob("Hatch") || !fauna.HasMob("HatchBuried") ||

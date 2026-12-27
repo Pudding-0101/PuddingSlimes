@@ -4,6 +4,9 @@ Author: Pudding
 
 slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
 
+**[0.7.0 · Titanium Remnant](docs/updates/0.7.0-remnant.en.md)**
+Recover two blueprints in the new Lab start and fly to Dewdrop Shard and Frost Ridge.
+
 **[0.7.0 update · Seeds and New Recipes](docs/updates/0.7.0-food.en.md)**
 The Printing Pod offers six planting supplies on all starts. Use ordinary Slime Gel for Diluted Gel and try two new desserts and two fruit drinks.
 

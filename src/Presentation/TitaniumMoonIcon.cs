@@ -3,6 +3,18 @@ using HarmonyLib;
 
 namespace Pudding.Slimes
 {
+    // CreateAsteroidWorldContainer calls SetWorldDetails before GetRandomName.
+    // Use the native localized override only during creation. Do not rewrite saved names.
+    [HarmonyPatch(typeof(WorldContainer),nameof(WorldContainer.SetWorldDetails))]
+    internal static class EscapeDestinationName
+    {
+        static void Postfix(WorldContainer __instance)
+        {
+            var key=Dewdrop.DestinationTitle(__instance.worldName);
+            if(key!=null && string.IsNullOrWhiteSpace(__instance.overrideName))__instance.overrideName=key;
+        }
+    }
+
     // Old saves serialize m_asteroidAnim. Select by immutable world path, never by display name.
     [HarmonyPatch(typeof(AsteroidGridEntity),"get_AnimConfigs")]
     internal static class TitaniumMoonIcon
@@ -15,6 +27,8 @@ namespace Pudding.Slimes
             var world = __instance.GetComponent<WorldContainer>();
             if (world == null) return;
             string key=Matches(world.worldName)?Dewdrop.MoonArt:
+                world.worldName==Dewdrop.Refuge?Dewdrop.ShardArt:
+                world.worldName==Dewdrop.EscapeOil?Dewdrop.RidgeArt:
                 world.worldName==Dewdrop.Home?Dewdrop.HomeArt:
                 world.worldName==Dewdrop.ClassicHome?Dewdrop.ClassicArt:null;
             if(key==null)return;

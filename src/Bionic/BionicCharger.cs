@@ -31,6 +31,7 @@ namespace Pudding.Slimes
                 new[]{100f,25f},new[]{"RefinedMetal","Plastic"},1600f,BuildLocationRule.OnFloor,
                 noise:NOISE_POLLUTION.NONE,decor:BUILDINGS.DECOR.NONE);
             b.SceneLayer=b.ForegroundLayer=Grid.SceneLayer.BuildingBack;
+            b.POIUnlockable=id==BionicChargerConfig.ID;
             b.RequiresPowerInput=true;
             b.EnergyConsumptionWhenActive=BionicRules.Watts;
             b.AudioCategory="Metal";

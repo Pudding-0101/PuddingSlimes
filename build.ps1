@@ -215,6 +215,8 @@ $artNames+='pudding_pod_vapor'
 $artNames+='pudding_nitrogen'
 $artNames+=@('pudding_frostrock','pudding_fluorite','pudding_gelstone')
 $artNames+=@('pudding_titanium_moon','pudding_dewdrop_moonlet','pudding_dewdrop_classic')
+$artNames+=@('pudding_dewdrop_shard','pudding_frost_ridge')
+$artNames+=@('pudding_remnant_archive','pudding_archive_reveal')
 foreach($metal in 'TinOre','TitaniumOre','Tin','Titanium'){
     $artNames+='pudding_'+$metal.ToLowerInvariant()
     Copy-Item -LiteralPath "$PSScriptRoot/mod/Pudding$metal.png" -Destination $target -Force

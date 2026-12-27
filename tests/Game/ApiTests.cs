@@ -2612,8 +2612,8 @@ static class ApiTests
             var row=ctor.Invoke(values);
             float calories=(float)diet.GetMethod("ConvertConsumptionMassToCalories").Invoke(row,new object[]{60f});
             float mass=(float)diet.GetMethod("ConvertCaloriesToConsumptionMass").Invoke(row,new object[]{500000f});
-            Check(Math.Abs(calories-(oil?100000f:500000f))<.1f,"calories per 60kg "+liquid);
-            Check(Math.Abs(mass-(oil?300f:60f))<.001f,"kg per 500kcal "+liquid);
+            Check(Math.Abs(calories-(oil?250000f:500000f))<.1f,"calories per 60kg "+liquid);
+            Check(Math.Abs(mass-(oil?120f:60f))<.001f,"kg per 500kcal "+liquid);
             samples++;
         }
         foreach(object spec in (Array)speciesType.GetField("All").GetValue(null))

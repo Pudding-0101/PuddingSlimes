@@ -10,7 +10,7 @@ namespace Pudding.Slimes
     {
         static Sprite art;
         internal static bool Matches(string world,string prefab) =>
-            (world==Dewdrop.Home && prefab=="SwampVista") ||
+            ((world==Dewdrop.Home || world==Dewdrop.Wreck) && prefab=="SwampVista") ||
             (world==Dewdrop.ClassicHome && prefab=="ForestVista");
 
         static Sprite Load()

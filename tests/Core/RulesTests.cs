@@ -267,8 +267,8 @@ static class RulesTests
         Route("Blue","PuddingFiberFeed","Mossy",.10f);
         Route("Tidal","PuddingMetalFeed","Smooth",.10f);
         Route("Mossy","PuddingPlasticFeed","Resin",.10f);
-        Assert(60f*500f/Species.PlasticMealKg(true)==100f,"60 kg phyto oil yields 100 kcal");
-        Assert(300f*500f/Species.PlasticMealKg(true)==500f,"300 kg phyto oil yields 500 kcal");
+        Assert(60f*500f/Species.PlasticMealKg(true)==250f,"60 kg phyto oil yields 250 kcal");
+        Assert(Species.PlasticMealKg(true)==2f*Species.PlasticMealKg(false),"phyto oil requires twice the nectar mass per meal");
         Assert(60f*500f/Species.PlasticMealKg(false)==500f,"nectar and natural resin unchanged");
         var plasticDiet=Species.Lookup("PuddingResinSlime").Crops;
         Assert(new HashSet<string>(plasticDiet).SetEquals(new[]{"PhytoOil","SugarWater","NaturalResin"}),"plastic slime liquid diet");

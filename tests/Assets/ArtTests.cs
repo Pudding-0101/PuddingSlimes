@@ -115,6 +115,10 @@ static class ArtTests
                     Check(fps==30 && len==HopTiming.Frames,"adult hop timing "+label);
                 if(kind=="station" && (label=="idle" || label=="working_loop"))
                     Check(fps==24 && len==(id=="pudding_royal_lab" && label=="working_loop"?72:48),"station timing "+label);
+                if(kind=="archive" && label.StartsWith("working_"))
+                    Check(fps==30 && len==(label=="working_pre"?146:label=="working_loop"?15:266),"archive interaction "+label);
+                if(kind=="archiveReveal" && label=="event")
+                    Check(fps==30 && len==60,"archive unlock illustration loop");
                 clips.Add(label,len/fps);
                 total-=len;
                 bool directIntake=liquidEater && (label=="inhale_pre" || label=="inhale_loop" || label=="inhale_pst");
@@ -126,6 +130,7 @@ static class ArtTests
                               y==-200 && w==600 && h==400),"3x2 kitchen frame "+label);
                     }else b.BaseStream.Position+=16;
                     int size=b.ReadInt32();peak=Math.Max(size,peak);elements-=size;
+                    if(kind=="archive" || kind=="archiveReveal") Check(size>0,"empty archive frame "+label);
                     if(building && label=="place"){
                         Check(size==1,"one blueprint layer per placement frame");
                         placeFrames++;
@@ -166,6 +171,8 @@ static class ArtTests
             Names(b);
         }
         var required=building?"ui place ":"ui ";
+        if(kind=="archive") required+="on off notify working_pre working_loop working_pst place ";
+        if(kind=="archiveReveal") required+="event ";
         if(id=="pudding_coconut_tree")
             required+="place idle_empty grow grow_pst idle_full harvest wilt1 wilt2 wilt3 recover1 recover2 recover3 waning ";
         if(id=="pudding_prep_table")required+="idle off peel_loop crack_loop peel_pst crack_pst juice_lemon_loop juice_lemon_pst juice_berry_loop juice_berry_pst juice_wheat_loop juice_wheat_pst juice_coconut_loop juice_coconut_pst ";
@@ -333,6 +340,10 @@ static class ArtTests
         Validate(dir,"pudding_titanium_moon","titaniumMoon");
         Validate(dir,"pudding_dewdrop_moonlet","dewdrop");
         Validate(dir,"pudding_dewdrop_classic","dewdrop");
+        Validate(dir,"pudding_dewdrop_shard","dewdrop");
+        Validate(dir,"pudding_frost_ridge","dewdrop");
+        Validate(dir,"pudding_remnant_archive","archive");
+        Validate(dir,"pudding_archive_reveal","archiveReveal");
         foreach(var metal in new[]{"TinOre","TitaniumOre","Tin","Titanium"}){
             Validate(dir,"pudding_"+metal.ToLowerInvariant(),"mineral");
             using(var f=new BinaryReader(File.OpenRead(Path.Combine(dir,"..","..","Pudding"+metal+".png")))){

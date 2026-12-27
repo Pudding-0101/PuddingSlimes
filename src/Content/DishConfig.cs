@@ -95,9 +95,10 @@ namespace Pudding.Slimes
         {
             int size=Advanced?3:2;
             var b=BuildingTemplates.CreateBuildingDef(Station,size,size,Advanced?"pudding_advanced_dish_kanim":"pudding_dish_kanim",30,30f,
-                Advanced?new[]{1000f}:new[]{200f,50f},Advanced?new[]{"PuddingAlloyMaterial"}:new[]{"RefinedMetal","Glasses"},
+                new[]{Advanced?1000f:200f},new[]{Advanced?"PuddingAlloyMaterial":"RefinedMetal"},
                 1600f,BuildLocationRule.OnFloor,noise:NOISE_POLLUTION.NONE,decor:BUILDINGS.DECOR.NONE);
             b.RequiresPowerInput=true;
+            b.POIUnlockable=!Advanced;
             b.EnergyConsumptionWhenActive=Advanced?960:120;
             b.RequiredSkillPerkID=Db.Get().SkillPerks.CanUseRanchStation.Id;
             b.AudioCategory="Glass";
