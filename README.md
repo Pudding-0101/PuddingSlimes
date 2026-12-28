@@ -2,6 +2,9 @@
 
 布丁制作的《缺氧》Windows 模组，需要《眼冒金星！》DLC。你可以在凝露星开局，饲养史莱姆，探索皇族航天，或为仿生史莱姆分配工作。
 
+**[0.7.0 · 社区翻译支持](docs/updates/0.7.0-translations.md)**
+从[翻译模板](mod/translations/template.pot)开始，或参考[韩语示例](tools/Localization/ko.example.po)。可以只翻译一部分。安装步骤见[玩家指南](mod/translations/README.md)。
+
 **[0.7.0 · 富钛星残骸](docs/updates/0.7.0-remnant.md)**
 实验室开局新增四块真空隔开的残骸、应急技术档案库，以及前往凝露星碎片和霜脊星的航线。
 

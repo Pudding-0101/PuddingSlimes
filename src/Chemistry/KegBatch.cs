@@ -32,9 +32,8 @@ namespace Pudding.Slimes.Chemistry
             }
         }
         internal static Part[] Result(int kind,int kg)=>new[]{P(WineSet.All[kind].Id,kg)};
-        internal static string Description(int kg)=>Pick(
-            $"主料 {kg} kg，另加 {kg*10} g 活性酵母。全速发酵 {Days(kg):0.##} 周期，正常排出 {kg*10} g 二氧化碳。可装瓶或接管出酒。超过 50 ℃ 变成污染水。",
-            $"{kg} kg of ingredients plus {kg*10} g of Active Yeast. Ferments in {Days(kg):0.##} cycles at full speed, venting {kg*10} g of CO₂. Bottle or pipe the wine. Spoils above 50 °C.");
+        internal static string Description(int kg)=>SlimeText.Fmt("主料 {0} kg，另加 {1} g 活性酵母。全速发酵 {2:0.##} 周期，正常排出 {1} g 二氧化碳。可装瓶或接管出酒。超过 50 ℃ 变成污染水。",
+                                                        "{0} kg of ingredients plus {1} g of Active Yeast. Ferments in {2:0.##} cycles at full speed, venting {1} g of CO₂. Bottle or pipe the wine. Spoils above 50 °C.",kg,kg*10,Days(kg));
         static readonly MethodInfo Clone=AccessTools.Method(typeof(object),"MemberwiseClone");
         internal static int Style(ComplexRecipe r)=>Array.FindIndex(WineSet.All,w=>r.results[0].material==(Tag)w.Id);
         internal static ComplexRecipe Copy(ComplexRecipe model,int kg)
@@ -69,9 +68,8 @@ namespace Pudding.Slimes.Chemistry
         public float GetSliderMax(int index)=>KegBatch.Max;
         public float GetSliderValue(int index)=>KegBatch.ClampKg(fill);
         public string GetSliderTooltipKey(int index)=>KegBatch.HintKey;
-        public string GetSliderTooltip(int index)=>Pick(
-            $"备齐 {fill} kg 主料和 {fill*10} g 酵母后接种。全速需 {KegBatch.Days(fill):0.##} 周期。已开始接种的批次不变。",
-            $"Wait for {fill} kg of ingredients and {fill*10} g of yeast. {KegBatch.Days(fill):0.##} cycles at full speed. A batch already under way is unaffected.");
+        public string GetSliderTooltip(int index)=>SlimeText.Fmt("备齐 {0} kg 主料和 {1} g 酵母后接种。全速需 {2:0.##} 周期。已开始接种的批次不变。",
+                                                       "Wait for {0} kg of ingredients and {1} g of yeast. {2:0.##} cycles at full speed. A batch already under way is unaffected.",fill,fill*10,KegBatch.Days(fill));
         public void SetSliderValue(float kg,int index)
         {
             int target=KegBatch.ClampKg(kg);
@@ -148,7 +146,7 @@ namespace Pudding.Slimes.Chemistry
         string Filling()
         {
             var recipe=CurrentWorkingOrder??QueuedBatch();
-            if(recipe==null)return Pick($"起酿 {fill} kg · 等待订单",$"Fill {fill} kg · Awaiting order");
+            if(recipe==null)return SlimeText.Fmt("起酿 {0} kg · 等待订单","Fill {0} kg · Awaiting order",fill);
             var bin=CurrentWorkingOrder==null?inStorage:buildStorage;
             float stocked=0,yeast=0;
             foreach(var part in recipe.ingredients){

@@ -9,7 +9,7 @@ public static class Hash {
     }
 }
 namespace Pudding.Slimes{
-    static class SlimeText {internal static string Pick(string zh,string en)=>en;}
+    static class SlimeText {internal static string Fmt(string zh,string en,params object[] args)=>string.Format(en,args);internal static string Pick(string zh,string en)=>en;}
 }
 namespace Pudding.Slimes.Chemistry{
     static class ValeGoods {

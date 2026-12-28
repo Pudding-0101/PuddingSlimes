@@ -62,8 +62,8 @@ namespace Pudding.Slimes
         {
             string desc=Pick("柠檬树的五根枝条分别开花结果。用收割命令摘果，用挖掘命令砍下选中的枝条。主干会在空出的枝位上长出新枝。",
                 "Each of the five branches flowers and fruits separately. Harvest picks lemons. Dig cuts the targeted branch, which regrows from the trunk.");
-            string care=Pick("主干占 1×2 格，树冠完全展开占 3×3 格。主干成熟需要 7.5 周期（人工种植）或 30 周期（野生）。人工种植时，整棵树每周期消耗 "+L.NutrientKg+" kg 初级营养液和 "+L.SulfurKg+" kg 硫。每枝每 5 周期结 1 颗柠檬，在厨房备料台剥皮后方可食用。枝条生长 4.5 周期后可砍取 75 kg 木材。",
-                "The trunk needs 1×2 cells and the full canopy fits in 3×3. The trunk matures in 7.5 cycles when farmed or 30 cycles in the wild. The entire domestic tree uses "+L.NutrientKg+" kg of Basic Nutrient Solution and "+L.SulfurKg+" kg of Sulfur per cycle. Each branch bears one lemon every 5 cycles. Peel it at a Kitchen Prep Table before eating. A branch can be cut for 75 kg of Wood after 4.5 cycles.");
+            string care=SlimeText.Fmt("主干占 1×2 格，树冠完全展开占 3×3 格。主干成熟需要 7.5 周期（人工种植）或 30 周期（野生）。人工种植时，整棵树每周期消耗 {0} kg 初级营养液和 {1} kg 硫。每枝每 5 周期结 1 颗柠檬，在厨房备料台剥皮后方可食用。枝条生长 4.5 周期后可砍取 75 kg 木材。",
+                "The trunk needs 1×2 cells and the full canopy fits in 3×3. The trunk matures in 7.5 cycles when farmed or 30 cycles in the wild. The entire domestic tree uses {0} kg of Basic Nutrient Solution and {1} kg of Sulfur per cycle. Each branch bears one lemon every 5 cycles. Peel it at a Kitchen Prep Table before eating. A branch can be cut for 75 kg of Wood after 4.5 cycles.",L.NutrientKg,L.SulfurKg);
             string label=LemonPlant.Register(L.Tree,Pick("柠檬树","Lemon Tree"),desc,care);
             var tree=LemonPlant.Create(false,label,desc);
             // Like a native branching crop, the trunk propagates harvest designations only.

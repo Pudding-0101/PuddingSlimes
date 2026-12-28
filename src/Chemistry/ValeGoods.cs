@@ -42,9 +42,9 @@ namespace Pudding.Slimes.Chemistry
                     Add(Extraction.Prefab(royal,raw),(royal?"皇家结晶":"史莱姆结晶")+" · "+GradesZh[grade-1],
                         GradesEn[grade-1]+(royal?" Royal":" Slime")+" Crystal",
                         (royal?"royalcrystal_":"slimecrystal_")+raw,
-                        Pick("采收时定级。每处理 100 kg 核心溶液消耗 500 g 结晶。装入萃取器可使萃取率提高 "+bonus+" 个百分点。",
-                            "Graded at harvest. Consumed at 500 g per 100 kg of Core Solution. Increases the extraction rate by "+bonus+
-                            (bonus=="1"?" percentage point.":" percentage points.")));
+                        SlimeText.Fmt("采收时定级。每处理 100 kg 核心溶液消耗 500 g 结晶。装入萃取器可使萃取率提高 {0} {1}",
+                            "Graded at harvest. Consumed at 500 g per 100 kg of Core Solution. Increases the extraction rate by {0} {1}",
+                            bonus,bonus=="1"?Pick("个百分点。","percentage point."):Pick("个百分点。","percentage points.")));
                     if(raw!=Extraction.PrefabGrade(grade)){
                         // Old stock still satisfies the corresponding catalyst order.
                         var prefab=items[items.Count-1].GetComponent<KPrefabID>();
@@ -86,7 +86,7 @@ namespace Pudding.Slimes.Chemistry
                 if(powder>0)output.Add(Product(CoreProcessing.Powder(i),powder));
                 if(sand>0)output.Add(Product("Sand",sand));
                 string desc=i==0?Pick("初阶史莱姆核心只能磨成沙子。","Basic Slime Cores yield only Sand."):
-                    Pick("将一枚完整的史莱姆核心磨成"+Tiers[i-1]+"级核心粉末。","Grind a whole Slime Core into Core Powder "+Tiers[i-1]+".");
+                    SlimeText.Fmt("将一枚完整的史莱姆核心磨成{0}级核心粉末。","Grind a whole Slime Core into Core Powder {0}.",Tiers[i-1]);
                 Order("RockCrusher",CoreProcessing.Input(i),CoreProcessing.CoreKg,output,40f,desc,877+i);
             }
         }

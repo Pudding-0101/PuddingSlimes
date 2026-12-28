@@ -212,11 +212,11 @@ namespace Pudding.Slimes
             if(account==null)return;
             displayDay=account.Day;
             bool free=target.Kind==0,buy=tab==Buy,sell=tab==Sell,wine=sell && group==3;
-            balance.text=Pick($"贸易点  {account.Points:N0}",$"Credits  {account.Points:N0}");
+            balance.text=SlimeText.Fmt("贸易点  {0:N0}","Credits  {0:N0}",account.Points);
             account.PrepareOffers();
             int left=0;
             for(int i=1;i<=Offers;i++)if(Available(displayDay,displayDay,account.Completed,i) && (account.Code(i)!=0 || account.Owner(i)!=null))left++;
-            summary.text=Pick($"易货 {left}/3",$"Deals {left}/3");
+            summary.text=SlimeText.Fmt("易货 {0}/3","Deals {0}/3",left);
             for(int i=0;i<3;i++){
                 bool on=tab==i+1;
                 tabs[i].text.text=i==0?Pick("出售","Sell"):i==1?Pick("点数商店","Shop"):Pick("以物易物","Barter");
@@ -318,12 +318,12 @@ namespace Pudding.Slimes
                         unlock=STRINGS.UI.StripLinkFormatting(item?.Name ?? good.Unlock);
                         string need=STRINGS.UI.StripLinkFormatting(tech?.Name ?? unlock);
                         c.name.color=Muted;
-                        c.detail.text=Pick($"需研究「{need}」 · {unlock}",$"Requires {need} · {unlock}");
+                        c.detail.text=SlimeText.Fmt("需研究「{0}」 · {1}","Requires {0} · {1}",need,unlock);
                     }
                     if(on){
                         valid=!old && !locked && CanAfford(account.Points,Buy,key,qty);
                         if(old)action=Pick("原订单 ×","Existing order ×")+qty;
-                        else if(locked)action=Pick($"需解锁{unlock}",$"Unlock {unlock}");
+                        else if(locked)action=SlimeText.Fmt("需解锁{0}","Unlock {0}",unlock);
                         else if(quantity<=0)action=Pick("请输入正整数","Enter a positive whole number");
                         else if(quantity>LotLimit(key))action=Pick("超出单笔上限","Order too large");
                         else if(!valid)action=Pick("贸易点不足","Not enough credits");
@@ -355,7 +355,7 @@ namespace Pudding.Slimes
                 string route=!target.Connected?Pick("配送","Delivery"):target.UsesPipe?Pick("液管","Pipe"):Pick("轨道","Rail");
                 string stage=!target.Ready?Pick("暂停","Paused"):target.Kind!=Buy && target.Deposited<target.Required?
                     $"{route} {target.Deposited:0.##}/{target.Required}"+(target.ByPiece?"":" kg"):
-                    Pick($"结算 {target.Percent}%",$"Processing {target.Percent}%");
+                    SlimeText.Fmt("结算 {0}%","Processing {0}%",target.Percent);
                 status.text=job+" · "+stage;
             }
         }

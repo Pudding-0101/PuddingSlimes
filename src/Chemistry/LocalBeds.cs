@@ -16,8 +16,8 @@ namespace Pudding.Slimes.Chemistry
         static void Prefix()
         {
             Register(Bed,Pick("普通晶床","Crystal Bed"),
-                Pick($"高阶史莱姆核心是晶种。每批消耗 {TrialBedRules.GelPerBatch(false)} kg 史莱姆凝胶和 5 kg 浓缩营养液，可采收 15 kg 结晶。",
-                     $"A High-Tier Core seeds the bed. Each batch consumes {TrialBedRules.GelPerBatch(false)} kg of Slime Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of crystals."));
+                SlimeText.Fmt("高阶史莱姆核心是晶种。每批消耗 {0} kg 史莱姆凝胶和 5 kg 浓缩营养液，可采收 15 kg 结晶。",
+                    "A High-Tier Core seeds the bed. Each batch consumes {0} kg of Slime Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of crystals.",TrialBedRules.GelPerBatch(false)));
             Register(Royal,Pick("皇家晶床","Royal Crystal Bed"),
                 Pick("彩虹核心是晶种。每批消耗 10 kg 皇家凝胶和 5 kg 浓缩营养液。",
                      "A Rainbow Core seeds the bed. Each batch consumes 10 kg of Royal Gel and 5 kg of Concentrated Nutrient Solution."));

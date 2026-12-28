@@ -68,7 +68,7 @@ namespace Pudding.Slimes
             if (Wild) return SlimeText.Pick("野生个体仅在自然寿终分裂，预计留下 1 枚同种晶体。","A wild Slime splits only at the end of its natural lifespan, leaving 1 Crystal of its own kind.");
             float span=Mathf.Clamp(age.value-5,0,species.Life-6)*600;
             return SlimeText.Pick("成年快乐率 ","Time spent happy as an adult  ")+(span>0 ? Math.Min(100,happySeconds*100/span).ToString("0.0") : "0")+
-                SlimeText.Pick("%。若保持该比例且寿终资格达标，预计留下 ","%. If this holds and the Slime stays eligible, it will leave ")+n+SlimeText.Pick(" 枚同种晶体。",n==1 ? " Crystal of its own kind." : " Crystals of its own kind.");
+                SlimeText.Pick("%。若保持该比例且寿终资格达标，预计留下 ","%. If this holds and the Slime stays eligible, it will leave ")+n+(n==1 ? SlimeText.Pick(" 枚同种晶体。"," Crystal of its own kind.") : SlimeText.Pick(" 枚同种晶体。"," Crystals of its own kind."));
         }
         internal bool EligibleForJoy => !baby && !Wild && !Splitting && !Held && !deathStarted && !paid;
         internal float Happiness => mood==null ? 0 : mood.GetTotalValue();

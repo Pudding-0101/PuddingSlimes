@@ -140,7 +140,7 @@ namespace Pudding.Slimes.Chemistry
             if(Locked){
                 if(Reserve)return s+" kg · "+Pick("已熟成","Mature");
                 string days=(Math.Floor(batchSeconds/6)/100).ToString("0.##");
-                return s+" kg · "+Pick($"封桶陈化 {days}/50 周期",$"Sealed · {days}/50 cycles");
+                return s+" kg · "+SlimeText.Fmt("封桶陈化 {0}/50 周期","Sealed · {0}/50 cycles",days);
             }
             if(cask)s+=" / "+CaskRules.Target(FillPercent).ToString("0");
             return s+" kg"+(!accepting?Pick(" · 暂停配送"," · Paused"):cask?InletLabel():"");

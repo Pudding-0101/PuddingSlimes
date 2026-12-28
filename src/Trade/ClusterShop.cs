@@ -46,8 +46,8 @@ namespace Pudding.Slimes
             bottle.enabled=bottle.sprite!=null;
             int missing=Math.Max(0,BottledCluster.Cost-account.Points);
             plaque.text=account.ClusterBought ? Pick("已售罄  ·  编号 0001","Sold out  ·  No. 0001"):
-                missing>0 ? Pick($"还差 {missing:N0} 贸易点",$"{missing:N0} credits short"):
-                Pick($"购买后余额 {account.Points-BottledCluster.Cost:N0} 点",$"Balance after purchase: {account.Points-BottledCluster.Cost:N0}");
+                missing>0 ? SlimeText.Fmt("还差 {0:N0} 贸易点","{0:N0} credits short",missing):
+                SlimeText.Fmt("购买后余额 {0:N0} 点","Balance after purchase: {0:N0}",account.Points-BottledCluster.Cost);
             action=account.ClusterBought ? Pick("已购入","Purchased"):
                 prefab==null?Pick("物品不可用","Unavailable"):
                 missing>0?Pick("贸易点不足","Not enough credits"):Pick("购买一件…","Buy one…");
@@ -65,8 +65,8 @@ namespace Pudding.Slimes
             var dialog=clusterDialog;
             string price=BottledCluster.Price;
             dialog.PopupConfirmDialog(
-                Pick($"购买「瓶中星群」一件？\n\n价格 {price} 贸易点\n交付后余额 {before-BottledCluster.Cost:N0} 贸易点\n\n全星群限购一件，不可回售。交付成功后扣款。",
-                    $"Buy A Cluster in a Bottle?\n\nPrice: {price} credits\nBalance after delivery: {before-BottledCluster.Cost:N0} credits\n\nOne per cluster. No resale. Payment on delivery."),
+                SlimeText.Fmt("购买「瓶中星群」一件？\n\n价格 {0} 贸易点\n交付后余额 {1:N0} 贸易点\n\n全星群限购一件，不可回售。交付成功后扣款。",
+                    "Buy A Cluster in a Bottle?\n\nPrice: {0} credits\nBalance after delivery: {1:N0} credits\n\nOne per cluster. No resale. Payment on delivery.",price,before-BottledCluster.Cost),
                 ()=>{
                     if(this==null || !ReferenceEquals(clusterDialog,dialog))return;
                     clusterDialog=null;

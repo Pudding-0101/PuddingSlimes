@@ -10,9 +10,8 @@ namespace Pudding.Slimes
         {
             string phase=Pick("相变 · 转化配方","Phase Change · Conversion");
             string dirty=Link("DirtyWater");
-            string Temp(string input)=>Pick(
-                $"酒温 > 50 ℃　{input} 1 kg → {dirty} 1 kg\n恰好 50 ℃ 不变质。只看酒本身的温度，转化后失去酒龄和窖藏等级。冷却无法复原。",
-                $"Wine > 50 °C    1 kg {input} → 1 kg {dirty}\nAt exactly 50 °C it is stable. Only the wine's own temperature matters. Age and grade are lost permanently.");
+            string Temp(string input)=>SlimeText.Fmt("酒温 > 50 ℃　{0} 1 kg → {1} 1 kg\n恰好 50 ℃ 不变质。只看酒本身的温度，转化后失去酒龄和窖藏等级。冷却无法复原。",
+                                           "Wine > 50 °C    1 kg {0} → 1 kg {1}\nAt exactly 50 °C it is stable. Only the wine's own temperature matters. Age and grade are lost permanently.",input,dirty);
             void Add(CodexEntry page,string title,string text)
             {
                 if(page!=null && !page.disabled)page.contentContainers.Add(Block(title,text));
@@ -34,8 +33,8 @@ namespace Pudding.Slimes
             string y=L(BrewingGoods.Yeast),n=L(WetIds.Nutrient),cap=L(Goods.Cap);
             string b=L(BrewingGoods.Berry),l=L(BrewingGoods.Lemon),keg=L(KegConfig.ID),cask=L(CaskConfig.ID);
             string cook=Pick("酿造","Brewing"),age=Pick("陈化","Aging");
-            var training=Pick($"{cap} 1 份 + {n} 1 kg → {y} 2 kg\n新鲜{y} 200 g + 蔗糖 300 g + {n} 700 g → {y} 1 kg + 二氧化碳 200 g\n普通培养皿分离需 600 秒，扩培需 300 秒。高级培养皿分别需 300 秒和 150 秒。新酵母全部落地。",
-                $"1 {cap} + 1 kg {n} → 2 kg {y}\n200 g fresh {y} + 300 g Sucrose + 700 g {n} → 1 kg {y} + 200 g Carbon Dioxide\nIsolation and propagation take 600 and 300 s, or 300 and 150 s in an Advanced Culture Dish. All fresh yeast drops.");
+            var training=SlimeText.Fmt("{0} 1 份 + {1} 1 kg → {2} 2 kg\n新鲜{2} 200 g + 蔗糖 300 g + {1} 700 g → {2} 1 kg + 二氧化碳 200 g\n普通培养皿分离需 600 秒，扩培需 300 秒。高级培养皿分别需 300 秒和 150 秒。新酵母全部落地。",
+                             "1 {0} + 1 kg {1} → 2 kg {2}\n200 g fresh {2} + 300 g Sucrose + 700 g {1} → 1 kg {2} + 200 g Carbon Dioxide\nIsolation and propagation take 600 and 300 s, or 300 and 150 s in an Advanced Culture Dish. All fresh yeast drops.",cap,n,y);
             Add(yeast,Pick("分离与扩培","Isolation and Culture"),training);
             foreach(var id in new[]{Goods.Cap,"PuddingDish","PuddingAdvancedDish"})On(id,cook,training);
             Add(must,phase,Temp(L(BrewingGoods.Must)));
@@ -45,8 +44,8 @@ namespace Pudding.Slimes
                 "A Duplicant handles peeling and cracking. All four juicing recipes run automatically once supplied. Pipe Water into the lower right inlet or deliver bottles if unconnected. The lower left outlet drains each batch before the next. A blocked pipe retains the remainder. Disconnect the outlet for bottles."));
             string sugar=L("Sucrose"),plainIce=L("Ice"),steam=L("Steam");
             void Juice(string input,string output,CodexEntry page,string kg,string result){
-                string row=Pick($"{press}　{L(input)} × 1（{kg} kg）+ {waterLink} {kg} kg → {L(output)} {result} kg（自动榨汁，10 秒）",
-                    $"{press}    1 {L(input)} ({kg} kg) + {kg} kg {waterLink} → {result} kg {L(output)} (automatic, 10 s)");
+                string row=SlimeText.Fmt("{0}　{1} × 1（{2} kg）+ {3} {2} kg → {5} {4} kg（自动榨汁，10 秒）",
+                               "{0}    1 {1} ({2} kg) + {2} kg {3} → {4} kg {5} (automatic, 10 s)",press,L(input),kg,waterLink,result,L(output));
                 Add(page,juicing,row);On(input,juicing,row);On(PrepTableConfig.ID,juicing,row);
                 var liquid=Matter(output);
                 if(liquid==null || liquid.lowTempTransitionOreID!=SimHashes.Sucrose ||
@@ -54,9 +53,8 @@ namespace Pudding.Slimes
                 int sweet=(int)System.Math.Round(liquid.lowTempTransitionOreMassConversion*100);
                 string cold=GameUtil.GetFormattedTemperature(liquid.lowTemp);
                 string hot=GameUtil.GetFormattedTemperature(liquid.highTemp);
-                Add(page,Pick("提取蔗糖","Recovering Sucrose"),Pick(
-                    $"每 100 kg {L(output)}可分离出 {sweet} kg {sugar}。降温至 {cold} 时，余下的 {100-sweet} kg 变为{plainIce}。加热至 {hot} 时则变为{steam}。\n融冰或冷凝蒸汽只能得到{waterLink}，无法还原酿酒原料。",
-                    $"Each 100 kg of {L(output)} yields {sweet} kg of {sugar}. The remaining {100-sweet} kg becomes {plainIce} at {cold} or {steam} at {hot}.\nMelting the ice or condensing the steam returns {waterLink} only. The brewing ingredient is lost."));
+                Add(page,Pick("提取蔗糖","Recovering Sucrose"),SlimeText.Fmt("每 100 kg {0}可分离出 {1} kg {2}。降温至 {5} 时，余下的 {3} kg 变为{4}。加热至 {7} 时则变为{6}。\n融冰或冷凝蒸汽只能得到{8}，无法还原酿酒原料。",
+                                                               "Each 100 kg of {0} yields {1} kg of {2}. The remaining {3} kg becomes {4} at {5} or {6} at {7}.\nMelting the ice or condensing the steam returns {8} only. The brewing ingredient is lost.",L(output),sweet,sugar,100-sweet,plainIce,cold,steam,hot,waterLink));
             }
             Juice(Goods.Bubbleberry,BrewingGoods.Berry,berry,"1","2");
             Juice(FruitPrep.Peeled,BrewingGoods.Lemon,lemon,"0.8","1.6");
@@ -64,9 +62,8 @@ namespace Pudding.Slimes
             Juice("ColdWheatSeed",BrewingGoods.Wort,Find(pages,BrewingGoods.Wort,true),"1","2");
             string juice=L(BrewingGoods.CoconutJuice);
             string drinks=Pick("调制饮品","Mixing Drinks"),shell=L(FruitPrep.Shell);
-            string Serve(string id,string inputs)=>Pick(
-                $"{press}　{inputs} + {shell} × 1 → {L(id)} × 4",
-                $"{press}    {inputs} + 1 {shell} → 4 {L(id)}");
+            string Serve(string id,string inputs)=>SlimeText.Fmt("{0}　{1} + {2} × 1 → {3} × 4",
+                                                       "{0}    {1} + 1 {2} → 4 {3}",press,inputs,shell,L(id));
             string dew=Serve(FruitKitchen.Dew,$"{juice} 2.4 kg + {l} 1.6 kg");
             string punch=Serve(FruitKitchen.Punch,$"{b} 2 kg + {l} 1.6 kg + {waterLink} 0.4 kg");
             string both=dew+"\n"+punch;
@@ -76,44 +73,43 @@ namespace Pudding.Slimes
             Add(Find(pages,BrewingGoods.CoconutJuice,true),drinks,dew);
             Add(berry,drinks,punch);
             Add(lemon,drinks,both);
-            On(FruitPrep.Shell,Pick("烹饪与调饮","Cooking and Drinks"),Pick(
-                $"在燃气灶上用 1 份{L(FruitPrep.Meat)}、1 个{shell}和 5 kg {L(Goods.CaramelGel)}制作 1 份{L(FruitKitchen.Toast)}。\n",
-                $"At a Gas Range, bake one serving of {L(FruitPrep.Meat)} in one {shell} with 5 kg of {L(Goods.CaramelGel)} for one {L(FruitKitchen.Toast)}.\n")+both);
+            On(FruitPrep.Shell,Pick("烹饪与调饮","Cooking and Drinks"),SlimeText.Fmt("在燃气灶上用 1 份{0}、1 个{1}和 5 kg {2}制作 1 份{3}。\n",
+                                                                      "At a Gas Range, bake one serving of {0} in one {1} with 5 kg of {2} for one {3}.\n",L(FruitPrep.Meat),shell,L(Goods.CaramelGel),L(FruitKitchen.Toast))+both);
             string[] ingredients={b+" 10 kg",l+" 9 kg + "+sugar+" 1 kg",
                 juice+" 9 kg + "+sugar+" 1 kg",L(BrewingGoods.Wort)+" 10 kg",b+" 5 kg + "+l+" 5 kg"};
-            string fill=Pick(
-                $"每批可装入 10～50 kg 主料，蔗糖计入主料，另加主料质量 1% 的活性酵母。达到目标后由厨师接种。全速每千克需 0.08 周期，10、25、50 kg 分别需 0.8、2、4 周期。低温、高温或超压会延长用时。全速发酵时桶身自产热 {FermentRule.FullHeatDtu} DTU/s，半速时为 {FermentRule.FullHeatDtu/2} DTU/s。暂停、等待出酒和封桶陈化期间不产热。下列配方按 10 kg 计算。成品可按 2 kg 装瓶，或选择右下绿口输出。未接管或堵管时保留余酒。",
-                $"Set the batch size to 10–50 kg. Sugar counts toward the charge. Supply 1% extra Active Yeast. A cook inoculates the full charge. At full speed, 10, 25 and 50 kg take 0.8, 2 and 4 cycles. Temperature and pressure may delay completion. The keg produces {FermentRule.FullHeatDtu} DTU/s at full speed and {FermentRule.FullHeatDtu/2} DTU/s at half speed. No heat is produced while paused, waiting to be tapped or aging in a cask. Recipes below use 10 kg. Choose 2 kg bottles or the lower right outlet. Wine stays inside if the pipe is missing or blocked.");
+            string fill=SlimeText.Fmt("每批可装入 10～50 kg 主料，蔗糖计入主料，另加主料质量 1% 的活性酵母。达到目标后由厨师接种。全速每千克需 0.08 周期，10、25、50 kg 分别需 0.8、2、4 周期。低温、高温或超压会延长用时。全速发酵时桶身自产热 {0} DTU/s，半速时为 {1} DTU/s。暂停、等待出酒和封桶陈化期间不产热。下列配方按 10 kg 计算。成品可按 2 kg 装瓶，或选择右下绿口输出。未接管或堵管时保留余酒。",
+                            "Set the batch size to 10–50 kg. Sugar counts toward the charge. Supply 1% extra Active Yeast. A cook inoculates the full charge. At full speed, 10, 25 and 50 kg take 0.8, 2 and 4 cycles. Temperature and pressure may delay completion. The keg produces {0} DTU/s at full speed and {1} DTU/s at half speed. No heat is produced while paused, waiting to be tapped or aging in a cask. Recipes below use 10 kg. Choose 2 kg bottles or the lower right outlet. Wine stays inside if the pipe is missing or blocked.",FermentRule.FullHeatDtu,FermentRule.FullHeatDtu/2);
             var menu=new List<string>();var reverse=new List<string>();var reserves=new List<string>();
             for(int i=0;i<WineSet.All.Length;i++){
                 var w=WineSet.All[i];
                 string normal=L(w.Id),special=L(w.Reserve);
                 string recipe=ingredients[i]+" + "+y+" 100 g → "+normal+" 10 kg + CO₂ 100 g";
-                string rest=Pick($"在{cask}封桶后陈化满 50 周期，{normal} 1 kg → {special} 1 kg。提前取出仍为普通酒。",
-                    $"After 50 cycles in a sealed {cask}, 1 kg {normal} → 1 kg {special}. Early draws remain standard wine.");
+                string rest=SlimeText.Fmt("在{0}封桶后陈化满 50 周期，{1} 1 kg → {2} 1 kg。提前取出仍为普通酒。",
+                                "After 50 cycles in a sealed {0}, 1 kg {1} → 1 kg {2}. Early draws remain standard wine.",cask,normal,special);
                 menu.Add(recipe);reserves.Add(rest);
                 foreach(bool reserve in new[]{false,true}){
                     var id=w.Element(reserve);string ice="PuddingFrozen"+id.Substring(7);
                     var liquid=Find(pages,id,true);var solid=Find(pages,ice,true);
-                    string cold=Pick($"冰点 {N(w.Freeze)} ℃　{L(id)} 1 kg ⇄ {L(ice)} 1 kg",
-                        $"Freezing point {N(w.Freeze)} °C    1 kg {L(id)} ⇄ 1 kg {L(ice)}");
-                    string uses=Pick($"在{keg}中每批投入 10～50 kg 主料。每千克主料全速发酵 0.08 周期，另加 1% 活性酵母。下例按 10 kg 计算，需 0.8 周期。\n",
-                        $"Brew 10–50 kg in a {keg}. Add 1% Active Yeast. Allow 0.08 cycles per kg at full speed. This 10 kg batch takes 0.8 cycles.\n");
+                    string cold=SlimeText.Fmt("冰点 {0} ℃　{1} 1 kg ⇄ {2} 1 kg",
+                                    "Freezing point {0} °C    1 kg {1} ⇄ 1 kg {2}",N(w.Freeze),L(id),L(ice));
+                    string uses=SlimeText.Fmt("在{0}中每批投入 10～50 kg 主料。每千克主料全速发酵 0.08 周期，另加 1% 活性酵母。下例按 10 kg 计算，需 0.8 周期。\n",
+                                    "Brew 10–50 kg in a {0}. Add 1% Active Yeast. Allow 0.08 cycles per kg at full speed. This 10 kg batch takes 0.8 cycles.\n",keg);
                     Add(liquid,cook,uses+recipe);Add(liquid,age,rest);Add(liquid,phase,cold+"\n"+Temp(L(id)));
-                    Add(liquid,DrinkBuffs.Name(i),Pick(
-                        $"在吧台喝完一杯，{DrinkBuffs.Benefit(i,reserve)}，士气 +{DrinkBuffs.Morale(reserve)}。持续 {DrinkBuffs.Duration(reserve)/DrinkBuffs.Cycle} 周期。前 {DrinkBuffs.TipsySeconds(reserve)} 秒微醺，艺术 +5，走路可能滑倒。",
-                        $"Finish a glass at the bar for {DrinkBuffs.Benefit(i,reserve)} and +{DrinkBuffs.Morale(reserve)} Morale for {(reserve?"3 cycles":"1 cycle")}. Tipsy for the first {DrinkBuffs.TipsySeconds(reserve)} s, with +5 Creativity and a chance of slipping while walking."));
+                    Add(liquid,DrinkBuffs.Name(i),SlimeText.Fmt(
+                        "在吧台喝完一杯，{0}，士气 +{1}。持续 {2}。前 {3} 秒微醺，艺术 +5，走路可能滑倒。",
+                        "Finish a glass at the bar for {0} and +{1} Morale for {2}. Tipsy for the first {3} s, with +5 Creativity and a chance of slipping while walking.",
+                        DrinkBuffs.Benefit(i,reserve),DrinkBuffs.Morale(reserve),
+                        reserve?Pick("3 周期","3 cycles"):Pick("1 周期","1 cycle"),DrinkBuffs.TipsySeconds(reserve)));
                     int price=TradeTerms.Value(TradeTerms.WineKey(i,reserve));
                     Add(liquid,Pick("贸易报价","Sale Price"),
-                        Pick($"在无限贸易站出售，每 10 kg 获得 {price} 贸易点。可用左上液管或瓶装配送。",
-                             $"Sell 10 kg for {price} credits at the Infinite Trading Post. Use the upper left pipe or deliver bottles."));
+                        SlimeText.Fmt("在无限贸易站出售，每 10 kg 获得 {0} 贸易点。可用左上液管或瓶装配送。",
+                            "Sell 10 kg for {0} credits at the Infinite Trading Post. Use the upper left pipe or deliver bottles.",price));
                     Add(solid,phase,cold+"\n"+Pick("融化后保留原酒的品种和等级。","Thawing preserves the wine's variety and grade.")+"\n"+Temp(L(id)));
                     reverse.Add(L(id)+Pick("（对应冻酒 "," (frozen form ")+L(ice)+Pick("）",")"));
                 }
             }
-            On(KegConfig.ID,Pick("原料输入","Ingredient Supply"),Pick(
-                $"左下白口只接收当前订单尚缺的{b}、{l}、{juice}或{L(BrewingGoods.Wort)}。莓柠果酒的两种果浆共用白口，各占主料的一半，可先后送入。多余或不符的液体会留在管内。断开白口后可送瓶装原料。{sugar}和{y}仍需单独配送。右下绿口的出酒方式可独立切换。",
-                $"The lower left inlet accepts only the missing {b}, {l}, {juice} or {L(BrewingGoods.Wort)} for this order. For Berry Lemon Wine, send equal parts of the two pulps in sequence. Excess or incompatible liquid stays in the pipe. Disconnect the inlet for bottled deliveries. Deliver {sugar} and {y} separately. The lower right wine outlet is controlled independently."));
+            On(KegConfig.ID,Pick("原料输入","Ingredient Supply"),SlimeText.Fmt("左下白口只接收当前订单尚缺的{0}、{1}、{2}或{3}。莓柠果酒的两种果浆共用白口，各占主料的一半，可先后送入。多余或不符的液体会留在管内。断开白口后可送瓶装原料。{4}和{5}仍需单独配送。右下绿口的出酒方式可独立切换。",
+                                                                 "The lower left inlet accepts only the missing {0}, {1}, {2} or {3} for this order. For Berry Lemon Wine, send equal parts of the two pulps in sequence. Excess or incompatible liquid stays in the pipe. Disconnect the inlet for bottled deliveries. Deliver {4} and {5} separately. The lower right wine outlet is controlled independently.",b,l,juice,L(BrewingGoods.Wort),sugar,y));
             On(KegConfig.ID,Pick("桶压与泄压","Keg Pressure"),KegPressure.Guidance);
             On(KegConfig.ID,cook,fill+"\n"+string.Join("\n",menu));On(CaskConfig.ID,age,string.Join("\n",reserves));
             On(CaskConfig.ID,Pick("管道入酒","Piped Wine"),Pick(

@@ -11,9 +11,8 @@ namespace Pudding.Slimes.Chemistry
         // Fraction of the CO2 inventory limit, independent of the atmosphere above the keg.
         internal static int Percent(double gas)
             =>Math.Max(0,Math.Min(100,(int)Math.Floor(gas*100/FermentRule.Limit)));
-        internal static string Summary=>Pick(
-            $"桶压达到 80%（{FermentRule.SlowAt*1000:0} g 二氧化碳）时发酵速度减半，达到 100%（{FermentRule.Limit*1000:0} g）时爆塞，损失 20% 酒液。可在左侧手动泄压。",
-            $"Fermentation slows by half at 80% pressure ({FermentRule.SlowAt*1000:0} g CO₂). At 100% ({FermentRule.Limit*1000:0} g), the cork pops and 20% of the wine is lost. Use the left panel to vent.");
+        internal static string Summary=>SlimeText.Fmt("桶压达到 80%（{0:0} g 二氧化碳）时发酵速度减半，达到 100%（{1:0} g）时爆塞，损失 20% 酒液。可在左侧手动泄压。",
+                                            "Fermentation slows by half at 80% pressure ({0:0} g CO₂). At 100% ({1:0} g), the cork pops and 20% of the wine is lost. Use the left panel to vent.",FermentRule.SlowAt*1000,FermentRule.Limit*1000);
         internal static string Guidance=>Summary+"\n"+Pick(
             "桶顶排气格的气体不足 2 kg 时正常排气，达到 2 kg 时排气减半，达到 3 kg、被液体淹没或被固体封住时停止排气。手动泄压需要厨师到场。爆塞后须由厨师重封。",
             "The cell above the keg vents normally below 2 kg of gas, at half speed from 2 kg and stops at 3 kg or when blocked by liquid or solid. A cook handles manual venting and reseals a blown cork.");

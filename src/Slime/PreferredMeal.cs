@@ -51,7 +51,7 @@ namespace Pudding.Slimes
             if(actor==null) return text;
             float left=actor.TryGetComponent<PrincessCare>(out var royal) ? royal.PreferredKcal :
                 actor.GetComponent<SlimeLife>()?.PreferredKcal ?? 0;
-            return effect.ResolveTooltip(text,data)+(SlimeText.English ? $"\n{left:N1} kcal of favorite food left. Another helping extends the effect without increasing the bonus." : $"\n剩余偏好热量 {left:N1} 千卡。再次进食只延长效果。");
+            return effect.ResolveTooltip(text,data)+(SlimeText.Fmt("\n剩余偏好热量 {0:N1} 千卡。再次进食只延长效果。","\n{0:N1} kcal of favorite food left. Another helping extends the effect without increasing the bonus.",left));
         }
     }
 }

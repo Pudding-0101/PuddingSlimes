@@ -120,9 +120,8 @@ namespace Pudding.Slimes
                 new CodexSpacer(),new CodexText(title,CodexTextStyle.Subtitle),new CodexText(Expand(text))
             },ContentContainer.ContentLayout.Vertical);
 
-        internal static string LightningCharge => SlimeText.Pick(
-            $"夜间从电线吸电，每只最高 {VoltRules.Watts} 瓦，每秒最多补充 {VoltRules.KcalPerSecond} 千卡。",
-            $"At night, each Slime draws up to {VoltRules.Watts} W from a live wire, restoring up to {VoltRules.KcalPerSecond} kcal/s.");
+        internal static string LightningCharge => SlimeText.Fmt("夜间从电线吸电，每只最高 {0} 瓦，每秒最多补充 {1} 千卡。",
+                                                      "At night, each Slime draws up to {0} W from a live wire, restoring up to {1} kcal/s.",VoltRules.Watts,VoltRules.KcalPerSecond);
 
         // The prefab still uses its detailed electrical status text outside the Codex.
         internal static string Special(Species s)
@@ -205,8 +204,8 @@ namespace Pudding.Slimes
             string Token(string id)=>"["+id.Substring("Pudding".Length)+"]";
             string gel=Token(Goods.DeathGel(s));
             string text=s.Core==null
-                ?SlimeText.Pick($"成体死亡后会掉落{gel}，不掉落核心。",$"Adults leave {gel} but no Core when they die.")
-                :SlimeText.Pick($"成体死亡后会掉落{gel}和 1 枚{Token(s.Core)}。",$"Adults leave {gel} and 1 {Token(s.Core)} when they die.");
+                ?SlimeText.Fmt("成体死亡后会掉落{0}，不掉落核心。","Adults leave {0} but no Core when they die.",gel)
+                :SlimeText.Fmt("成体死亡后会掉落{0}和 1 枚{1}。","Adults leave {0} and 1 {1} when they die.",gel,Token(s.Core));
             if(!s.SplitsAtOldAge)return text;
             return text+(s.Ultimate
                 ?SlimeText.Pick("寿终时若满足分裂条件，还会留下 1 枚同种晶体。"," A successful split at the end of life also leaves 1 Crystal of the same species.")
@@ -228,8 +227,8 @@ namespace Pudding.Slimes
                 return detail+"\n"+DeathLine(s);
             }
             var loot=Rules.RoyalDrops(id==QueenConfig.ID);
-            return detail+"\n"+SlimeText.Pick($"死亡后会掉落 {loot.Gel} kg [RoyalGel]和 1 枚[RainbowCore]。",
-                $"She leaves {loot.Gel} kg of [RoyalGel] and 1 [RainbowCore] when she dies.");
+            return detail+"\n"+SlimeText.Fmt("死亡后会掉落 {0} kg [RoyalGel]和 1 枚[RainbowCore]。",
+                                   "She leaves {0} kg of [RoyalGel] and 1 [RainbowCore] when she dies.",loot.Gel);
         }
 
         internal static void Creature(string id,List<ContentContainer> rows)

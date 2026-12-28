@@ -61,8 +61,8 @@ namespace Pudding.Slimes.Chemistry
         {
             var c=GetComponent<WineStore>();
             string kg=CaskRules.Target(c.FillPercent).ToString("0")+" kg";
-            return c.Locked?Pick($"本桶已封闭。下一批装到 {kg} 开始陈化。",$"This batch is sealed. The next batch seals at {kg}."):
-                Pick($"装到 {kg} 自动封桶。封桶后可取酒，不能补酒。",$"Seal at {kg}. Drawing is allowed, refilling is blocked.");
+            return c.Locked?SlimeText.Fmt("本桶已封闭。下一批装到 {0} 开始陈化。","This batch is sealed. The next batch seals at {0}.",kg):
+                SlimeText.Fmt("装到 {0} 自动封桶。封桶后可取酒，不能补酒。","Seal at {0}. Drawing is allowed, refilling is blocked.",kg);
         }
     }
 }

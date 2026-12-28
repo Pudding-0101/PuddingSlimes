@@ -1,0 +1,132 @@
+# Pudding Slimes | UTF-8 | translate msgstr only
+msgid ""
+msgstr ""
+"Project-Id-Version: PuddingSlimes\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ko\n"
+
+msgctxt "PUDDING.4F942A22324256543A73"
+msgid "A starter Slime in the Forest biome and [Vale]."
+msgstr "숲 생물군계와 [Vale]에서 처음 만나는 슬라임입니다."
+
+msgctxt "PUDDING.011C2986E8BE7F10CACF"
+msgid "Basic Nutrient Solution"
+msgstr "기초 영양액"
+
+msgctxt "PUDDING.7CAB8500B65C78529BD5"
+msgid "Biochip"
+msgstr "바이오칩"
+
+msgctxt "PUDDING.534E0563D4CB859F9C4D"
+msgid "Bionic Slime Charging Station"
+msgstr "바이오닉 슬라임 충전소"
+
+msgctxt "PUDDING.4422AD8C5E1C763CCCA5"
+msgid "Blue Slime"
+msgstr "파란 슬라임"
+
+msgctxt "PUDDING.96239D24282F73A74045"
+msgid "Chemistry"
+msgstr "화학"
+
+msgctxt "PUDDING.00815A672CC6EB8F4326"
+msgid "Culture Dish"
+msgstr "배양 접시"
+
+msgctxt "PUDDING.DDF019ACA9CA79250ED1"
+msgid "Dewdrop"
+msgstr "이슬별"
+
+msgctxt "PUDDING.4E2500914947E878120E"
+msgid "Dewdrop Shard"
+msgstr "이슬별 파편"
+
+msgctxt "PUDDING.EA6A532CC772052C91DA"
+msgid "Distiller"
+msgstr "증류기"
+
+msgctxt "PUDDING.684D972F6FEDA01064FF"
+msgid "Fermentation Keg"
+msgstr "발효통"
+
+msgctxt "PUDDING.E5C340A006E737F085F6"
+msgid "Lemon Tree"
+msgstr "레몬 나무"
+
+msgctxt "PUDDING.B5732854F43AD2828BD0"
+msgid "Liquid Nitrogen"
+msgstr "액체 질소"
+
+msgctxt "PUDDING.699BF3ADF5A70F2F092E"
+msgid "Seal and Age"
+msgstr "밀봉 후 숙성"
+
+msgctxt "PUDDING.9A388E58273E1306FC93"
+msgid "Sealed · {0}/50 cycles"
+msgstr "밀봉 숙성 중 · {0}/50주기"
+
+msgctxt "PUDDING.48BEFE54D93B337FA423"
+msgid "Shut Down"
+msgstr "전원 끄기"
+
+msgctxt "PUDDING.98E74BD6B528BF2D885B"
+msgid "Slime"
+msgstr "슬라임"
+
+msgctxt "PUDDING.F5A6DBC6E75731D8659C"
+msgid "Slime"
+msgstr "슬라임 결정"
+
+msgctxt "PUDDING.F5FEECC339DB430959D1"
+msgid "Slime"
+msgstr "점액"
+
+msgctxt "PUDDING.F60E3874987EAA640C4F"
+msgid "Slime Facilities and Ruins"
+msgstr "슬라임 시설 및 유적"
+
+msgctxt "PUDDING.D9DC339BE754206B4321"
+msgid "Slime Gel"
+msgstr "슬라임 젤"
+
+msgctxt "PUDDING.09807B085C8AD93E2296"
+msgid "Slime Vale"
+msgstr "슬라임 계곡"
+
+msgctxt "PUDDING.5622B981F47882D9EF18"
+msgid "Slimes"
+msgstr "슬라임"
+
+msgctxt "PUDDING.38264D85C72EDD0ABF42"
+msgid "Strength +{0}"
+msgstr "힘 +{0}"
+
+msgctxt "PUDDING.2F339C2F266ADB2DBB2C"
+msgid "Sulfur Sea"
+msgstr "유황 바다"
+
+msgctxt "PUDDING.9B17925D9CE1B5963930"
+msgid "Sulfurous Seawater"
+msgstr "유황 해수"
+
+msgctxt "PUDDING.70BA826739F2FED41B05"
+msgid "Titanium Asteroid"
+msgstr "티타늄 소행성"
+
+msgctxt "PUDDING.E2110B86F832395FD2BF"
+msgid "Titanium Remnant"
+msgstr "티타늄 행성 잔해"
+
+msgctxt "PUDDING.0CF63F2A522E393F4FF5"
+msgid "Wake Up"
+msgstr "깨우기"
+
+msgctxt "PUDDING.6017AA17BC48C0A8039F"
+msgid "Wine Cask"
+msgstr "숙성통"
+
+msgctxt "PUDDING.3010DCAB44FCF0E11D1A"
+msgid "Young Coconut Wine"
+msgstr "코코넛주"

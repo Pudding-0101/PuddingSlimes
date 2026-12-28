@@ -17,8 +17,8 @@ namespace Pudding.Slimes
         internal static string Title=>Pick("瓶中星群","A Cluster in a Bottle");
         internal static string Blurb=>Pick("现在，整个星群都属于你了！附赠展示底座，实际尺寸以收到的商品为准。",
             "The whole cluster is yours! Display base included. Actual size may vary.");
-        internal static string Offer=>Pick($"在无限贸易站的「点数商店」中选择「典藏」，花费 {Price} 贸易点购买。全星群限购一件，不能回售。",
-            $"Buy one for {Price} credits under Shop → Collection at an Infinite Trading Post. One per cluster. No resale.");
+        internal static string Offer=>SlimeText.Fmt("在无限贸易站的「点数商店」中选择「典藏」，花费 {0} 贸易点购买。全星群限购一件，不能回售。",
+                                          "Buy one for {0} credits under Shop → Collection at an Infinite Trading Post. One per cluster. No resale.",Price);
         internal static string Display=>Pick("装饰度 +120，半径 8 格。放上展示台后，藏品为展示台提供 +240 装饰度和 10 格半径加成。仔细看，小皇冠又飘起来了。",
             "Provides +120 Decor within 8 tiles. When displayed, it adds +240 Decor and 10 tiles of radius to the pedestal. Watch that little crown float!");
         internal static GameObject Create()
@@ -69,8 +69,8 @@ namespace Pudding.Slimes
     {
         internal const string Id="PuddingGoalBottledCluster";
         internal static string Title=>Pick("买下整个宇宙！","Buy the Whole Universe!");
-        internal static string Task=>Pick($"在无限贸易站花费 {BottledCluster.Price} 贸易点购买「瓶中星群」。",
-            $"Spend {BottledCluster.Price} credits on A Cluster in a Bottle at an Infinite Trading Post.");
+        internal static string Task=>SlimeText.Fmt("在无限贸易站花费 {0} 贸易点购买「瓶中星群」。",
+                                         "Spend {0} credits on A Cluster in a Bottle at an Infinite Trading Post.",BottledCluster.Price);
         internal static string Caption=>Pick("复制人买下了整个星群。搬回家只用了一趟。",
             "The Duplicants bought an entire cluster. They carried it home in one trip.");
         public override bool Success()=>SaveGame.Instance!=null &&

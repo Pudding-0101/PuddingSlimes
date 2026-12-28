@@ -30,8 +30,8 @@ namespace Pudding.Slimes
             possibleDrops.Add(new DropPoint{category=category,target=target,at=at,tile=tile,tag=tag,
                 list=list,line=line,task=NativeTask(target,line),store=list==null?target.GetComponent<Storage>():list.Destination});
         }
-        string TripLabel()=>remainingDrops.Count==0?"":Pick($"（本趟剩 {remainingDrops.Count+1} 处）",
-            $" ({remainingDrops.Count+1} stops left)");
+        string TripLabel()=>remainingDrops.Count==0?"":SlimeText.Fmt("（本趟剩 {0} 处）",
+                                                           " ({0} stops left)",remainingDrops.Count+1);
 
         // Use the exact same order, station, crop, material and native constraints
         // as a single delivery. A new order at the same position is a new job.

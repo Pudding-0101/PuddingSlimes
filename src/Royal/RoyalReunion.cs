@@ -46,11 +46,11 @@ namespace Pudding.Slimes
             if(this==null || !Ready) return "";
             var pause=Pause;
             float capacity=energy.GetMax();
-            string info=(SlimeText.English ? $"Rainbow Core   {crownSeconds:N0} / {QueenProduction.Duration:N0} s\n" : $"彩虹核心　{crownSeconds:N0} / {QueenProduction.Duration:N0} 秒\n")+
-                (SlimeText.English ? $"Produces 1 Core (10 kg) every 5 active cycles. {Math.Ceiling(QueenProduction.Duration-crownSeconds):N0} s remaining.\n" : $"每累计 5 周期产出 1 枚（10 kg），还需 {Math.Ceiling(QueenProduction.Duration-crownSeconds):N0} 秒。\n")+
-                (SlimeText.English ? $"Energy {energy.value/1000f:N1} / {capacity/1000f:N0} kcal. Must exceed {capacity*QueenProduction.EnergyFraction/1000f:N0} kcal (85%).\n" : $"储能 {energy.value/1000f:N1} / {capacity/1000f:N0} 千卡，需超过 {capacity*QueenProduction.EnergyFraction/1000f:N0} 千卡（85%）。\n")+
-                (SlimeText.English ? $"Happiness {mood.GetTotalValue():0.##}. Requires at least {QueenProduction.Happiness:0}." : $"幸福度 {mood.GetTotalValue():0.##}，需达到 {QueenProduction.Happiness:0}。")+
-                (SlimeText.English ? $"\nRainbow Jelly bonus remaining for {GetComponent<PrincessCare>().PreferredKcal:N1} kcal." : $"\n缤纷果冻偏好热量 {GetComponent<PrincessCare>().PreferredKcal:N1} 千卡。");
+            string info=(SlimeText.Fmt("彩虹核心　{0:N0} / {1:N0} 秒\n","Rainbow Core   {0:N0} / {1:N0} s\n",crownSeconds,QueenProduction.Duration))+
+                (SlimeText.Fmt("每累计 5 周期产出 1 枚（10 kg），还需 {0:N0} 秒。\n","Produces 1 Core (10 kg) every 5 active cycles. {0:N0} s remaining.\n",Math.Ceiling(QueenProduction.Duration-crownSeconds)))+
+                (SlimeText.Fmt("储能 {0:N1} / {1:N0} 千卡，需超过 {2:N0} 千卡（85%）。\n","Energy {0:N1} / {1:N0} kcal. Must exceed {2:N0} kcal (85%).\n",energy.value/1000f,capacity/1000f,capacity*QueenProduction.EnergyFraction/1000f))+
+                (SlimeText.Fmt("幸福度 {0:0.##}，需达到 {1:0}。","Happiness {0:0.##}. Requires at least {1:0}.",mood.GetTotalValue(),QueenProduction.Happiness))+
+                (SlimeText.Fmt("\n缤纷果冻偏好热量 {0:N1} 千卡。","\nRainbow Jelly bonus remaining for {0:N1} kcal.",GetComponent<PrincessCare>().PreferredKcal));
             if(pause==QueenProduction.Pause.None) return info+SlimeText.Pick("\n条件已满足，正在生产。","\nAll conditions met. Producing a Core.");
             if((pause&QueenProduction.Pause.Unavailable)!=0) info+=SlimeText.Pick("\n皇后","\nThe Queen ")+RoyalActor.BlockReason(gameObject);
             if((pause&QueenProduction.Pause.LowEnergy)!=0) info+=SlimeText.Pick("\n储能不足，请提供缤纷果冻。","\nLow energy. Offer some Rainbow Jelly.");

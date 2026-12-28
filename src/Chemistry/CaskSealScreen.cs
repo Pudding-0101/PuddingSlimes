@@ -48,8 +48,8 @@ namespace Pudding.Slimes.Chemistry
             if(cask.Locked)return Pick("本批已封桶。提前取出的是普通酒，剩余的酒继续陈化。","Already sealed. Early draws are regular wine. The rest keeps aging.");
             if(!cask.CanSealNow)return Pick("先装入普通酒，再封桶陈化。","Add regular wine before sealing.");
             string kg=cask.Kg.ToString("0.###");
-            return Pick($"立即封存桶内的 {kg} kg 酒，停止配送。提前取出的是普通酒，余酒陈化满 50 周期后成为珍品窖藏。",
-                        $"Seal {kg} kg now and stop deliveries. Early draws are regular wine. The remainder becomes Cellar Reserve after 50 cycles.");
+            return SlimeText.Fmt("立即封存桶内的 {0} kg 酒，停止配送。提前取出的是普通酒，余酒陈化满 50 周期后成为珍品窖藏。",
+                       "Seal {0} kg now and stop deliveries. Early draws are regular wine. The remainder becomes Cellar Reserve after 50 cycles.",kg);
         }
         void Build()
         {

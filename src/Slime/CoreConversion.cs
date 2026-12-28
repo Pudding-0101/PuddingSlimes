@@ -35,7 +35,7 @@ namespace Pudding.Slimes
                 GetComponent<PrimaryElement>().Mass<1?SlimeText.Pick("不足 1 kg","Below 1 kg"):
                 !Available?SlimeText.Pick("可用量不足 1 kg","Less than 1 kg available"):
                 !Grid.IsValidCell(cell) || Grid.LightIntensity[cell]<100000?SlimeText.Pick("光照不足","Insufficient light"):SlimeText.Pick("照射中","Exposed");
-            return SlimeText.English ? $"Starlight Conversion {seconds:0}/600 s · {reason}" : $"星辉转化 {seconds:0}/600 秒 · {reason}";
+            return SlimeText.Fmt("星辉转化 {0:0}/600 秒 · {1}","Starlight Conversion {0:0}/600 s · {1}",seconds,reason);
         }
         // Use available mass only. Sunlight and 52B share the same conversion lock.
         internal bool ConversionLocked => converted;

@@ -102,7 +102,7 @@ namespace Pudding.Slimes
             string state=pause==Pause.None ? SlimeText.Pick("生产中","In production") : (pause&Pause.Unavailable)!=0 ? SlimeText.Pick("暂停","Paused") :
                 pause==Pause.LowMood ? SlimeText.Pick("幸福度不足","Low Happiness") : pause==Pause.LowEnergy ? SlimeText.Pick("热量不足","Low energy") : SlimeText.Pick("条件不足","Requirements unmet");
             double percent=Math.Floor(seconds*1000d/Duration)/10d;
-            return (SlimeText.English ? $"Rainbow Core {percent:0.#}% · {state}" : $"彩虹核心 {percent:0.#}% · {state}");
+            return (SlimeText.Fmt("彩虹核心 {0:0.#}% · {1}","Rainbow Core {0:0.#}% · {1}",percent,state));
         }
     }
 
@@ -290,12 +290,12 @@ namespace Pudding.Slimes
         public const double NightRate=(double)NightKcal/NightSeconds;
         public const double FullProgress=.1d;
         public static string StarDescription(bool baby) =>
-            (SlimeText.English ? $"During the day, sunlight or artificial light of at least {MinLux:N0} lux provides {SunKcal} kcal/s. " : $"白天达到 {MinLux:N0} 勒克斯时，每秒补充 {SunKcal} 千卡，日光和灯光都有效。")+
-            (SlimeText.English ? $"At night, it consumes about {NightRate:0.00} kcal/s, up to {NightKcal:N0} kcal per night. " : $"夜间每秒消耗约 {NightRate:0.00} 千卡，整晚最多消耗 {NightKcal:N0} 千卡。")+
-            (SlimeText.English ? $"Just {NightKcal/SunKcal} seconds of light offsets a full night's consumption. It can store {StarCapacity:N0} kcal. " : $"每天照足 {NightKcal/SunKcal} 秒即可抵消整晚消耗，最多储存 {StarCapacity:N0} 千卡。")+
+            (SlimeText.Fmt("白天达到 {0:N0} 勒克斯时，每秒补充 {1} 千卡，日光和灯光都有效。","During the day, sunlight or artificial light of at least {0:N0} lux provides {1} kcal/s. ",MinLux,SunKcal))+
+            (SlimeText.Fmt("夜间每秒消耗约 {0:0.00} 千卡，整晚最多消耗 {1:N0} 千卡。","At night, it consumes about {0:0.00} kcal/s, up to {1:N0} kcal per night. ",NightRate,NightKcal))+
+            (SlimeText.Fmt("每天照足 {0} 秒即可抵消整晚消耗，最多储存 {1:N0} 千卡。","Just {0} seconds of light offsets a full night's consumption. It can store {1:N0} kcal. ",NightKcal/SunKcal,StarCapacity))+
             (baby ? SlimeText.Pick("成年后才能召唤流星。","Only adults can summon meteors.") :
-             (SlimeText.English ? $"At night, summoning advances only while the sky is clear and the Slime spends energy above its {SkyReserve:N0} kcal reserve. " : $"夜间可见太空时，只有高于 {SkyReserve:N0} 千卡的部分在消化时能推进召唤。")+
-             (SlimeText.English ? $"With {DaySeconds} seconds of adequate light and {NightKcal:N0} kcal spent above the reserve that night, progress increases by 10 percentage points." : $"白天达标 {DaySeconds} 秒且当晚有效消化 {NightKcal:N0} 千卡，召唤进度增加 10 个百分点。"));
+             (SlimeText.Fmt("夜间可见太空时，只有高于 {0:N0} 千卡的部分在消化时能推进召唤。","At night, summoning advances only while the sky is clear and the Slime spends energy above its {0:N0} kcal reserve. ",SkyReserve))+
+             (SlimeText.Fmt("白天达标 {0} 秒且当晚有效消化 {1:N0} 千卡，召唤进度增加 10 个百分点。","With {0} seconds of adequate light and {1:N0} kcal spent above the reserve that night, progress increases by 10 percentage points.",DaySeconds,NightKcal)));
 
         public static double StarRate(bool paused,bool night,int lux,double stored)
         {
@@ -460,8 +460,8 @@ namespace Pudding.Slimes
         public string UltimateSummary(bool wild,bool baby)
         {
             string state=wild ? SlimeText.Pick("野生","Wild") : SlimeText.Pick("温顺","Tame");
-            string stage=baby ? (SlimeText.English ? $"Hatchlings mature at {Rules.BabyAge:0} cycles. " : $"幼体满 {Rules.BabyAge:0} 周期长大。") : (SlimeText.English ? $"Lifespan of {Life} cycles. " : $"寿命 {Life} 周期。");
-            return (SlimeText.English ? $"{Name} · {state} · Ultimate\n{stage}Ultimate Slimes do not breed normally.\n" : $"{Name} · {state} · 究极阶\n{stage}究极阶不进行常规繁殖。\n")+
+            string stage=baby ? (SlimeText.Fmt("幼体满 {0:0} 周期长大。","Hatchlings mature at {0:0} cycles. ",Rules.BabyAge)) : (SlimeText.Fmt("寿命 {0} 周期。","Lifespan of {0} cycles. ",Life));
+            return (SlimeText.Fmt("{0} · {1} · 究极阶\n{2}究极阶不进行常规繁殖。\n","{0} · {1} · Ultimate\n{2}Ultimate Slimes do not breed normally.\n",Name,state,stage))+
                 SlimeText.Pick("成功分裂后固定留下 1 枚同种晶体。\n痛苦或封闭时不能开始分裂，已开始则不受影响。","Successful splitting leaves one Crystal of the same species.\nMiserable or Confined Slimes cannot start splitting. These conditions do not interrupt a split.");
         }
         public int Space => Ultimate ? 24 : Life==100 ? 16 : 12;

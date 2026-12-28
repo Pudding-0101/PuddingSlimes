@@ -34,8 +34,8 @@ namespace Pudding.Slimes
             var dialog = dismantleDialog;
             var name = STRINGS.UI.StripLinkFormatting(gameObject.GetProperName());
             dialog.PopupConfirmDialog(
-                Pick($"确定拆毁「{name}」吗？\n\n货舱中尚未送达的物品会落在原地。\n已安装的芯片会单独卸下，保留配点。\n制造机体消耗的建材、定级核心和生物电池不返还。机体经验和技能点会永久丢失。",
-                     $"Dismantle {name}?\n\nItems still in the cargo hold will drop here.\nInstalled Biochips are removed separately and keep their settings.\nMaterials, the grade core and batteries used to build the chassis, experience and skill points will be lost."),
+                SlimeText.Fmt("确定拆毁「{0}」吗？\n\n货舱中尚未送达的物品会落在原地。\n已安装的芯片会单独卸下，保留配点。\n制造机体消耗的建材、定级核心和生物电池不返还。机体经验和技能点会永久丢失。",
+                    "Dismantle {0}?\n\nItems still in the cargo hold will drop here.\nInstalled Biochips are removed separately and keep their settings.\nMaterials, the grade core and batteries used to build the chassis, experience and skill points will be lost.",name),
                 () => {
                     if (this == null || !ReferenceEquals(dismantleDialog,dialog)) return;
                     dismantleDialog = null;

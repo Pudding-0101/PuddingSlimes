@@ -56,6 +56,34 @@ function Invoke-OfflineTest([string]$name,[scriptblock]$action) {
   }
   Save-CiReport
 }
+$catalog=Join-Path $PSScriptRoot 'tools/Localization/sources.po'
+$translationDir=Join-Path $PSScriptRoot 'mod/translations'
+$translationTool=Join-Path $base 'translation-tools'
+Invoke-OfflineTest 'Translation templates and runtime' {
+  Push-Location $PSScriptRoot
+  try {
+    & $dotnet build tools/Localization/Translations.csproj --artifacts-path $translationTool -c Release --nologo -v quiet
+    if ($LASTEXITCODE) { throw 'Translation exporter compilation failed.' }
+    $exporter=Join-Path $translationTool 'bin/Translations/release/Translations.dll'
+    & $dotnet $exporter export
+    if ($LASTEXITCODE) { throw 'Translation extraction failed.' }
+    & $dotnet $exporter check tools/Localization/ko.example.po
+    if ($LASTEXITCODE) { throw 'Korean example failed validation.' }
+    $languageTest=Join-Path $base 'TranslationTests.exe'
+    & $dotnet @opts -target:exe "-out:$languageTest" "/resource:$catalog,PuddingSlimes.sources.po" "/r:$fx/mscorlib.dll" "/r:$fx/System.dll" "/r:$fx/System.Core.dll" src/Core/SlimeText.cs src/Core/SlimePo.cs src/Core/SlimeLanguage.cs tests/Localization/TranslationTests.cs
+    if ($LASTEXITCODE) { throw 'Translation tests failed to compile.' }
+    & $languageTest "$translationDir/template.pot" "$PSScriptRoot/tools/Localization/ko.example.po"
+    if ($LASTEXITCODE) { throw 'Translation tests failed.' }
+  } finally { Pop-Location }
+}
+$packText=Join-Path $target 'translations'
+New-Item -ItemType Directory -Force -Path $packText | Out-Null
+$packFiles=Get-ChildItem -LiteralPath $translationDir -File | Where-Object { $_.Name -in 'README.md','template.pot' -or $_.Extension -eq '.po' }
+foreach ($p in $packFiles) { Copy-Item -LiteralPath $p.FullName -Destination $packText -Force }
+# A stale bundled pack can silently override the next release. Keep unknown files safe.
+foreach ($p in Get-ChildItem -LiteralPath $packText -File -Filter '*.po') {
+  if ($p.Name -notin $packFiles.Name) { throw "Untracked translation in staging directory $($p.FullName)" }
+}
 $test=Join-Path $base 'RulesTests.exe'
 Invoke-OfflineTest 'Rules and balance' {
 & $dotnet @opts -target:exe "-out:$test" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Core\Rules.cs" "$PSScriptRoot\tests\Core\RulesTests.cs" "$PSScriptRoot\tests\Core\BalanceTests.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
@@ -135,7 +163,7 @@ $source=@(Get-ChildItem -LiteralPath "$PSScriptRoot\src" -Filter '*.cs' -Recurse
 $sourceList=Join-Path $base 'compile-sources.rsp'
 [IO.File]::WriteAllLines($sourceList,[string[]]($source | ForEach-Object { '"'+$_+'"' }),[Text.UTF8Encoding]::new($false))
 $dll=Join-Path $target 'PuddingSlimes.dll'
-& $dotnet @opts "-define:PUDDING_LEMON_CULTIVATION,PUDDING_VALE_STATUE,PUDDING_VALE_LOCAL" -target:library "-out:$dll" @refs "@$sourceList"
+& $dotnet @opts "-define:PUDDING_LEMON_CULTIVATION,PUDDING_VALE_STATUE,PUDDING_VALE_LOCAL" -target:library "/resource:$catalog,PuddingSlimes.sources.po" "-out:$dll" @refs "@$sourceList"
 if ($LASTEXITCODE) {throw 'Mod build failed.'}
 }
 Copy-Item -LiteralPath "$PSScriptRoot\mod\mod.yaml","$PSScriptRoot\mod\mod_info.yaml" -Destination $target -Force

@@ -38,8 +38,8 @@ namespace Pudding.Slimes
                 var text=original();
                 if(geyser==null)return text;
                 int n=geyser.GetAmountOfGeotunersAffectingThisGeyser();
-                return text+Pick($"\n钛蒸气概率 {TitaniumVent.Chance(n)}%（{n}/5 层）\n每层增加 12 个百分点，产量 +20%。下一轮重新抽取。",
-                    $"\nTitanium Vapor chance {TitaniumVent.Chance(n)}% ({n}/5)\nEach tuner adds 12 percentage points and 20% output. Rolled at eruption start.");
+                return text+SlimeText.Fmt("\n钛蒸气概率 {0}%（{1}/5 层）\n每层增加 12 个百分点，产量 +20%。下一轮重新抽取。",
+                                "\nTitanium Vapor chance {0}% ({1}/5)\nEach tuner adds 12 percentage points and 20% output. Rolled at eruption start.",TitaniumVent.Chance(n),n);
             };
         }
     }

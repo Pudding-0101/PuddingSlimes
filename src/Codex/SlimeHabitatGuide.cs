@@ -70,8 +70,8 @@ namespace Pudding.Slimes
         internal static string OreNote(SlimeField f){
             var ore=Array.ConvertAll(f.ore,id=>"["+(id.StartsWith("Pudding",StringComparison.Ordinal)?id.Substring(7):id)+"]");
             string where=f==SlimeField.Mixed
-                ?Pick("其他开局启用史莱姆综合矿带混搭后，可在第 "+f.min+"～"+f.max+" 环寻找。","With Mixed Slime Ore Field mixing enabled on other starts, look in rings "+f.min+"–"+f.max+".")
-                :Pick("[Dewdrop]开局，位于第 "+f.min+"～"+f.max+" 环。","On [Dewdrop], look in rings "+f.min+"–"+f.max+".");
+                ?SlimeText.Fmt("其他开局启用史莱姆综合矿带混搭后，可在第 {0}～{1} 环寻找。","With Mixed Slime Ore Field mixing enabled on other starts, look in rings {0}–{1}.",f.min,f.max)
+                :SlimeText.Fmt("[Dewdrop]开局，位于第 {0}～{1} 环。","On [Dewdrop], look in rings {0}–{1}.",f.min,f.max);
             return where+Pick("可开采"," Harvest ")+string.Join(Pick("、",", "),ore)+Pick("。",".")+FieldCurio.Hint(f);
         }
         internal static readonly Dictionary<string,string[]> Aliases=CreateAliases();
@@ -147,9 +147,8 @@ namespace Pudding.Slimes
             {"GourmetCookingStation",Pick(
                 "研究美食制备后可建造。用 1 份[BerryJelly]、3 粒冰霜麦粒、1 颗火椒粒、1 串[Bubbleberry]、2 颗[PeeledLemon]、1 个虫果和 2 kg [Sucrose]制作 1 份[RainbowJelly]，需 50 秒。\n用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制作 1 份[CaramelCustard]，需 30 秒。用 1 份[CoconutMeat]、1 个[CoconutShell]和 5 kg [CaramelGel]烤制[CaramelCoconutCup]也需 30 秒。",
                 "Research Gourmet Meal Preparation. Make one [RainbowJelly] in 50 s with one [BerryJelly], 3 Sleet Wheat Grains, one Pincha Peppernut, one [Bubbleberry] cluster, 2 [PeeledLemon]s, one Grubfruit and 2 kg of [Sucrose].\nOne [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt make one [CaramelCustard] in 30 s. One serving of [CoconutMeat], one [CoconutShell] and 5 kg of [CaramelGel] make one [CaramelCoconutCup] in 30 s.")},
-            {"EggCracker",Pick(
-                $"研究食物制备后可建造。打破一枚史莱姆蛋或晶体需 5 秒，产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg [SlimeGel]。[PuddingSlimeCrystal]产出的凝胶为[CaramelGel]。失活时产出相同。要留种的蛋可存入[Nursery]。",
-                $"Research Meal Preparation. Cracking a Slime Egg or Crystal takes 5 s and yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of [SlimeGel]. A [PuddingSlimeCrystal] yields [CaramelGel] instead of regular gel. Loss of viability yields the same products. Store eggs reserved for breeding in a [Nursery].")},
+            {"EggCracker",SlimeText.Fmt("研究食物制备后可建造。打破一枚史莱姆蛋或晶体需 5 秒，产出 {0} kg 生蛋和 {1} kg [SlimeGel]。[PuddingSlimeCrystal]产出的凝胶为[CaramelGel]。失活时产出相同。要留种的蛋可存入[Nursery]。",
+                              "Research Meal Preparation. Cracking a Slime Egg or Crystal takes 5 s and yields {0} kg of Raw Egg and {1} kg of [SlimeGel]. A [PuddingSlimeCrystal] yields [CaramelGel] instead of regular gel. Loss of viability yields the same products. Store eggs reserved for breeding in a [Nursery].",Rules.RawEggKg,Rules.EggGelKg)},
             {BigButtonConfig.ID,Pick(
                 "研究养殖后，将按钮接到有用电需求或有未充满电池的电路。白天空闲的成年[LightningSlime]每次踩踏最多以 400 瓦发电 2 秒。\n若清晨储能低于 85%，当天就不会踩踏。让它夜间能走到通电的电线上补充储能。",
                 "Research Ranching and connect a load or a partially charged battery. During the day, an idle adult [LightningSlime] supplies 400 W for up to 2 seconds per press.\nBelow 85% charge at dawn, it skips the day. Leave a live wire within reach for overnight charging.")},
@@ -192,14 +191,14 @@ namespace Pudding.Slimes
             foreach(var part in RocketSpecs.Parts){
                 var mass=part.Mass;
                 string note=Pick("研究皇家航天技术后可建造。尺寸 ","Research Royal Spaceflight. Size ")+part.Width+"×"+part.Height+
-                    Pick(" 格，建造需要 "," tiles. Build with ")+mass[0].ToString("0")+" kg "+Pick("","of ")+"[RoyalAlloy]";
+                    Pick(" 格，建造需要 "," tiles. Build with ")+mass[0].ToString("0")+Pick(" kg "," kg of ")+"[RoyalAlloy]";
                 if(part==RocketSpecs.Engine)note+=Pick("、10 kg [StarDust]和 2 枚[RainbowCore]（20 kg）"," plus 10 kg of [StarDust] and 2 [RainbowCore] units (20 kg)");
                 else if(mass.Length>1){
                     string extra=part==RocketSpecs.Habitat?Pick("玻璃","Glass"):
                         part==RocketSpecs.Drill?Pick("密封圈","Gasket"):
                         part==RocketSpecs.Nosecone?Pick("隔热体","Insulator"):
                         Pick("隔热质或 [GelCeramic]","Insulite or [GelCeramic]");
-                    note+=Pick("和 "," and ")+mass[1].ToString("0")+" kg "+Pick("","of ")+extra;
+                    note+=Pick("和 "," and ")+mass[1].ToString("0")+Pick(" kg "," kg of ")+extra;
                 }
                 note+=Pick("。\n",".\n");
                 if(part==RocketSpecs.Engine)note+=Pick("建造用的星尘不计入燃料。另装 10 kg [StarDust]，搭配固态氧化剂舱内的 250 kg 固态氧可飞 50 格。起降前清空引擎下方 3×9 格的受热区。",

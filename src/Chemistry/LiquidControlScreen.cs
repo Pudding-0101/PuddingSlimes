@@ -127,8 +127,8 @@ namespace Pudding.Slimes.Chemistry
                     Pick("下批优先使用絮凝剂","Prefer flocculant next batch");
                 flocHint.text=separator.PlantMode?Pick("静置 300 秒，不使用絮凝剂。","Settles in 300 s without Flocculant."):required?
                     Pick("每批需 1 kg，缺料时等待配送。","Requires 1 kg per batch. Waits for delivery."):
-                    Pick($"自然沉降 {WetChemSettings.SettleSeconds} 秒，加 1 kg 后 {WetChemSettings.AcceleratedSeconds} 秒。",
-                        $"Natural {WetChemSettings.SettleSeconds} s · With 1 kg {WetChemSettings.AcceleratedSeconds} s");
+                    SlimeText.Fmt("自然沉降 {0} 秒，加 1 kg 后 {1} 秒。",
+                        "Natural {0} s · With 1 kg {1} s",WetChemSettings.SettleSeconds,WetChemSettings.AcceleratedSeconds);
             }
             if(floc!=null)floc.gameObject.SetActive(settling);
             if(meshLabel!=null)meshLabel.gameObject.SetActive(settling);

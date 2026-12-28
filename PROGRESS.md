@@ -1,5 +1,13 @@
 # 史莱姆开发进度
 
+## 0.7.0 补充更新 · 社区翻译
+
+[中文更新日志](docs/updates/0.7.0-translations.md) · [English notes](docs/updates/0.7.0-translations.en.md)
+
+- 模组支持 1,782 条可翻译文本。韩语示例含 31 条已译文本，其余留空。
+- 工坊回下载的 935 个文件逐项核对通过。中英文游戏接口检查各 15,849 项，翻译专项检查 1,836 项通过。
+- 已用发布 DLL 离线核对 1,782 个键和 135 条动态文案。韩语字体、换行和游戏内语言初始化仍待实机验证。
+
 ## 0.7.0 补充更新 · 富钛星残骸
 
 [中文更新日志](docs/updates/0.7.0-remnant.md) · [English notes](docs/updates/0.7.0-remnant.en.md)

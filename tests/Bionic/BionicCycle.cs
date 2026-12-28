@@ -426,7 +426,7 @@ public class Pickupable:Component{
  public float TotalAmount;
 }
 namespace Pudding.Slimes{
- public class SlimeText{public static string Pick(string a,string b)=>a;}
+ public class SlimeText{internal static string Fmt(string zh,string en,params object[] args)=>string.Format(zh,args);public static string Pick(string a,string b)=>a;}
  public class BionicSlots:Component{public int[] bonus=new int[5];public int FixedBonus(int i)=>bonus[i];}
  public static class Goods{public const string Coconut="PuddingCoconut";}
  public static class ValeRules{public const string Berry="PuddingBubbleberryPlant";}

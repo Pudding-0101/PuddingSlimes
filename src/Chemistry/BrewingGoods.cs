@@ -55,7 +55,7 @@ namespace Pudding.Slimes.Chemistry
             // Foods are counted in servings. The equal quantity of Water and the result are in kg.
             void Juice(string fruit,float kg,string result,string zh,string en)=>
                 Add(PrepTableConfig.ID,new[]{P(fruit),P("Water",kg)},new[]{P(result,2*kg,true)},10,
-                    Pick(zh+"原料备齐后自动榨汁，无需复制人操作。",en+" Juicing starts automatically once all ingredients arrive."));
+                    Pick(zh,en)+Pick("原料备齐后自动榨汁，无需复制人操作。"," Juicing starts automatically once all ingredients arrive."));
             Juice(Goods.Bubbleberry,1,Berry,"1 串泡泡莓加 1 kg 清水，榨出 2 kg 泡泡莓果浆。","Blend one cluster of Bubbleberries and 1 kg of Water into 2 kg of Bubbleberry Pulp.");
             Juice(FruitPrep.Peeled,FruitPrep.PeeledKg,Lemon,"1 颗去皮柠檬加 800 g 清水，榨出 1.6 kg 柠檬果浆。","Blend one Peeled Lemon and 800 g of Water into 1.6 kg of Lemon Pulp.");
             Juice(FruitPrep.Meat,FruitPrep.MeatKg,CoconutJuice,"1 份椰肉加 2 kg 清水，榨出 4 kg 椰汁。","Blend one serving of Coconut Meat and 2 kg of Water into 4 kg of Coconut Juice.");

@@ -254,8 +254,8 @@ namespace Pudding.Slimes
             string name=SlimeEggGuide.Name(s);
             string gel=s.IsPudding?SlimeText.Pick("焦糖凝胶","Caramel Gel"):SlimeText.Pick("史莱姆凝胶","Slime Gel");
             Register("EggCracker",new[]{Input(s.Egg)},new[]{Output("RawEgg",Rules.RawEggKg),Output(Goods.EggGel(s),Rules.EggGelKg)},5,
-                SlimeText.Pick($"打开一枚{name}，得到 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg {gel}。",
-                    $"Crack open one {name} to get {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of {gel}."),order);
+                SlimeText.Fmt("打开一枚{0}，得到 {1} kg 生蛋和 {2} kg {3}。",
+                    "Crack open one {0} to get {1} kg of Raw Egg and {2} kg of {3}.",name,Rules.RawEggKg,Rules.EggGelKg,gel),order);
         }
     }
 

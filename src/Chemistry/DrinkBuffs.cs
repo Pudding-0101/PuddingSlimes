@@ -64,11 +64,11 @@ namespace Pudding.Slimes.Chemistry
         {
             int scale=reserve?2:1;
             switch(i){
-                case 0:return Pick($"压力 −{5*scale}%/周期",$"Stress −{5*scale}%/cycle");
-                case 1:return Pick($"学习 +{2*scale}",$"Science +{2*scale}");
-                case 2:return Pick($"生命恢复速度 +{15*scale}%",$"Health recovery +{15*scale}%");
-                case 3:return Pick($"力量 +{2*scale}",$"Strength +{2*scale}");
-                case 4:return Pick($"运动 +{2*scale}",$"Athletics +{2*scale}");
+                case 0:return SlimeText.Fmt("压力 −{0}%/周期","Stress −{0}%/cycle",5*scale);
+                case 1:return SlimeText.Fmt("学习 +{0}","Science +{0}",2*scale);
+                case 2:return SlimeText.Fmt("生命恢复速度 +{0}%","Health recovery +{0}%",15*scale);
+                case 3:return SlimeText.Fmt("力量 +{0}","Strength +{0}",2*scale);
+                case 4:return SlimeText.Fmt("运动 +{0}","Athletics +{0}",2*scale);
                 default:throw new System.ArgumentOutOfRangeException(nameof(i));
             }
         }
@@ -94,7 +94,7 @@ namespace Pudding.Slimes.Chemistry
                 Duration(true),morale,Morale(true));
             for(int bonus=1;bonus<=2;bonus++)
                 Add(db,Toast(bonus),Pick("欢聚一堂","Good Company"),
-                    Pick($"和另外 {bonus} 名复制人碰了杯。",$"Shared a toast in a group of {bonus+1}."),
+                    SlimeText.Fmt("和另外 {0} 名复制人碰了杯。","Shared a toast in a group of {1}.",bonus,bonus+1),
                     Cycle,morale,bonus);
             foreach(bool reserve in new[]{false,true}){
                 Add(db,Tipsy(reserve),Pick("微醺","Tipsy"),

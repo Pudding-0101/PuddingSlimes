@@ -7,26 +7,13 @@ using Status = STRINGS.CREATURES.STATUSITEMS;
 
 namespace Pudding.Slimes
 {
-    internal static partial class SlimeText
-    {
-        // DLLs are loaded before Localization.Initialize, when GetLocale may still be null.
-        static partial void ReadLanguage(ref string code)
-        {
-            try { code=Localization.GetCurrentLanguageCode(); }
-            catch(Exception e)
-            {
-                code="en";
-                Debug.LogWarning("[PuddingSlimes] Language selection failed, using English. "+e.Message);
-            }
-        }
-    }
-
     public sealed class Entry : KMod.UserMod2
     {
         internal static Harmony Patching;
         public override void OnLoad(Harmony harmony)
         {
             Patching=harmony;
+            SlimeText.Initialize(mod.ContentPath);
             PrincessCinema.DirectoryPath=System.IO.Path.Combine(mod.ContentPath,"movies");
             base.OnLoad(harmony);
             TinVolcano.Install(harmony);

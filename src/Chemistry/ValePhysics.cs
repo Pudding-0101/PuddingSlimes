@@ -108,7 +108,7 @@ namespace Pudding.Slimes.Chemistry
                 string title=Pick(f.Zh,f.En);
                 Strings.Add(f.Key+"NAME",title);
                 Strings.Add(f.Key+"DESC",f.Id==Seawater.Sea?
-                    Pick("升温融化后还原为含硫海水。","Melts back into Sulfurous Seawater."):Pick("升温融化后还原为"+f.Zh.Substring(2)+"。","Melts back into "+f.En.Substring(7)+"."));
+                    Pick("升温融化后还原为含硫海水。","Melts back into Sulfurous Seawater."):SlimeText.Fmt("升温融化后还原为{0}。","Melts back into {0}.",Pick(f.Zh.Substring(2),f.En.Substring(7))));
                 tags[hash]=TagManager.Create(f.Ice,title);
                 if(table.GetSubstance(hash)==null)
                     table.GetList().Add(ModUtil.CreateSubstance(f.Ice,Element.State.Solid,

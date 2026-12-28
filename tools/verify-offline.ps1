@@ -94,6 +94,16 @@ foreach ($file in Get-ChildItem -LiteralPath $mod -File) {
   Add-Expected $file.Name $file.FullName
 }
 
+$textRoot=Join-Path $mod 'translations'
+foreach ($leaf in 'template.pot','README.md') {
+  $path=Join-Path $textRoot $leaf
+  if (!(Test-Path -LiteralPath $path -PathType Leaf)) { Fail "missing translation resource $leaf" }
+  Add-Expected "translations/$leaf" $path
+}
+foreach ($file in Get-ChildItem -LiteralPath $textRoot -File -Filter '*.po') {
+  Add-Expected "translations/$($file.Name)" $file.FullName
+}
+
 $groups=@('icons','portraits')
 foreach ($group in $groups) {
   $dir=Join-Path $mod $group

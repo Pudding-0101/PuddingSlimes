@@ -23,9 +23,8 @@ namespace Pudding.Slimes
                 Kcal=kcal;Quality=quality;Days=days;Seconds=seconds;Servings=servings;
                 Title=title;Description=description;Method=method;
             }
-            internal string Guide=>Pick(
-                $"每份 {Kcal} 千卡，品质 +{Quality}，基础保鲜期 {Days} 周期。\n{Method}基础用时 {Seconds} 秒。",
-                $"{Kcal} kcal per serving, quality +{Quality}. Keeps for {Days} cycles.\n{Method} Base time is {Seconds} s.");
+            internal string Guide=>SlimeText.Fmt("每份 {0} 千卡，品质 +{1}，基础保鲜期 {2} 周期。\n{3}基础用时 {4} 秒。",
+                                       "{0} kcal per serving, quality +{1}. Keeps for {2} cycles.\n{3} Base time is {4} s.",Kcal,Quality,Days,Method,Seconds);
             internal GameObject Create()=>Goods.Food(Id,Title,Description,Bank,Kcal,Quality,Days,1f);
         }
 

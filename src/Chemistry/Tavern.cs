@@ -80,14 +80,14 @@ namespace Pudding.Slimes.Chemistry
         string GuestLabel()
         {
             int n=TavernRules.Count(Occupancy()),cups=Mathf.FloorToInt(stock.Kg/TavernRules.Glass);
-            string line=Pick($"入座 {n}/3 · 余 {cups} 杯",$"Guests {n}/3 · {cups} glasses left");
+            string line=SlimeText.Fmt("入座 {0}/3 · 余 {1} 杯","Guests {0}/3 · {1} glasses left",n,cups);
             if(n>0 || cups==0 || !Ready)return line;
             int coming=0,open=0;
             foreach(var seat in seats)if(seat!=null && seat.Offered){
                 if(seat.Incoming)coming++;
                 else open++;
             }
-            if(coming>0)return line+Pick($" · {coming} 人前来",$" · {coming} on the way");
+            if(coming>0)return line+SlimeText.Fmt(" · {0} 人前来"," · {0} on the way",coming);
             return open>0?line+Pick(" · 等待顾客"," · Waiting for guests"):line;
         }
         public void Sim1000ms(float dt)

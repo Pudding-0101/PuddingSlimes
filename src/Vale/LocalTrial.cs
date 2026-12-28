@@ -29,8 +29,8 @@ namespace Pudding.Slimes
         static partial void ResolveCultivation(ref Cultivation settings)
         {
             settings=new Cultivation(2400,40,SeedProducer.ProductionType.Harvest,1,
-                SlimeText.Pick($"15～35 ℃，人工种植时每周期消耗 {SeaKg} kg 含硫海水。每 4 周期产 40 kg 植物纤维。",
-                    $"15–35 °C. Uses {SeaKg} kg of Sulfurous Seawater per cycle when farmed. Yields 40 kg of Plant Fiber every 4 cycles."),
+                SlimeText.Fmt("15～35 ℃，人工种植时每周期消耗 {0} kg 含硫海水。每 4 周期产 40 kg 植物纤维。",
+                    "15–35 °C. Uses {0} kg of Sulfurous Seawater per cycle when farmed. Yields 40 kg of Plant Fiber every 4 cycles.",SeaKg),
                 (plant,crop,name)=>{
                     EntityTemplates.ExtendEntityToBasicPlant(plant,crop,253.15f,288.15f,308.15f,373.15f,
                         new[]{SimHashes.Oxygen,SimHashes.ContaminatedOxygen,SimHashes.CarbonDioxide},

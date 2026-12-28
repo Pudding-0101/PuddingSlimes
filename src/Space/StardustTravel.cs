@@ -245,9 +245,9 @@ namespace Pudding.Slimes
             int range=craft.RangeInTiles;
             float solid=StardustTravel.Available(craft);
             var pilot=craft.GetPrimaryPilotModule(out bool robot);
-            string extra=robot && pilot!=null ? (SlimeText.English ? $"\nAutopilot range with available Data Banks  {pilot.GetComponent<RoboPilotModule>().GetDataBankRange()/600f:0} hexes" : $"\n自动驾驶数据可用航程 {pilot.GetComponent<RoboPilotModule>().GetDataBankRange()/600f:0} 格") : "";
-            rocketStatusContainer.SetLabel("RangeRemaining",(SlimeText.English ? $"Remaining range  {range} hexes" : $"剩余航程 {range} 格"),
-                (SlimeText.English ? $"Stardust {craft.FuelRemaining:0.###} / 10 kg, 200 g per hex\nSolid Oxygen {solid:0.##} kg, 5 kg per hex\nOnly Solid Oxygen in a Solid Oxidizer Tank counts.\nFarthest destination with fuel to return  {range/2} hexes." : $"星尘 {craft.FuelRemaining:0.###} / 10 千克，每格 200 克\n固态氧 {solid:0.##} 千克，每格 5 千克\n只使用固态氧化剂舱内的固态氧。\n原路往返最远 {range/2} 格。")+extra);
+            string extra=robot && pilot!=null ? (SlimeText.Fmt("\n自动驾驶数据可用航程 {0:0} 格","\nAutopilot range with available Data Banks  {0:0} hexes",pilot.GetComponent<RoboPilotModule>().GetDataBankRange()/600f)) : "";
+            rocketStatusContainer.SetLabel("RangeRemaining",(SlimeText.Fmt("剩余航程 {0} 格","Remaining range  {0} hexes",range)),
+                (SlimeText.Fmt("星尘 {0:0.###} / 10 千克，每格 200 克\n固态氧 {1:0.##} 千克，每格 5 千克\n只使用固态氧化剂舱内的固态氧。\n原路往返最远 {2} 格。","Stardust {0:0.###} / 10 kg, 200 g per hex\nSolid Oxygen {1:0.##} kg, 5 kg per hex\nOnly Solid Oxygen in a Solid Oxidizer Tank counts.\nFarthest destination with fuel to return  {2} hexes.",craft.FuelRemaining,solid,range/2))+extra);
         }
     }
 }

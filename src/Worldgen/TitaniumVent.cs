@@ -91,8 +91,8 @@ namespace Pudding.Slimes
             if(__result.Exists(p=>p.geyserType.id==Id)) return;
             string k="STRINGS.CREATURES.SPECIES.GEYSER."+Id.ToUpperInvariant()+".";
             Strings.Add(k+"NAME",Pick("钛氮喷孔","Titanium-Nitrogen Vent"));
-            Strings.Add(k+"DESC",Pick($"活跃期每周期的基础产量为 {MinKgPerCycle}～{MaxKgPerCycle} kg。每次喷发有 70% 的概率喷出 2,700 K（2,426.85 °C）的氮气，30% 的概率喷出 4,300 K（4,026.85 °C）的钛蒸气。每轮只抽取一次。每层地质调谐使用 80 kg 深渊晶石，钛蒸气概率增加 12 个百分点，产量增加 20%，温度升高 100 °C，最多 5 层。",
-                $"Base output during the active period is {MinKgPerCycle}–{MaxKgPerCycle} kg per cycle. Each eruption emits either nitrogen at 2,700 K (2,426.85 °C) (70%) or titanium vapor at 4,300 K (4,026.85 °C) (30%). Each geotuner uses 80 kg of Abyssalite and adds 12 percentage points to the vapor chance, 20% output and 100 °C, up to five tuners."));
+            Strings.Add(k+"DESC",SlimeText.Fmt("活跃期每周期的基础产量为 {0}～{1} kg。每次喷发有 70% 的概率喷出 2,700 K（2,426.85 °C）的氮气，30% 的概率喷出 4,300 K（4,026.85 °C）的钛蒸气。每轮只抽取一次。每层地质调谐使用 80 kg 深渊晶石，钛蒸气概率增加 12 个百分点，产量增加 20%，温度升高 100 °C，最多 5 层。",
+                                     "Base output during the active period is {0}–{1} kg per cycle. Each eruption emits either nitrogen at 2,700 K (2,426.85 °C) (70%) or titanium vapor at 4,300 K (4,026.85 °C) (30%). Each geotuner uses 80 kg of Abyssalite and adds 12 percentage points to the vapor chance, 20% output and 100 °C, up to five tuners.",MinKgPerCycle,MaxKgPerCycle));
             var type=new GeyserConfigurator.GeyserType(Id,VentMatter.Nitrogen,GeyserConfigurator.GeyserShape.Gas,
                 HotGas,MinKgPerCycle,MaxKgPerCycle,5f,null,null,600f,900f,.1f,.13333333f,15000f,135000f,.4f,.6f);
             __result.Add(new GeyserGenericConfig.GeyserPrefabParams("pudding_titanium_nitrogen_vent_kanim",2,4,type,false));
@@ -215,15 +215,15 @@ namespace Pudding.Slimes
             string label=Pick("每轮喷发","Per eruption");
             int layers=__instance.GetAmountOfGeotunersAffectingThisGeyser();
             int chance=TitaniumVent.Chance(layers);
-            string odds=Pick($"氮气 {100-chance}% / 钛蒸气 {chance}%",$"{100-chance}% Nitrogen / {chance}% Titanium Vapor");
+            string odds=SlimeText.Fmt("氮气 {0}% / 钛蒸气 {1}%","{0}% Nitrogen / {1}% Titanium Vapor",100-chance,chance);
             string value=odds;
             if(vent.Selected || vent.HasLast){
                 bool metal=vent.Selected?vent.Metal:vent.LastMetal;
                 label=vent.Selected?Pick("本轮设定","Current selection"):Pick("上轮设定","Last selection");
                 value=Name(metal)+" · "+GameUtil.GetFormattedTemperature(vent.Selected?TitaniumVent.Kelvin(metal,layers):vent.LastKelvin);
             }
-            string tip=odds+"\n"+Pick($"生效调谐 {layers}/5。每轮开始独立抽取一次。超压或掩埋时没有实际产出。钛蒸气冷却后可回收钛。",
-                $"Active tuners {layers}/5. One selection per eruption. Pressure or entombment can block flow. Cool the vapor to recover Titanium.");
+            string tip=odds+"\n"+SlimeText.Fmt("生效调谐 {0}/5。每轮开始独立抽取一次。超压或掩埋时没有实际产出。钛蒸气冷却后可回收钛。",
+                                     "Active tuners {0}/5. One selection per eruption. Pressure or entombment can block flow. Cool the vapor to recover Titanium.",layers);
             descriptors[__state]=new Descriptor(label+"  "+value+"  "+rate,tip);
             var study=__instance.GetComponent<Studyable>();
             if(study!=null && !study.Studied)return;

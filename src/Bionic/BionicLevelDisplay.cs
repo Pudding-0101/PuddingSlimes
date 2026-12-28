@@ -26,7 +26,7 @@ namespace Pudding.Slimes
         {
             if(u==null)return "";
             int rank=u.Level, value=u.LevelPercent;
-            return Pick($"等级 {rank}　经验 {value}/100",$"Level {rank}   XP {value}/100")+"\n<size=7>\u00a0</size>";
+            return SlimeText.Fmt("等级 {0}　经验 {1}/100","Level {0}   XP {1}/100",rank,value)+"\n<size=7>\u00a0</size>";
         }
         static string Hint(BionicLeash u)
         {
@@ -34,9 +34,9 @@ namespace Pudding.Slimes
             int rank=u.Level,seconds=(int)u.LevelSeconds,cost=u.NextCost;
             return (rank==BionicLeash.MaxLevel?
                 Pick("已满级，共获得 10 个自由属性点。","Max level. All 10 attribute points earned."):
-                Pick($"本级已工作 {seconds} / {cost} 秒。升级获得 1 个自由属性点。",
-                    $"Work this level: {seconds} / {cost} s. Gain one attribute point per level."))+
-                Pick($"\n可用属性点 {u.Points}。在仿生技能面板分配。",$"\nAvailable points: {u.Points}. Allocate them in Bionic Skills.")+
+                SlimeText.Fmt("本级已工作 {0} / {1} 秒。升级获得 1 个自由属性点。",
+                    "Work this level: {0} / {1} s. Gain one attribute point per level.",seconds,cost))+
+                SlimeText.Fmt("\n可用属性点 {0}。在仿生技能面板分配。","\nAvailable points: {0}. Allocate them in Bionic Skills.",u.Points)+
                 Pick("\n接单赶路、作业、取放货物和负重运输计入经验。空手返站、待机、排队、充电和休眠不计。",
                      "\nJob travel, work, cargo handling and loaded trips count. Empty returns, idling, queuing, charging and sleep do not.");
         }

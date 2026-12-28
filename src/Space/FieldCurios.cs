@@ -68,9 +68,9 @@ namespace Pudding.Slimes
                 " 备好工艺品运输舱。每次工艺品刷新时，从史莱姆手办、水晶雕花酒杯、皇家凝胶珠宝、珍品葡萄酒礼盒中等概率随机出现一件，可能重复。",
                 " Bring an Artifact Transport Module. Each artifact refresh yields one of four equally likely collectibles. The Slime Figurine, Engraved Crystal Goblet, Royal Gel Pendant and Vintage Wine Gift Box can each appear more than once.");
             var item=ForField(f.Prefab);
-            return item==null?"":Pick(
-                $" 用工艺品运输舱带回{item.zh}，每件可卖 {item.credits} 贸易点。首轮出现，此后每三轮出现一次。",
-                $" Bring an Artifact Transport Module for the {item.en} ({item.credits} credits). It appears first, then every third artifact.");
+            return item==null?"":SlimeText.Fmt(
+                " 用工艺品运输舱带回{0}，每件可卖 {1} 贸易点。首轮出现，此后每三轮出现一次。",
+                " Bring an Artifact Transport Module for the {0} ({1} credits). It appears first, then every third artifact.",item.Name,item.credits);
         }
         internal static void AddItems(List<GameObject> items)
         {
@@ -80,9 +80,8 @@ namespace Pudding.Slimes
                     item.tier==3?TUNING.DECOR.SPACEARTIFACT.TIER3:TUNING.DECOR.SPACEARTIFACT.TIER4;
                 string source="";
                 foreach(var f in SlimeField.Home)if(item.field==f.Prefab)source=Pick(f.cn,f.en);
-                string desc=Pick(item.storyZh,item.storyEn)+Pick(
-                    $"\n仅在{source}或史莱姆综合矿带中发现。可展示，或在无限贸易站的「藏品」中出售，每件 {item.credits} 贸易点。",
-                    $"\nFound only in the {source} or Mixed Slime Ore Field. Display it or sell it under Collectibles for {item.credits} credits.");
+                string desc=Pick(item.storyZh,item.storyEn)+SlimeText.Fmt("\n仅在{0}或史莱姆综合矿带中发现。可展示，或在无限贸易站的「藏品」中出售，每件 {1} 贸易点。",
+                                                                "\nFound only in the {0} or Mixed Slime Ore Field. Display it or sell it under Collectibles for {1} credits.",source,item.credits);
                 var go=ArtifactConfig.CreateArtifact(item.slug,item.Name,desc,"idle_curio","ui",tier,
                     DlcManager.EXPANSION1,null,item.bank+"_kanim",null,item.material,ArtifactType.Space);
                 if(go!=null)items.Add(go);

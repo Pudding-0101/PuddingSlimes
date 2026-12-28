@@ -15,7 +15,7 @@ namespace Pudding.Slimes
         internal static void RegisterNames()
         {
             Strings.Add("STRINGS.CREATURES.FAMILY." + Key.ToUpperInvariant(), Name);
-            Strings.Add("STRINGS.CREATURES.FAMILY_PLURAL." + Key.ToUpperInvariant(), SlimeText.Pick(Name,"Slimes"));
+            Strings.Add("STRINGS.CREATURES.FAMILY_PLURAL." + Key.ToUpperInvariant(), SlimeText.Pick("史莱姆","Slimes"));
         }
 
         private static void Postfix(ref Tag[] __result)

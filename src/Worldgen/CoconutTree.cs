@@ -24,9 +24,8 @@ namespace Pudding.Slimes
 
         internal static GameObject Create(GameObject fruit)
         {
-            string care=Pick(
-                $"每周期消耗 {WaterKg} kg 污染水和 {SandKg} kg 沙子。人工种植第 10 周期主干成熟，第 16 周期首熟，此后每 6 周期结 3 颗。野生生长期为四倍。熟果 1 周期后自动掉落。",
-                $"Requires {WaterKg} kg of Polluted Water and {SandKg} kg of Sand per cycle. The trunk matures in 10 cycles. Harvest three Coconuts after 16 cycles, then every 6. Wild growth takes four times as long. Ripe fruit falls after one cycle.");
+            string care=SlimeText.Fmt("每周期消耗 {0} kg 污染水和 {1} kg 沙子。人工种植第 10 周期主干成熟，第 16 周期首熟，此后每 6 周期结 3 颗。野生生长期为四倍。熟果 1 周期后自动掉落。",
+                            "Requires {0} kg of Polluted Water and {1} kg of Sand per cycle. The trunk matures in 10 cycles. Harvest three Coconuts after 16 cycles, then every 6. Wild growth takes four times as long. Ripe fruit falls after one cycle.",WaterKg,SandKg);
             string desc=Pick("硫磺海沙岸上的果树。整颗椰子可播种。采果后树干保留，挖除成熟树干可获得 300 kg 木材。",
                 "A palm from the shores of the Sulfur Sea. Plant a whole Coconut to grow a new tree. The trunk survives harvest. Uproot a mature palm for 300 kg of Lumber.");
             string name=LemonPlant.Register(Dewdrop.Palm,Pick("椰子树","Coconut Palm"),desc,care);

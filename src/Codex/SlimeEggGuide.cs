@@ -9,12 +9,10 @@ namespace Pudding.Slimes
     {
         static readonly string Lux=Species.FireflyReferenceLux.ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
         static readonly string Rads=Species.GammaReferenceRadsPerCycle.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        internal static readonly string LightHint=Pick(
-            $"光照高于 0 勒克斯即可累积。{Lux} 勒克斯下约每周期提升一次。",
-            $"Light above 0 lux contributes. At {Lux} lux, the chance increases about once per cycle.");
-        internal static readonly string RadiationHint=Pick(
-            $"辐射高于 0 拉德/周期即可累积。{Rads} 拉德/周期下约每周期提升一次。",
-            $"Radiation above 0 rads/cycle contributes. At {Rads} rads/cycle, the chance increases about once per cycle.");
+        internal static readonly string LightHint=SlimeText.Fmt("光照高于 0 勒克斯即可累积。{0} 勒克斯下约每周期提升一次。",
+                                                      "Light above 0 lux contributes. At {0} lux, the chance increases about once per cycle.",Lux);
+        internal static readonly string RadiationHint=SlimeText.Fmt("辐射高于 0 拉德/周期即可累积。{0} 拉德/周期下约每周期提升一次。",
+                                                          "Radiation above 0 rads/cycle contributes. At {0} rads/cycle, the chance increases about once per cycle.",Rads);
 
         internal static string Name(Species s) => s.Name + (s.Lightning ? Pick("蛋"," Egg") : Pick("晶体"," Crystal"));
 
@@ -22,16 +20,16 @@ namespace Pudding.Slimes
         {
             var days=(s.Life*.2f).ToString("0");
             string adult="["+s.Key+"Slime]";
-            return Pick($"每枚重 {Rules.EggMass:0} kg，自然孵化需 {days} 周期。孵出的{adult}幼体在 {Rules.BabyAge:0} 周期后长大。",
-                $"Each weighs {Rules.EggMass:0} kg and takes {days} cycles to hatch naturally. The young {adult} matures after {Rules.BabyAge:0} cycles.");
+            return SlimeText.Fmt("每枚重 {0:0} kg，自然孵化需 {1} 周期。孵出的{2}幼体在 {3:0} 周期后长大。",
+                       "Each weighs {0:0} kg and takes {1} cycles to hatch naturally. The young {2} matures after {3:0} cycles.",Rules.EggMass,days,adult,Rules.BabyAge);
         }
 
         internal static string Source(Species s)
         {
             if(s.Ultimate){
                 string core="["+s.Key+"Core]";
-                return Pick($"研究皇家生物技术后，在[AdvancedDish]中加入 1 枚{core}（10 kg）和 100 kg [RoyalGel]，培育 300 秒。这样得到的晶体会孵出温顺幼体。究极阶成体不进行常规繁殖，成功分裂时留下 1 枚同种晶体。",
-                    $"After researching Royal Biotechnology, culture 1 {core} (10 kg) and 100 kg of [RoyalGel] in an [AdvancedDish] for 300 seconds to obtain a Crystal that hatches tame. Ultimate Slimes do not breed normally. A successful split yields one Crystal of the same species.");
+                return SlimeText.Fmt("研究皇家生物技术后，在[AdvancedDish]中加入 1 枚{0}（10 kg）和 100 kg [RoyalGel]，培育 300 秒。这样得到的晶体会孵出温顺幼体。究极阶成体不进行常规繁殖，成功分裂时留下 1 枚同种晶体。",
+                           "After researching Royal Biotechnology, culture 1 {0} (10 kg) and 100 kg of [RoyalGel] in an [AdvancedDish] for 300 seconds to obtain a Crystal that hatches tame. Ultimate Slimes do not breed normally. A successful split yields one Crystal of the same species.",core);
             }
             var same=s.SplitsAtOldAge?Pick("同种成体繁殖时会产下它，寿终分裂时也会留下它。",
                 "Adults of this species can produce it through breeding or a successful split at the end of their lives."):
@@ -56,8 +54,8 @@ namespace Pudding.Slimes
         internal static string Handling(Species s)
         {
             string gel=s.IsPudding?"[CaramelGel]":"[SlimeGel]";
-            return Pick($"要推迟孵化，可放入运行中的[Nursery]。准备孵化时取出。失活或被打蛋器敲开后，每枚产出 {Rules.RawEggKg} kg 生蛋和 {Rules.EggGelKg} kg {gel}，无法再孵化。",
-                $"Store it in an active [Nursery] to pause incubation. Remove it when ready to hatch. If it loses viability or is cracked in an Egg Cracker, it yields {Rules.RawEggKg} kg of Raw Egg and {Rules.EggGelKg} kg of {gel} and can no longer hatch.");
+            return SlimeText.Fmt("要推迟孵化，可放入运行中的[Nursery]。准备孵化时取出。失活或被打蛋器敲开后，每枚产出 {0} kg 生蛋和 {1} kg {2}，无法再孵化。",
+                       "Store it in an active [Nursery] to pause incubation. Remove it when ready to hatch. If it loses viability or is cracked in an Egg Cracker, it yields {0} kg of Raw Egg and {1} kg of {2} and can no longer hatch.",Rules.RawEggKg,Rules.EggGelKg,gel);
         }
     }
 

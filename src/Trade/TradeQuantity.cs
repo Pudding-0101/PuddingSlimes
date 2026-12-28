@@ -113,10 +113,10 @@ namespace Pudding.Slimes
             minus.Show("−",false,quantity>1);
             plus.Show("+",false,quantity<limit);
             maximum.Show(Pick("最大","Max"),true,affordable>0);
-            if(quantity>limit)return Pick($"单笔最多 {limit:N0} 份，请分批购买。",$"Up to {limit:N0} lots per order. Split larger orders.");
+            if(quantity>limit)return SlimeText.Fmt("单笔最多 {0:N0} 份，请分批购买。","Up to {0:N0} lots per order. Split larger orders.",limit);
             string name=MaterialName(good);
-            return Pick($"{name}每份 {good.Kg} kg · {good.Cost} 点　可购 {affordable:N0} 份",
-                $"{name} · {good.Kg} kg for {good.Cost} credits · Max {affordable:N0}");
+            return SlimeText.Fmt("{0}每份 {1} kg · {2} 点　可购 {3:N0} 份",
+                       "{0} · {1} kg for {2} credits · Max {3:N0}",name,good.Kg,good.Cost,affordable);
         }
     }
 }
