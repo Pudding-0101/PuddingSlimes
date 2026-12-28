@@ -2,6 +2,9 @@
 
 布丁制作的《缺氧》Windows 模组，需要《眼冒金星！》DLC。你可以在凝露星开局，饲养史莱姆，探索皇族航天，或为仿生史莱姆分配工作。
 
+**[0.7.0 · 科技树与百科优化](docs/updates/0.7.0-codex.md)**
+科技树悬停提示简述用途。百科按主题列出操作细节，并补充 19 种史莱姆的掉落质量。
+
 **[0.7.0 · 社区翻译支持](docs/updates/0.7.0-translations.md)**
 从[翻译模板](mod/translations/template.pot)开始，或参考[韩语示例](tools/Localization/ko.example.po)。可以只翻译一部分。安装步骤见[玩家指南](mod/translations/README.md)。
 

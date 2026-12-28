@@ -4,6 +4,9 @@ Author: Pudding
 
 slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
 
+**[0.7.0 · Research tips and Codex entries](docs/updates/0.7.0-codex.en.md)**
+Research tips summarize each unlock. The Codex groups instructions by topic and lists drop weights for 19 slimes.
+
 **[0.7.0 · Community translations](docs/updates/0.7.0-translations.en.md)**
 Start with the [template](mod/translations/template.pot) or the [Korean sample](tools/Localization/ko.example.po). See the [setup guide](mod/translations/README.md) for instructions in Korean, English and Chinese.
 

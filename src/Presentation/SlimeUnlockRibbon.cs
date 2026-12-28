@@ -29,7 +29,9 @@ namespace Pudding.Slimes
 
         private static void Postfix(ResearchEntryIcon __instance, string __0)
         {
-            if (!Owns(__0)) return;
+            bool ours = Owns(__0);
+            ResearchHints.Icon(__instance, __0, ours);
+            if (!ours) return;
             var refs = __instance.GetComponent<HierarchyReferences>();
             if (refs == null) return;
             var band = refs.GetReference<KImage>("DLCOverlay");

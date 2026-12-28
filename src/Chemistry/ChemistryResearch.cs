@@ -73,31 +73,25 @@ namespace Pudding.Slimes.Chemistry
             }
 
             var basic = Add(null, 0f, Basic, Pick("基础化学","Basic Chemistry"),
-                Pick("在基础化学调配台调制稀释凝胶液，再用沉降桶分离出初级营养液和底泥。",
-                     "Mix diluted gel at the Basic Chemical Station, then separate it into nutrient solution and sediment in the Settling Tank."),
+                Pick("将凝胶调制成营养液。","Process gel into nutrient solution."),
                 WetIds.Mix, WetIds.Settle);
             var distill = Add(basic, 0f, "PuddingDistillation", Pick("蒸馏技术","Distillation"),
-                Pick("用蒸馏器浓缩营养液或提纯精华萃取液。通入冷却液，冷凝并回收溶剂。",
-                     "Use the Distiller to concentrate nutrient solution or refine essence extract. Coolant condenses the solvent for recovery."),
+                Pick("浓缩营养液，提纯精华并回收溶剂。","Concentrate nutrients, refine essence and recover solvents."),
                 WetIds.Distill);
             var extract = Add(distill, 0f, "PuddingSolventExtraction", Pick("溶剂萃取","Solvent Extraction"),
-                Pick("精华萃取器用乙醇、植物精油或皇家溶剂从核心溶液中提取精华。没有结晶也能萃取。",
-                     "Extract essence from core solutions with ethanol, plant oil or royal solvent. The Essence Extractor can run without a crystal catalyst."),
+                Pick("用溶剂提取核心中的精华。","Extract essence from Slime Cores using solvents."),
                 TrialFacilities.Extractor);
             var advanced = Add(extract, 0f, "PuddingAdvancedChemistry", Pick("高级化学","Advanced Chemistry"),
-                Pick("高级化学调配台可制作肥料和助焊剂，支持管道和运输轨道进料。普通晶床使用史莱姆凝胶和浓缩营养液培育史莱姆结晶。",
-                     "The Advanced Chemical Station makes Fertilizer and Soldering Flux and accepts pipe and conveyor rail deliveries. Grow Slime Crystals in the Crystal Bed with Slime Gel and concentrated nutrient solution."),
+                Pick("调配肥料和助焊剂。\n培育史莱姆结晶。","Mix Fertilizer and Soldering Flux.\nGrow Slime Crystals."),
                 AdvancedMix.Id, TrialFacilities.Bed);
             Add(advanced, 0f, "PuddingRoyalCrystallization", Pick("皇家结晶培育","Royal Crystallization"),
-                Pick("用彩虹核心作为晶种，在皇家晶床中供给皇家凝胶和浓缩营养液，培育皇家结晶。",
-                     "Seed a Royal Crystal Bed with a Rainbow Core. Supply Royal Gel and concentrated nutrient solution to grow Royal Crystals."),
+                Pick("培育皇家结晶。","Grow Royal Crystals."),
                 TrialFacilities.Royal);
 
             // The native research screen draws the branch and derives its tier from Basic.
             // Reserve space for the selection frame and up to three building icons.
             Add(basic, Mathf.Max(420f, anchor.height + 100f), Brewing, Pick("酿酒技术","Brewing"),
-                Pick("在酿酒桶中加入活性酵母发酵。瓶装酒可送到吧台，供最多三名复制人同时饮用。储酒桶封桶后开始陈化，满 50 周期成为珍品窖藏。",
-                     "Ferment ingredients with Active Yeast in a Fermentation Keg. Deliver bottled wine to a Bar Counter for up to three Duplicants. Wine becomes Cellar Reserve after 50 cycles in a sealed Wine Cask."),
+                Pick("酿造和陈化酒液。\n供复制人在吧台享用。","Ferment and age drinks.\nServe them at the Bar Counter."),
                 KegConfig.ID, CaskConfig.ID, TavernConfig.ID);
         }
     }

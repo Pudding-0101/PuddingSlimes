@@ -20,22 +20,22 @@ namespace Pudding.Slimes
         {
             var days=(s.Life*.2f).ToString("0");
             string adult="["+s.Key+"Slime]";
-            return SlimeText.Fmt("每枚重 {0:0} kg，自然孵化需 {1} 周期。孵出的{2}幼体在 {3:0} 周期后长大。",
-                       "Each weighs {0:0} kg and takes {1} cycles to hatch naturally. The young {2} matures after {3:0} cycles.",Rules.EggMass,days,adult,Rules.BabyAge);
+            return SlimeText.Fmt("质量　{0:0} kg / 枚\n自然孵化　{1} 周期\n幼体　{2}孵出后 {3:0} 周期长大。",
+                       "Mass    {0:0} kg each\nNatural incubation    {1} cycles\nHatchling    A young {2} matures in {3:0} cycles.",Rules.EggMass,days,adult,Rules.BabyAge);
         }
 
         internal static string Source(Species s)
         {
             if(s.Ultimate){
                 string core="["+s.Key+"Core]";
-                return SlimeText.Fmt("研究皇家生物技术后，在[AdvancedDish]中加入 1 枚{0}（10 kg）和 100 kg [RoyalGel]，培育 300 秒。这样得到的晶体会孵出温顺幼体。究极阶成体不进行常规繁殖，成功分裂时留下 1 枚同种晶体。",
-                           "After researching Royal Biotechnology, culture 1 {0} (10 kg) and 100 kg of [RoyalGel] in an [AdvancedDish] for 300 seconds to obtain a Crystal that hatches tame. Ultimate Slimes do not breed normally. A successful split yields one Crystal of the same species.",core);
+                return SlimeText.Fmt("• 研究皇家生物技术后，在[AdvancedDish]中加入 1 枚{0}（10 kg）和 100 kg [RoyalGel]，培育 300 秒。\n• 这样得到的晶体会孵出温顺幼体。\n• 究极阶成体不进行常规繁殖，成功分裂时留下 1 枚同种晶体。",
+                           "• After researching Royal Biotechnology, culture 1 {0} (10 kg) and 100 kg of [RoyalGel] in an [AdvancedDish] for 300 seconds to obtain a Crystal that hatches tame.\n• Ultimate Slimes do not breed normally.\n• A successful split yields one Crystal of the same species.",core);
             }
             var same=s.SplitsAtOldAge?Pick("同种成体繁殖时会产下它，寿终分裂时也会留下它。",
                 "Adults of this species can produce it through breeding or a successful split at the end of their lives."):
                 Pick("同种成体繁殖时会产下它。","Adults of this species can lay this egg.");
             switch(s.Key){
-                case "Lightning": return Pick("把 1 枚[FossilEgg]、50 kg [SlimeGel]和 100 kg 清水送到[Dish]或[AdvancedDish]。普通培养皿复苏需要 600 秒，高级培养皿需要 300 秒，复苏后的蛋会孵出温顺的幼体。",
+                case "Lightning": return Pick("• 把 1 枚[FossilEgg]、50 kg [SlimeGel]和 100 kg 清水送到[Dish]或[AdvancedDish]。\n• 普通培养皿复苏需要 600 秒，高级培养皿需要 300 秒，复苏后的蛋会孵出温顺的幼体。",
                     "Take one [FossilEgg], 50 kg of [SlimeGel] and 100 kg of Water to a [Dish] or [AdvancedDish]. Revival takes 600 seconds in the standard dish or 300 in the advanced dish. The revived egg hatches into a tame Lightning Slime. ")+same;
                 case "Pudding": return Pick("在[AdvancedDish]用 1 份[PlainCustard]和 1 枚[RainbowCore]（10 kg）培育 150 秒，可得到一枚会孵出温顺幼体的晶体。",
                     "Combine one [PlainCustard] with 1 [RainbowCore] (10 kg) in an [AdvancedDish] for 150 seconds to obtain a Crystal that hatches tame. ")+same;
@@ -54,8 +54,8 @@ namespace Pudding.Slimes
         internal static string Handling(Species s)
         {
             string gel=s.IsPudding?"[CaramelGel]":"[SlimeGel]";
-            return SlimeText.Fmt("要推迟孵化，可放入运行中的[Nursery]。准备孵化时取出。失活或被打蛋器敲开后，每枚产出 {0} kg 生蛋和 {1} kg {2}，无法再孵化。",
-                       "Store it in an active [Nursery] to pause incubation. Remove it when ready to hatch. If it loses viability or is cracked in an Egg Cracker, it yields {0} kg of Raw Egg and {1} kg of {2} and can no longer hatch.",Rules.RawEggKg,Rules.EggGelKg,gel);
+            return SlimeText.Fmt("保育　放入运行中的[Nursery]可暂停孵化，取出后继续。\n失活或敲开　每枚产出 {0} kg 生蛋和 {1} kg {2}，无法再孵化。",
+                       "Storage    An active [Nursery] pauses incubation until removal.\nCracking or loss of viability    Each yields {0} kg of Raw Egg and {1} kg of {2} and can no longer hatch.",Rules.RawEggKg,Rules.EggGelKg,gel);
         }
     }
 

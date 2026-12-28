@@ -902,7 +902,24 @@ static class ApiTests
             var places=english?new[]{"Sandstone","Forest","Swamp","Ice Caves","Garden","Beach"}:
                                new[]{"砂岩","森林","沼泽","冰洞","花园","海滩"};
             string starterLine=english?"A starter Slime":"开局的初始史莱姆";
-            string splitText=english?"successful split":"分裂条件";
+            var icons=(HashSet<string>)Get("SlimeUnlockRibbon","Items");
+            Check(icons.Count==34,"all research unlocks covered");
+            foreach(string item in icons){
+                var shortText=(string)Call("ResearchHints","Summary",item);
+                Text(shortText,"brief tooltip "+item);
+                Check(shortText.Split('\n').All(line=>line.Length<=(english?105:28)),"short research paragraphs "+item);
+                string full="Localized name\nLong effect\nSecond line\nDLC";
+                Check((string)Call("ResearchHints","ReplaceEffect",full,"Long effect\nSecond line",shortText)==
+                    "Localized name\n"+shortText+"\nDLC","preserve research name and DLC "+item);
+            }
+            Check(Call("ResearchHints","Summary","PetroleumGenerator")==null &&
+                (string)Call("ResearchHints","ReplaceEffect","original","missing","short")=="original","preserve unrelated tooltips");
+            var still=(string)Call("ResearchHints","Summary","PuddingDistiller");
+            Check(still.Contains("\n\n") && still.Contains(english?"solvent":"溶剂") && !still.Contains("kg") &&
+                !still.Contains("°C"),"distiller states its function, separate recovery paragraph");
+            Check(((string)Call("ResearchHints","Summary","PuddingWineCask")).Contains(english?"Cellar Reserve":"珍品窖藏"),"cask purpose");
+            string caskInfo=(string)T("Chemistry.CellarBuildings").GetProperty("CaskInfo",flags).GetValue(null);
+            Check(caskInfo.Contains(english?"50 cycles":"50 周期") && caskInfo.Contains(english?"Cellar Reserve":"珍品窖藏"),"cask inspection retains aging period");
             foreach(var kind in species){
                 string key=Field(kind,"Key");
                 int b=Array.IndexOf(starts,key);
@@ -911,19 +928,33 @@ static class ApiTests
                 ValidateLinks(detail);
                 string[] lines=detail.Split('\n');
                 Check(lines.Count(x=>x.Contains(starterLine))==(b>=0?1:0),"starter line count "+key);
-                if(b>=0)Check(lines[lines.Length-2].Contains(places[b]) &&
-                    lines[lines.Length-2].Contains("[Vale]")==(b<2),"starting biome "+key);
+                if(b>=0)Check(lines.Last().Contains(places[b]) &&
+                    lines.Last().Contains("[Vale]")==(b<2),"starting biome "+key);
                 Check((bool)kind.GetType().GetMethod("Edible").Invoke(kind,new object[]{tuber})==(b>=0),"tuber diet "+key);
-                string last=lines.Last();
+                string last=(string)Call("SlimeBook","DeathProducts","Pudding"+key+"Slime");
+                Text(last,"drops "+key);
+                ValidateLinks(last);
+                Check(!detail.Contains(" kg ") && last.Contains("10 kg") && last.Contains(key=="Pudding"?"100 kg":"90 kg"),"separate mass breakdown "+key);
                 string gel=key=="Cat"?"TenderGel":key=="Pudding"?"CaramelGel":key=="BlazingSteel"?"RefinedGel":"SlimeGel";
                 string core=(string)kind.GetType().GetProperty("Core").GetValue(kind);
                 Check(last.Contains("["+gel+"]") && (core==null ? key=="Pudding" && !last.Contains("Core]") :
                     last.Contains("["+core.Substring("Pudding".Length)+"]")),"death product links "+key);
-                Check(last.Contains(splitText)==(key!="Lightning"),"only splitting species mention crystals "+key);
+                string split=(string)Call("SlimeBook","SplitProducts",kind);
+                ValidateLinks(split);
+                int cases=key=="Lightning"?0:(key=="Experiment" || key=="Starlight")?1:4;
+                string[] results=split.Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries);
+                Check(results.Length==cases,"available split counts "+key);
+                for(int i=1;i<=cases;i++){
+                    var line=results[i-1];
+                    int egg=i*10,gelKg=100-egg-(core==null?0:10);
+                    Check(line.StartsWith(i+" ") && line.Contains(egg+" kg") && line.Contains(gelKg+" kg") && line.Contains("["+gel+"]"),
+                        "crystal count, total crystal and gel masses "+key+" "+i);
+                }
                 if(key=="Lightning"){
                     Check(!((string)Call("SlimeEggGuide","Source",kind)).Contains(english?"split":"分裂"),"lightning egg source");
-                    Check(detail.Contains(english?"480 W":"480 瓦") && detail.Contains(english?"48 kcal/s":"48 千卡")
-                        && detail.Contains("85%"),"nighttime charge and morning threshold");
+                    var charging=(string)Call("SlimeBook","Special",kind);
+                    Check(charging.Contains(english?"480 W":"480 瓦") && charging.Contains(english?"48 kcal/s":"48 千卡")
+                        && charging.Contains("85%"),"nighttime charge and morning threshold");
                     Check((float)Get("VoltRules","Watts")==480 && (float)Get("VoltRules","JPerKcal")==10 &&
                         (float)Get("VoltRules","Output")==400 && (float)Get("VoltRules","Period")==2,"charging and button ratings");
                     float Request(float cal)=>(float)Call("VoltRules","Demand",cal,5000000f);
@@ -941,17 +972,15 @@ static class ApiTests
                     float tail=Request(energyCal);
                     Check(energyCal+Credit(tail)==5000000 && joules+tail*.2f==30000,"recover 3000 kcal for 30 kJ");
                 }
-                else if(key=="Starlight" || key=="Experiment")
-                    Check(last.Contains(english?"1 Crystal":"1 枚同种晶体"),"ultimate crystal count "+key);
-                else Check(last.Contains(english?"1–4 Crystals":"1～4 枚同种晶体"),"regular crystal count "+key);
             }
             foreach(string royal in new[]{"Princess","Queen"}){
                 string detail=(string)Call("SlimeBook","Introduction","Pudding"+royal+"Slime");
                 Text(detail,"royal introduction "+royal);
                 ValidateLinks(detail);
-                string last=detail.Split('\n').Last();
+                string last=(string)Call("SlimeBook","DeathProducts","Pudding"+royal+"Slime");
+                ValidateLinks(last);
                 Check(last.Contains((royal=="Queen"?"390":"90")+(english?" kg of ":" kg ")+"[RoyalGel]") && last.Contains("[RainbowCore]") &&
-                    !detail.Contains(starterLine) && !last.Contains(splitText),"royal loot without fission "+royal);
+                    !detail.Contains(starterLine) && last.Contains("10 kg") && !last.Contains(english?"split":"分裂"),"royal loot without fission "+royal);
             }
             foreach(string other in new[]{"Hatch","PuddingBlueSlimeBaby","PuddingBlueSlimeCrystal"})
                 Check((string)Call("SlimeBook","Introduction",other)=="","no duplicate introduction "+other);
@@ -1532,7 +1561,8 @@ static class ApiTests
         var distillPos=tech.GetProperty("center").GetValue(nodes[5]);
         Check((string)Field(brewing,"Id")=="PuddingBrewing" && (string)Field(brewing,"category")==cat &&
             (string)Field(brewing,"Name")==(english?"Brewing":"酿酒技术") && (int)Field(brewing,"tier")==2 &&
-            ((string)Field(brewing,"desc")).Contains("50") && ((string)Field(brewing,"desc")).Contains(english?"Bar Counter":"吧台"),
+            ((string)Field(brewing,"desc")).Contains("\n") && !((string)Field(brewing,"desc")).Contains("50") &&
+            ((string)Field(brewing,"desc")).Contains(english?"Bar Counter":"吧台"),
             "localized brewing in chemistry tier 2");
         Check((float)Field(brewingPos,"x")== (float)Field(distillPos,"x") &&
             (float)Field(distillPos,"y")-(float)Field(brewingPos,"y")>=420f,"brewing below distillation");

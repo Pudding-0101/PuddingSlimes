@@ -9,6 +9,10 @@ namespace Pudding.Slimes.Chemistry
     [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class CellarBuildings
     {
+        internal static string CaskInfo=>Pick(
+            "容量　100 kg。\n进料　选择普通酒并允许配送。左下白口接收同款酒，断管后改送瓶装酒。\n封桶　达到设定比例时自动封桶（默认 100%），也可提前手动封桶。封桶后只可取酒。\n陈化　满 50 周期，剩余的酒变为珍品窖藏。",
+            "Capacity    100 kg.\nFilling    Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles.\nSealing    Seal early or wait for the target fill (default 100%). Once sealed, only withdrawals are allowed.\nAging    After 50 cycles, the remaining wine becomes Cellar Reserve.");
+
         static void Prefix()
         {
             Strings.Add(CaskSealSlider.Title,Pick("自动封桶比例","Seal at Fill"));
@@ -16,11 +20,10 @@ namespace Pudding.Slimes.Chemistry
             Strings.Add(KegBatch.SliderKey,Pick("每批主料用量","Ingredients per Batch"));
             Strings.Add(KegBatch.HintKey,Pick("按主料质量设定每桶用量。","Set the mass of ingredients for one batch."));
             Add(KegConfig.ID,Pick("酿酒桶","Fermentation Keg"),
-                SlimeText.Fmt("装入 10～50 kg 主料，另加 1% 活性酵母。左下白口接收配方所需的汁液，未接管时配送瓶装原料。蔗糖和酵母另行配送。厨师接种后全速发酵 0.8～4 周期。可选每瓶 2 kg 或管道出酒。桶内酒温 15～25 ℃ 时全速发酵，10～30 ℃ 内其余温度半速。全速时桶身自产热 {0} DTU/s，减速时按比例降低。\n{1}",
-                    "Load 10–50 kg plus 1% Active Yeast. Supply juice or wort through the lower left inlet or deliver bottles when disconnected. Deliver sugar and yeast separately. Ferment for 0.8–4 cycles at full speed after inoculation. Choose 2 kg bottles or a pipe. Full speed at 15–25 °C, half speed in the rest of the 10–30 °C range. The keg produces {0} DTU/s at full speed. Heat scales with fermentation speed.\n{1}",FermentRule.FullHeatDtu,KegPressure.Summary));
+                SlimeText.Fmt("• 投料　主料 10～50 kg，另加 1% 活性酵母。汁液从左下白口输入，断管后改送瓶装。蔗糖和酵母单独配送。\n• 发酵　厨师接种后，全速需 0.8～4 周期。15～25 ℃ 全速，10～30 ℃ 内其余温度半速。\n• 产热　全速时桶身自产热 {0} DTU/s，减速时按比例降低。\n• 出酒　每瓶 2 kg，也可用管道排出。\n{1}",
+                    "• Ingredients    Load 10–50 kg plus 1% Active Yeast. Supply juice or wort through the lower left inlet, or deliver bottles when disconnected. Supply sugar and yeast separately.\n• Fermentation    After inoculation by a cook, allow 0.8–4 cycles at full speed. Runs at full speed at 15–25 °C and half speed in the rest of the 10–30 °C range.\n• Heat    Produces {0} DTU/s at full speed. Heat scales with fermentation speed.\n• Output    Choose 2 kg bottles or a pipe.\n{1}",FermentRule.FullHeatDtu,KegPressure.Summary));
             Add(CaskConfig.ID,Pick("储酒桶","Wine Cask"),
-                Pick("每桶最多 100 kg。选好普通酒并允许配送，左下白口接收同款酒液，断管后改送瓶装酒。达到设定比例自动封桶，默认 100%。也可点击「封桶陈化」提前封桶。封桶后只可取酒，剩余酒液陈化满 50 周期成为珍品窖藏。",
-                    "Holds 100 kg. Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles. The cask seals at the target fill (default 100%). Press Seal and Age to seal early. Once sealed, only withdrawals are allowed. The remainder becomes Cellar Reserve after 50 sealed cycles."));
+                CaskInfo);
             Add(TavernConfig.ID,Pick("吧台","Bar Counter"),
                 Pick("休息时可独饮，也可两三人碰杯。每杯 500 g，饮用需 15 秒。普通酒使士气 +2，窖藏酒使士气 +4。微醺时艺术 +5，走路可能滑倒。",
                     "One to three Duplicants can drink together during downtime. A 500 g glass takes 15 s and grants +2 Morale, or +4 for reserve. Tipsy Duplicants gain +5 Creativity and may slip while walking."));

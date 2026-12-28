@@ -97,6 +97,56 @@ namespace Pudding.Slimes
 
     internal static partial class SlimeMaterialPages
     {
+        private static void AddChassisGuide(List<ContentContainer> rows,SlimeGuide.Material m,int tier)
+        {
+            rows.Add(SlimeBook.Section(Pick("工作能力","Abilities"),m.Use+Fmt(
+                "\n• 可挖硬度上限为 {0}，能跳过一格宽的空隙。\n• 占用 {1} 点负载，有 {1} 个[Biochip]槽。",
+                "\n• Digs up to hardness {0} and jumps across one-tile gaps.\n• Load cost {1} · [Biochip] slots {1}.",BionicRules.DigHardness(tier),tier)));
+            rows.Add(SlimeBook.Section(Pick("组装材料","Assembly"),m.Source));
+            rows.Add(SlimeBook.Section(Pick("工作分配","Job Assignment"),
+                Pick("• 在[BionicStation]的「配置」页分配机体。未分配时不接任务。\n• 在「储存」页勾选要收集的物品。开启「供应」后，它会清扫、补货，也会给窑炉等设备送原料。\n• 关闭「操作」不影响供料。",
+                    "• Assign it to a [BionicStation] in Config. Unassigned units take no jobs.\n• Choose items to collect in Storage. Enable Supply to sweep, restock buildings and deliver ingredients to machines such as the Kiln.\n• Supply still works with Operating turned off.")));
+            rows.Add(SlimeBook.Section(Pick("活动范围与门禁","Range and Access"),
+                BionicRange.Describe(tier)+Pick(
+                    "\n• 在门禁的「机器人」分组中按机体档次设置方向。横置门的左箭头允许上行，右箭头允许下行。\n• 机体能打开设为自动的气动门和气闸。",
+                    "\n• Set door access by chassis tier under Robots. On horizontal doors, the left arrow allows travel up and the right arrow allows travel down.\n• It opens Pneumatic Doors and airlocks set to Auto.")));
+            rows.Add(SlimeBook.Section(Pick("取料","Supply Sources"),
+                Pick("• 先找绑定的充电站和地面，再查找可达的存储箱、智能存储箱、存储砖和允许手动取物的运输存放器。",
+                    "• It checks its station and the floor first, then reachable Storage Bins, Smart Storage Bins, Storage Tiles and Conveyor Receptacles that allow manual pickup.")+
+                (tier>=2?Pick("\n• 需要瓶装液体或气体时，会从已装满的液体或气体装瓶器按需取用。它不会使用手压泵。",
+                    "\n• It takes only the amount requested from full Liquid or Gas Bottlers. It cannot use a Pitcher Pump."):"")));
+            rows.Add(SlimeBook.Section(Pick("搬运","Hauling"),
+                Fmt("• 基础载重 {0} kg。每多 1 点力量，载重增加 10 kg。\n• 同工种、同优先级的订单可合并取用同种物料，按各处缺口配送，余料带回站内。\n• 满载或装不下下一整堆时返站卸货。",
+                    "• Base capacity is {0} kg. Each extra point of Strength adds 10 kg.\n• Orders with the same job type, priority and material can share a trip. Each stop gets what it needs. Leftovers return to the station.\n• It unloads when full or when another whole stack won't fit.",BionicRules.CarryLimit(tier,0))));
+            if(tier>=2)rows.Add(SlimeBook.Section(Pick("建造","Building"),
+                Pick("• 能新建和替换建筑、砖块、背景墙、梯子、管道、运输轨道、电线、自动化线路和运输管道。\n• 需要专门技能的工地由复制人施工。",
+                    "• It builds and replaces structures, tiles, backwalls, ladders, pipes, conveyor rails, wires, automation networks and transit tubes.\n• Jobs requiring specialist skills go to Duplicants.")));
+            if(tier==3){
+                rows.Add(SlimeBook.Section(Pick("农业","Farming"),
+                    Pick("• 开启「农业」后，它会播种、施肥、收割，也会拔除标记过的植物。\n• 每块可达的农田取一枚对应种子，余种送回充电站。\n• 在温室里，它会给农业站送肥料，制作微肥并照料作物。",
+                        "• Enable Farming to plant, fertilize, harvest and uproot plants marked for removal.\n• It takes one matching seed per reachable plot and returns extras to the station.\n• In a Greenhouse it supplies the Farm Station with Fertilizer, makes Micronutrient Fertilizer and tends crops.")));
+                rows.Add(SlimeBook.Section(Pick("可操作设备","Supported Machines"),
+                    Pick("开启「操作」并下达有效订单。可用设备取决于已启用的内容，管线和辐射粒子仍需正常供应。\n• 精炼加工　碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n• 制造供能　工作台、纺织机、太空服锻造台、人力辐射粒子发生器。\n• 仅能供料　[SlimeWorkbench]、[SlimeAssembler]和修好的[DerelictAssembler]由复制人操作。",
+                        "Enable Operating and queue a valid order. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Delivery only — Duplicants operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler].")));
+                rows.Add(SlimeBook.Section(Pick("机械属性要求","Machinery Requirements"),
+                    Fmt("成长和芯片提供的机械属性都算在内。\n• {0} 点　操作原版焊接台。\n• {1} 点　操作爆破弹组装机。\n• {2} 点　在发电厂内用电控站制作微芯片，调校发电机。",
+                        "Both training and chip bonuses count.\n• {0} points — Operate the Soldering Station.\n• {1} points — Operate the Blastshot Maker.\n• {2} points — Make Microchips at a Power Control Station and tune generators in a Power Plant.",
+                        BionicRules.SolderingSkill,BionicRules.BlastshotSkill,BionicRules.PowerSkill)));
+            }
+            rows.Add(SlimeBook.Section(Pick("任务优先级","Job Priorities"),
+                Pick("• 先看紧急程度，再依次比较工种优先级、建筑优先级（1–9）、任务类型和路程。\n• 供料沿用目标建筑的优先级。禁用的工种始终不接单。",
+                    "• It checks urgency first, then personal priority, building priority (1–9), job type and travel cost.\n• Deliveries use the destination’s priority. Disabled jobs stay off even during alerts.")));
+            rows.Add(SlimeBook.Section(Pick("充电与警报","Charging and Alerts"),
+                Pick("• 电量低于 20% 时必须返站。空闲时，电量低于 90% 才会主动返站充电。充满后继续工作。\n• 黄色警报（!!）不会打断充电或排队。\n• 红色警报期间，开机的机体只要还有电，就会离站执行能接且可达的任务，途中可能耗尽电量。",
+                    "• Below 20% it must return to charge. When idle it tops up only below 90%. It resumes work at full charge.\n• Yellow Alert (!!) leaves charging and queues uninterrupted.\n• During Red Alert, a powered-on unit with any charge leaves the dock or queue for a reachable, eligible job. It may run out of power on the way.")));
+            rows.Add(SlimeBook.Section(Pick("升级","Leveling Up"),
+                Pick("• 从 0 级升到 1 级需工作 600 秒。此后每级多需 300 秒。每级可分配 1 点属性，最高 10 级。\n• 接单后赶路、取放货物和负重运输都算工时。\n• 空手返站、待机、充电和休眠不计工时。",
+                    "• Level 0 to 1 takes 600 seconds of work. Each next level takes 300 seconds longer. Each level grants 1 attribute point, up to level 10.\n• Travel to jobs, loading, unloading and hauling count as work.\n• Empty returns, idle time, charging and sleep do not.")));
+            rows.Add(SlimeBook.Section(Pick("停机与搬迁","Shutdown and Relocation"),
+                Pick("• 选中机体，点击「关机」即可原地停止工作和充电。电量、货物和充电站绑定都会保留。点击「唤醒」才会恢复运行。\n• 清扫无法搬走机体。让有捕获技能的复制人先捕获它，再选中捆绑的机体指定目的地。搬迁时暂停工作，释放后恢复。",
+                    "• Select Shut Down to stop work and charging in place. It keeps its charge, cargo and station assignment until you select Wake Up.\n• Sweep cannot move a chassis. Have a Duplicant with the wrangling skill wrangle it, then select the trussed unit and choose a destination. Work resumes on release.")));
+        }
+
         internal static void AddChassis(CodexEntry family)
         {
             foreach(var m in SlimeGuide.Materials){
@@ -109,10 +159,7 @@ namespace Pudding.Slimes
                 var sprite=Def.GetUISprite(obj);
                 if(sprite.first!=null)CodexEntryGenerator.GenerateImageContainers(new[]{sprite},rows,ContentContainer.ContentLayout.Horizontal);
                 rows.Add(new ContentContainer(new List<ICodexWidget>{new CodexText(m.Intro)},ContentContainer.ContentLayout.Vertical));
-                rows.Add(SlimeBook.Section(Pick("组装","Assembly"),m.Source));
-                rows.Add(SlimeBook.Section(Pick("工作与充电","Work and Charging"),m.Use));
-                rows.Add(SlimeBook.Section(Pick("捕获与迁移","Wrangling and Relocation"),
-                    Pick("机体不接受清扫指令。请让掌握捕获技能的复制人先捕获机体，再对已捆绑的机体选择移动目的地。迁移期间暂停作业，释放后恢复。","Chassis cannot be swept. Have a rancher wrangle the unit, then choose a destination for the trussed unit. Work pauses during relocation and resumes after release.")));
+                AddChassisGuide(rows,m,index+1);
                 CodexEntryGenerator_Elements.GenerateMadeAndUsedContainers(obj.PrefabID(),rows);
                 family.subEntries.Add(new SubEntry(m.Id,SlimeFamily.Id.ToString(),rows,m.Name){
                     icon=sprite.first,iconColor=sprite.second,layoutPriority=10+index});

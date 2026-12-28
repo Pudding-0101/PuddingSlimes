@@ -126,7 +126,7 @@ namespace Pudding.Slimes
         // The prefab still uses its detailed electrical status text outside the Codex.
         internal static string Special(Species s)
         {
-            if(s.Lightning) return LightningCharge+SlimeText.Pick("不吃普通食物。清晨储能低于 85% 时会气鼓鼓，当天拒绝发电，仍可饮奶、拥抱。"," It ignores ordinary food. Below 85% charge at dawn, it sulks and refuses to generate power for the day, but can still drink milk and hug.");
+            if(s.Lightning) return LightningCharge+SlimeText.Pick("\n不吃普通食物。\n清晨储能低于 85% 时会气鼓鼓，当天拒绝发电，仍可饮奶、拥抱。","\nIt ignores ordinary food.\nBelow 85% charge at dawn, it sulks and refuses to generate power for the day, but can still drink milk and hug.");
             return CritterIntro(s);
         }
 
@@ -197,39 +197,76 @@ namespace Pudding.Slimes
             }
         }
 
-        // Use the same product IDs as SlimeLife.FinishDeath. The gel mass varies
-        // with the number of crystals, and hatchlings do not yield cores.
-        private static string DeathLine(Species s)
-        {
-            string Token(string id)=>"["+id.Substring("Pudding".Length)+"]";
-            string gel=Token(Goods.DeathGel(s));
-            string text=s.Core==null
-                ?SlimeText.Fmt("成体死亡后会掉落{0}，不掉落核心。","Adults leave {0} but no Core when they die.",gel)
-                :SlimeText.Fmt("成体死亡后会掉落{0}和 1 枚{1}。","Adults leave {0} and 1 {1} when they die.",gel,Token(s.Core));
-            if(!s.SplitsAtOldAge)return text;
-            return text+(s.Ultimate
-                ?SlimeText.Pick("寿终时若满足分裂条件，还会留下 1 枚同种晶体。"," A successful split at the end of life also leaves 1 Crystal of the same species.")
-                :SlimeText.Pick("寿终时若满足分裂条件，还会留下 1～4 枚同种晶体。"," A successful split at the end of life also leaves 1–4 Crystals of the same species."));
-        }
-
         internal static string Introduction(string id)
         {
-            string detail;
-            if(id==PrincessConfig.ID) detail=SlimeText.Pick("娇生惯养的公主殿下，听说从未有人俘获她的芳心。\n她从未出过远门，她很想她的妈妈。","Her Royal Highness has been spoiled since birth. Rumor has it no one has ever won her heart.\nShe’s never been this far from home before. She misses her mom.");
-            else if(id==QueenConfig.ID) detail=SlimeText.Pick("胃口挑剔的尊贵女王。为了女儿，甘愿抛弃一整个国家。","Her Majesty is a notoriously picky eater. For her daughter, she’d give up an entire kingdom.");
-            else
-            {
-                var s=Species.Lookup(id);
-                if(s==null || s.Id!=id)return "";
-                detail=CritterIntro(s);
-                if(s.Lightning)detail+="\n"+Special(s);
-                if(s.Basic)detail+="\n"+StarterLine(s);
-                return detail+"\n"+DeathLine(s);
-            }
-            var loot=Rules.RoyalDrops(id==QueenConfig.ID);
-            return detail+"\n"+SlimeText.Fmt("死亡后会掉落 {0} kg [RoyalGel]和 1 枚[RainbowCore]。",
-                                   "She leaves {0} kg of [RoyalGel] and 1 [RainbowCore] when she dies.",loot.Gel);
+            if(id==PrincessConfig.ID) return SlimeText.Pick("娇生惯养的公主殿下，听说从未有人俘获她的芳心。\n她从未出过远门，她很想她的妈妈。","Her Royal Highness has been spoiled since birth. Rumor has it no one has ever won her heart.\nShe’s never been this far from home before. She misses her mom.");
+            if(id==QueenConfig.ID) return SlimeText.Pick("胃口挑剔的尊贵女王。为了女儿，甘愿抛弃一整个国家。","Her Majesty is a notoriously picky eater. For her daughter, she’d give up an entire kingdom.");
+            var s=Species.Lookup(id);
+            if(s==null || s.Id!=id)return "";
+            return CritterIntro(s)+(s.Basic?"\n"+StarterLine(s):"");
         }
+
+        private static string Token(string id)=>"["+id.Substring("Pudding".Length)+"]";
+
+        // Generate the same masses as FinishDeath and the royal death handler.
+        // The Core is independent of the number of Crystals and is listed only once.
+        internal static string DeathProducts(string id)
+        {
+            if(id==QueenConfig.ID || id==PrincessConfig.ID)
+            {
+                var royal=Rules.RoyalDrops(id==QueenConfig.ID);
+                return SlimeText.Fmt("{0} kg [RoyalGel]\n1 枚[RainbowCore]（{1} kg）",
+                    "{0} kg of [RoyalGel]\n1 [RainbowCore] ({1} kg)",royal.Gel,royal.Core);
+            }
+            var s=Species.Lookup(id);
+            if(s==null || s.Id!=id)return "";
+            var young=Rules.Drops(true,s.IsPudding,false,Rules.Phase.Growing,0);
+            var adult=Rules.Drops(false,s.IsPudding,false,Rules.Phase.Growing,0);
+            string gel=Token(Goods.DeathGel(s));
+            string text=SlimeText.Fmt("幼体　{0} kg {1}","Hatchling    {0} kg of {1}",young.Gel,gel);
+            text+="\n"+(s.SplitsAtOldAge
+                ?SlimeText.Fmt("成体未分裂　{0} kg {1}","Adult without a split    {0} kg of {1}",adult.Gel,gel)
+                :SlimeText.Fmt("成体　{0} kg {1}","Adult    {0} kg of {1}",adult.Gel,gel));
+            if(adult.Core>0)
+                text+="\n"+SlimeText.Fmt("成体另掉落 1 枚{0}（{1} kg）。","Adults always drop 1 additional {0} ({1} kg).",Token(s.Core),adult.Core);
+            return text;
+        }
+
+        internal static string SplitProducts(Species s)
+        {
+            if(s==null || !s.SplitsAtOldAge)return "";
+            var lines=new List<string>();
+            int last=s.Ultimate?1:4;
+            for(int count=1;count<=last;count++)
+            {
+                var drops=Rules.Drops(false,s.IsPudding,true,Rules.Phase.Splitting,count);
+                string gel=Token(Goods.DeathGel(s));
+                float kg=drops.Eggs*Rules.EggMass;
+                lines.Add(count==1
+                    ?SlimeText.Fmt("1 枚晶体（{0} kg）＋ {1} kg {2}","1 Crystal ({0} kg) + {1} kg of {2}",kg,drops.Gel,gel)
+                    :SlimeText.Fmt("{0} 枚晶体（{1} kg）＋ {2} kg {3}","{0} Crystals ({1} kg) + {2} kg of {3}",drops.Eggs,kg,drops.Gel,gel));
+            }
+            return string.Join("\n",lines);
+        }
+
+        private static void AddProducts(string id,Species s,List<ContentContainer> rows)
+        {
+            // Follow the native creature page: short introduction, then labeled groups.
+            rows.Add(Section(STRINGS.CODEX.HEADERS.CRITTERDROPS,DeathProducts(id)));
+            if(s==null || !s.SplitsAtOldAge)return;
+            var heading=SlimeText.Pick("寿终分裂","End-of-Life Splitting");
+            var note=s.Ultimate
+                ?SlimeText.Pick("成功分裂时留下 1 枚同种晶体。","A successful split leaves 1 Crystal of the same species.")
+                :SlimeText.Pick("野生个体留下 1 枚同种晶体。驯养个体根据成年后的快乐时长留下 2～4 枚。","Wild adults leave 1 Crystal of their species. Tame adults leave 2–4, depending on time spent happy as adults.");
+            var egg=Assets.TryGetPrefab(s.Egg);
+            var group=new List<ICodexWidget>{new CodexSpacer(),new CodexText(heading,CodexTextStyle.Subtitle),new CodexText(note)};
+            if(egg!=null)
+                group.Add(new CodexIndentedLabelWithIcon(STRINGS.UI.FormatAsLink(SlimeEggGuide.Name(s),CodexCache.FormatLinkID(s.Egg)),
+                    CodexTextStyle.Body,Def.GetUISprite(egg)));
+            group.Add(new CodexText(Expand(SplitProducts(s))));
+            rows.Add(new ContentContainer(group,ContentContainer.ContentLayout.Vertical));
+        }
+
 
         internal static void Creature(string id,List<ContentContainer> rows)
         {
@@ -243,7 +280,10 @@ namespace Pudding.Slimes
                 new CodexText(Expand(detail))
             },ContentContainer.ContentLayout.Vertical));
             var s=Species.Lookup(id);
-            if(s!=null && Assets.TryGetPrefab(s.Egg)!=null)
+            if(s!=null && s.Lightning)
+                rows.Add(Section(SlimeText.Pick("夜间充电","Nighttime Charging"),Special(s)));
+            AddProducts(id,s,rows);
+            if(s!=null && !s.SplitsAtOldAge && Assets.TryGetPrefab(s.Egg)!=null)
                 rows.Add(Section(SlimeText.Pick("孵化指南","Hatching Guide"),
                     STRINGS.UI.FormatAsLink(SlimeEggGuide.Name(s),CodexCache.FormatLinkID(s.Egg))));
         }

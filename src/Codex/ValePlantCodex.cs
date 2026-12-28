@@ -33,68 +33,68 @@ namespace Pudding.Slimes
                 if(offer!=null){
                     string seed=id==Dewdrop.Palm?Pick("可直接种植的整颗椰子","a whole Coconut for planting"):
                         id==Dewdrop.Glowcap?Pick("孢子","a spore"):Pick("种子","a seed");
-                    care+=SlimeText.Fmt("\n任何星球开局，第 {1} 周期起，打印舱补给中都有机会出现{0}。",
-                              "\nOn any starting asteroid, the Printing Pod may offer {0} from cycle {1} onward.",seed,offer.Cycle);
+                    care+=SlimeText.Fmt("\n• 打印舱　所有开局从第 {1} 周期起都有机会获得{0}。",
+                              "\n• Printing Pod　Any start can offer {0} from cycle {1}.",seed,offer.Cycle);
                 }
                 rows.Add(SlimeBook.Section(heading,care));
                 count++;
             }
 
             string SeedNote(bool spore=false)=>Pick(
-                spore?"\n每次采收有 10% 的基础概率额外获得 1 个孢子。":"\n每次采收有 10% 的基础概率额外获得 1 粒种子。",
-                spore?"\nEach harvest has a 10% base chance to yield one extra spore.":"\nEach harvest has a 10% base chance to yield one extra seed.")
+                spore?"\n• 采收　基础概率 10% 额外获得 1 个孢子。":"\n• 采收　基础概率 10% 额外获得 1 粒种子。",
+                spore?"\n• Harvest　10% base chance of 1 extra spore.":"\n• Harvest　10% base chance of 1 extra seed.")
                 +Pick("收割者的农业属性可提高概率。"," The harvester's Agriculture increases this chance.");
             var edible=Pick("可食用植物","Food Plant");
             var berry=Link(V.Fruit);
             var feed=Link(V.Nutrient);
             Plant(V.Berry,edible,
-                SlimeText.Fmt("泡泡莓植株把一串串{0}藏在宽大的叶片下。果子轻轻一捏就会破，收获时最好整串摘下。",
-                    "Broad leaves shelter clusters of {0}. The berries burst at the slightest squeeze, so pick them by the stem.",berry),
+                SlimeText.Fmt("宽叶下的{0}一捏就破，采收时最好整串摘下。",
+                    "Clusters of {0} hide beneath broad leaves. Pick them by the stem to avoid bruising the fruit.",berry),
                 Pick("遮光与灌溉","Light and Irrigation"),
-                SlimeText.Fmt("在完全黑暗中，每株人工种植的泡泡莓每周期消耗 {0} kg {1}，每 {3} 周期结 {2} 串果实。\n1～500 勒克斯时，生长速度减半，每周期消耗 {4} kg。超过 500 勒克斯会萎蔫。浓缩营养液不能直接灌溉。",
-                    "In darkness, a farmed bush uses {0} kg of {1} per cycle and yields {2} cluster every {3} cycles.\nAt 1–500 lux, it grows at half speed and uses {4} kg per cycle. It wilts above 500 lux. Concentrated solution cannot be used directly.",V.NormalKg,feed,V.BerryYield,V.BerryCycles,V.ShadeKg)+SeedNote());
+                SlimeText.Fmt("• 全暗　每株每周期用 {0} kg {1}，每 {3} 周期结 {2} 串果实。\n• 1～500 勒克斯　生长减半，每周期用 {4} kg。\n• 超过 500 勒克斯会萎蔫。浓缩营养液不能直接灌溉。",
+                    "• Darkness　Each farmed bush uses {0} kg of {1} per cycle and yields {2} cluster every {3} cycles.\n• 1–500 lux　Half growth speed, {4} kg per cycle.\n• Above 500 lux the plant wilts. Do not irrigate with concentrate.",V.NormalKg,feed,V.BerryYield,V.BerryCycles,V.ShadeKg)+SeedNote());
 
             Plant(V.Bell,Pick("装饰性植物","Decorative Plant"),
-                Pick("垂露铃的花瓣向下弯曲，花尖总挂着一滴露水。史莱姆一靠近，低垂的花朵便会一齐张开。",
-                     "A bead of dew hangs from the tip of each bell. The drooping flowers open together when a Slime draws near."),
+                Pick("花尖常挂着一滴露水。史莱姆靠近时，垂下的花朵一齐绽放。",
+                     "Dew clings to each bell. The flowers open together as a Slime approaches."),
                 Pick("开花与装饰度","Bloom and Decor"),
-                SlimeText.Fmt("在 {1} 格内放置雕刻完成的{0}，也能让健康的垂露铃开花。花朵合拢时提供 +{2} 装饰度，开放时提高到 +{4}，范围为 {3} 格。\n史莱姆离开且附近没有成品雕像时，花朵会在 {5} 秒后合拢。",
-                    "A finished {0} within {1} tiles also triggers blooming. A healthy Dewbell provides +{2} Decor within {3} tiles, rising to +{4} in bloom.\nThe flowers close {5} seconds after the last Slime or finished sculpture leaves range.",Link(V.Statue),V.TriggerRadius,V.BellDecor,V.DecorRadius,V.BloomDecor,V.CloseDelaySeconds)+Pick("\n挖除可取回 1 粒垂露铃种子。","\nUproot the plant to recover one Dewbell Seed."));
+                SlimeText.Fmt("• 开花　健康植株附近 {1} 格内有史莱姆或雕好的{0}。\n• 装饰度　范围 {3} 格，闭合时 +{2}，盛开时 +{4}。\n• 合拢　史莱姆和成品雕像都离开范围 {5} 秒后。",
+                    "• A healthy plant blooms within {1} tiles of a Slime or finished {0}.\n• Decor within {3} tiles　+{2} when closed, +{4} in bloom.\n• Flowers close {5} s after the last Slime or sculpture leaves range.",Link(V.Statue),V.TriggerRadius,V.BellDecor,V.DecorRadius,V.BloomDecor,V.CloseDelaySeconds)+Pick("\n• 挖除可取回 1 粒垂露铃种子。","\n• Uproot to recover 1 Dewbell Seed."));
 
             Plant(V.Root,Pick("野生采集植物","Forage Plant"),
-                Pick("糯泥薯植株把养分储存在泥土下。地面上只露出一小簇叶子，顺着叶柄就能摸到饱满的块茎。",
-                     "Sticky Tuber Plants store food underground. Follow the small tuft of leaves down to find a plump tuber."),
+                Pick("地面只露出一簇叶子。顺着叶柄往下挖，就能找到饱满的块茎。",
+                     "Follow the small tuft of leaves down to the plump tuber below."),
                 Pick("采集与食用","Foraging"),
-                SlimeText.Fmt("仅在野外生长。采集后可获得{0}，植株不会再次结果，也不留下可栽种的种子。每份提供 {1} 千卡，永不腐败。复制人和六种初始史莱姆都可以直接食用。",
-                    "Grows only in the wild. The plant does not regrow or leave a plantable seed. Each {0} provides {1} kcal and never spoils. Duplicants and all six starter Slimes can eat it raw.",Link(V.Tuber),V.TuberKcal));
+                SlimeText.Fmt("• 仅野生　采集{0}后不再结果，也不留种。\n• 食用　每份 {1} 千卡，永不腐败。复制人和六种初阶史莱姆都可生吃。",
+                    "• Wild only　Harvest {0} once. It neither regrows nor leaves a seed.\n• Each serving provides {1} kcal and never spoils. Duplicants and all six basic Slimes can eat it raw.",Link(V.Tuber),V.TuberKcal));
 
             Plant(P.PlantId,Pick("纺织植物","Fiber Plant"),
-                SlimeText.Fmt("成熟的绒囊蒲把柔软的{0}裹在薄薄的果囊里。果囊一裂开，白绒便会蓬松起来。",
-                    "A thin husk wraps the soft {0} of a Puffpod. When the pod splits, the tuft fluffs up.",Link(P.FiberId)),
+                SlimeText.Fmt("绒囊蒲成熟时，薄薄的果囊裂开，露出蓬松的{0}。",
+                    "Thin pods split at maturity, releasing tufts of {0}.",Link(P.FiberId)),
                 Pick("种植与采收","Cultivation and Harvest"),
-                SlimeText.Fmt("留出 1×3 格空间。人工种植每周期需要 {0} kg {1}，每 4 周期可收获 40 kg 植物纤维。叶丛会留在原地继续生长。\n植物纤维可制作{2}，也能与柠檬皮、清水一起粉碎成{3}，再静置分离出{4}。",
-                    "Allow 1×3 tiles. A farmed Puffpod uses {0} kg of {1} per cycle and yields 40 kg of Plant Fiber every 4 cycles. The leaves regrow after harvest.\nWeave Plant Fiber into a {2} or pulverize it with Lemon Peel and Water into {3}. Let the blend settle to obtain {4}.",P.SeaKg,Link(Chemistry.Seawater.Sea),Link(Chemistry.FiberFilter.Id),Link(Chemistry.PlantBlend.Id),Link(Chemistry.Solvents.PlantOil))+SeedNote());
+                SlimeText.Fmt("• 栽培　留出 1×3 格，每周期用 {0} kg {1}。\n• 采收　每 4 周期获得 40 kg 植物纤维，叶丛继续生长。\n• 编织　植物纤维可制成{2}。\n• 制油　与柠檬皮、清水一起粉碎成{3}，静置分离出{4}。",
+                    "• Allow 1×3 tiles and supply {0} kg of {1} per cycle.\n• Harvest 40 kg of Plant Fiber every 4 cycles. Leaves keep growing.\n• Weave the fiber into a {2}.\n• Pulverize it with Lemon Peel and Water to make {3}. Settle the blend for {4}.",P.SeaKg,Link(Chemistry.Seawater.Sea),Link(Chemistry.FiberFilter.Id),Link(Chemistry.PlantBlend.Id),Link(Chemistry.Solvents.PlantOil))+SeedNote());
 
 #if PUDDING_LEMON_CULTIVATION
             Plant(L.Tree,Pick("果树","Fruit Tree"),
-                SlimeText.Fmt("柠檬树的枝条各有自己的花期。同一棵树上，一根枝条可能刚刚开花，另一根已经结出了{0}。在厨房备料台剥皮可获得能直接食用的{1}。",
-                    "Each branch flowers on its own schedule. One may be in bloom while its neighbor already bears a ripe {0}. Use a Kitchen Prep Table to make an edible {1}.",Link(L.Fruit),Link(FruitPrep.Peeled)),
+                SlimeText.Fmt("枝条各有花期，一枝开花时，另一枝可能已结出{0}。在厨房备料台剥皮可得能直接食用的{1}。",
+                    "One branch may bloom while another bears a ripe {0}. A Kitchen Prep Table yields an edible {1}.",Link(L.Fruit),Link(FruitPrep.Peeled)),
                 Pick("摘果与砍枝","Picking Fruit and Cutting Branches"),
-                SlimeText.Fmt("主干占 1×2 格，树冠完全展开需要 3×3 格。主干成熟需要 {0} 周期（人工种植）或 30 周期（野生）。整棵树每周期合计消耗 {1} kg {2}和 {3} kg 硫。\n在温室内，可用农业站制作的微肥分别照料五根枝杈。「农民的呵护」只加速受照料的枝杈。初级营养液和硫由主干统一吸收。\n每根枝条通常每 {4} 周期结 1 颗柠檬。每枝采收时单独判定，基础概率 10% 额外掉落 1 粒柠檬籽，收割者的农业属性可提高概率。用挖掘命令砍下生长满 {5} 周期的枝条，可得到 {6} kg 木材。幼枝不出木材，砍枝会损失未摘的果实。",
-                    "The trunk occupies 1×2 tiles. Reserve 3×3 for the full canopy. The trunk matures in {0} cycles when farmed or 30 cycles in the wild. The entire farmed tree uses {1} kg of {2} and {3} kg of Sulfur per cycle.\nIn a Greenhouse, each of the five branches can be tended with Micronutrient Fertilizer from a Farm Station. Farmer's Touch speeds up only the tended branch. The trunk supplies the whole tree with Basic Nutrient Solution and Sulfur.\nEach branch normally yields one lemon every {4} cycles. Harvesting each branch gives an independent 10% base chance of one extra Lemon Seed, increased by the harvester's Agriculture. Dig a branch at least {5} cycles old for {6} kg of Lumber. Younger branches yield no wood. Cutting loses any unpicked fruit.",L.TrunkTime/L.Cycle,L.NutrientKg,Link(V.Nutrient),L.SulfurKg,L.FruitTime/L.Cycle,L.WoodyTime/L.Cycle,L.WoodKg));
+                SlimeText.Fmt("• 空间　主干 1×2 格，树冠展开需 3×3 格。\n• 成熟　主干人工栽培需 {0} 周期，野生需 30 周期。\n• 供养　主干每周期为整树吸收 {1} kg {2}和 {3} kg 硫。\n• 照料　在温室用农业站的微肥分别照料五根枝杈。\n• 「农民的呵护」只加速受照料的枝杈。\n• 采果　每枝通常每 {4} 周期结 1 颗柠檬。\n• 留种　每枝独立判定，基础概率 10% 额外获得 1 粒柠檬籽。收割者的农业属性可提高概率。\n• 砍枝　挖掘长满 {5} 周期的枝条可得 {6} kg 木材。幼枝无木材，未摘的果实会损失。",
+                    "• Space　1×2 tiles for the trunk, 3×3 for the canopy.\n• Maturity　The trunk takes {0} cycles when farmed or 30 in the wild.\n• The trunk feeds the whole tree with {1} kg of {2} and {3} kg of Sulfur per cycle.\n• Tend the five branches separately in a Greenhouse with Micronutrient Fertilizer from a Farm Station.\n• Farmer’s Touch speeds up only the tended branch.\n• Each branch normally yields 1 lemon every {4} cycles.\n• Each harvest has an independent 10% base chance of 1 extra Lemon Seed. Agriculture improves the odds.\n• Dig branches aged {5}+ cycles for {6} kg of Lumber. Younger ones yield none. Unpicked fruit is lost.",L.TrunkTime/L.Cycle,L.NutrientKg,Link(V.Nutrient),L.SulfurKg,L.FruitTime/L.Cycle,L.WoodyTime/L.Cycle,L.WoodKg));
 #endif
             Plant(Dewdrop.Palm,Pick("果树","Fruit Tree"),
-                SlimeText.Fmt("硫磺海沙岸上的椰子树每串结 3 颗{0}。整颗椰子可播种，酿酒需先将椰肉榨成椰汁并加入蔗糖。在厨房备料台开壳后可获得能直接食用的{1}。",
-                    "Coconut Palms grow on the shores of the Sulfur Sea and bear three {0} fruits per harvest. Brew Coconut Juice with Sucrose. Plant a whole fruit or open it at a Kitchen Prep Table for edible {1}.",Link(Goods.Coconut),Link(FruitPrep.Meat)),
+                SlimeText.Fmt("硫磺海沙岸的椰子树每串结 3 颗{0}。整颗能播种。在厨房备料台开壳可得能直接食用的{1}，榨汁加蔗糖可酿酒。",
+                    "Sulfur Sea palms bear 3 {0} fruits per cluster. Plant one whole or crack it at a Kitchen Prep Table for edible {1}. Brew the juice with Sucrose.",Link(Goods.Coconut),Link(FruitPrep.Meat)),
                 Pick("栽培、采果与伐木","Cultivation, Harvest and Lumber"),
-                SlimeText.Fmt("树根只占 1 格，顶部两层需 3 格宽，总高 4 格。温度 20～40 °C，气压至少 150 g。每生长周期消耗 {0} kg 污染水和 {1} kg 沙子。\n人工种植第 10 周期主干成熟，第 16 周期首熟，此后每 6 周期采一串。野生主干需 40 周期，首次结果需 64 周期，此后每 24 周期一串。熟果 1 周期后自动掉落。挖除成熟树干可获得 300 kg 木材。",
-                    "Reserve one root tile and three tiles across the upper two rows of the four-tile palm. Keep it at 20–40 °C with at least 150 g of gas. Supply {0} kg of Polluted Water and {1} kg of Sand per growing cycle.\nFarmed trunks mature in 10 cycles and first bear fruit at 16, then every 6 cycles. Wild trunks mature in 40 cycles and fruit at 64, then every 24 cycles. Ripe fruit falls after one cycle. Uproot a mature palm for 300 kg of Lumber.",CoconutTree.WaterKg,CoconutTree.SandKg));
+                SlimeText.Fmt("• 空间　高 4 格，树根占 1 格，顶部两层各宽 3 格。\n• 环境　20～40 ℃，气压至少 150 g。\n• 供养　每生长周期用 {0} kg 污染水和 {1} kg 沙子。\n• 人工栽培　主干第 10 周期成熟，第 16 周期首次结果，之后每 6 周期一串。\n• 野生　主干第 40 周期成熟，第 64 周期首次结果，之后每 24 周期一串。\n• 采收　熟果 1 周期后掉落。挖除成熟树干可得 300 kg 木材。",
+                    "• Space　4 tiles tall, 1 tile at the root and 3 across the top two rows.\n• Climate　20–40 °C and at least 150 g of gas per tile.\n• Supply {0} kg of Polluted Water and {1} kg of Sand per growing cycle.\n• Farmed　Mature trunk at cycle 10, first fruit at 16, then a cluster every 6 cycles.\n• Wild　Mature trunk at cycle 40, first fruit at 64, then a cluster every 24 cycles.\n• Ripe fruit falls after 1 cycle. Uproot a mature palm for 300 kg of Lumber.",CoconutTree.WaterKg,CoconutTree.SandKg));
             Plant(Dewdrop.Glowcap,edible,
-                Pick("荧光菇生长在幽暗的洞窟里。成熟的菌伞透出柔光，成片的荧光菇能照亮脚下的岩石。",
-                     "Glowcaps grow in dark caverns. Ripe caps cast a soft light across the rocks below."),
+                Pick("成熟的荧光菇成片发光，照亮洞窟里的岩石。",
+                     "Patches of ripe Glowcaps light the cave floor."),
                 Pick("采收与照明","Harvest and Light"),
-                SlimeText.Fmt("每株人工种植的荧光菇每周期需要 4 kg 菌泥，每 7.5 周期长出 1 份{0}。采收会熄灭光源。若要持续照明，可让部分成熟植株保留菌伞。",
-                    "Each farmed plant uses 4 kg of Slime per cycle and grows one {0} every 7.5 cycles. Leave some ripe caps unharvested to keep the cave lit.",Link(Goods.Cap))+SeedNote(true));
+                SlimeText.Fmt("• 施肥　人工种植每株每周期用 4 kg 菌泥。\n• 采收　每 7.5 周期长出 1 份{0}。\n• 照明　采收后熄灭。保留部分成熟菌伞即可持续照明。",
+                    "• Supply 4 kg of Slime per farmed plant per cycle.\n• Harvest 1 {0} every 7.5 cycles.\n• Harvesting extinguishes the light. Leave some ripe caps intact for continuous lighting.",Link(Goods.Cap))+SeedNote(true));
             Debug.Log("[PuddingSlimes] Plant introductions "+count);
         }
     }

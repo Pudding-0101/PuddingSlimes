@@ -77,7 +77,28 @@ namespace Pudding.Slimes
         internal bool NeedsMeal => !IsElectric && energy!=null && WantsMeal(energy.value/1000f);
         private bool SplitConfined => gameObject.HasTag(GameTags.Creatures.Confined);
 
+        internal static string SplitMasses(Species kind,int count)
+        {
+            if(kind==null || !kind.SplitsAtOldAge || count<1 || count>(kind.Ultimate?1:4))return "";
+            var drops=Rules.Drops(false,kind.IsPudding,true,Rules.Phase.Splitting,count);
+            string Name(string id)=>STRINGS.UI.StripLinkFormatting(TagManager.GetProperName(new Tag(id)));
+            var results=SlimeText.Fmt("晶体共 {0} kg，{1} {2} kg","Crystals {0} kg total, {1} {2} kg",
+                drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel);
+            if(drops.Core>0)results+=SlimeText.Fmt("，{0} {1} kg",", {0} {1} kg",Name(kind.Core),drops.Core);
+            return results;
+        }
+
         private string SplitOutlook()
+        {
+            string text=SplitCondition();
+            if(baby || paid || phase==Phase.Failed || !species.SplitsAtOldAge || (deathStarted && !pendingNatural))return text;
+            int count=phase==Phase.Growing?Rules.ProjectedCount(Wild,happySeconds,age.value,species.Life):locked;
+            string masses=SplitMasses(species,count);
+            return masses==""?text:text+"\n"+SlimeText.Pick("预计产物　","Expected drops    ")+masses;
+        }
+
+
+        private string SplitCondition()
         {
             if(!Waiting) return Preview();
             string reason=SplitConfined ? SlimeText.Pick("封闭","Confined") : Happiness<=-10f ? SlimeText.Pick("痛苦","Miserable") : null;
