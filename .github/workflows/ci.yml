@@ -2,16 +2,24 @@ name: Slime CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
+    # Pull requests always use GitHub-hosted runners.
   workflow_dispatch:
+    inputs:
+      run_game:
+        description: Run the licensed Windows game suite on a dedicated test PC
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   group: slime-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   offline:
@@ -46,7 +54,35 @@ jobs:
       - name: Run simulation tests and validate KAnim assets
         shell: powershell
         run: .\build.ps1 -OfflineChecks
+      - name: Catch boot errors and incorrect test profiles
+        shell: powershell
+        run: python tools/ci/test_oni.py
+      - name: Verify local game results on release tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        run: python tools/ci/receipt.py --tag "$env:GITHUB_REF_NAME"
       - name: Write CI summary
         if: always()
         shell: powershell
         run: python tools\write_ci_summary.py
+  game:
+    name: Windows game and save checks
+    if: github.event_name == 'workflow_dispatch' && inputs.run_game && github.ref == 'refs/heads/main'
+    needs: offline
+    runs-on: [self-hosted, windows, x64, oni-test]
+    timeout-minutes: 60
+    concurrency:
+      group: oni-test-machine
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Full build, game APIs, cold boots, world generation and old save
+        shell: pwsh
+        run: |
+          $results = Join-Path $env:RUNNER_TEMP ("slime-" + [guid]::NewGuid())
+          ./tools/ci/run-game.ps1 -Game $env:ONI_GAME -Moono $env:ONI_MOONO -LegacySave $env:ONI_TEST_SAVE -Results $results *> "$env:RUNNER_TEMP/slime-private.log"
+          if ($LASTEXITCODE) { throw 'Game verification failed. Inspect the local test logs.' }
+          Get-Content docs/releases/v*/runtime.json | Select-Object -Last 38
+

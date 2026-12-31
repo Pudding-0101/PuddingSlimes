@@ -1,5 +1,7 @@
 # slime
 
+**[0.8.1 · Startup fix](docs/updates/0.8.1.en.md)**
+
 Author: Pudding
 
 slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.

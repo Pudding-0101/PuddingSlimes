@@ -25,6 +25,22 @@ namespace Pudding.Slimes
             }
         }
 
+        // On Unity Mono, patching Edible can initialize FoodRehydratorConfig.
+        // Its effect constructor reads Db.Get(), which needs the async loaders.
+        internal const string AfterDatabase="PuddingSlimes.AfterDatabase";
+        [HarmonyPatch(typeof(Db),nameof(Db.Initialize))]
+        internal static class DatabasePatches
+        {
+            static bool installed;
+            static void Postfix()
+            {
+                if(installed)return;
+                Patching.PatchCategory(typeof(Entry).Assembly,AfterDatabase);
+                installed=true;
+                Debug.Log("[PuddingSlimes] Database patches ready");
+            }
+        }
+
         internal static Harmony Patching;
         public override void OnLoad(Harmony harmony)
         {
@@ -43,7 +59,7 @@ namespace Pudding.Slimes
             Construction.Register(RocketSpecs.CeramicMaterial,SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"));
             SlimeFamily.RegisterNames();
             Strings.Add("STRINGS.CREATURES.SPECIES.PUDDINGCATSLIME.NAME",SlimeText.Pick("圣诞猫猫","Jinglepaws"));
-            Debug.Log("[PuddingSlimes] 0.8.0 loaded");
+            Debug.Log("[PuddingSlimes] 0.8.1 loaded");
         }
     }
 

@@ -442,12 +442,12 @@ msgctxt "PUDDING.98250EBC64677DC1FB31"
 msgid " Harvest "
 msgstr ""
 
-#: src/Core/Entities.cs:114 src/Core/Entities.cs:92
+#: src/Core/Entities.cs:108 src/Core/Entities.cs:130
 msgctxt "PUDDING.2D307B04035B7733D9AC"
 msgid " Hatchling"
 msgstr ""
 
-#: src/Core/Entities.cs:226
+#: src/Core/Entities.cs:242
 msgctxt "PUDDING.3EEE40CB3A2C1B891FC0"
 msgid " Hatchling."
 msgstr ""
@@ -1112,7 +1112,7 @@ msgctxt "PUDDING.D0CE7F3EE00456FBFF75"
 msgid "A cluster of sweet, tart Bubbleberries. Eat them fresh, make Berry Jelly or Rainbow Jelly, or blend with equal parts Water for pulp."
 msgstr ""
 
-#: src/Core/Entities.cs:99
+#: src/Core/Entities.cs:115
 msgctxt "PUDDING.65FC585980FF7E745D71"
 msgid "A cold-loving Slime that loves Fish Fillets. Overjoyed adults give Santa Hats after hugs."
 msgstr ""
@@ -1152,7 +1152,7 @@ msgctxt "PUDDING.A34B3C8D3BE28D11BB29"
 msgid "A deep amber ale with a fine, creamy head. Ages only in a sealed Wine Cask. Becomes Cellar Reserve after 50 cycles. Bottles and pipes do not age wine. Above 50 °C this becomes an equal mass of Polluted Water."
 msgstr ""
 
-#: src/Core/Entities.cs:98
+#: src/Core/Entities.cs:114
 msgctxt "PUDDING.D78B7AA72607D8ED58F2"
 msgid "A dessert lover in a caramel coat. It prefers Caramel Pudding, thrives at 0 to 5 °C and produces Caramel Gel after eating."
 msgstr ""
@@ -1177,7 +1177,7 @@ msgctxt "PUDDING.70D53471332EE9F0B02E"
 msgid "A flywheel made from any High-Strength Alloy turns a brief jolt into steady power."
 msgstr ""
 
-#: src/Core/Entities.cs:94
+#: src/Core/Entities.cs:110
 msgctxt "PUDDING.CDA1D58388F1429D40C3"
 msgid "A friendly blob that turns food into Gel. Keep it happy throughout adulthood and well fed in its final days to help it split into more Crystals."
 msgstr ""
@@ -1587,7 +1587,7 @@ msgctxt "PUDDING.7F6018863DCE9654DF53"
 msgid "Adults always drop 1 additional {0} ({1} kg)."
 msgstr ""
 
-#: src/Core/Entities.cs:104
+#: src/Core/Entities.cs:120
 msgctxt "PUDDING.B5AA2A88F4B7BE7A8F0E"
 msgid "Adults can be sheared for Plastic. "
 msgstr ""
@@ -1632,7 +1632,7 @@ msgctxt "PUDDING.C9539BC1B6640B5683FC"
 msgid "Advanced Chemistry"
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:110 src/Content/Goods.cs:75 src/Core/Entities.cs:41
+#: src/Codex/SlimeGuide.cs:110 src/Content/Goods.cs:75 src/Core/Entities.cs:57
 msgctxt "PUDDING.C9548B815E2A3FD7FBFF"
 msgid "Advanced Core"
 msgstr ""
@@ -1807,7 +1807,7 @@ msgctxt "PUDDING.807084D7A797EEC1A8D8"
 msgid "An Unexpected Passenger"
 msgstr ""
 
-#: src/Core/Entities.cs:198
+#: src/Core/Entities.cs:214
 msgctxt "PUDDING.68D2A97DACE64263131C"
 msgid "An early death prevents this Slime from leaving Lightning Slime Eggs."
 msgstr ""
@@ -3812,7 +3812,7 @@ msgctxt "PUDDING.F7D3D022BF254785333F"
 msgid "Draws hot Oxygen from its own cell and four adjacent cells. Finishes Steel before routine tasks and seeks more Oxygen without losing progress."
 msgstr ""
 
-#: src/Core/Entities.cs:106
+#: src/Core/Entities.cs:122
 msgctxt "PUDDING.5D66AEE33386117559E0"
 msgid "Draws in food from the ground and produces 10 kg of Sap per 1,000 kcal consumed. If it runs out of food while starving, it goes dormant."
 msgstr ""
@@ -4027,12 +4027,12 @@ msgctxt "PUDDING.EB40C5C4306C1AFF519E"
 msgid "Eaten this cycle  "
 msgstr ""
 
-#: src/Content/DessertBonus.cs:14
+#: src/Content/DessertBonus.cs:15
 msgctxt "PUDDING.04344240524F826CE118"
 msgid "Eating Rainbow Jelly or Caramel Pudding grants Duplicants Sweet Motivation (+3 to all attributes). Each 1,000 kcal eaten adds one cycle to its duration. The bonus does not stack."
 msgstr ""
 
-#: src/Core/Entities.cs:106
+#: src/Core/Entities.cs:122
 msgctxt "PUDDING.EF0CC6B44D0D6BE81966"
 msgid "Eats a bit of everything. Once grown, it needs two tiles of width and two of height."
 msgstr ""
@@ -5027,7 +5027,7 @@ msgctxt "PUDDING.20620E2F00F5F7830816"
 msgid "Gel Soil"
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:54 src/Content/GelCeramicMaterial.cs:11 src/Core/Entities.cs:43
+#: src/Codex/SlimeGuide.cs:54 src/Content/GelCeramicMaterial.cs:11 src/Core/Entities.cs:59
 msgctxt "PUDDING.B588D03ED4FEBBFC9B52"
 msgid "Gel-Glazed Ceramic"
 msgstr ""
@@ -5307,7 +5307,7 @@ msgctxt "PUDDING.CAE83DC356AC1A29D066"
 msgid "Hatches from a Creeper Slime Crystal. Eats Packaged Gunpowder or TNT and excretes an equal mass of Sand. Its favorite food is TNT.\nA Lightning Rod discharge turns it into a Lightning Creeper Slime."
 msgstr ""
 
-#: src/Core/Entities.cs:226
+#: src/Core/Entities.cs:242
 msgctxt "PUDDING.23ADE795381AC1E01AE3"
 msgid "Hatches into one "
 msgstr ""
@@ -5327,7 +5327,7 @@ msgctxt "PUDDING.4E2AC9DA4A1FA7CBAE4A"
 msgid "Hatchling    {0} kg of {1}"
 msgstr ""
 
-#: src/Core/Entities.cs:104
+#: src/Core/Entities.cs:120
 msgctxt "PUDDING.066AC5040C7C5482CAE5"
 msgid "Hatchlings mature at 5 cycles. "
 msgstr ""
@@ -5727,7 +5727,7 @@ msgctxt "PUDDING.36F321EF2DDF5F809E2E"
 msgid "Jade Bay"
 msgstr ""
 
-#: src/Core/Entities.cs:45 src/Core/Rules.cs:401 src/Core/Rules.cs:427 src/Vale/ValeStatue.cs:43
+#: src/Core/Entities.cs:61 src/Core/Rules.cs:401 src/Core/Rules.cs:427 src/Vale/ValeStatue.cs:43
 msgctxt "PUDDING.3987A96FC23BFE0786F4"
 msgid "Jinglepaws"
 msgstr ""
@@ -7462,7 +7462,7 @@ msgctxt "PUDDING.0C0F7F36E0F8D0A4357E"
 msgid "Rail"
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:130 src/Content/Goods.cs:77 src/Core/Entities.cs:42
+#: src/Codex/SlimeGuide.cs:130 src/Content/Goods.cs:77 src/Core/Entities.cs:58
 msgctxt "PUDDING.246ABC3002B79B9FB1B4"
 msgid "Rainbow Core"
 msgstr ""
@@ -7602,7 +7602,7 @@ msgctxt "PUDDING.8AB02AD703701CED365B"
 msgid "Refined"
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:63 src/Content/Goods.cs:81 src/Core/Entities.cs:39
+#: src/Codex/SlimeGuide.cs:63 src/Content/Goods.cs:81 src/Core/Entities.cs:55
 msgctxt "PUDDING.F255ED61DAD32412806A"
 msgid "Refined Alloy Gel"
 msgstr ""
@@ -7962,7 +7962,7 @@ msgctxt "PUDDING.17464F5BDCB226EAD90A"
 msgid "Royal "
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:94 src/Core/Entities.cs:38 src/Royal/RoyalMaterial.cs:14 src/Royal/RoyalTree.cs:97
+#: src/Codex/SlimeGuide.cs:94 src/Core/Entities.cs:54 src/Royal/RoyalMaterial.cs:14 src/Royal/RoyalTree.cs:97
 msgctxt "PUDDING.6612A6F219665A55BEE1"
 msgid "Royal Alloy"
 msgstr ""
@@ -8172,7 +8172,7 @@ msgctxt "PUDDING.572D763B27E98B32027E"
 msgid "Seeks a nearby tile containing more than "
 msgstr ""
 
-#: src/Core/Entities.cs:103
+#: src/Core/Entities.cs:119
 msgctxt "PUDDING.B4101F7B19BD3FDF1541"
 msgid "Seeks reachable Oxygen hotter than 200 °C after eating Iron Ore. Draws from its own cell and the four adjacent cells to make Steel. Produces Iron if none is found before starting."
 msgstr ""
@@ -8677,7 +8677,7 @@ msgctxt "PUDDING.3794ADEBA0A2AAE1F63E"
 msgid "Split interrupted. No Lightning Slime Eggs will remain."
 msgstr ""
 
-#: src/Core/Entities.cs:198
+#: src/Core/Entities.cs:214
 msgctxt "PUDDING.6D1A2AB3E9199A954CCB"
 msgid "Splitting"
 msgstr ""
@@ -8722,7 +8722,7 @@ msgctxt "PUDDING.44BE564D3DFBAD82FC85"
 msgid "Standard"
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:98 src/Content/Goods.cs:79 src/Core/Entities.cs:40
+#: src/Codex/SlimeGuide.cs:98 src/Content/Goods.cs:79 src/Core/Entities.cs:56
 msgctxt "PUDDING.DECE7BA60500A1379810"
 msgid "Stardust"
 msgstr ""
@@ -9037,7 +9037,7 @@ msgctxt "PUDDING.BF5C2451F2A1EAF3AB99"
 msgid "Supported Machines"
 msgstr ""
 
-#: src/Content/DessertBonus.cs:21
+#: src/Content/DessertBonus.cs:22
 msgctxt "PUDDING.AB0654E3B4704777631D"
 msgid "Sweet Motivation"
 msgstr ""
@@ -10082,7 +10082,7 @@ msgctxt "PUDDING.839FC62A1FE28A2A0BCD"
 msgid "Waiting for release."
 msgstr ""
 
-#: src/Core/Entities.cs:198
+#: src/Core/Entities.cs:214
 msgctxt "PUDDING.C632DE556235B9C27410"
 msgid "Waiting for the end of its natural lifespan. An early death will prevent it from leaving Crystals."
 msgstr ""
@@ -10162,7 +10162,7 @@ msgctxt "PUDDING.ED12D0AA97FEB6CFCDB2"
 msgid "Wheezewort"
 msgstr ""
 
-#: src/Core/Entities.cs:105
+#: src/Core/Entities.cs:121
 msgctxt "PUDDING.ED8AD4FF47020615FD9E"
 msgid "When hungry, it seeks out a reachable liquid surface. Each 60 kg supplies 250 kcal from Phyto Oil or 500 kcal from Nectar or Resin. It can't absorb Sap."
 msgstr ""
@@ -10292,12 +10292,12 @@ msgctxt "PUDDING.3010DCAB44FCF0E11D1A"
 msgid "Young Coconut Wine"
 msgstr ""
 
-#: src/Core/Entities.cs:93
+#: src/Core/Entities.cs:109
 msgctxt "PUDDING.6453CFF8F3BF7147582C"
 msgid "Young Slimes scoot along the floor. They reach adulthood at 5 cycles."
 msgstr ""
 
-#: src/Core/Entities.cs:102
+#: src/Core/Entities.cs:118
 msgctxt "PUDDING.0FC7D26E0E1D2BE44693"
 msgid "Youngsters eat Iron Ore and produce only Iron. They learn to breathe in Oxygen and make Steel at 5 cycles."
 msgstr ""

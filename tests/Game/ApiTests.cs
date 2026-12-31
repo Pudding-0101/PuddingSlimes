@@ -2751,6 +2751,25 @@ static class ApiTests
             .Invoke(null,new object[]{game,mod,Path.GetDirectoryName(Path.GetFullPath(args[1])),language=="en"});
         CheckCoreStacks(mod);
         CheckSlimeFamilyPage(game,mod,language=="en");
+        // Unity Mono resolves FoodRehydratorConfig during generation of the
+        // Edible wrapper. Installing it in OnLoad recursively starts the Db.
+        var dessert=mod.GetType("Pudding.Slimes.DessertBonus",true);
+        string category=(string)dessert.GetCustomAttributesData().SingleOrDefault(a=>
+            a.AttributeType.Name=="HarmonyPatchCategory")?.ConstructorArguments[0].Value;
+        Check(category=="PuddingSlimes.AfterDatabase","DessertBonus must wait for Db.Initialize");
+        var dessertHook=mod.GetType("Pudding.Slimes.Entry+DatabasePatches",true);
+        Check(dessertHook.GetCustomAttributesData().Any(a=>a.AttributeType.Name=="HarmonyPatch" &&
+            (Type)a.ConstructorArguments[0].Value==game.GetType("Db",true) &&
+            (string)a.ConstructorArguments[1].Value=="Initialize"),"database installation event");
+        var post=dessertHook.GetMethod("Postfix",BindingFlags.NonPublic|BindingFlags.Static);
+        var reader=Assembly.Load("0Harmony").GetType("HarmonyLib.PatchProcessor").GetMethods()
+            .Single(m=>m.Name=="GetOriginalInstructions" && m.GetParameters().Length==2 &&
+                !m.GetParameters()[1].ParameterType.IsByRef);
+        var operations=((System.Collections.IEnumerable)reader.Invoke(null,new object[]{post,null}))
+            .Cast<object>().Select(i=>i.GetType().GetField("operand").GetValue(i)).ToArray();
+        Check(operations.Contains(category) && operations.OfType<MethodInfo>().Any(m=>
+            m.DeclaringType.FullName=="HarmonyLib.Harmony" && m.Name=="PatchCategory"),
+            "install the dessert hook after the database is ready");
         var all=mod.GetTypes();
         const BindingFlags find=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly;
         var silver=mod.GetType("Pudding.Slimes.TinVolcanoSkin",true).GetMethod("Silver",find);

@@ -5,6 +5,7 @@ using Klei.AI;
 namespace Pudding.Slimes
 {
     // Stable save key shared by both desserts, regardless of their eventual display name.
+    [HarmonyPatchCategory(Entry.AfterDatabase)]
     [HarmonyPatch(typeof(Edible),"AddOnConsumeEffects")]
     internal static class DessertBonus
     {
