@@ -32,8 +32,8 @@ namespace Pudding.Slimes
         {
             Add(TradeStationConfig.ID,STRINGS.UI.FormatAsLink(SlimeText.Pick("无限贸易站","Infinite Trading Post"),CodexCache.FormatLinkID(TradeStationConfig.ID)),
                 SlimeText.Pick("殖民地之间流通的不止是信号，还有一箱箱好东西。","A busy counter for shipments between distant colonies."),
-                SlimeText.Pick("在「配置」中出售精华原浆、结晶、酒、藏品和食物，或与其他殖民地交易。原浆和酒走左上液管，固体走右上运输轨道。未接管时可人工配送。商店常售 17 种物资，研究对应科技后即可购买。全星群共用余额，每周期刷新种子、材料和史莱姆蛋易货单各一份。",
-                    "Sell slurry, crystals, wine, collectibles or food in Config. You can also shop or barter. Slurry and wine enter by pipe at top left and solids by rail at top right. Disconnected inputs allow deliveries. Research unlocks 17 shop items. All posts share credits and one seed, material and Slime egg deal per cycle."));
+                SlimeText.Pick("在「配置」中出售精华原浆、结晶、酒、藏品和食物，或与其他殖民地交易。原浆和酒走左上液管，固体走右上运输轨道。未接管时可人工配送。商店常售 17 种物资，研究对应科技后即可购买。全星群共用余额，每周期刷新 9 笔易货，种子、材料和史莱姆蛋各 3 笔。",
+                    "Sell slurry, crystals, wine, collectibles or food in Config. You can also shop or barter. Slurry and wine enter by pipe at top left and solids by rail at top right. Disconnected inputs allow deliveries. Research unlocks 17 shop items. All posts share credits and 9 deals per cycle, 3 each for seeds, materials and Slime eggs."));
             Add(PrepTableConfig.ID,STRINGS.UI.FormatAsLink(SlimeText.Pick("厨房备料台","Kitchen Prep Table"),CodexCache.FormatLinkID(PrepTableConfig.ID)),
                 SlimeText.Pick("刀具挂在手边，案板够厚，连椰子也敲得开。","A rack of utensils and a board sturdy enough to crack coconuts on."),
                 SlimeText.Fmt("复制人给柠檬剥皮或给椰子开壳，基础用时均为 {0} 秒。果肉保留新鲜度，果皮和椰壳可分开收集。原料和等重清水备齐后自动榨汁，每批 10 秒，无需复制人操作。右下方液体输入口只收清水，未接管时可送瓶装水。左下绿口输出原汁，未接管时装瓶落地。复制人还能用瓶装原汁和椰壳调制饮品，每批 4 份，成品直接落地。无需电力。",
@@ -69,6 +69,7 @@ namespace Pudding.Slimes
             MossWater.Register(__instance);
             SlimeJoy.RegisterHug(__instance);
             DessertBonus.Register(__instance);
+            Chemistry.AdvancedFarmConfig.Register(__instance);
             PreferredMeal.Register(__instance);
             // Keep the POI unlock record on AnimalControl for colonies that already repaired the ruin.
             Add(__instance,"Smelting",BionicParts.Bench);

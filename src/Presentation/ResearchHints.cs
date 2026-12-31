@@ -22,8 +22,10 @@ namespace Pudding.Slimes
                     "Concentrates Nutrient Solution or refines Essence Extract into Essence Slurry.\n\nCondenses and recovers the solvent.");
                 case PulseReactorConfig.ID: return Pick("用 TNT 培养苦力怕晶体，\n或用满生物电池冶炼中子合金。",
                     "Use TNT to culture Creeper Crystals or\ncharged Bio Batteries to forge Neutron Alloy.");
-                case WetIds.Reactor: return Pick("合成氨。\n\n需要冷却液。",
-                    "Produces ammonia.\n\nRequires coolant.");
+
+                case AdvancedFarmConfig.ID: return Pick("在温室制作高级微肥，生长加成翻倍。","Makes advanced micronutrients in a Greenhouse for twice the usual growth bonus.");
+                case WetIds.Reactor: return Pick("合成氨或尿素。\n\n合成氨需要冷却液。",
+                    "Produces ammonia or Urea.\n\nAmmonia synthesis requires coolant.");
                 case TrialFacilities.Extractor: return Pick("用溶剂从核心溶液中萃取精华。\n\n加入结晶可提高萃取率。",
                     "Extracts essence from Core Solution using a solvent.\n\nCrystals increase the yield.");
                 case AdvancedMix.Id: return Pick("加快基础化学调配。\n\n还可制作肥料和助焊剂。",
@@ -39,8 +41,8 @@ namespace Pudding.Slimes
                 case BionicParts.Bench: return Pick("制作生物芯片和生物电池。","Makes Biochips and Bio-Batteries.");
                 case BionicParts.Assembly: return Pick("组装不同等级的仿生史莱姆。","Assembles Bionic Slimes of different tiers.");
                 case BionicChargerConfig.ID: return Pick("为仿生史莱姆充电。\n\n收纳它们带回的物品。","Recharges Bionic Slimes.\n\nStores the items they bring back.");
-                case BlastGeneratorConfig.ID: return Pick("从 3×3 区域收集爆震能，以 2 kW 发电。","Collects energy in a 3×3 area and generates 2 kW.");
-                case RoyalBlastGeneratorConfig.ID: return Pick("从 5×5 区域双倍收集，以 8 kW 发电。","Collects double energy in a 5×5 area and generates 8 kW.");
+                case BlastGeneratorConfig.ID: return Pick("收能范围 3×3 格，功率 2 kW。\n大量 TNT 同格引爆时最多扩至 11×11 格。","Generates 2 kW. Base area 3×3, up to 11×11 for TNT.");
+                case RoyalBlastGeneratorConfig.ID: return Pick("双倍收能，范围 5×5 格，功率 8 kW。\n大量 TNT 同格引爆时最多扩至 13×13 格。","Generates 8 kW and collects double energy. Base area 5×5, up to 13×13 for TNT.");
                 case SuperGrid.WireId: return Pick("可穿墙，额定负载 100 kW。\n无装饰度惩罚。","Carries 100 kW through walls.\nNo Decor penalty.");
                 case SuperGrid.BridgeId: return Pick("跨越另一条电线，额定负载 100 kW。","Crosses another wire without connecting. Rated for 100 kW.");
                 case SuperGrid.TransformerId: return Pick("输出上限可调，最高 100 kW。","Adjust the output limit up to 100 kW.");
@@ -50,6 +52,8 @@ namespace Pudding.Slimes
                 case "PuddingDish": return Pick("将史莱姆核心制成诱变饲料。","Turns Slime Cores into feed that encourages mutations.");
                 case "PuddingAdvancedDish": return Pick("更快地制作诱变饲料。\n\n还能复苏化石蛋。","Makes mutation feed faster.\n\nAlso revives fossil eggs.");
                 case "PuddingNursery": return Pick("暂停动物蛋和晶体的孵化，保持活性。","Pauses incubation and preserves the viability of eggs and crystals.");
+                case StarGateConfig.ID: return Pick("跨星球双向传送复制人和活体小动物。","Transfer Duplicants and living critters between asteroids.");
+                case StarFreightConfig.ID: return Pick("通过同频道的轨道、液管和气管双向运输。","Link rails, liquid pipes and gas pipes across asteroids in both directions.");
                 case InterstellarPhoneConfig.ID: return Pick("帮助获救的公主联系皇后。","Helps the rescued Princess call the Queen.");
                 case ValeRules.Statue: return Pick("雕刻完成后，附近的垂露铃会开花。","Once carved, the sculpture makes nearby Dewbells bloom.");
                 case RoyalLabConfig.ID: return Pick("消耗皇家凝胶，进行皇族研究。","Uses Royal Gel to conduct Royal Research.");
@@ -102,6 +106,13 @@ namespace Pudding.Slimes
             return native.Substring(0,start)+brief+native.Substring(start+effect.Length);
         }
 
+        internal static string WithSource(string text)
+        {
+            if(string.IsNullOrEmpty(text))return text;
+            var source=Pick("<color=#FA5296>《史莱姆》</color> 模组内容","<color=#FA5296>Slime</color> mod content");
+            return text.Contains(source)?text:text.TrimEnd('\r','\n')+"\n\n"+source;
+        }
+
         internal static void Icon(ResearchEntryIcon icon,string id,bool ours)
         {
             var tip=icon.GetComponent<ToolTip>();
@@ -109,6 +120,7 @@ namespace Pudding.Slimes
             if(!ours || tip==null || tip.multiStringCount!=1)return;
             string text=tip.GetMultiString(0);
             string result=ReplaceEffect(text,Db.Get()?.TechItems?.TryGet(id)?.description,Summary(id));
+            result=WithSource(result);
             if(result!=text)tip.SetSimpleTooltip(result);
         }
 

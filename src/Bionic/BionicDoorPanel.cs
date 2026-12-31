@@ -42,6 +42,7 @@ namespace Pudding.Slimes
         }
     }
 
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(AccessControlSideScreen),"PopulateRows")]
     internal static class BionicDoorRows
     {

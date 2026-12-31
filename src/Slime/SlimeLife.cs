@@ -139,8 +139,9 @@ namespace Pudding.Slimes
                 species.Key=="Gamma" ? SlimeText.Pick("\n铀矿 / 浓缩铀剩余热量 ","\nUranium Ore / Enriched Uranium remaining ")+oreFuel.ToString("0")+" / "+richFuel.ToString("0")+SlimeText.Pick(" 千卡"," kcal") :
                 species.Key=="Firefly" ? SlimeText.Pick("\n日照达标 ","\nTime in adequate light ")+litSeconds.ToString("0.0")+" / "+daySeconds.ToString("0.0")+SlimeText.Pick(" 秒"," s") :
                 species.Key=="BlazingSteel" && !baby && batch>0 ? SlimeText.Pick("\n炼钢进度 ","\nSteel production ")+ForgeProgress.ToString("P0")+
-                    (RanchBusy ? SlimeText.Pick("，照料期间暂停"," · Paused for ranching") :
+                    (HasOxygenGoal && !ForgeReady ? SlimeText.Pick("，正在寻找高温氧气"," · Seeking hot Oxygen") :
                     ForgeProgress>=1 ? SlimeText.Pick("，准备出钢"," · Ready to pour") : ForgeReady ? "" : SlimeText.Pick("，暂停，等待超过 200 °C 的氧气"," · Paused until Oxygen exceeds 200 °C")) : "";
+            if(species.Creeper && !baby)extra+=BurstSummary();
             if(PopCharged) extra+=SlimeText.Pick("\n永久带电。晶体不继承带电状态。","\nPermanently charged. Its crystals do not inherit the charge.");
             return SplitOutlook()+SlimeText.Pick("\n当前取食目标　","\nFood target  ")+meal+pref+extra;
         }
@@ -175,10 +176,10 @@ namespace Pudding.Slimes
                     popForm.resolveStringCallback=(_,data)=>((SlimeLife)data).PopCharged
                         ? SlimeText.Pick("永久带电","Permanently Charged") : SlimeText.Pick("普通形态","Uncharged");
                     popForm.resolveTooltipCallback=(_,data)=>((SlimeLife)data).PopCharged
-                        ? SlimeText.Pick("成年后每次喜悦爆炸释放 600 kJ。后代不继承带电状态。",
-                            "Each joyful burst as an adult releases 600 kJ. Offspring do not inherit the charge.")
-                        : SlimeText.Pick("成年后每次喜悦爆炸释放 300 kJ。在引雷针放电范围内可永久带电。",
-                            "Each joyful burst as an adult releases 300 kJ. A nearby Lightning Rod discharge grants permanent charge.");
+                        ? SlimeText.Pick("成年后每次喜悦爆炸释放 300 kJ。后代不继承带电状态。",
+                            "Each joyful burst as an adult releases 300 kJ. Offspring do not inherit the charge.")
+                        : SlimeText.Pick("成年后每次喜悦爆炸释放 100 kJ。在引雷针放电范围内可永久带电。",
+                            "Each joyful burst as an adult releases 100 kJ. A nearby Lightning Rod discharge grants permanent charge.");
                 }
                 selectable.AddStatusItem(popForm,this);
             }
@@ -242,6 +243,8 @@ namespace Pudding.Slimes
             if(!baby)
             {
                 Subscribe((int)GameHashes.LayEgg,OnLaid);
+                if(species.Creeper)GetComponent<ChoreConsumer>().AddBehaviourPrecondition(BurstTrip.Work,
+                    x=>((SlimeLife)x).BurstGoal>=0,this);
                 GetComponent<ChoreConsumer>().AddBehaviourPrecondition(SlimeFactory.Split,
                     o => ((SlimeLife)o).Splitting,this);
             }
@@ -254,7 +257,7 @@ namespace Pudding.Slimes
             if(species.Experiment) UpdateHungerFace();
             if(!baby && species.Key=="BlazingSteel")
                 GetComponent<ChoreConsumer>().AddBehaviourPrecondition(SlimeSmelt.WorkTag,
-                    o=>((SlimeLife)o).CanForge,this);
+                    o=>((SlimeLife)o).ForgeTask,this);
             if(species.Key=="Resin" || species.Key=="Mossy")
                 GetComponent<ChoreConsumer>().AddBehaviourPrecondition(SlimeInhale.WorkTag,
                     o=>((SlimeLife)o).CanSeekLiquid,this);
@@ -426,6 +429,7 @@ namespace Pudding.Slimes
             RefreshMood(dt);
             if(popCharged && species.Key=="Pop" && !Held && !Splitting && ReplaceChargedPop())return;
             if(species.Creeper && TickPop(dt))return;
+            if(!baby)TickRanchCall(dt);
             if(species.Lightning) TickLightning(dt);
             if(species.Ultimate)
             {

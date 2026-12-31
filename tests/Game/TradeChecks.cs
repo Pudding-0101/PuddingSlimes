@@ -19,7 +19,7 @@ class TradeChecks
         TradeAccount Account(int balance,bool owned=false){
             var a=Blank<TradeAccount>();
             cash.SetValue(a,balance);sold.SetValue(a,owned);
-            typeof(TradeAccount).GetField("owners",flags).SetValue(a,new TradeStation[3]);
+            typeof(TradeAccount).GetField("owners",flags).SetValue(a,new TradeStation[Offers]);
             return a;
         }
         Check(BottledCluster.Cost==price && Purchase(token).Cost==price &&
@@ -111,7 +111,7 @@ class TradeChecks
         foreach(int invalid in new[]{int.MinValue,-1,12,21,39,int.MaxValue})
             Check(!CanRequest(int.MaxValue,Buy,invalid,1,All) && LotLimit(invalid)==0,"bad key "+invalid);
         for(int k=1;k<=21;k++)
-            Check(CanRequest(0,Sell,k,1,None) && CanRequest(0,Barter,k,1,None)==(k<=3),"shop locks do not gate cargo");
+            Check(CanRequest(0,Sell,k,1,None) && CanRequest(0,Barter,k,1,None)==(k<=Offers),"shop locks do not gate cargo");
         const BindingFlags priv=BindingFlags.Instance|BindingFlags.NonPublic;
         var saved=Blank<TradeStation>();
         typeof(TradeStation).GetField("kind",priv).SetValue(saved,Sell);
@@ -204,13 +204,27 @@ class TradeChecks
             var absent=BarterBook.Get(slot,BarterBook.Pick(day,slot,511,id=>id!="PuddingCoconut"));
             Check(absent.Give!="PuddingCoconut" && absent.Receive!="PuddingCoconut","missing prefabs excluded");
         }
+        for(int cycle=1;cycle<=2000;cycle++){
+            var seen=new HashSet<int>();
+            for(int type=1;type<=3;type++){
+                int firstCode=0,secondCode=0;
+                for(int n=0;n<3;n++){
+                    int row=(type-1)*3+n,slot=OfferKey(row);
+                    int code=BarterBook.Pick(cycle,slot,511,All,firstCode,secondCode);
+                    Check(OfferRow(slot)==row && BarterBook.Category(slot)==type && BarterBook.Get(slot,code).Valid &&
+                        seen.Add(Math.Abs(code)),"distinct grouped quotes");
+                    Check(BarterBook.Pick(cycle,slot,511,All,firstCode,secondCode)==code,"repeatable quote");
+                    if(n==0)firstCode=code;else secondCode=code;
+                }
+            }
+        }
         Check(observed.Count==186,"all 93 pairs, both directions");
         var fields=BindingFlags.Instance|BindingFlags.NonPublic;
-        foreach(var name in new[]{"day","completed","seedCode","materialCode","eggCode"})
+        foreach(var name in new[]{"day","completed","seedCode","materialCode","eggCode","extraCodes"})
             Check(typeof(TradeAccount).GetField(name,fields).IsDefined(typeof(KSerialization.Serialize),false),"ledger save "+name);
         Check(typeof(TradeStation).GetField("swapCode",fields).IsDefined(typeof(KSerialization.Serialize),false),"station swap serialization");
         var ledger=Blank<TradeAccount>();
-        typeof(TradeAccount).GetField("owners",fields).SetValue(ledger,new TradeStation[3]);
+        typeof(TradeAccount).GetField("owners",fields).SetValue(ledger,new TradeStation[Offers]);
         var first=Blank<TradeStation>();
         var other=Blank<TradeStation>();
         ledger.Sync(24);
@@ -223,6 +237,12 @@ class TradeChecks
         Check(ledger.Claim(first,24,2),"independent slot");
         ledger.Sync(25);
         Check(!ledger.Settle(first,Barter,2,1,24) && ledger.Completed==0 && ledger.Claim(other,25,2),"new cycle expires old reservation");
+        ledger.Sync(26);
+        for(int slot=1;slot<=Offers;slot++){
+            Check(ledger.Claim(first,26,slot) && !ledger.Claim(other,26,slot) &&
+                ledger.Settle(first,Barter,slot,1,26) && !ledger.Claim(other,26,slot),"each deal settles once");
+        }
+        Check(ledger.Completed==511 && !Valid(Barter,10,1),"nine bit mask");
         Console.WriteLine("PASS barter, 25 seeds / 38 materials / 30 eggs, 186 directions, 2000 cycles");
     }
     static void CheckCarnivore()
@@ -372,7 +392,7 @@ class TradeChecks
         CheckBarter();
         CheckCarnivore();
         Check(SlimeUnlockRibbon.Owns(TradeStationConfig.ID),"trade ribbon");
-        Check(Store.Length==12 && Offers==3 && WineSet.All.Length==WineCount && WineCount==5,"catalogue");
+        Check(Store.Length==12 && Offers==9 && WineSet.All.Length==WineCount && WineCount==5,"catalogue");
         foreach(string text in new[]{null,"","0","-1","2.5","-"," 3","1,000","1e2","4 kg","2147483648","99999999999999"})
             Check(ReadLots(text)==0,"reject invalid lot text "+text);
         Check(ReadLots("007")==7 && ReadLots("349")==349,"positive manual quantities");
@@ -398,7 +418,7 @@ class TradeChecks
             string id=k<=3?"PuddingSlimeEssence"+k:(k<8?"PuddingSlimeCrystal":"PuddingRoyalCrystal")+raw[k%4];
             Check(cargo.Add(id) && TradeStation.Cargo(k)==id,id);
             Check(Liquid(k)==(k<=3) && Crystal(k)==(k>3) && !resources.Contains(id),"input route");
-            Check(Change(Sell,k,1)==price[k] && Valid(Sell,k,1) && Valid(Barter,k,1)==(k<=3),"prices and eligible offers");
+            Check(Change(Sell,k,1)==price[k] && Valid(Sell,k,1) && Valid(Barter,k,1)==(k<=Offers),"prices and eligible offers");
             Check(CanAfford(int.MaxValue-price[k],Sell,k,1) && !CanAfford(int.MaxValue-price[k]+1,Sell,k,1),"overflow");
         }
         string[] flavors={"Berry","Lemon","Coconut","Wheat","Blend"};
@@ -508,7 +528,7 @@ class TradeChecks
             Check(Tick(0,0,percent)==CaskRules.State.Empty && elapsed==0 && locked==0,"empty early resets");
         }
         Check(WineSet.All.Length==5 && cargo.Count==21,"ten independent liquid IDs");
-        Check(SaleCount(Collectibles)==6 && SaleCount(Foods)==1 && SaleCount(6)==0,"piece groups");
+        Check(SaleCount(Collectibles)==6 && SaleCount(Foods)==8 && SaleCount(6)==0,"piece groups");
         int[] newKeys={HatSale,MugSale,CustardSale,103,104,105,106};
         string[] newIds={"PuddingSantaHat","artifact_officemug","PuddingCaramelCustard",
             "artifact_pudding_slime_figurine","artifact_pudding_crystal_goblet","artifact_pudding_royal_jewel","artifact_pudding_reserve_case"};
@@ -532,7 +552,17 @@ class TradeChecks
             Check(AdvancedInlets.Limit(job.Required,0,unit,unit,10)==1 &&
                 AdvancedInlets.Limit(job.Required,1,unit,unit,1)==0,"only one item per delivery "+id);
         }
-        Check(newLedger.Points==2700 && cargo.Count==28,"new cargo total");
+        var dishes=new HashSet<string>();
+        for(int i=0;i<Meals.Length;i++){
+            int key=SaleKey(Foods,i,false);
+            if(i>0)Check(cargo.Add(TradeStation.Cargo(key)),"unique meal ID");
+            Check(dishes.Add(TradeStation.Cargo(key)) && SaleSlot(key)==i && SaleGroup(key)==Foods &&
+                SingleSale(key) && Value(key)>0 && Valid(Sell,key,1) && !Valid(Barter,key,1) &&
+                !Valid(Buy,key,1) && !Liquid(key),"food sale roundtrip "+i);
+        }
+        Check(dishes.SetEquals(new[]{Goods.Caramel,Goods.Plain,Goods.RoyalFood,Goods.TenderCan,
+            FruitKitchen.Amber,FruitKitchen.Toast,FruitKitchen.Dew,FruitKitchen.Punch}),"mod quality 3+ prepared food only");
+        Check(newLedger.Points==2700 && cargo.Count==35,"new cargo total");
         Check(FieldCurio.All.Length==4 && SlimeField.Home.Length==4,"four distinct native artifact prefabs");
         for(int n=0;n<4;n++){
             var relic=FieldCurio.All[n];
@@ -562,7 +592,7 @@ class TradeChecks
             "HarvestableSpacePOI_PuddingGelsField2","PuddingGelsField","HarvestableSpacePOI_PuddingUnknownField"})
             Check(FieldCurio.Select(other,0,0)==null,"foreign POI "+other);
         Check(FieldCurio.Select(SlimeField.Mixed.Prefab,-1,0)==null,"invalid count");
-        Check(SaleKey(Collectibles,6,false)==-1 && SaleKey(Foods,-1,false)==-1 && SaleKey(Foods,1,false)==-1 &&
+        Check(SaleKey(Collectibles,6,false)==-1 && SaleKey(Foods,-1,false)==-1 && SaleKey(Foods,Meals.Length,false)==-1 &&
             !Valid(Sell,99,1) && !Valid(Sell,107,1),"no alias on invalid selection");
         for(int k=1;k<=21;k++)Check(!SingleSale(k),"old lots unchanged "+k);
         foreach(int h in new[]{540,600,720,768,900,1080,1440})
@@ -576,7 +606,7 @@ class TradeChecks
             var colonies=new HashSet<int>();
             var goods=new HashSet<string>();
             int mask=0;
-            for(int k=1;k<=Offers;k++){
+            for(int k=1;k<=3;k++){
                 int partner=Partner(day,k);
                 var offered=LegacyQuote(day,k);
                 var repeat=LegacyQuote(day,k);
@@ -617,6 +647,6 @@ class TradeChecks
                 }
             }
         }
-        Console.WriteLine("PASS "+checks+" tavern, cask and trade checks, 1000 cycles, 28 cargo IDs, 12 legacy and 17 active products.");
+        Console.WriteLine("PASS "+checks+" tavern, cask and trade checks, 1000 cycles, "+cargo.Count+" cargo IDs, 12 legacy and 17 active products.");
     }
 }

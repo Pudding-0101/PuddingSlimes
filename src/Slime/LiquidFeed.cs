@@ -31,15 +31,24 @@ namespace Pudding.Slimes
             return true;
         }
 
-        sealed class LiquidQuery : PathFinderQuery
+        LiquidQuery liquidQuery;
+        sealed class LiquidQuery : SearchRoute
         {
             readonly SlimeLife owner;
-            int remaining;
             internal int destination=-1;
-            internal LiquidQuery(SlimeLife life,bool full) {owner=life;remaining=full ? int.MaxValue : 128;}
-            public override bool IsMatch(int cell,int parent,int cost)
+            bool limited;
+            internal LiquidQuery(SlimeLife life):base(128){owner=life;}
+            internal void Find(Navigator nav,int start,bool full){
+                destination=-1;
+                limited=!full;
+                Search(nav,start,!full);
+            }
+            protected override bool ReplayValid(Navigator nav)=>destination<0 || nav.CanReach(destination);
+            protected override bool StopAfter(int visited)=>limited && visited>=128;
+            protected override void ClearMatch(){destination=-1;}
+            protected override bool Match(int cell)
             {
-                if(!owner.LiquidSource(cell,out _)) return --remaining<=0;
+                if(!owner.LiquidSource(cell,out _))return false;
                 destination=cell;
                 return true;
             }
@@ -69,7 +78,7 @@ namespace Pudding.Slimes
                     TakeLiquid(source,dt,moss);
                 return;
             }
-            if(!WantsLiquid) {liquidStand=-1;liquidScan=0;return;}
+            if(!WantsLiquid) {liquidQuery?.Invalidate();liquidStand=-1;liquidScan=0;return;}
             if(liquidStand>=0 && LiquidSource(liquidStand,out _) &&
                 (cell==liquidStand || GetComponent<Navigator>().CanReach(liquidStand))) return;
             liquidStand=-1;
@@ -81,9 +90,9 @@ namespace Pudding.Slimes
             {
                 // Avoid repeatedly scanning the same 128 nodes and starving near a distant pool.
                 bool full=limitedScans>=4;
-                var query=new LiquidQuery(this,full);
-                GetComponent<Navigator>().RunQuery(query);
-                liquidStand=query.destination;
+                if(liquidQuery==null)liquidQuery=new LiquidQuery(this);
+                liquidQuery.Find(GetComponent<Navigator>(),cell,full);
+                liquidStand=liquidQuery.destination;
                 limitedScans=full || liquidStand>=0 ? 0 : limitedScans+1;
             }
             if(liquidStand>=0) Game.BrainScheduler.PrioritizeBrain(GetComponent<CreatureBrain>());

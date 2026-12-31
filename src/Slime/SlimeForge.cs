@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Pudding.Slimes
 {
@@ -22,13 +24,96 @@ namespace Pudding.Slimes
         bool forging,forgeRequested;
         float forgeCursor;
         float ForgeProgress => batch>0 ? Math.Min(1,oxygen/(batch*.04f)) : 0;
-        static bool HotOxygen(int c) => Grid.IsWorldValidCell(c) && Grid.Temperature[c]>473.15f &&
-            Grid.Element[c].id==SimHashes.Oxygen && Grid.Mass[c]>0;
-        bool ForgeAllowed => !baby && !paid && !deathStarted && !Splitting && !Held && batch>0;
-        bool ForgeReady => ForgeAllowed && oxygen<batch*.04f && HotOxygen(Grid.PosToCell(gameObject));
-        internal bool CanForge => ForgeReady && !RanchBusy;
+        bool forgeTaskActive;
+        internal void BeginForgeTask(){forgeTaskActive=true;}
+        internal void DropOxygenGoal(){oxygenStand=-1;}
+        int oxygenStand=-1;
+        float scanDelay,roomDelay;
+        int retrySeconds=1;
+        bool scheduled;
+        OxygenQuery oxygenSearch;
+        void ResetOxygenScan(){
+            scheduled=false;
+            retrySeconds=1;
+            scanDelay=roomDelay=0;
+            confirmingIron=false;
+        }
+        bool confirmingIron;
+        internal int OxygenStand=>oxygenStand;
+        static int OxygenAt(int c)
+        {
+            if(!Grid.IsWorldValidCell(c) || Grid.Solid[c])return -1;
+            int width=Grid.WidthInCells,source=-1;
+            for(int i=0;i<5;i++){
+                int p=i==0?c:i==1?c+width:i==2?c-width:i==3?c-1:c+1;
+                if(!Grid.IsWorldValidCell(p) || (i>=3 && p/width!=c/width) ||
+                    Grid.WorldIdx[p]!=Grid.WorldIdx[c] || Grid.Solid[p] ||
+                    Grid.Element[p].id!=SimHashes.Oxygen || Grid.Temperature[p]<=473.15f || Grid.Mass[p]<=0)continue;
+                if(source<0 || Grid.Mass[p]>Grid.Mass[source])source=p;
+            }
+            return source;
+        }
+        // Share only positive stand candidates. Room membership never proves that
+        // an individual can reach a stand, or that nothing exists outside the room.
+        sealed class RoomOxygen
+        {
+            static readonly ConditionalWeakTable<CavityInfo,RoomOxygen> cache=new ConditionalWeakTable<CavityInfo,RoomOxygen>();
+            readonly List<int> stands=new List<int>();
+            float last=-1f;
+            public RoomOxygen(){}
+            internal static int Find(int origin,Navigator nav){
+                var room=Game.Instance.roomProber?.GetCavityForCell(origin);
+                if(room==null || room.dirty || room.cells==null || room.cells.Count>128)return -1;
+                var data=cache.GetOrCreateValue(room);
+                float now=GameClock.Instance.GetTime();
+                if(now<data.last || now-data.last>=.999f){
+                    data.last=now;
+                    data.stands.Clear();
+                    foreach(int c in room.cells)if(OxygenAt(c)>=0)data.stands.Add(c);
+                }
+                int best=-1,cost=int.MaxValue;
+                foreach(int c in data.stands){
+                    if(!Grid.IsWorldValidCell(c) || Grid.WorldIdx[c]!=Grid.WorldIdx[origin])continue;
+                    int distance=nav.GetNavigationCost(c);
+                    if(distance>=0 && distance<cost && OxygenAt(c)>=0){best=c;cost=distance;}
+                }
+                return best;
+            }
+        }
+        sealed class OxygenQuery:PathFinderQuery
+        {
+            int origin;
+            internal bool visited;
+            internal int stand=-1;
+            internal void Reset(int origin){this.origin=origin;visited=false;stand=-1;}
+            public override bool IsMatch(int cell,int parent,int cost){
+                // Native navigation visits accessible stands in increasing path cost.
+                if(!Grid.IsWorldValidCell(cell) || Grid.WorldIdx[cell]!=Grid.WorldIdx[origin] || Grid.Solid[cell])return false;
+                visited=true;
+                if(OxygenAt(cell)>=0){
+                    stand=cell;
+                    return true;
+                }
+                return false;
+            }
+        }
+        internal bool CommittedSteel=>batch>0 && !baby;
+        bool ForgeAllowed=>!baby && !paid && !deathStarted && !Splitting && !Held;
+        bool ForgeReady=>ForgeAllowed && (batch>0?oxygen<batch*.04f:queued>0) && OxygenAt(Grid.PosToCell(gameObject))>=0;
+        internal bool CanForge=>ForgeReady && (batch>0 || !RanchBusy);
+        internal bool HasOxygenGoal=>oxygenStand>=0 && OxygenAt(oxygenStand)>=0;
+        internal bool ForgeTask=>ForgeAllowed && (batch>0 || (queued>0 && !RanchBusy && (ForgeReady || HasOxygenGoal)));
+        internal void EndForgeTask(){forgeTaskActive=false;StopForging();oxygenStand=-1;ResetOxygenScan();}
+        void RequestForge(){
+            if(forgeRequested || forgeTaskActive)return;
+            forgeRequested=true;
+            Game.BrainScheduler.PrioritizeBrain(GetComponent<CreatureBrain>());
+        }
         internal void StartForging()
         {
+            if(batch<=0){batch=queued;queued=0;}
+            oxygenStand=-1;
+            ResetOxygenScan();
             forging=true;
             forgeRequested=false;
             forgeCursor=ForgeProgress;
@@ -36,53 +121,81 @@ namespace Pudding.Slimes
         }
         internal bool AdvanceForging(float dt)
         {
-            if(!forging || !ForgeAllowed || anim.CurrentAnim?.name!="smelt_full" || RanchBusy) return false;
+            if(!forging || !ForgeAllowed || anim.CurrentAnim?.name!="smelt_full" || batch<=0) return false;
             // Smooth 200 ms gas callbacks at the clip's 30 Hz, without showing
             // unearned progress. Keep the last frame until the product is spawned.
             float confirmed=ForgeProgress;
             forgeCursor=Math.Min(confirmed,forgeCursor+dt/10f);
             anim.SetPositionPercent(Math.Min(.9999f,forgeCursor));
-            return pending || confirmed>=1 || HotOxygen(Grid.PosToCell(gameObject));
+            return pending || confirmed>=1 || OxygenAt(Grid.PosToCell(gameObject))>=0;
         }
         internal void StopForging() { forging=forgeRequested=false; }
         void Forge(int cell,float dt)
         {
             if(baby) {FinishJuvenileIron(cell);return;}
             if(pending || (queued<=0 && batch<=0)) return;
-            // Only the outstanding oxygen callback may finish during grooming.
-            // Do not process queued ore at the station or pour there.
-            if(RanchBusy) {forgeRequested=false;return;}
-            bool hot=HotOxygen(cell);
-            if(batch==0)
+            if(!ForgeAllowed || (batch<=0 && RanchBusy)){forgeRequested=confirmingIron=false;return;}
+            if(batch<=0 || oxygen<batch*.04f)
             {
-                if(!hot)
-                {
+                int source=OxygenAt(cell);
+                if(source<0){
+                    if(forging)return;
+                    if(!HasOxygenGoal){
+                        oxygenStand=-1;
+                        if(!scheduled){
+                            scheduled=true;
+                            scanDelay=Math.Abs(gameObject.GetInstanceID()%5)*.2f;
+                        }else scanDelay-=dt;
+                        roomDelay-=dt;
+                        if(scanDelay>.001f && roomDelay>.001f){if(batch>0)RequestForge();return;}
+                        var nav=GetComponent<Navigator>();
+                        if(nav==null || nav.NavGrid==null || !Grid.IsWorldValidCell(cell) || Grid.Solid[cell]){
+                            confirmingIron=false;
+                            return;
+                        }
+                        if(roomDelay<=.001f){
+                            roomDelay=1f;
+                            oxygenStand=RoomOxygen.Find(cell,nav);
+                        }
+                        if(oxygenStand<0){
+                            if(scanDelay>.001f){if(batch>0)RequestForge();return;}
+                            var query=oxygenSearch ?? (oxygenSearch=new OxygenQuery());
+                            query.Reset(cell);
+                            nav.RunQuery(query);
+                            oxygenStand=query.stand;
+                            scanDelay=retrySeconds;
+                            if(!query.visited){confirmingIron=false;return;}
+                            // Only a committed batch can back off. Iron always needs
+                            // two completed, independent path searches a second apart.
+                            if(batch>0 && oxygenStand<0)retrySeconds=Math.Min(8,retrySeconds*2);
+                        }
+                    }
+                    if(batch>0 || oxygenStand>=0){
+                        if(oxygenStand>=0)ResetOxygenScan();
+                        confirmingIron=false;
+                        RequestForge();
+                        return;
+                    }
+                    // Never settle a meal on a transient miss or during a failed walk.
+                    if(forgeTaskActive){confirmingIron=false;return;}
+                    if(!confirmingIron){confirmingIron=true;return;}
+                    ResetOxygenScan();
                     ElementLoader.FindElementByHash(SimHashes.Iron).substance.SpawnResource(
                         transform.GetPosition(),.9f*queued,GetComponent<PrimaryElement>().Temperature,byte.MaxValue,0);
                     queued=0;
+                    forgeRequested=false;
                     return;
                 }
-                batch=queued; queued=0;
-            }
-            if(oxygen<batch*.04f)
-            {
-                if(!hot) {forgeRequested=false;return;}
-                if(!forging)
-                {
-                    if(!forgeRequested)
-                    {
-                        forgeRequested=true;
-                        Game.BrainScheduler.PrioritizeBrain(GetComponent<CreatureBrain>());
-                    }
-                    return;
-                }
+                confirmingIron=false;
+                if(!forging){RequestForge();return;}
                 pending=true;
                 var h=Game.Instance.massConsumedCallbackManager.Add((result,data)=>{
                     if(this==null) return;
                     pending=false;
                     if(result.mass>0) oxygen+=result.mass;
                 },null,"SlimeSteel");
-                SimMessages.ConsumeMass(cell,SimHashes.Oxygen,Math.Min(batch*.004f*dt,batch*.04f-oxygen),1,h.index);
+                float take=Math.Min(Grid.Mass[source],Math.Min(batch*.004f*dt,batch*.04f-oxygen));
+                SimMessages.ConsumeMass(source,SimHashes.Oxygen,take,1,1,h.index);
                 return;
             }
             float temp=GetComponent<PrimaryElement>().Temperature;

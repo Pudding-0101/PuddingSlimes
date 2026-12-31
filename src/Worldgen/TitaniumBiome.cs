@@ -77,6 +77,7 @@ namespace Pudding.Slimes
         }
     }
 
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.GenerateBiomeEntries))]
     internal static class TitaniumBiomePage
     {

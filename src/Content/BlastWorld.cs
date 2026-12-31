@@ -9,6 +9,13 @@ namespace Pudding.Slimes
     {
         readonly HashSet<int> scanned=new HashSet<int>(),dug=new HashSet<int>();
         readonly HashSet<int> debited=new HashSet<int>(),seen=new HashSet<int>();
+        FlightCells<BlastFlight> flights;
+        // Reuse scratch space within this chain only. A nested event owns its own buffers.
+        readonly HashSet<int> area=new HashSet<int>();
+        readonly List<GameObject> buildings=new List<GameObject>();
+        readonly List<int> terrain=new List<int>();
+        readonly List<Health> actors=new List<Health>();
+        readonly List<GameObject> inventory=new List<GameObject>();
         readonly HashSet<int> scannedStores=new HashSet<int>();
         readonly Queue<KeyValuePair<int,float>> todo=new Queue<KeyValuePair<int,float>>();
         readonly int hard=ElementLoader.FindElementByHash(SimHashes.Obsidian).hardness;
@@ -107,10 +114,12 @@ namespace Pudding.Slimes
         // conveyors crossing the room and other buildings still follow normal rules.
         internal static bool CanChainFromStorage(Tag building)=>building!=(Tag)Chemistry.PulseReactorConfig.ID;
 
-        void Scan(int cell,float first=0)
+        // True only for a freshly scanned cell with no completed building on any
+        // layer. Previously visited cells must still see changes from earlier hits.
+        bool Scan(int cell,float first=0)
         {
-            if(!scanned.Add(cell))return;
-            float kg=first+BlastFlight.Collect(cell);
+            if(!scanned.Add(cell))return false;
+            float kg=first+BlastFlight.Collect(cell,ref flights);
             var head=Grid.Objects[cell,(int)ObjectLayer.Pickupables];
             var cursor=head?head.GetComponent<Pickupable>()?.objectLayerListItem:null;
             while(cursor!=null)
@@ -133,20 +142,29 @@ namespace Pudding.Slimes
             }
             // Some loaders and storage buildings occupy another layer. Each
             // building contributes its inventory at most once, regardless of size.
+            bool empty=true;
             for(int layer=0;layer<(int)ObjectLayer.NumLayers;layer++)
             {
                 var building=Grid.Objects[cell,layer];
-                if(!building || !building.GetComponent<BuildingComplete>() ||
-                    !scannedStores.Add(building.GetInstanceID()) || !CanChainFromStorage(building.PrefabID()))continue;
-                foreach(var bin in building.GetComponents<Storage>())
-                    foreach(var obj in bin.items.ToArray())kg+=Debit(obj,bin);
+                if(!building || !building.GetComponent<BuildingComplete>())continue;
+                empty=false;
+                if(!scannedStores.Add(building.GetInstanceID()) || !CanChainFromStorage(building.PrefabID()))continue;
+                foreach(var bin in building.GetComponents<Storage>()){
+                    if(bin.items.Count==0)continue;
+                    // Debit mutates the bin. Keep its original order in a private buffer.
+                    inventory.AddRange(bin.items);
+                    foreach(var obj in inventory)kg+=Debit(obj,bin);
+                    inventory.Clear();
+                }
             }
             if(kg>0)todo.Enqueue(new KeyValuePair<int,float>(cell,kg));
+            return empty;
         }
         static readonly Tag alloyTag=new Tag(Construction.HighStrengthAlloy);
+        static readonly Tag nitrideTag=new Tag(NitrideMaterial.Id);
         // Use the same rule for shielding and destruction, including solid terrain.
         internal static bool ResistsBlast(Element material,int threshold)=>
-            material.hardness>=threshold || material.HasTag(alloyTag);
+            material.hardness>=threshold || material.tag==nitrideTag || material.HasTag(alloyTag);
 
         bool Barrier(int cell)
         {
@@ -176,9 +194,7 @@ namespace Pudding.Slimes
         {
             int world=Grid.WorldIdx[centre];
             var p=Grid.CellToXY(centre);
-            var area=new HashSet<int>();
-            var buildings=new List<GameObject>();
-            var terrain=new List<int>();
+            area.Clear();buildings.Clear();terrain.Clear();actors.Clear();
             for(int dy=-radius;dy<=radius;dy++)
             for(int dx=-radius;dx<=radius;dx++)
             {
@@ -186,10 +202,11 @@ namespace Pudding.Slimes
                 int cell=BlastEvents.At(world,p.x+dx,p.y+dy);
                 if(cell==Grid.InvalidCell || !Visible(world,p.x,p.y,dx,dy))continue;
                 area.Add(cell);
-                Scan(cell);
+                bool noBuilding=Scan(cell);
                 bool placed=Grid.Foundation[cell] || Grid.Objects[cell,(int)ObjectLayer.FoundationTile]!=null;
                 if(!placed && Grid.Solid[cell] && Grid.Element[cell].IsSolid &&
                     !ResistsBlast(Grid.Element[cell],hard) && dug.Add(cell))terrain.Add(cell);
+                if(noBuilding)continue;
                 for(int layer=0;layer<(int)ObjectLayer.NumLayers;layer++)
                 {
                     var o=Grid.Objects[cell,layer];
@@ -201,11 +218,13 @@ namespace Pudding.Slimes
             }
             // Damage is per detonation. A chained blast is a separate hit.
             // Take a snapshot first because a death can change the component list.
-            var actors=new List<Health>();
-            foreach(var brain in Components.Brains.Items)
-                if(brain && brain.gameObject.activeInHierarchy && !brain.gameObject.HasTag(GameTags.Stored) &&
-                    !brain.gameObject.HasTag(GameTags.Dead) && area.Contains(Grid.PosToCell(brain.gameObject)) &&
-                    brain.TryGetComponent<Health>(out var h))actors.Add(h);
+            foreach(var brain in Components.Brains.Items){
+                if(!brain)continue;
+                var actor=brain.gameObject;
+                if(!area.Contains(Grid.PosToCell(actor)) || !actor.activeInHierarchy ||
+                    actor.HasTag(GameTags.Stored) || actor.HasTag(GameTags.Dead))continue;
+                if(brain.TryGetComponent<Health>(out var h))actors.Add(h);
+            }
             foreach(var h in actors)Hit(h,source,false,kg);
             foreach(int cell in terrain)WorldDamage.Instance.DestroyCell(cell);
             foreach(var building in buildings)

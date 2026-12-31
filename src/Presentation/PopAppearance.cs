@@ -36,7 +36,7 @@ namespace Pudding.Slimes
             life.preferredKcal=preferredKcal;
             life.tameRecorded=tameRecorded;
             life.popCooldown=popCooldown;
-            life.popCheck=popCheck;
+            life.burstProgress=burstProgress;
             life.popAnger=popAnger;
             life.popSpent=popSpent;
             next.SetActive(true);
@@ -57,6 +57,7 @@ namespace Pudding.Slimes
             if(facing && next.GetComponent<Navigator>().facing)next.GetComponent<Navigator>().facing.SetFacing(facing.GetFacing());
             if(SelectTool.Instance!=null && SelectTool.Instance.selected==GetComponent<KSelectable>())
                 SelectTool.Instance.Select(next.GetComponent<KSelectable>());
+            ReleaseCall();
             paid=true;
             gameObject.DeleteObject();
             return true;

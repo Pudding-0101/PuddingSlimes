@@ -8,6 +8,7 @@ namespace Pudding.Slimes
 {
     // Add display-only hints to the panel's temporary list. Never register a
     // simulation modifier: SlimeLife already updates the breeding weights.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(SimpleInfoScreen), "RefreshFertilityPanel")]
     internal static class SlimeMutationHints
     {

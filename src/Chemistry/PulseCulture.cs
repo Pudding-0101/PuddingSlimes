@@ -113,7 +113,7 @@ namespace Pudding.Slimes.Chemistry
                 Pick("培养中","Culturing");
             return phase+Fmt(" · 本轮 {0:0}% · 成功率 {1}%\n已失败 {2} 次 · TNT {3:0.##} / {4} kg",
                 " · {0:0}% complete · {1}% chance\n{2} failed attempts · TNT {3:0.##} / {4} kg",
-                100f*ticks/PopTrial.Ticks,PopTrial.Chance(saved.failures),saved.failures,kg,PopTrial.AttemptKg);
+                100f*ticks/PopTrial.Ticks,PopTrial.Chance(saved.failures),saved.failures,kg,PulseCultureSupply.ReserveKg);
         }
 
         void Pose(bool running)

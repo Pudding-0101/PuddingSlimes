@@ -77,8 +77,14 @@ namespace Pudding.Slimes
             public float GetSliderValue(int i)=>BlastMath.ShotCount(owner.count);
             public void SetSliderValue(float value,int i){owner.count=BlastMath.ShotCount((int)Math.Round(value));}
             public string GetSliderTooltipKey(int i)=>Slider+"COUNT_TOOLTIP";
-            public string GetSliderTooltip(int i)=>Fmt("每枚 10 kg，本次共 {0} kg。库存不足时不发射，补足后需重新发送绿色信号。",
-                "10 kg each, {0} kg per launch. If stock is short, refill and send a new green signal.",BlastMath.BatchKg(owner.count));
+            public string GetSliderTooltip(int i){
+                float kg=BlastMath.BatchKg(owner.count);
+                int bonus=BlastMath.TntReachBonus(kg);
+                int width=2*(new BlastSpec(false).Reach+bonus)+1;
+                int royal=2*(new BlastSpec(true).Reach+bonus)+1;
+                return Fmt("每枚 10 kg，本次共 {0} kg。\n收能范围　普通 {1}×{1} 格，皇家 {2}×{2} 格。\n库存不足时不发射，补足后需重新发送绿色信号。",
+                    "10 kg each, {0} kg per launch.\nCollection area: standard {1}×{1}, royal {2}×{2}.\nIf stock is short, refill and send a new green signal.",kg,width,royal);
+            }
         }
         [Serialize] bool high,requested;
         [Serialize] int ticks;
@@ -180,6 +186,7 @@ namespace Pudding.Slimes
     {
         [Serialize] int direction,steps;
         [Serialize] int left;
+        static int flightRevision;
         static readonly HashSet<BlastFlight> flying=new HashSet<BlastFlight>();
         static StatusItem timer;
         internal void Launch(int sign,int tiles){direction=sign;steps=tiles-1;left=25;}
@@ -193,7 +200,7 @@ namespace Pudding.Slimes
         {
             base.OnSpawn();
             if(left<=0){Util.KDestroyGameObject(gameObject);return;}
-            flying.Add(this);
+            flying.Add(this);flightRevision++;
             if(timer==null)
             {
                 timer=new StatusItem("PuddingFlightTimer",Pick("倒计时","Countdown"),Pick("由 TNT 发射器投出。","Launched by a TNT Dispenser."),"",StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
@@ -207,11 +214,16 @@ namespace Pudding.Slimes
             GetComponent<KBatchedAnimController>().Play("countdown",KAnim.PlayMode.Loop);
         }
         protected override void OnCleanUp(){flying.Remove(this);base.OnCleanUp();}
-        internal static float Collect(int cell)
+        static int FlightCell(BlastFlight f)=>f && f.left>0?Grid.PosToCell(f.gameObject):Grid.InvalidCell;
+        internal static float Collect(int cell,ref FlightCells<BlastFlight> index)
         {
+            if(flying.Count==0)return 0;
+            if(index==null)index=new FlightCells<BlastFlight>();
+            var shots=index.At(cell,flightRevision,flying,FlightCell);
+            if(shots==null)return 0;
             float kg=0;
-            if(flying.Count!=0)foreach(var f in new List<BlastFlight>(flying))
-                if(f && f.left>0 && Grid.PosToCell(f.gameObject)==cell)kg+=f.Consume();
+            foreach(var f in shots)
+                if(FlightCell(f)==cell && flying.Contains(f))kg+=f.Consume();
             return kg;
         }
         float Consume()
@@ -231,7 +243,7 @@ namespace Pudding.Slimes
             if(next!=Grid.InvalidCell && !Grid.IsSolidCell(next))
             {
                 transform.SetPosition(Grid.CellToPosCCC(next,Grid.SceneLayer.Ore));
-                cell=next;
+                cell=next;flightRevision++;
                 if(steps>0)steps--;
             }
             else steps=0;

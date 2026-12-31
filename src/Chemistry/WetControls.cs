@@ -44,6 +44,12 @@ namespace Pudding.Slimes.Chemistry
             if(waitCooling)return Pick("暂停 · ","Paused · ")+CoolingMessage();
             if(waitHeat)return Pick("暂停 · 加热预算不足","Paused · Insufficient process heat");
             if(waitMaterials)return Pick("暂停 · 检查批次物料及温度","Paused · Check contents and temperature");
+            if(WasteMode)return WasteStatus();
+            if(Recovery){
+                if(flowKgS<=0 && !GasOutletReady)return Pick("等待氨气排出 · 检查顶部中央气管","Check top center gas outlet for ammonia");
+                if(flowKgS<=0 && FlowFull())return Pick("等待清水排出","Waiting for Water outlet");
+                return Fmt("氨水回收 {0:0.###} kg/s · 氨气 20% · 清水 80%","Recovery {0:0.###} kg/s · 20% Ammonia Gas · 80% Water",flowKgS);
+            }
             if(PlantMode)return PlantStatus();
             if(SeaMode)return SeaStatus();
             if(WaitingForFloc)return Fmt("等待絮凝剂 · 库存 {0:0.###} kg，每批需 1 kg",

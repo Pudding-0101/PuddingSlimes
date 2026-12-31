@@ -107,15 +107,24 @@ namespace Pudding.Slimes
 
     // Give idle adults a nearby destination, then let the normal idle state
     // handle its 3–9 second wait. Never shorten food, flight or rescue routes.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(IdleStates), "MoveToNewCell")]
     internal static class SlimeWander
     {
+        // RunQuery is synchronous. Remove the spare while in use so a nested
+        // idle callback cannot overwrite the current search.
+        [ThreadStatic] private static Nearby spare;
         private sealed class Nearby : IdleStates.MoveCellQuery
         {
-            private readonly int origin;
-            private readonly int range = UnityEngine.Random.Range(1,3) * 2;
-            private int chosen = Grid.InvalidCell, probes;
-            internal Nearby(int origin) : base(NavType.Floor) { this.origin = origin; }
+            private int origin, range, chosen, probes;
+            internal Nearby() : base(NavType.Floor) {}
+            internal void Prepare(int start, int distance)
+            {
+                origin=start;
+                range=distance;
+                chosen=Grid.InvalidCell;
+                probes=0;
+            }
             public override int GetResultCell() => chosen;
             public override bool IsMatch(int cell, int parent_cell, int cost)
             {
@@ -137,12 +146,24 @@ namespace Pudding.Slimes
             var nav = smi.navigator;
             if (!smi.kpid.HasTag(SlimeFactory.Marker) || smi.kpid.HasTag(GameTags.StationaryIdling) ||
                 nav.CurrentNavType != NavType.Floor || nav.GetDef<BabyMonitor.Def>() != null) return true;
-            var query = new Nearby(Grid.PosToCell(nav)) {
-                allowLiquid = smi.kpid.HasTag(GameTags.Amphibious),
-                submerged = smi.kpid.HasTag(GameTags.Creatures.Submerged)
-            };
-            nav.RunQuery(query);
-            int cell = query.GetResultCell();
+            int origin = Grid.PosToCell(nav);
+            // The old field initializer drew the range before the native constructor
+            // randomized its iteration budget. Keep both draws in the same order.
+            int range = UnityEngine.Random.Range(1,3) * 2;
+            var query = spare;
+            spare = null;
+            int cell;
+            try
+            {
+                if (query == null) query = new Nearby();
+                else query.Reset(NavType.Floor);
+                query.Prepare(origin,range);
+                query.allowLiquid = smi.kpid.HasTag(GameTags.Amphibious);
+                query.submerged = smi.kpid.HasTag(GameTags.Creatures.Submerged);
+                nav.RunQuery(query);
+                cell = query.GetResultCell();
+            }
+            finally { spare = query; }
             if (!Grid.IsValidCell(cell) || !nav.CanReach(cell)) return true;
             nav.GoTo(cell);
             return false;

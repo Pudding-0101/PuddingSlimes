@@ -15,7 +15,7 @@ namespace Pudding.Slimes
             "由钨钢合金、深渊晶石和钻石制成的耐高温合金。用作建筑主材时，过热温度提高 {0} ℃。导热率仅为 {1}，不适合快速散热。",
             "A heat-resistant alloy of Tungsten Steel, Abyssalite and Diamond. Raises the building's overheat temperature by {0} °C as its primary material. Its low thermal conductivity of {1} makes it poor at dissipating heat.",
             Overheat,Conductivity);
-        internal const float Overheat=1500f, Conductivity=2f;
+        internal const float Overheat=2000f, Conductivity=2f;
         internal static readonly SimHashes HashId=(SimHashes)Hash.SDBMLower(Id);
         internal static ElementEntry Entry() => new ElementEntry {
             elementId=Id, localizationID=Key+"NAME", description=Key+"DESC", dlcId="",

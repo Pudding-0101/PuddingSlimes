@@ -8,6 +8,7 @@ using static Pudding.Slimes.SlimeText;
 namespace Pudding.Slimes.Chemistry
 {
     // Secondary liquid tag like CombustibleLiquid. Never change the material category.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.PopulateCategoryEntries),
         new[]{typeof(Dictionary<string,CodexEntry>)})]
     internal static class SolventCategory

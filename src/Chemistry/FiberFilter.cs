@@ -45,8 +45,8 @@ namespace Pudding.Slimes.Chemistry
         {
             string title=Pick("滤网","Filter Mesh");
             string name=STRINGS.UI.FormatAsLink(title,CodexCache.FormatLinkID(Id));
-            string text=Pick("在工作台用 10 kg 植物纤维编织 20 秒制成。沉降桶所有配方共用一张滤网，每批消耗 2% 耐久，最多处理 5,000 kg 原液。",
-                "Woven from 10 kg of Plant Fiber at a Crafting Station in 20 s. Shared by all Settling Tank recipes. Each batch uses 2% durability, up to 5,000 kg per mesh.");
+            string text=Pick("在工作台用 10 kg 植物纤维编织 20 秒制成。沉降桶所有配方共用一张滤网，每批消耗 2% 耐久，共 50 批（常规原液 5,000 kg 或混合废液 7,500 kg）。",
+                "Woven from 10 kg of Plant Fiber at a Crafting Station in 20 s. Shared by all Settling Tank recipes. Each batch uses 2% durability, 50 batches per mesh (5,000 kg regular feed or 7,500 kg Mixed Effluent).");
             string key="STRINGS.ITEMS.INDUSTRIAL_PRODUCTS."+Id.ToUpperInvariant()+".";
             Strings.Add(key+"NAME",name);
             Strings.Add(key+"DESC",text);

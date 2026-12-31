@@ -28,6 +28,7 @@ namespace Pudding.Slimes.Chemistry
                 if(ports.Stored(Feed)>0 || !EmptyProducts()){Gates();return;}
                 flowRemainder=0;
             }
+            industrial=false;
             ethanolBase=false;
             essenceTier=order.Tier;
             solventKind=order.Solvent;
@@ -40,7 +41,11 @@ namespace Pudding.Slimes.Chemistry
         {
             if(essenceTier<0 || essenceTier>3)essenceTier=0;
             if(solventKind<0 || solventKind>2)solventKind=0;
-            if(EssenceMode){
+            if(Recovery){
+                ports.SetMaterial(Feed,AmmoniaMatter.Aqueous,100);
+                ports.SetMaterial(Concentrate,WetIds.RichHash,5);
+                ports.SetMaterial(Water,SimHashes.Water,80);
+            }else if(EssenceMode){
                 var r=Recipe;
                 ports.SetMaterial(Feed,r.RichId,Extraction.ExtractCapacity);
                 ports.SetMaterial(Concentrate,EssenceRecipe.SlurryHash(r.Tier),Extraction.SlurryKg);

@@ -126,10 +126,10 @@ namespace Pudding.Slimes
                     "• Enable Cooking to run the Microbe Musher, Egg Cracker, Electric Grill, Gas Range, Deep Fryer, Sushi Bar, Prep Table and Spice Grinder.\n• The Smoker works automatically. The chassis empties it and can inoculate, reseal, vent on request and draw from a Fermentation Keg. Fermentation time stays the same.\n• Gamma Ray Oven and Triple Decker Cake orders are supported when available. Supply controls ingredient delivery separately.")));
             if(tier==4){
                 rows.Add(SlimeBook.Section(Pick("研究与化学","Science and Chemistry"),
-                    Pick("研究优先级可在机体菜单调节，0 为停用。先选择课题，再备好材料。支持研究站、超级计算机、材料研究终端、轨道研究、[RoyalLab]、望远镜及分析设备。开启操作后可执行基础和高级化学订单、收晶及组装任务。自动设备仍按自身流程运行。",
-                        "Set research priority in the chassis menu. Zero disables it. Select a project and supply the station. Supports research stations, supercomputers, materials and orbital research, the [RoyalLab], scopes and analysis. Enable Operating for chemistry, crystal harvesting and assembly. Automated processes run independently.")));
+                    Pick("研究优先级可在「仿生技能」的研究行调节，0 为停用。先选择课题，再备好材料。支持研究站、超级计算机、材料研究终端、轨道研究、[RoyalLab]、望远镜及分析设备。开启操作后可执行基础和高级化学订单、收晶及组装任务。自动设备仍按自身流程运行。",
+                        "Set research priority in Bionic Skills. Zero disables it. Select a project and supply the station. Supports research stations, supercomputers, materials and orbital research, the [RoyalLab], scopes and analysis. Enable Operating for chemistry, crystal harvesting and assembly. Automated processes run independently.")));
                 rows.Add(SlimeBook.Section(Pick("驾驶火箭","Rocket Piloting"),
-                    Pick("需要等级 5、机械 20。空载时在机体菜单选择有控制台且未分配驾驶员的火箭。登舰后按正常流程发射。每格及起降各耗 6 千焦，发射另预留 24 千焦。着陆后选择解除驾驶。","Requires level 5 and Machinery 20. Unload and select an unpiloted rocket with a control station from the chassis menu. Launch normally after boarding. Budget 6 kJ per hex, launch and landing plus a 24 kJ reserve. End duty after landing.")));
+                    Pick("需要等级 5、机械 20。空载时在「仿生技能」的驾驶行点选火箭，再点击「登舰」。火箭需要控制台且未分配驾驶员。登舰后按正常流程发射。每格及起降各耗 6 千焦，发射另预留 24 千焦。着陆后选择解除驾驶。","Requires level 5 and Machinery 20. In Bionic Skills, select an unpiloted rocket with a control station and click Board while unloaded. Launch normally after boarding. Budget 6 kJ per hex, launch and landing plus a 24 kJ reserve. End duty after landing.")));
             }
             if(tier>=3){
                 rows.Add(SlimeBook.Section(Pick("农业","Farming"),

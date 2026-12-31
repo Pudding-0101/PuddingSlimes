@@ -89,7 +89,7 @@ namespace Pudding.Slimes.Chemistry
         internal static ChemPorts Mixer(GameObject go,Storage product,SimHashes initial)
         {
             var bridge=go.AddOrGet<ChemPorts>();
-            product.capacityKg=100;
+            product.capacityKg=150;
             bridge.Bind(new ChemLine{slot=MixedLiquid,x=2,y=0,tank=product,
                 element=initial,kgPerSecond=10}.WithOutlet(LiquidOutlet.Mixture));
             return bridge;

@@ -112,8 +112,11 @@ namespace Pudding.Slimes
                 while(inbox.Count>0)
                 {
                     var next=inbox.Dequeue();
-                    for(int y=next.Y-2;y<=next.Y+2;y++)
-                    for(int x=next.X-2;x<=next.X+2;x++)
+                    // Scan the widest possible receiver for this pulse. Each
+                    // flywheel then applies its own reach and remaining capacity.
+                    int radius=new BlastSpec(true).ReachFor(next);
+                    for(int y=next.Y-radius;y<=next.Y+radius;y++)
+                    for(int x=next.X-radius;x<=next.X+radius;x++)
                     {
                         int at=At(next.World,x,y);
                         if(at==Grid.InvalidCell)continue;
@@ -172,6 +175,53 @@ namespace Pudding.Slimes
         BuildingHP hp;
         BlastSpec spec;
         static StatusItem notice;
+        static readonly HashSet<BlastGenerator> collectors=new HashSet<BlastGenerator>();
+        internal bool CanCollect(int world)
+        {
+            if(!hp || hp.IsBroken || !gameObject.activeInHierarchy)return false;
+            int center=Grid.PosToCell(gameObject);
+            return Grid.IsWorldValidCell(center) && Grid.WorldIdx[center]==world &&
+                Grid.Objects[center,(int)ObjectLayer.Building]==gameObject;
+        }
+        // Reuse storage only. Never reuse navigation results across creatures or searches.
+        [System.ThreadStatic] static Dictionary<int,BurstStand> standScratch;
+        internal static BlastGenerator FindStand(Navigator nav,int origin,bool charged,HashSet<int> rejected,out int goal)
+        {
+            int world=Grid.WorldIdx[origin];
+            var best=new BurstStand();
+            var stands=standScratch??new Dictionary<int,BurstStand>();
+            standScratch=null;
+            BlastGenerator target=null;
+            foreach(var unit in collectors){
+                if(!unit || !unit.CanCollect(world))continue;
+                var center=Grid.CellToXY(Grid.PosToCell(unit.gameObject));
+                var model=unit.spec;
+                int radius=model.Reach;
+                for(int dy=-radius;dy<=radius;dy++)
+                for(int dx=-radius;dx<=radius;dx++){
+                    int cell=BlastEvents.At(world,center.x+dx,center.y+dy);
+                    if(cell<0 || Grid.IsSolidCell(cell) || rejected?.Contains(cell)==true)continue;
+                    int cost=stands.TryGetValue(cell,out var previous)?previous.Cost:cell==origin?0:nav.GetNavigationCost(cell);
+                    if(cost<0 || cost==int.MaxValue){
+                        if(!stands.ContainsKey(cell))stands[cell]=new BurstStand{Cost=-1};
+                        continue;
+                    }
+                    var pulse=new BlastPulse(1,world,center.x+dx,center.y+dy,
+                        charged?BlastOrigin.ChargedPop:BlastOrigin.Pop,0);
+                    if(best.Consider(stands,cell,cost,model.Offer(pulse,world,center.x,center.y),model.Capacity-unit.stored))
+                        target=unit;
+                }
+            }
+            stands.Clear();
+            standScratch=stands;
+            goal=best.Found?best.Cell:Grid.InvalidCell;
+            return target;
+        }
+        protected override void OnCleanUp()
+        {
+            collectors.Remove(this);
+            base.OnCleanUp();
+        }
         protected override void OnSpawn()
         {
             base.OnSpawn();
@@ -196,6 +246,7 @@ namespace Pudding.Slimes
             if(view!=null && view.HasAnimation("charge"))
                 battery=new MeterController(view,"battery_target","charge",Meter.Offset.Infront,Grid.SceneLayer.NoLayer);
             Signal();
+            collectors.Add(this);
         }
         string Describe()
         {

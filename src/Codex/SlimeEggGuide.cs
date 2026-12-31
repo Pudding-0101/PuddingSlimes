@@ -90,6 +90,7 @@ namespace Pudding.Slimes
         }
     }
 
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator_Creatures),nameof(CodexEntryGenerator_Creatures.GenerateEntries))]
     internal static class SlimeEggPages
     {
@@ -159,13 +160,14 @@ namespace Pudding.Slimes
     }
 
     // PLANORDER omits placed ruins. Keep existing native entries, including their recipe diagrams.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.GenerateBuildingEntries))]
     internal static class SlimeFacilityPages
     {
         internal static readonly string[] Fixtures=BlastGuide.Include(
             SuperGrid.WireId,SuperGrid.BridgeId,SuperGrid.TransformerId,
             BionicParts.Ruin,FossilLockerConfig.ID,BigButtonConfig.ID,LightningRodConfig.ID,BionicParts.Bench,BionicParts.Assembly,
-            BionicChargerConfig.ID,"PuddingDish","PuddingAdvancedDish","PuddingNursery",RoyalLabConfig.ID,InterstellarPhoneConfig.ID,TradeStationConfig.ID);
+            BionicChargerConfig.ID,"PuddingDish","PuddingAdvancedDish","PuddingNursery",RoyalLabConfig.ID,InterstellarPhoneConfig.ID,TradeStationConfig.ID,StarGateConfig.ID,StarFreightConfig.ID);
         internal static IEnumerable<string> AllIds()
         {
             foreach(string id in Fixtures) yield return id;

@@ -367,7 +367,7 @@ namespace Pudding.Slimes
                     int batches=machine.GetRecipePrefetchCount(recipe);
                     if(batches<=0)continue;
                     foreach(var part in recipe.ingredients)
-                        if(part.material==tag)units+=part.amount*batches;
+                        if(part.material==tag)units+=PulseStock.FetchAmount(part,machine)*batches;
                 }
                 kg=Mathf.Min(req.TotalAmount,(units-dest.GetAmountAvailable(tag))*FetchChore.GetMassPerUnit(tag));
             }else if(target is ManualDeliveryKG delivery){
@@ -775,8 +775,8 @@ namespace Pudding.Slimes
             return tracker!=null && tracker.IsInCorrectRoom();
         }
         static bool FarmStationReady(TinkerStation station){
-            return station!=null && station.gameObject.PrefabID()=="FarmStation" &&
-                station.outputPrefab==FarmStationConfig.TINKER_TOOLS && station.inputMaterial==FarmStationConfig.MATERIAL_FOR_TINKER &&
+            return station!=null && ((station.gameObject.PrefabID()=="FarmStation" && station.outputPrefab==FarmStationConfig.TINKER_TOOLS) ||
+                (station.gameObject.PrefabID()==AdvancedFarmConfig.ID && station.outputPrefab==AdvancedToolsConfig.ID)) && station.inputMaterial==FarmStationConfig.MATERIAL_FOR_TINKER &&
                 station.GetComponent<Operational>().IsOperational && InRequiredRoom(station);
         }
         static bool OpenFarmChore(Chore task)=>task!=null && task.IsValid() && task.driver==null &&
@@ -790,7 +790,7 @@ namespace Pudding.Slimes
         }
         bool CanMakeTools(TinkerStation station,int at){
             return (FarmStationReady(station) || PowerStationReady(station)) && OpenFarmChore(stationJob.GetValue(station) as Chore) &&
-                AtOffset(station,at) && station.GetComponent<Storage>().FindFirstWithMass(station.inputMaterial,station.massPerTinker)!=null;
+                AtOffset(station,at) && (station.outputPrefab!=AdvancedToolsConfig.ID || AdvancedFarmConfig.Ready(station.GetComponent<Storage>())) && station.GetComponent<Storage>().FindFirstWithMass(station.inputMaterial,station.massPerTinker)!=null;
         }
         void PlanStation(TinkerStation station,int at){
             if(!FarmStationReady(station) || claimed.Contains(station))return;
@@ -804,7 +804,9 @@ namespace Pudding.Slimes
             if(crop.addedEffect=="PowerTinker"){
                 if(crop.tinkerMaterialTag!=PowerControlStationConfig.TINKER_TOOLS || Skill(4)<BionicRules.PowerSkill ||
                     !CanStaff(crop,PowerControlStationConfig.ROLE_PERK))return false;
-            }else if(crop.tinkerMaterialTag!=FarmStationConfig.TINKER_TOOLS || crop.addedEffect!="FarmTinker" || PendingRemoval(crop.gameObject))return false;
+            }else if(PendingRemoval(crop.gameObject) ||
+                !(crop.tinkerMaterialTag==FarmStationConfig.TINKER_TOOLS && crop.addedEffect=="FarmTinker" ||
+                  crop.tinkerMaterialTag==AdvancedToolsConfig.ID && crop.addedEffect==AdvancedFarmConfig.Boost))return false;
             if(Grid.PosToCell(crop.gameObject)!=tile ||
                 !(bool)tendAllowed.GetValue(crop) || !InRequiredRoom(crop) || !Reach(at,tile) || !AtOffset(crop,at))return false;
             var op=crop.GetComponent<Operational>();
@@ -882,7 +884,8 @@ namespace Pudding.Slimes
             var line=list.FetchOrders[0];
             if(line.Destination!=store || !IdleOrder(line) || !line.Tags.Contains(request.RequestedItemTag) ||
                 (request==job && (store!=farmDestination || line!=farmOrder)))return 0;
-            if(request.gameObject==store.gameObject && request.RequestedItemTag==FarmStationConfig.MATERIAL_FOR_TINKER &&
+            if(request.gameObject==store.gameObject && (request.RequestedItemTag==FarmStationConfig.MATERIAL_FOR_TINKER ||
+                request.RequestedItemTag==AmmoniaMatter.Granules.CreateTag()) &&
                 FarmStationReady(store.GetComponent<TinkerStation>()))
                 return Mathf.Min(store.RemainingCapacity(),request.Capacity-store.GetMassAvailable(request.RequestedItemTag));
             var plot=store.GetComponent<PlantablePlot>();
@@ -1060,7 +1063,7 @@ namespace Pudding.Slimes
         float alertRetry;
         JobScore Score(int category,Component target,int at,FetchOrder2 request=null){
             var task=NativeTask(target,request);
-            return BionicSchedule.Score(task,weights[category],distance[at],
+            return BionicSchedule.Score(task,category==4 && tier==4 && ResearchJob(target)?researchRank:weights[category],distance[at],
                 task==null?target.GetComponent<Prioritizable>():null);
         }
         bool Contender(JobScore score)=>BionicSchedule.Better(score,choice.score) &&
@@ -1082,7 +1085,8 @@ namespace Pudding.Slimes
             bool any=false;
             for(int i=0;i<weights.Length;i++){weights[i]=haulingOnly && i!=0?0:Priority(i);any|=weights[i]>0;}
             if(tier==4 && !haulingOnly)PlanRoyal();
-            if(!any)return;
+            bool science=tier==4 && !haulingOnly && researchRank>0;
+            if(!any && !science)return;
             foreach(int at in cells){
                 for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){
                     if(Mathf.Abs(x)+Mathf.Abs(y)>2)continue;
@@ -1137,10 +1141,10 @@ namespace Pudding.Slimes
                     if(b!=null && weights[BionicRules.Cooking]>0 && BionicKitchen.Find(b) is BionicKitchen cook &&
                         !claimed.Contains(cook.Work) && Inside(Grid.PosToCell(b)) && AtOffset(cook.Work,at) && cook.Ready())
                         Select(BionicRules.Cooking,cook.Work,at,Grid.PosToCell(b));
-                    if(b!=null && (weights[4]>0 || weights[BionicRules.Cooking]>0 || weights[0]>0) && b.TryGetComponent<ComplexFabricator>(out var f) &&
+                    if(b!=null && (science || weights[4]>0 || weights[BionicRules.Cooking]>0 || weights[0]>0) && b.TryGetComponent<ComplexFabricator>(out var f) &&
                         !claimed.Contains(f) && Inside(Grid.PosToCell(b))){
                         int stationStat=StationSkill(f);
-                        if(weights[stationStat]>0 && Operate(f,at,stationStat))Select(stationStat,f,at,t);
+                        if((tier==4 && ResearchJob(f)?science:weights[stationStat]>0) && Operate(f,at,stationStat))Select(stationStat,f,at,t);
                         if(weights[0]>0 && !cargo.Loaded && f.DebugFetchLists.Count>0 && CanSupply(f,at)){
                             foreach(var list in f.DebugFetchLists){
                                 if(list.Destination!=f.inStorage)continue;
@@ -1187,7 +1191,7 @@ namespace Pudding.Slimes
             var map=gameObject.GetMyWorld();
             if(map==null || !map.IsYellowAlert())return false;
             var task=royalTask??NativeTask(job,supplyOrder);
-            interrupted=BionicSchedule.Score(task,Priority(kind),0,task==null?job.GetComponent<Prioritizable>():null);
+            interrupted=BionicSchedule.Score(task,kind==4 && tier==4 && ResearchJob(job)?researchRank:Priority(kind),0,task==null?job.GetComponent<Prioritizable>():null);
             if(BionicSchedule.Emergency(interrupted)){interrupted=default;return false;}
             Explore(c);
             if(!parent.ContainsKey(anchor)){interrupted=default;Strand();return true;}
@@ -1203,7 +1207,7 @@ namespace Pudding.Slimes
             return true;
         }
         bool Valid(){
-            if(job==null || !job.gameObject.activeInHierarchy || !Inside(goal) || (royalTask!=null && ResearchJob(job)?researchRank:Priority(kind))==0)return false;
+            if(job==null || !job.gameObject.activeInHierarchy || !Inside(goal) || (tier==4 && kind==4 && ResearchJob(job)?researchRank:Priority(kind))==0)return false;
             if(!LockTarget())return false;
             if(royalTask!=null)return working || AtOffset((Workable)job,stand);
             if(kitchen!=null)return AtOffset(kitchen.Work,stand);
@@ -1291,7 +1295,9 @@ namespace Pudding.Slimes
                 else if(job is TinkerStation){running=job.GetComponent<Operational>();running.SetActive(true);}
             }
             if(!motion.Busy){ReleaseJob();return;}
-            float delta=dt*WorkRate(job,Skill(kind),stand,kitchen!=null);
+            bool research=tier==4 && kind==4 && ResearchJob(job);
+            float delta=dt*WorkRate(job,research?0:Skill(kind),stand,kitchen!=null);
+            if(research)delta*=ResearchRate;
             Earn(dt);battery.Travel(dt);
             if(kitchen!=null){
                 if(AdvanceTask(job,delta,kitchen.Duration)){

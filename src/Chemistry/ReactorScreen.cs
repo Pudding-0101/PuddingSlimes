@@ -16,7 +16,8 @@ namespace Pudding.Slimes.Chemistry
                 case ReactionState.Nitrogen:return Pick("缺少氮气","Needs nitrogen");
                 case ReactionState.Hydrogen:return Pick("缺少氢气","Needs hydrogen");
                 case ReactionState.Iron:return Pick("缺少精炼铁","Needs iron");
-                case ReactionState.Product:return liquid?Pick("液氨出口不通","Liquid outlet blocked"):Pick("氨气出口不通","Gas outlet blocked");
+                case ReactionState.Water:return Pick("缺少清水 · 请接原料水口","Connect the Water feed");
+                case ReactionState.Product:return liquid?Pick("氨水出口不通","Liquid outlet blocked"):Pick("氨气出口不通","Gas outlet blocked");
                 case ReactionState.Cooling:return Pick("等待冷却","Waiting for cooling");
                 case ReactionState.Heating:return Pick("预热中","Heating");
                 case ReactionState.Compressing:return Pick("加压中","Compressing");
@@ -32,7 +33,6 @@ namespace Pudding.Slimes.Chemistry
                 case CoolerState.Inlet:return Pick("缺少冷却液","Needs coolant");
                 case CoolerState.Return:return Pick("回流口不通","Return blocked");
                 case CoolerState.Hot:return Pick("冷却液过热","Coolant too hot");
-                case CoolerState.CannotCondense:return Pick("温度过高，无法液化","Too warm to condense");
                 case CoolerState.Limited:return Pick("冷量不足","Cooling limited");
                 case CoolerState.Bypass:return Pick("旁通循环","Bypassing");
                 case CoolerState.Exchanging:return Pick("正常换热","Exchanging heat");
@@ -44,9 +44,8 @@ namespace Pudding.Slimes.Chemistry
         internal static string OutputTip(bool liquid,bool flip)
         {
             string side=flip?Pick("左侧","left"):Pick("右侧","right");
-            return liquid?Fmt("{0}下方绿口输出液氨。冷却液须低于 {1:0.##} °C。冷量不足时减速或等待，不自动改出氨气。",
-                "The lower green port on the {0} delivers liquid ammonia. Coolant must be below {1:0.##} °C. Insufficient cooling slows or stops production without switching to gas.",
-                side,AmmoniaMatter.BoilK-273.15-ReactorCycle.Safety):
+            return liquid?Fmt("{0}下方绿口输出氨水。每 1 kg 氨需从独立清水口供给 4 kg 水，冷却液不参与配料。",
+                "The lower green port on the {0} delivers aqueous ammonia. Supply 4 kg of Water per kg of ammonia through the separate inlet. Coolant stays in its own loop.",side):
                 Fmt("{0}顶部绿口输出氨气。切换形态后，存量仍从各自的管口排出。",
                     "The top green port on the {0} delivers gas. Stored product keeps its original outlet after a switch.",side);
         }
@@ -56,7 +55,8 @@ namespace Pudding.Slimes.Chemistry
     {
         GasReactor machine;
         TMP_FontAsset font;
-        Button synth,pause,gas,fluid;
+        Button synth,urea,pause,gas,fluid;
+        GameObject products;
         TextMeshProUGUI status,temperature,pressure,efficiency,watts,cooling;
         RectTransform fill;
         float next;
@@ -90,9 +90,25 @@ namespace Pudding.Slimes.Chemistry
         void Refresh()
         {
             next=Time.unscaledTime+.2f;
-            Select(synth,!machine.Paused);Select(pause,machine.Paused);
+            Select(synth,!machine.Paused && !machine.UreaMode);
+            Select(urea,!machine.Paused && machine.UreaMode);
+            products.SetActive(machine.UreaMode);
+            gas.gameObject.SetActive(!machine.UreaMode);
+            fluid.gameObject.SetActive(!machine.UreaMode);
+            Select(pause,machine.Paused);
             Select(gas,!machine.LiquidMode);Select(fluid,machine.LiquidMode);
             var s=machine.Last;
+            if(machine.UreaMode){
+                status.text=machine.UreaStatus();
+                status.color=machine.Paused?Ink:s.State==ReactionState.Running?Good:Alert;
+                temperature.text=s.ChamberK>0?ReactorLabels.Temperature(s.ChamberK):"—";
+                pressure.text=s.Pressure.ToString("0.##")+" MPa";
+                efficiency.text=machine.UreaProgress.ToString("P0");
+                fill.anchorMax=new Vector2(machine.UreaProgress,1);
+                watts.text=(machine.Paused?0:s.Watts).ToString("0")+" W";
+                cooling.text=Pick("可选旁通","Optional bypass");cooling.color=Ink;
+                return;
+            }
             bool pending=machine.Paused || s.State==ReactionState.Paused || s.Liquid!=machine.LiquidMode;
             status.text=machine.Paused?Pick("已暂停","Paused"):
                 pending?Pick("等待切换","Switching"):
@@ -115,20 +131,26 @@ namespace Pudding.Slimes.Chemistry
             layout.flexibleWidth=1;layout.minHeight=layout.preferredHeight=244;
             var sample=DetailsScreen.Instance.GetComponentInChildren<LocText>(true);
             if(sample!=null)font=sample.font;
-            synth=Option("Ammonia",0,.635f,5,Pick("合成氨","Ammonia"),()=>machine.SelectRecipe(true),
+            synth=Option("Ammonia",0,.34f,5,Pick("合成氨","Ammonia"),()=>{machine.ChooseUrea(false);machine.SelectRecipe(true);},
                 ()=>Pick("氮气和氢气按质量比 14∶3 进料。每合成 100 kg 氨，消耗 500 g 精炼铁，产出等量铁锈。",
                     "Uses nitrogen and hydrogen in a 14 to 3 mass ratio. Each 100 kg of ammonia uses 500 g of iron and yields the same mass of rust."));
-            pause=Option("Pause",.635f,1,5,Pick("暂停","Pause"),()=>machine.SelectRecipe(machine.Paused),
-                ()=>Pick("暂停或恢复合成氨。保留原料，通电时冷却液继续循环。","Pause or resume ammonia synthesis. Retains reactants and allows powered coolant circulation."));
+            urea=Option("Urea",.34f,.68f,5,Pick("合成尿素","Urea"),()=>{machine.ChooseUrea(true);machine.SelectRecipe(true);},
+                ()=>Pick("上口接 8.5 kg 氨气，下口接 11 kg 二氧化碳。预热至 180 °C、加压至 15 MPa 后反应 60 秒，产出 15 kg 尿素，液体绿口排出 4.5 kg 清水。无需催化剂和冷却液。",
+                    "Feed 8.5 kg ammonia gas above and 11 kg carbon dioxide below. Heat to 180 °C and compress to 15 MPa, then react for 60 s to produce 15 kg Urea and 4.5 kg Water. No catalyst or coolant required."));
+            products=Box("UreaProducts",.27f,1,7,40,30);
+            Label(products,Pick("尿素 + 清水","Urea + Water"),TextAlignmentOptions.Center);
+            pause=Option("Pause",.68f,1,5,Pick("暂停","Pause"),()=>machine.SelectRecipe(machine.Paused),
+                ()=>Pick("暂停或恢复合成。保留原料，通电时冷却液继续循环。","Pause or resume synthesis. Retains reactants and allows powered coolant circulation."));
             Label(Box("Phase",0,.27f,7,40,30),Pick("输出","Output"),TextAlignmentOptions.Left);
             gas=Option("Gas",.27f,.635f,40,Pick("氨气","Gas"),()=>machine.ChooseOutput(false),()=>ReactorLabels.OutputTip(false,machine.Mirrored));
-            fluid=Option("Liquid",.635f,1,40,Pick("液氨","Liquid"),()=>machine.ChooseOutput(true),()=>ReactorLabels.OutputTip(true,machine.Mirrored));
+            fluid=Option("Liquid",.635f,1,40,Pick("氨水","Solution"),()=>machine.ChooseOutput(true),()=>ReactorLabels.OutputTip(true,machine.Mirrored));
             status=Row("State",75,Pick("状态","Status"),()=>
-                Fmt("精炼铁剩余 {0:0.###} kg\n待排氨气 {1:0.###} kg\n待排液氨 {2:0.###} kg",
+                machine.UreaMode?Fmt("氨气 {0:0.##}/8.5 kg\n二氧化碳 {1:0.##}/11 kg\n待排液体 {2:0.##} kg","Ammonia {0:0.##}/8.5 kg\nCarbon dioxide {1:0.##}/11 kg\nLiquid waiting {2:0.##} kg",machine.AmmoniaKg,machine.CarbonKg,machine.Pending(true)):
+                Fmt("精炼铁剩余 {0:0.###} kg\n待排氨气 {1:0.###} kg\n待排液体 {2:0.###} kg",
                 "Iron left  {0:0.###} kg\nGas waiting  {1:0.###} kg\nLiquid waiting  {2:0.###} kg",machine.IronLeft,machine.Pending(false),machine.Pending(true)));
-            temperature=Row("Temperature",101,Pick("反应腔温度","Chamber"),()=>Pick("加热目标 450 °C。反应腔与机身隔热。","Heating target 450 °C. The chamber is insulated from the casing."));
-            pressure=Row("Pressure",127,Pick("釜内压力","Pressure"),()=>Fmt("目标压力 20 MPa\n当前有效容积 {0:0.##} L","Target pressure 20 MPa\nEffective volume  {0:0.##} L",machine.Last.Litres));
-            efficiency=Row("Throughput",153,Pick("生产效率","Efficiency"),()=>Fmt("实际产量 {0:0.#} g/s\n额定产量 250 g/s","Actual output  {0:0.#} g/s\nRated output  250 g/s",machine.Last.Rate*1000));
+            temperature=Row("Temperature",101,Pick("反应腔温度","Chamber"),()=>machine.UreaMode?Pick("反应腔预热至 180 °C。","Heat the chamber to 180 °C."):Pick("加热目标 450 °C。反应腔与机身隔热。","Heating target 450 °C. The chamber is insulated from the casing."));
+            pressure=Row("Pressure",127,Pick("釜内压力","Pressure"),()=>machine.UreaMode?Fmt("目标压力 15 MPa，当前容积 {0:0.#} L","Target 15 MPa, volume {0:0.#} L",machine.Last.Litres):Fmt("目标压力 20 MPa\n当前有效容积 {0:0.##} L","Target pressure 20 MPa\nEffective volume  {0:0.##} L",machine.Last.Litres));
+            efficiency=Row("Throughput",153,Pick("生产效率","Efficiency"),()=>machine.UreaMode?Pick("温度和压力达标后计时 60 秒。","The 60 s reaction starts at target temperature and pressure."):Fmt("实际产量 {0:0.#} g/s\n额定产量 {1} g/s","Actual output  {0:0.#} g/s\nRated output  {1} g/s",machine.Last.Rate*(machine.Last.Liquid?5000:1000),machine.LiquidMode?1250:250));
             var track=Box("Track",0,1,7,179,5);
             track.AddComponent<Image>().color=new Color32(193,193,205,255);
             var bar=Box("Production",0,1,0,0,5,track.transform).AddComponent<Image>();
@@ -141,11 +163,12 @@ namespace Pudding.Slimes.Chemistry
             var s=machine.Last;
             return Fmt("基础 {0:0} W\n压缩 {1:0} W\n加热 {2:0} W\n合计上限 2,000 W",
                 "Base  {0:0} W\nCompression  {1:0} W\nHeating  {2:0} W\nMaximum  2,000 W",
-                s.Watts>0?ReactorCycle.BaseWatts:0,s.Dt>0?s.Compression/s.Dt:0,s.Dt>0?s.Heating/ReactorCycle.Heater/s.Dt:0);
+                s.Watts>0?(machine.UreaMode?ReactorCycle.UreaWatts:ReactorCycle.BaseWatts):0,s.Dt>0?s.Compression/s.Dt:0,s.Dt>0?s.Heating/ReactorCycle.Heater/s.Dt:0);
         }
         string CoolingHint()
         {
             var s=machine.Last;
+            if(machine.UreaMode)return Pick("无需冷却液，允许旁通。","Coolant is optional and passes through.");
             return Fmt("流量 {0:0.##} kg/s\n入口 {1}　回流 {2}\n换热 {3:0.#} kDTU/s\n产物温度 {4}",
                 "Flow  {0:0.##} kg/s\nInlet  {1}   Return  {2}\nHeat transfer  {3:0.#} kDTU/s\nProduct  {4}",
                 machine.CoolantRate,ReactorLabels.Temperature(s.CoolK),ReactorLabels.Temperature(s.ReturnK),

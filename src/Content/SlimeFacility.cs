@@ -3,6 +3,43 @@ using UnityEngine;
 
 namespace Pudding.Slimes
 {
+    // Track the chore's own reserved feeder. The monitor clears its candidate
+    // when milk is consumed, before the post animation finishes.
+    [HarmonyLib.HarmonyPatch(typeof(DrinkMilkStates),nameof(DrinkMilkStates.InitializeStates))]
+    static class SlimeDrinkGuard
+    {
+        static void Postfix(DrinkMilkStates __instance)
+        {
+            __instance.drink.Enter(s=>{
+                var life=Own.Of(s.gameObject);
+                if(life!=null)life.BeginMilk();
+            }).Exit(s=>{
+                var life=Own.Of(s.gameObject);
+                if(life!=null)life.drinkingMilk=false;
+            }).Update("CheckSlimeDrink",(s,dt)=>{
+                var life=Own.Of(s.gameObject);
+                if(life==null)return;
+                var target=s.sm.targetMilkFeeder.Get(s);
+                var feeder=target?target.GetSMI<MilkFeeder.Instance>():null;
+                int actual=Grid.PosToCell(life.gameObject);
+                int expected=feeder==null?Grid.InvalidCell:s.GetSMI<DrinkMilkMonitor.Instance>().GetDrinkCellOf(feeder,s.critterIsCramped);
+                if(life.EndStaleDrink(actual,expected,dt))
+                    s.GoTo(s.sm.behaviourComplete);
+            },UpdateRate.SIM_200ms);
+        }
+    }
+    public sealed partial class SlimeLife
+    {
+        internal bool drinkingMilk;
+        float drinkingSeconds;
+        internal void BeginMilk(){drinkingMilk=true;drinkingSeconds=0;}
+        internal bool EndStaleDrink(int actual,int expected,float dt)
+        {
+            drinkingSeconds+=dt;
+            return drinkingSeconds>=15f || expected<0 || actual!=expected && species.Size(baby)==1;
+        }
+    }
+
     // Only the two wide adults need a local visual correction. Navigation remains on the native 2x2 grid.
     public sealed class SlimeFacility : KMonoBehaviour, ISim33ms
     {

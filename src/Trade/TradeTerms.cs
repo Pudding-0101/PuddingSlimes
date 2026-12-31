@@ -8,7 +8,7 @@ namespace Pudding.Slimes
     // Published SKU indices are append-only. The wine ranges follow the stable WineSet order.
     internal static class TradeTerms
     {
-        internal const int LotKg=10, Offers=3, Seconds=3;
+        internal const int LotKg=10, Offers=9, Seconds=3;
         internal const int Sell=1, Buy=2, Barter=3;
         internal const int WineBase=12, WineCount=5, ReserveFactor=3;
         // Per 10 kg. No age multiplier until the cask converts to a different element.
@@ -22,19 +22,32 @@ namespace Pudding.Slimes
         internal static bool Reserve(int key)=>Wine(key) && key>=WineBase+WineCount;
         internal static int StyleIndex(int key)=>(key-WineBase)%WineCount;
         internal static string WineId(int key)=>WineSet.All[StyleIndex(key)].Element(Reserve(key));
-        internal static bool Slurry(int key)=>key>=1 && key<=Offers;
+        internal static bool Slurry(int key)=>key>=1 && key<=3;
+        internal static bool Offer(int key)=>key>=1 && key<=Offers;
+        // Transpose the three rounds in the UI. Old save slots 1,2,3 stay seed, material, egg.
+        internal static int OfferKey(int row)=>1+row/3+3*(row%3);
+        internal static int OfferRow(int key)=>OfferKey(key-1)-1;
+        // Append only. Slot zero retains the original caramel pudding sale ID.
+        const int FoodBase=200;
+        // Only finished recipes from this mod with food quality +3 or better.
+        internal static readonly (string id,int credits)[] Meals={
+            (Goods.Caramel,60),(Goods.Plain,36),(Goods.RoyalFood,80),(Goods.TenderCan,30),
+            (FruitKitchen.Amber,24),(FruitKitchen.Toast,32),(FruitKitchen.Dew,4),(FruitKitchen.Punch,6)
+        };
+        internal static bool FoodSale(int key)=>key==CustardSale || key>=FoodBase && key<FoodBase+Meals.Length-1;
+        static int FoodSlot(int key)=>key==CustardSale?0:key-FoodBase+1;
         // Keep sale keys 1..21 and all existing shop/legacy keys stable.
         internal const int HatSale=100,MugSale=101,CustardSale=102;
         internal const int Collectibles=4,Foods=5,SaleGroups=6;
-        internal static bool SingleSale(int key)=>key==HatSale || key==MugSale || key==CustardSale || FieldCurio.Sale(key)!=null;
+        internal static bool SingleSale(int key)=>key==HatSale || key==MugSale || FoodSale(key) || FieldCurio.Sale(key)!=null;
         internal static int SaleCount(int group)=>group==0?3:group==1 || group==2?4:
-            group==3?WineCount:group==Collectibles?2+FieldCurio.All.Length:group==Foods?1:0;
+            group==3?WineCount:group==Collectibles?2+FieldCurio.All.Length:group==Foods?Meals.Length:0;
         internal static int SaleKey(int group,int slot,bool reserve)=>
             slot<0 || slot>=SaleCount(group)?-1:group==Collectibles?(slot==0?HatSale:slot==1?MugSale:FieldCurio.All[slot-2].sale):
-            group==Foods?CustardSale:group==3?WineKey(slot,reserve):group==0?slot+1:4*group+slot;
-        internal static int SaleGroup(int key)=>key==CustardSale?Foods:SingleSale(key)?Collectibles:
+            group==Foods?(slot==0?CustardSale:FoodBase+slot-1):group==3?WineKey(slot,reserve):group==0?slot+1:4*group+slot;
+        internal static int SaleGroup(int key)=>FoodSale(key)?Foods:SingleSale(key)?Collectibles:
             Wine(key)?3:Crystal(key)?key/4:0;
-        internal static int SaleSlot(int key)=>FieldCurio.Sale(key)!=null?key-FieldCurio.First+2:SingleSale(key)?(key==MugSale?1:0):
+        internal static int SaleSlot(int key)=>FoodSale(key)?FoodSlot(key):FieldCurio.Sale(key)!=null?key-FieldCurio.First+2:SingleSale(key)?(key==MugSale?1:0):
             Wine(key)?StyleIndex(key):Crystal(key)?key%4:Math.Max(0,key-1);
         internal struct Product
         {
@@ -108,7 +121,7 @@ namespace Pudding.Slimes
         static readonly int[] Prices={0,10,25,50,20,30,45,65,50,75,110,160};
         internal static int Value(int grade,bool legacy=false)=>
             FieldCurio.Sale(grade) is FieldCurio item?item.credits:
-            grade==HatSale?100:grade==MugSale?300:grade==CustardSale?60:
+            grade==HatSale?100:grade==MugSale?300:FoodSale(grade)?Meals[FoodSlot(grade)].credits:
             !legacy && Slurry(grade)?SlurryPrices[grade]:Wine(grade)?WineValues[StyleIndex(grade)]*(Reserve(grade)?ReserveFactor:1):
             grade>0 && grade<Prices.Length?Prices[grade]:0;
         internal static bool Liquid(int key)=>Slurry(key) || Wine(key);
@@ -131,10 +144,10 @@ namespace Pudding.Slimes
         internal static bool Valid(int kind,int key,int lots)
         {
             if(kind==Buy)return lots>0 && lots<=LotLimit(key);
-            return lots==1 && (kind==Sell && Value(key)>0 || kind==Barter && Slurry(key));
+            return lots==1 && (kind==Sell && Value(key)>0 || kind==Barter && Offer(key));
         }
         internal static bool Available(int day,int today,int mask,int grade)
-            =>day==today && Slurry(grade) && (mask & (1<<(grade-1)))==0;
+            =>day==today && Offer(grade) && (mask & (1<<(grade-1)))==0;
         // Legacy orders can be settled, but they cannot be used to request a new purchase.
         internal static bool CanRequest(int credits,int kind,int key,int lots,Func<string,bool> known)
             =>(kind!=Buy || Unlocked(key,known)) && CanAfford(credits,kind,key,lots);
@@ -148,7 +161,7 @@ namespace Pudding.Slimes
 
         // The day and grade determine a quote. Reopening a screen, reloading,
         // or building another station must never reroll it.
-        internal static int Partner(int day,int grade)=>(day%6+2*(grade-1))%6;
+        internal static int Partner(int day,int grade)=>(day%6+2*(grade-1)+(grade-1)/3)%6;
         internal static Product LegacyQuote(int day,int grade)
         {
             if(day<0 || !Slurry(grade))throw new ArgumentOutOfRangeException();

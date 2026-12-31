@@ -69,7 +69,7 @@ static class ArtTests
         double nativeHeight=ui[0]*pixelsHigh/pixelsWide;
         Check(Math.Abs(nativeHeight-height)<1,"menu ui atlas aspect ratio");
         // Rockets, pods and the two older wine buildings have custom icon sizes.
-        if(kind=="valeBuilding" || kind=="station" || kind=="phone" || asset=="pudding_big_button"){
+        if(kind=="valeBuilding" || kind=="station" || kind=="starlink" || kind=="phone" || asset=="pudding_big_button"){
             float limit=asset=="pudding_wine_keg"?300:asset=="pudding_tavern"?260:240;
             Check(Math.Max(ui[0],nativeHeight)<=limit+.1,"oversized construction icon");
         }
@@ -133,7 +133,7 @@ static class ArtTests
         }
         // BuildingLoader requests place for both the build cursor and the
         // construction site. Never silently fall back to the finished art.
-        bool building=kind=="valeBuilding" || kind=="station" || kind=="pod" || kind=="phone" || kind=="rocket" ||
+        bool building=kind=="valeBuilding" || kind=="station" || kind=="starlink" || kind=="pod" || kind=="phone" || kind=="rocket" ||
             kind=="habitat" || kind=="nosecone" || id=="pudding_big_button";
         bool superGrid=id=="pudding_super_wire" || id=="pudding_super_bridge" || id=="pudding_super_transformer";
         float[] menuFrame=null;
@@ -301,6 +301,12 @@ static class ArtTests
             foreach(var dirName in new[]{"None","L","R","LR","U","LU","RU","LRU","D","LD","RD","LRD","UD","LUD","RUD","LRUD"})
                 Check(clips.ContainsKey(dirName) && clips.ContainsKey(dirName+"_place"),"wire connection pair "+dirName);
         }
+        if(id=="pudding_advanced_farm_station"){
+            required+="idle off working_pre working_loop working_pst ";
+            foreach(string part in new[]{"gear","mixer","piston","sack","foam","reagent"})
+                Check(names.Values.Contains(part),"advanced farm component "+part);
+            Check(clips["working_loop"]==2f && clips["idle"]==2f,"farm loop duration");
+        }
         if(id=="pudding_super_bridge")required+="idle working_loop ";
         if(id=="pudding_super_transformer")required+="idle on off working_pre working_loop working_pst ";
         if(id=="pudding_blast_generator" || id=="pudding_royal_blast_generator"){
@@ -374,6 +380,11 @@ static class ArtTests
             if(kind=="princess") required+="emote_happy call_pre call_loop excited_pre hug_pre hug_pst ";
         }
         if(kind=="adult" || kind=="queen" || kind=="princess") required+="floor_floor_1_0_loop ";
+        if(kind=="starlink"){
+            required+="idle open charging transit";
+            Check(menuFrame[0]==200 && menuFrame[1]==(id.EndsWith("gate")?160:120),"portal menu size");
+            Check(clips["open"]==2f && clips["charging"]==1f && clips["transit"]>.6f,"portal motion timing");
+        }
         if(kind=="phone"){
             required+="off place on_pre on on_loop_pre on_loop on_pst on_pre_loop_receiving on_receiving on_loop_nobody";
             Check(namesForTest.Contains("receiver") && namesForTest.Contains("ui"),"ranch phone symbols");
@@ -502,7 +513,7 @@ static class ArtTests
         Validate(dir,"pudding_hungry_face","face");
         Validate(dir,"pudding_pod_vapor","vapor");
         Validate(dir,"pudding_nitrogen","item");
-        foreach(string key in new[]{"ammoniagas","liquidammonia","solidammonia"})
+        foreach(string key in new[]{"ammoniagas","liquidammonia","solidammonia","aqueousammonia","mixedeffluent","frozenaqueous"})
             Validate(dir,"pudding_item_"+key,"item");
         using(var tile=new BinaryReader(File.OpenRead(Path.Combine(dir,"..","..","icons","PuddingSolidAmmonia_Tile.png")))){
             Check(tile.ReadUInt32()==0x474e5089u,"solid ammonia PNG");
@@ -541,6 +552,8 @@ static class ArtTests
         Validate(dir,"pudding_rocket_habitat","habitat");
         Validate(dir,"pudding_rocket_nosecone","nosecone");
         Validate(dir,"pudding_interstellar_phone","phone");
+        Validate(dir,"pudding_star_gate","starlink");
+        Validate(dir,"pudding_star_freight","starlink");
         Validate(dir,"pudding_dewdrop_telepad","pod");
         Validate(dir,"pudding_dewdrop_minipod","pod");
         var icons=Path.Combine(dir,"..","..","icons");
@@ -566,13 +579,15 @@ static class ArtTests
         valeBuildings.Add("pudding_trade_station");valeBuildings.UnionWith(new[]{"pudding_wine_cask","pudding_wine_keg","pudding_tavern"});
         valeBuildings.Add("pudding_lightning_rod");
         valeBuildings.Add("pudding_pulse_reactor");
-        Check(banks.Distinct().Count()==123 && banks.Length==123 && valeBuildings.All(banks.Contains) && banks.Contains("pudding_trade_station") &&
+        valeBuildings.Add("pudding_advanced_farm_station");
+        Validate(dir,"pudding_item_advanced_farm_tools","item");
+        Check(banks.Distinct().Count()==124 && banks.Length==124 && valeBuildings.All(banks.Contains) && banks.Contains("pudding_trade_station") &&
             new[]{"pudding_prep_table","pudding_item_coconutjuice","pudding_item_wort","pudding_coconut","pudding_coconut_tree","pudding_peeled_lemon","pudding_lemon_peel","pudding_coconut_meat","pudding_coconut_shell"}.All(banks.Contains),"Vale bank manifest");
         foreach (var bank in banks)
             Validate(dir,bank,valeBuildings.Contains(bank)?"valeBuilding":"valeArt");
         Check(Directory.GetDirectories(dir).Length==count,"unexpected folders");
         Check(!Directory.Exists(Path.Combine(dir,"pudding_pop_dish")) && !File.Exists(Path.Combine(icons,"PuddingPopDish.png")),"retired dish assets excluded");
-        Check(blueprints==25+valeBuildings.Count,"building and rocket blueprint coverage");
+        Check(blueprints==27+valeBuildings.Count,"building and rocket blueprint coverage");
         Check(menuIcons==blueprints,"building and rocket menu icon coverage");
         Console.WriteLine("PASS: "+menuIcons+" building menu icons checked against BILD symbols and atlas crops");
         Console.WriteLine("PASS: "+blueprints+" building blueprints, "+placeFrames+" isolated placement frames");

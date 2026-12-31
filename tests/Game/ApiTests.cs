@@ -235,7 +235,7 @@ static class ApiTests
             entry.GetProperty("tags").SetValue(e,sourceTags);
             elements.Add(e);
         }
-        foreach(var name in new[]{"RoyalMaterial","MemorySteel","TungstenSteel","NeutronAlloy"})
+        foreach(var name in new[]{"RoyalMaterial","MemorySteel","TungstenSteel","NeutronAlloy","NitrideMaterial"})
             elements.Add(mod.GetType("Pudding.Slimes."+name,true).GetMethod("Entry",f).Invoke(null,null));
         for(int pass=0;pass<2;pass++)
             construction.GetMethod("TagNativeAlloys",f).Invoke(null,new object[]{elements});
@@ -260,12 +260,13 @@ static class ApiTests
             var shield=mod.GetType("Pudding.Slimes.BlastWorld",true).GetMethod("ResistsBlast",f);
             var hardness=element.GetField("hardness",f);
             hardness.SetValue(sample,Convert.ChangeType(1,hardness.FieldType));
-            Check((bool)shield.Invoke(null,new object[]{sample,100})==allowed,id+" tag resistance independent of hardness");
+            bool protectedMaterial=allowed || id=="PuddingTitaniumNitride";
+            Check((bool)shield.Invoke(null,new object[]{sample,100})==protectedMaterial,id+" resistance independent of hardness");
             Check((bool)shield.Invoke(null,new object[]{sample,1}),id+" native hardness rule retained");
             var append=mod.GetType("Pudding.Slimes.BlastMaterialProperty",true).GetMethod("Append",f);
             var blastRows=(System.Collections.IList)Activator.CreateInstance(append.GetParameters()[1].ParameterType);
             append.Invoke(null,new object[]{sample,blastRows,100});
-            Check(blastRows.Count==(allowed?1:0),id+" blast property follows alloy tag");
+            Check(blastRows.Count==(protectedMaterial?1:0),id+" blast property matches actual protection");
             blastRows.Clear();
             append.Invoke(null,new object[]{sample,blastRows,1});
             Check(blastRows.Count==1,id+" single blast property at hardness threshold");
@@ -346,11 +347,11 @@ static class ApiTests
         var pipes=(Array)layout.GetField("Pipes",f).GetValue(null);
         var outlets=layout.GetMethod("LiquidOutletNumber",f);
         var ports=new List<object>();
-        Check(pipes.Length==6,"six reactor pipe ports");
+        Check(pipes.Length==7,"seven reactor pipe ports");
         foreach(var pipe in pipes){
             var offset=Value(pipe,"Offset");
             int n=ports.Count;
-            Check(Value(pipe,"Kind").ToString()==(n<3?"Gas":"Liquid") && (bool)Value(pipe,"Input")==(n==0 || n==1 || n==4),
+            Check(Value(pipe,"Kind").ToString()==(n<3?"Gas":"Liquid") && (bool)Value(pipe,"Input")==(n==0 || n==1 || n==4 || n==6),
                 "reactor flow direction and network "+n);
             Check((int)outlets.Invoke(null,new[]{offset})==(n==3?1:n==5?2:0),"product green and coolant return blue "+n);
             ports.Add(offset);
@@ -360,7 +361,7 @@ static class ApiTests
         var orientation=game.GetType("Orientation",true);
         var rotate=game.GetType("Rotatable",true).GetMethod("GetRotatedCellOffset",new[]{logic.GetType(),orientation});
         // Validate coordinates relative to the left edge of the actual rotated footprint.
-        int[] cols={0,0,3,3,0,3,1,2}, rows={3,2,3,1,0,0,0,0};
+        int[] cols={0,0,3,3,0,3,0,1,2}, rows={3,2,3,1,0,0,1,0,0};
         foreach(bool mirror in new[]{false,true}){
             var facing=Enum.Parse(orientation,mirror?"FlipH":"Neutral");
             object Rotate(object p)=>rotate.Invoke(null,new[]{p,facing});
@@ -376,12 +377,25 @@ static class ApiTests
                 Check(X(back)==X(ports[i]) && Y(back)==Y(ports[i]),"reactor double flip "+i);
             }
         }
-        Console.WriteLine("PASS gas reactor: native 4x4 footprint, eight distinct ports, neutral and horizontal flip");
+        Console.WriteLine("PASS gas reactor: native 4x4 footprint, nine distinct ports, neutral and horizontal flip");
     }
     static void CheckReactorPanel(Assembly mod,bool english)
     {
         const string ns="Pudding.Slimes.Chemistry.";
         const BindingFlags f=BindingFlags.Instance|BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public;
+        var rules=mod.GetType(ns+"FarmRules",true);
+        bool Batch(params object[] args)=>(bool)rules.GetMethod("Run",f).Invoke(null,args);
+        bool Dose(params object[] args)=>(bool)rules.GetMethod("Ready",f).Invoke(null,args);
+        float Bonus(string attribute)=>(float)rules.GetMethod("Bonus",f).Invoke(null,new object[]{1.5f,attribute});
+        Check(Bonus("MaturityDelta")==3f && Bonus("Maturity2Delta")==3f && Bonus("Other")==1.5f,"double both growth modifiers only");
+        bool Advanced(bool basic,bool found,bool ready)=>(bool)rules.GetMethod("PreferAdvanced",f).Invoke(null,new object[]{basic,found,ready});
+        Check(!Advanced(true,false,false) && Advanced(false,true,false) && !Advanced(true,true,false) && Advanced(true,true,true),
+            "station choice and fallback in mixed greenhouse");
+        Check(Batch(true,true,0f,8.5f,11f) && !Batch(false,true,0f,8.5f,11f) &&
+            !Batch(true,false,0f,8.5f,11f) && !Batch(true,true,.01f,8.5f,11f) &&
+            !Batch(true,true,0f,8.49f,11f) && !Batch(true,true,0f,8.5f,10.99f),"urea batch requirements");
+        Check(!Dose(false,3f,2f) && !Dose(true,2.99f,2f) && !Dose(true,3f,1.99f),"reject incomplete farm doses");
+        for(int i=0;i<=5;i++)Check(Dose(true,15f-3*i,10f-2*i)==(i<5),"five doses per batch");
         var type=mod.GetType(ns+"GasReactor",true);
         var machine=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(type);
         bool Read(string prop)=>(bool)type.GetProperty(prop,f).GetValue(machine);
@@ -396,9 +410,53 @@ static class ApiTests
         foreach(bool cold in new[]{false,true}){
             Set("ChooseOutput",cold);
             Check(Element("FirstGas").Equals(Id("PuddingNitrogen")) && Element("SecondGas").ToString()=="Hydrogen" &&
-                Element("Product").Equals(Id(cold?"PuddingLiquidAmmonia":"PuddingAmmoniaGas")),"ammonia feeds and output phase");
+                Element("Product").Equals(Id(cold?"PuddingAmmoniaSolution":"PuddingAmmoniaGas")),"ammonia feeds and output phase");
         }
-        foreach(string key in new[]{"paused","liquid","litres"}){
+        Set("ChooseUrea",true);
+        Check(Read("UreaMode") && !Read("LiquidMode") && Element("FirstGas").Equals(Id("PuddingAmmoniaGas")) &&
+            Element("SecondGas").ToString()=="CarbonDioxide" && Element("Product").Equals(Id("PuddingUrea")),"reactor urea routing");
+        Set("ChooseUrea",false);
+        Check(!Read("UreaMode") && Read("LiquidMode"),"remember ammonia phase");
+        var batchType=mod.GetType(ns+"ReactorCycle",true);
+        var batch=Activator.CreateInstance(batchType);
+        void Put(string key,object value)=>batchType.GetField(key,f).SetValue(batch,value);
+        double Value(string key)=>(double)batchType.GetField(key,f).GetValue(batch);
+        var stateType=mod.GetType(ns+"ReactionState",true);
+        string Tick(string state){
+            Put("State",Enum.Parse(stateType,state));
+            batchType.GetMethod("PlanUrea",f).Invoke(batch,null);
+            return batchType.GetField("State",f).GetValue(batch).ToString();
+        }
+        Put("Dt",.2d);Put("FeedA",8.5d);Put("FeedB",11d);Put("FeedK",293.15d);Put("FeedCapacity",27d);
+        Check(Tick("Ready")=="Heating","cold charge must heat first");
+        double holdK=Value("ChamberK");
+        foreach(string stop in new[]{"Paused","Offline","Automation","Product"})
+            Check(Tick(stop)==stop && Value("ChamberK")==holdK && Value("Watts")==0,"hold batch "+stop);
+        bool compressed=false,reacted=false;
+        for(int n=0;n<300;n++){
+            string phase=Tick("Ready");
+            Check(Value("Watts")<=2000.001,"urea power cap");
+            if(phase=="Compressing"){
+                compressed=true;
+                double volume=Value("Litres");
+                Check(Tick("Product")=="Product" && Value("Litres")==volume,"retain piston");
+            }
+            if(phase=="Running"){
+                double pressure=(double)batchType.GetProperty("Pressure",f).GetValue(batch);
+                Check(compressed && Value("ChamberK")>=453.15 && Math.Abs(pressure-15)<1e-6 &&
+                    Value("Watts")==240,"urea reaches both targets without catalyst");
+                reacted=true;break;
+            }
+        }
+        Check(reacted,"urea reaches reaction");
+        var step=type.GetMethod("AdvanceUrea",f);
+        object[] args={0d,.2d,true};
+        for(int i=0;i<299;i++)Check(!(bool)step.Invoke(null,args),"urea early batch");
+        args[2]=false;
+        for(int i=0;i<10;i++)Check(!(bool)step.Invoke(null,args),"urea paused");
+        args[2]=true;
+        Check((bool)step.Invoke(null,args) && (double)args[0]==0,"urea once after 60 s");
+        foreach(string key in new[]{"paused","liquid","litres","urea","ureaSeconds","ureaChamberK","ureaLitres"}){
             Check(type.GetField(key,f).GetCustomAttributesData().Any(a=>a.AttributeType.FullName=="KSerialization.Serialize"),
                 "reactor persists "+key);
         }
@@ -474,6 +532,20 @@ static class ApiTests
         var lookup=kind.GetMethod("Lookup");
         object Find(string id)=>lookup.Invoke(null,new object[]{id});
         var charged=Find("PuddingChargedPopSlime");
+        var burstField=mod.GetType("Pudding.Slimes.SlimeLife",true).GetField("burstProgress",BindingFlags.Instance|BindingFlags.NonPublic);
+        var period=mod.GetType("Pudding.Slimes.BlastMath",true).GetMethod("Period",BindingFlags.Static|BindingFlags.NonPublic);
+        foreach(float h in new[]{5f,10f,12f,20f})
+            Check((double)period.Invoke(null,new object[]{h})==(h==5?204:h==10?132:120),"Creeper burst interval "+h);
+        var pulseType=mod.GetType("Pudding.Slimes.BlastPulse",true);
+        var originType=mod.GetType("Pudding.Slimes.BlastOrigin",true);
+        foreach(string origin in new[]{"Pop","ChargedPop","Tnt"}){
+            var p=Activator.CreateInstance(pulseType,BindingFlags.Instance|BindingFlags.NonPublic,null,
+                new object[]{1L,0,0,0,Enum.Parse(originType,origin),10d},null);
+            Check((double)pulseType.GetProperty("BaseKJ",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(p)==
+                (origin=="Pop"?100:origin=="ChargedPop"?300:60),"burst kJ "+origin);
+        }
+        Check(burstField.FieldType==typeof(double) && burstField.GetCustomAttributesData().Any(a=>a.AttributeType.Name=="Serialize"),
+            "burst progress persisted across save and reload");
         var configure=mod.GetType("Pudding.Slimes.Variants",true).GetMethod("Configure");
         foreach(var form in new[]{Find("PuddingPopSlime"),charged})
         foreach(bool baby in new[]{false,true}){
@@ -1247,8 +1319,15 @@ static class ApiTests
             }
             Edge(tank,0,"PuddingDilutedGel","PuddingEthanolDilutedGel","PuddingSulfurSeawater","PuddingPlantBlend","PuddingFlocculant");
             Edge(tank,1,"PuddingPlantOil","PuddingBasicNutrient","PuddingEthanolNutrient","PuddingGelSediment","PuddingIndustrialSludge");
-            Edge(gas,0,"PuddingNitrogen","Hydrogen","Iron");
-            Edge(gas,1,"PuddingLiquidAmmonia","PuddingAmmoniaGas","Rust");
+            Edge(tank,0,"PuddingMixedEffluent");
+            Edge(still,0,"PuddingAmmoniaSolution");
+            Edge(still,1,"PuddingAmmoniaGas","Water");
+            Edge(gas,0,"PuddingNitrogen","Hydrogen","Iron","Water");
+            Edge(gas,0,"PuddingAmmoniaGas","CarbonDioxide");
+            Edge(gas,1,"PuddingUrea","Water");
+            Edge("PuddingAdvancedFarmStation",0,"Fertilizer","PuddingUrea","PuddingAmmoniaSolution");
+            Edge("PuddingAdvancedFarmStation",1,"PuddingAdvancedFarmTools");
+            Edge(gas,1,"PuddingAmmoniaSolution","PuddingAmmoniaGas","Rust");
             Edge(pulse,1,"PuddingRoyalSolvent","PuddingTitaniumNitride");
             Edge(bed,0,"PuddingHighCore","PuddingSlimeGel","PuddingConcentratedNutrient");
             Edge(royal,0,"PuddingRainbowCore","PuddingRoyalGel","PuddingConcentratedNutrient");
@@ -1268,7 +1347,7 @@ static class ApiTests
             Check(!partial.ContainsKey(bed) && !partial.ContainsKey("PuddingPlantOil") &&
                 !partial[extractor][0].Contains("PuddingPlantOil") && !partial.Values.Any(rows=>rows.Any(x=>x.Contains(bed))),
                 "no unavailable target in either direction");
-            foreach(string id in new[]{gas,"PuddingAmmoniaGas","PuddingLiquidAmmonia","PuddingNitrogen","PuddingTitanium",
+            foreach(string id in new[]{gas,"PuddingAmmoniaGas","PuddingAmmoniaSolution","PuddingUrea","PuddingAdvancedFarmStation","PuddingNitrogen","PuddingTitanium",
                     "PuddingSlimeGel",bed,royal,"PuddingRoyalGel",pulse,still}){
                 string note=(string)Call("ValeChemBook","ProcessNote",id);
                 Check(!string.IsNullOrEmpty(note) && !note.Contains("{") && english==!note.Any(c=>c>=0x4e00 && c<=0x9fff),
@@ -1522,10 +1601,50 @@ static class ApiTests
             if(gift!=null)Text(gift,"gift");
         }
         foreach(var f in ((Dictionary<string,string>)Get("SlimeGuide","Foods")).Values)Text(f,"food");
+        foreach(int d in new[]{1,2,4,8,12,16,24}){
+            int gate=(int)Call("StarLink","Watts",false,d),freight=(int)Call("StarLink","Watts",true,d);
+            Check(gate==4000+1000*d && freight*2==gate,"starmap distance controls active wattage");
+        }
+        Check((float)Call("StarLink","Reprice",5f,5000f,20000f)==1.25f &&
+            (float)Call("StarLink","Reprice",5f,20000f,5000f)==5f,"changing channel cannot multiply stored energy");
+        Check((string)Call("StarPassenger","AnimalButton")==(english?"Enable Animal Transport":"是否启用动物输送"),
+            "fixed animal transport toggle label");
+        foreach(var key in new[]{"animalTransport","arrivals"})
+            Check(T("StarPassenger").GetField(key,flags).GetCustomAttributesData().Any(a=>a.AttributeType.Name=="Serialize"),
+                "portal toggle and arrival protection saved");
+        Check(T("StarLink").GetField("readyAt",flags).GetCustomAttributesData().Any(a=>a.AttributeType.Name=="Serialize"),
+            "shared portal delay saved at both ends");
+        double cooldown=(double)T("StarLink").GetField("CooldownSeconds",flags).GetRawConstantValue();
+        Check(cooldown==60 && (double)Call("StarLink","WaitSeconds",590d,590d+cooldown,0d)==60 &&
+            (double)Call("StarLink","WaitSeconds",640d,0d,650d)==10 &&
+            (double)Call("StarLink","WaitSeconds",650d,650d,650d)==0 &&
+            (double)Call("StarLink","WaitSeconds",660d,650d,650d)==0,"both directions share 60 simulation seconds across cycle boundaries");
+        Check(T("StarAnimalTarget").GetMethod("IsPortal",flags)!=null &&
+            T("StarPassenger").GetField("allowed",flags).FieldType.Name=="TreeFilterable","dedicated creature filter");
+        float gateCharge=0;
+        for(int tick=1;tick<=25;tick++){
+            gateCharge=(float)Call("StarLink","ChargeStep",gateCharge,.2f);
+            Check(tick==25?gateCharge==5f:gateCharge<5f,"portal charges in exactly 25 ticks");
+        }
+        int Match(int a,int b,bool same,bool paired,int from,int to,bool interior)=>
+            (int)Call("StarLink","Match",a,b,same,paired,from,to,interior);
+        Check(Match(0,0,true,false,1,2,false)==0 && Match(1,2,true,false,1,2,false)==0,"disabled and unrelated channels");
+        Check(Match(1,1,false,false,1,2,false)==0 && Match(1,1,false,true,1,2,false)==0,"independent freight and living channels");
+        Check(Match(99,99,true,false,1,2,false)==1 && Match(99,99,true,false,2,1,false)==1,"two-way asteroid pair");
+        Check(Match(1,1,true,true,1,3,false)<0 && Match(1,1,true,false,1,1,false)<0 && Match(1,1,true,false,1,2,true)<0,"reject channel collision, same world and module");
+        for(int i=0;i<6;i++){
+            var port=Call("StarFreight","Offset",i);
+            Check((int)port.GetType().GetField("x").GetValue(port)==(i%2==0?-2:2) &&
+                (int)port.GetType().GetField("y").GetValue(port)==i/2,"separate freight inlets and outlets");
+        }
         var fixtures=(string[])Get("SlimeFacilityPages","Fixtures");
         var notes=(Dictionary<string,string>)Get("DewBook","Notes");
+        var portalNote=notes["PuddingStarGate"];
+        Check(portalNote.Contains("5×4") && portalNote.Contains(english?"60 s cooldown":"60 秒冷却") &&
+            portalNote.Contains(english?"leaves and re-enters":"离开门区再进入") &&
+            portalNote.Contains(english?"one-way travel":"单向输送"),"portal return protection and one-way setup");
         var powerIds=BlastFacilities(mod);
-        Check(fixtures.Length==16+powerIds.Length && fixtures.Distinct().Count()==fixtures.Length &&
+        Check(fixtures.Length==18+powerIds.Length && fixtures.Contains("PuddingStarGate") && fixtures.Contains("PuddingStarFreight") && fixtures.Distinct().Count()==fixtures.Length &&
             !fixtures.Contains("PuddingPopDish") && fixtures.Contains("PuddingTradeStation") && powerIds.All(fixtures.Contains),
             "ground facilities, ruins and installed power buildings");
         var popEntry=species.Cast<object>().Single(s=>Field(s,"Key")=="Pop");
@@ -1547,6 +1666,7 @@ static class ApiTests
             cultureNote.Contains("2%") && cultureNote.Contains("10 kg") && cultureNote.Contains("480 W"),"pulse culture notes");
         foreach(var id in powerIds.Where(id=>id.EndsWith("Generator")))
             Check(!notes[id].Contains("SlimeCrystal]") && !notes[id].Contains("2%") && notes[id].Contains(id.Contains("Royal")?"5×5":"3×3") &&
+                notes[id].Contains(id.Contains("Royal")?"13×13":"11×11") && notes[id].Contains("160 kg") &&
                 notes[id].Contains("2×1") && notes[id].Contains(english?"right tile":"右格") &&
                 notes[id].Contains(english?"left flywheel":"左侧飞轮"),"generator footprint, wiring and no crystal slot "+id);
         if(powerIds.Contains("PuddingTntDispenser")){
@@ -1565,6 +1685,14 @@ static class ApiTests
             launcherType.GetField("target",flags).SetValue(launcher,3);
             batchType.GetMethod("SetSliderValue").Invoke(batchControl,new object[]{6.8f,1});
             Check(BatchValue("GetSliderValue")==7 && (int)launcherType.GetField("target",flags).GetValue(launcher)==3,"independent integer count");
+            for(int count=1;count<=20;count++){
+                batchType.GetMethod("SetSliderValue").Invoke(batchControl,new object[]{(float)count,1});
+                string tip=(string)batchType.GetMethod("GetSliderTooltip").Invoke(batchControl,new object[]{1});
+                int width=count<2?3:count<4?5:count<8?7:count<16?9:11;
+                Check(tip.Contains((count*10)+" kg") && tip.Contains(width+"×"+width) &&
+                    tip.Contains((width+2)+"×"+(width+2)),"dynamic blast collection area "+count);
+            }
+            Check(description.Contains("160 kg") && description.Contains(english?"independently":"独立收集"),"TNT multi-generator guide");
             Check(description.Contains(english?"Auto-Sweepers":"自动清扫器") && description.Contains(english?"Duplicants":"复制人"),"TNT loading instructions");
             Check(description.Contains("120 W") && description.Contains("10 kg") &&
                 description.Contains("200 kg") && description.Contains(english?"red-to-green":"由红转绿"),
@@ -1615,16 +1743,26 @@ static class ApiTests
             var places=english?new[]{"Sandstone","Forest","Swamp","Ice Caves","Garden","Beach"}:
                                new[]{"砂岩","森林","沼泽","冰洞","花园","海滩"};
             string starterLine=english?"A starter Slime":"开局的初始史莱姆";
+            Check(T("ResearchHints").GetMethod("WithSource",flags)!=null,"research tooltip source label");
             var icons=(HashSet<string>)Get("SlimeUnlockRibbon","Items");
-            Check(icons.Count==43 && icons.Contains("PuddingSuperWire") && icons.Contains("PuddingSuperBridge") && icons.Contains("PuddingSuperTransformer") && icons.Contains("PuddingPulseReactor") && BlastFacilities(mod).All(icons.Contains) && icons.Contains("PuddingLightningRod") && !icons.Contains("PuddingPopDish") && icons.Contains("PuddingGasReactor"),"all research unlocks covered");
+            Check(icons.Count==46 && icons.Contains("PuddingStarGate") && icons.Contains("PuddingStarFreight") && icons.Contains("PuddingSuperWire") && icons.Contains("PuddingSuperBridge") && icons.Contains("PuddingSuperTransformer") && icons.Contains("PuddingPulseReactor") && BlastFacilities(mod).All(icons.Contains) && icons.Contains("PuddingLightningRod") && !icons.Contains("PuddingPopDish") && icons.Contains("PuddingGasReactor"),"all research unlocks covered");
             foreach(string item in icons){
                 var shortText=(string)Call("ResearchHints","Summary",item);
                 Text(shortText,"brief tooltip "+item);
+                string sourceTag=english?"<color=#FA5296>Slime</color> mod content":"<color=#FA5296>《史莱姆》</color> 模组内容";
+                foreach(string suffix in new[]{"","\n\nDLC"}){
+                    var brief=(string)Call("ResearchHints","ReplaceEffect","Name\nLong"+suffix,"Long",shortText);
+                    var labelled=(string)Call("ResearchHints","WithSource",brief);
+                    Check(labelled=="Name\n"+shortText+suffix+"\n\n"+sourceTag &&
+                        (string)Call("ResearchHints","WithSource",labelled)==labelled,"unique source "+item);
+                }
                 Check(shortText.Split('\n').All(line=>line.Length<=(english?105:28)),"short research paragraphs "+item);
                 string full="Localized name\nLong effect\nSecond line\nDLC";
                 Check((string)Call("ResearchHints","ReplaceEffect",full,"Long effect\nSecond line",shortText)==
                     "Localized name\n"+shortText+"\nDLC","preserve research name and DLC "+item);
             }
+            Check(!(bool)Call("SlimeUnlockRibbon","Owns","PetroleumGenerator") &&
+                !(bool)Call("SlimeUnlockRibbon","Owns","PuddingUnknownItem"),"exclude vanilla and unrelated research icons");
             Check(Call("ResearchHints","Summary","PetroleumGenerator")==null &&
                 (string)Call("ResearchHints","ReplaceEffect","original","missing","short")=="original","preserve unrelated tooltips");
             var still=(string)Call("ResearchHints","Summary","PuddingDistiller");
@@ -1856,6 +1994,70 @@ static class ApiTests
         Console.WriteLine("PASS keg panel, pressure guidance, task switching and oil well animation");
     }
     delegate double FermentStep(double days,double budget,float temperature,double seconds,double vent,ref double done,ref double stored,out bool pop);
+    static void CheckRecipeLayout(Assembly mod,object[] recipes,object[] frames,object royal)
+    {
+        const BindingFlags flags=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Public;
+        var grid=mod.GetType("Pudding.Slimes.CodexRecipeGrid");
+        // The stock 248-wide ingredients row squeezes seven 48-wide icons into 35.4 each.
+        int Columns(int count,int other)=>(int)grid.GetMethod("Columns",flags).Invoke(null,new object[]{count,other});
+        int Count(object r,string side)=>((Array)r.GetType().GetField(side,flags).GetValue(r)).Length;
+        int n=Count(royal,"ingredients");
+        Check(n==7 && grid!=null && Columns(n,1)==4,"Royal chassis: seven icons must fit in two rows of four and three, not 248/7 per icon");
+        var applies=grid.GetMethod("Applies",flags);
+        bool Uses(object r)=>(bool)applies.Invoke(null,new[]{r});
+        Check(!Uses(null) && frames.All(Uses) && frames.Where(x=>x!=royal).All(x=>Columns(Count(x,"ingredients"),1)==3),
+            "codex 6/7 component chassis, both assembler pages");
+        var tile=grid.GetMethod("Tile",flags);
+        float rowHeight=(float)grid.GetField("RowHeight",flags).GetRawConstantValue();
+        float cellWidth=(float)grid.GetField("CellWidth",flags).GetRawConstantValue();
+        Check(rowHeight>=48+22+4 && cellWidth>=78 && 5*cellWidth+(float)grid.GetField("StationWidth",flags).GetRawConstantValue()+40<=548,"codex icon, label and station space");
+        for(int count=1;count<=12;count++)
+        for(int other=1;other<=12;other++){
+            int cols=Columns(count,other),rows=(count+cols-1)/cols;
+            Check(cols>=1 && cols<=4 && cols+Columns(other,count)<=5,"codex side width budget");
+            float end=0;
+            for(int i=0;i<count;i++){
+                var args=new object[]{i,count,cols,null,null,null};
+                tile.Invoke(null,args);
+                float left=(float)args[3],right=(float)args[4],y=(float)args[5];
+                Check(left>=-.0001f && right<=1.0001f && (right-left)*cols>.999f &&
+                    (i%cols==0 || left>=end-.0001f) && Math.Abs(y-((rows-1)*.5f-i/cols)*rowHeight)<.001f,
+                    "codex tiles keep order, row spacing and bounds");
+                end=right;
+            }
+        }
+        var cards=recipes.Where(Uses).ToArray();
+        Check(cards.All(r=>Count(r,"ingredients")>=3 || Count(r,"results")>=3) && cards.Length>=5 && cards.Length<recipes.Length,
+            "compact recipes retain the default layout");
+        Console.WriteLine("PASS codex recipe layout: "+cards.Length+" long recipes, 144 input/output combinations, royal 4+3, Mk I-III 3+3");
+    }
+    static void CheckAssemblyPrefetch(Assembly mod,object[] recipes,object royal)
+    {
+        const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Instance|BindingFlags.Static;
+        var machine=mod.GetType("Pudding.Slimes.SlimeAssemblyMachine",true);
+        var native=machine.BaseType;
+        var assembler=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(machine);
+        var queue=new Dictionary<string,int>();
+        native.GetField("recipeQueueCounts",flags).SetValue(assembler,queue);
+        var list=Array.CreateInstance(royal.GetType(),1);
+        list.SetValue(royal,0);
+        native.GetField("recipe_list",flags).SetValue(assembler,list);
+        var working=native.GetField("workingOrderIdx",flags);
+        var prefetch=native.GetMethod("GetRecipePrefetchCount",flags);
+        var limit=mod.GetType("Pudding.Slimes.AssemblySupply",true).GetMethod("Postfix",flags);
+        int Supply(object recipe,int count,bool active=false){
+            working.SetValue(assembler,active?0:-1);
+            queue[(string)recipe.GetType().GetField("id",flags).GetValue(recipe)]=count;
+            var args=new[]{assembler,recipe,prefetch.Invoke(assembler,new[]{recipe})};
+            limit.Invoke(null,args);
+            return (int)args[2];
+        }
+        Check(Supply(royal,1)==1,"one queued Royal chassis must request its ingredients");
+        Check(Supply(royal,1,true)==0 && Supply(royal,2,true)==1,"already working chassis is not requested twice");
+        foreach(var recipe in recipes)
+            Check(Supply(recipe,0)==0 && Supply(recipe,1)==1 && Supply(recipe,3)==2,"assembler prefetch for each tier");
+        Console.WriteLine("PASS assembly deliveries: 4 tiers, Royal queue, active order, cancellation and prefetch cap");
+    }
     static void CheckPulseOrders(Assembly game,Assembly mod)
     {
         const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Instance|BindingFlags.Static;
@@ -1887,7 +2089,7 @@ static class ApiTests
             ((System.Collections.IEnumerable)Get(r,"fabricators")).Cast<object>().Any(x=>x.ToString()==id));
         var alloy=mod.GetType("Pudding.Slimes.NeutronAlloy",true);
         var alloyEntry=alloy.GetMethod("Entry",flags).Invoke(null,null);
-        Check((float)alloy.GetField("Overheat",flags).GetRawConstantValue()==1500f &&
+        Check((float)alloy.GetField("Overheat",flags).GetRawConstantValue()==2000f &&
             (float)Get(alloyEntry,"thermalConductivity")==2f,"neutron alloy thermal bonus and low conductivity");
         Check((float)Get(alloyEntry,"highTemp")==3573.15f &&
             (float)Get(alloyEntry,"radiationAbsorptionFactor")==.545f,"neutron alloy melting point and tungsten steel radiation factor");
@@ -1902,10 +2104,10 @@ static class ApiTests
             float charge=product=="PuddingNeutronAlloy"?3f:1f;
             if(product=="PuddingNeutronAlloy"){
                 var inputMass=feed.Cast<object>().ToDictionary(x=>Get(x,"material").ToString(),x=>(float)Get(x,"amount"));
-                Check(inputMass.Count==4 && inputMass["PuddingTungstenSteel"]==70f &&
-                    inputMass["Katairite"]==20f && inputMass["Diamond"]==10f,"neutron alloy feed");
-                Check((float)Get(result.GetValue(0),"amount")==100f && (float)Get(rec,"time")==60f &&
-                    Get(rec,"description").ToString().Contains("1500"),"heat-resistant neutron alloy batch and tooltip");
+                Check(inputMass.Count==4 && inputMass["PuddingTungstenSteel"]==700f &&
+                    inputMass["Katairite"]==200f && inputMass["Diamond"]==100f,"neutron alloy feed");
+                Check((float)Get(result.GetValue(0),"amount")==1000f && (float)Get(rec,"time")==300f &&
+                    Get(rec,"description").ToString().Contains("2000"),"heat-resistant neutron alloy batch and tooltip");
             }
             Check(Get(feed.GetValue(feed.Length-1),"material").ToString()=="PuddingChargedBioBattery" &&
                 (float)Get(feed.GetValue(feed.Length-1),"amount")==charge &&
@@ -1928,6 +2130,16 @@ static class ApiTests
             (string)Get(job,"customSpritePrefabID")=="PuddingPopSlimeCrystal" &&
             new[]{"培养苦力怕晶体","Culture Creeper Crystal"}.Contains((string)Get(job,"customName")),"culture recipe title and icon");
         var machine=mod.GetType(ns+"PulseFabricator",true);
+        Check(!machine.GetInterfaces().Any(t=>t.Name=="ISim33ms"),"native pulse playback without frame stepping");
+        var cyclesMethod=machine.GetMethod("ArcCycles",flags);
+        var phaseMethod=machine.GetMethod("ArcPhase",flags);
+        foreach(var pair in new[]{(30f,10),(40f,13),(300f,100)}){
+            int loops=(int)cyclesMethod.Invoke(null,new object[]{pair.Item1});
+            float PhaseAt(float progress)=>(float)phaseMethod.Invoke(null,new object[]{progress,loops});
+            Check(loops==pair.Item2 && 72f*loops/pair.Item1>=23f && 72f*loops/pair.Item1<=24f,"electric cadence "+pair.Item1);
+            Check(PhaseAt(0)==0 && PhaseAt(1)==0 && Math.Abs(PhaseAt(.5f/loops)-.5f)<.00001f,
+                  "whole cycles and restored phase "+pair.Item1);
+        }
         var queue=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(machine);
         var counts=new Dictionary<string,int>();
         var fab=game.GetType("ComplexFabricator",true);
@@ -2450,7 +2662,7 @@ static class ApiTests
         var gasCosts=(Dictionary<string,float>)Field(gas,"costsByResearchTypeID");
         var royalCosts=(Dictionary<string,float>)Field(nodes[8],"costsByResearchTypeID");
         Check(gasCosts.Count==royalCosts.Count && royalCosts.All(pair=>gasCosts[pair.Key]==pair.Value),"shared native tier 5 prices");
-        Check(gasOwner==gas && ((List<string>)Field(gas,"unlockedItemIDs")).SequenceEqual(new[]{"PuddingGasReactor"}),
+        Check(gasOwner==gas && ((List<string>)Field(gas,"unlockedItemIDs")).SequenceEqual(new[]{"PuddingGasReactor","PuddingAdvancedFarmStation"}),
             "gas reactor unlocked only by gas synthesis");
         Console.WriteLine("PASS chemistry: gas synthesis and royal crystallization branch independently from advanced chemistry");
     }
@@ -2463,6 +2675,35 @@ static class ApiTests
         var type=game.GetType("ChoreTable+Builder",true);
         var slime=mod.GetType("Pudding.Slimes.Species",true).GetMethod("Lookup").Invoke(null,new object[]{"PuddingLightningSlime"});
         var add=mod.GetType("Pudding.Slimes.SlimeFactory",true).GetMethod("AddActivities",BindingFlags.NonPublic|BindingFlags.Static);
+        foreach(var id in new[]{"PuddingPopSlime","PuddingChargedPopSlime","PuddingBlueSlime"})
+        foreach(bool young in new[]{false,true}){
+            var creature=mod.GetType("Pudding.Slimes.Species",true).GetMethod("Lookup").Invoke(null,new object[]{id});
+            var tasks=Activator.CreateInstance(type);
+            add.Invoke(null,new object[]{tasks,creature,young,false,null,null});
+            var jobs=((System.Collections.IEnumerable)type.GetField("infos",fields).GetValue(tasks)).Cast<object>()
+                .Select(x=>x.GetType().GetField("def",fields).GetValue(x).GetType().DeclaringType.Name).ToArray();
+            bool enabled=!young && id!="PuddingBlueSlime";
+            Check(jobs.Count(n=>n=="BurstTrip")== (enabled?1:0) && (!enabled || jobs[0]=="BurstTrip"),"burst chore "+id+" "+young);
+            if(enabled){
+                var infos=((System.Collections.IEnumerable)type.GetField("infos",fields).GetValue(tasks)).Cast<object>().ToArray();
+                int Group(int i)=>(int)infos[i].GetType().GetField("interruptGroupId",fields).GetValue(infos[i]);
+                Check(Group(0)==0,"burst outside routine interrupt group");
+                foreach(var routine in new[]{"RanchedStates","EatStates","LayEggStates","PoopStates","CritterCondoStates","FixedCaptureStates"}){
+                    int i=Array.IndexOf(jobs,routine);
+                    Check(i>0 && Group(i)==1,"burst preempts "+routine+" "+id);
+                }
+            }
+        }
+        var steel=mod.GetType("Pudding.Slimes.Species",true).GetMethod("Lookup").Invoke(null,new object[]{"PuddingBlazingSteelSlime"});
+        foreach(bool young in new[]{false,true}){
+            var tasks=Activator.CreateInstance(type);
+            add.Invoke(null,new object[]{tasks,steel,young,false,null,null});
+            var entries=((System.Collections.IEnumerable)type.GetField("infos",fields).GetValue(tasks)).Cast<object>().ToArray();
+            var names=entries.Select(x=>x.GetType().GetField("def",fields).GetValue(x).GetType().DeclaringType.Name).ToArray();
+            Check(young?!names.Contains("SlimeSmelt"):names[0]=="SlimeSmelt" &&
+                (int)entries[0].GetType().GetField("interruptGroupId",fields).GetValue(entries[0])==0,
+                "only adults prioritize steel above all routine activities");
+        }
         foreach(bool baby in new[]{false,true})
         {
             var table=Activator.CreateInstance(type);
@@ -2620,7 +2861,7 @@ static class ApiTests
         foreach(var key in new[]{"FossilEgg","BioBattery","SantaHat","FluoritePowder"})
             Check(materialIds.Contains("Pudding"+key),"registered "+key);
         var facilities=((IEnumerable<string>)mod.GetType("Pudding.Slimes.SlimeFacilityPages",true).GetMethod("AllIds",find).Invoke(null,null)).ToList();
-        Check(facilities.Count==26+BlastFacilities(mod).Length && facilities.Distinct().Count()==facilities.Count && !facilities.Contains("PuddingPopDish") && facilities.Contains("PuddingRocketSolidOxidizer") && !facilities.Contains("PuddingRocketSolidOxidizerCeramic"),"all buildings, locker and rockets");
+        Check(facilities.Count==28+BlastFacilities(mod).Length && facilities.Distinct().Count()==facilities.Count && !facilities.Contains("PuddingPopDish") && facilities.Contains("PuddingRocketSolidOxidizer") && !facilities.Contains("PuddingRocketSolidOxidizerCeramic"),"all buildings, locker and rockets");
         {
             var entryType=game.GetType("CodexEntry",true);
             var groupType=game.GetType("CategoryEntry",true);
@@ -2700,9 +2941,9 @@ static class ApiTests
         var neutronSource=BookField(neutronPage,"Source");
         var neutronUse=BookField(neutronPage,"Use");
         Check(BookField(neutronPage,"Name")==(language=="en"?"Neutron Alloy":"中子合金") &&
-              new[]{"[PulseReactor]","[TungstenSteel]","[Katairite]","[Diamond]","[BioBattery]","3 BE","70 kg","20 kg","10 kg","100 kg","60 "}.All(neutronSource.Contains),
+              new[]{"[PulseReactor]","[TungstenSteel]","[Katairite]","[Diamond]","[BioBattery]","3 BE","700 kg","200 kg","100 kg","1000 kg","300 "}.All(neutronSource.Contains),
               "localized neutron alloy source and inputs");
-        Check(neutronUse.Contains("1500") && neutronUse.Contains("1575") && neutronUse.Contains(language=="en"?"High-Strength Alloy":"高强度合金"),
+        Check(neutronUse.Contains("2000") && neutronUse.Contains("2075") && neutronUse.Contains(language=="en"?"High-Strength Alloy":"高强度合金"),
               "neutron alloy heat limit and material category");
         foreach(var sourceKey in new[]{"PuddingTungstenSteel","PuddingBioBattery"})
             Check(BookField(items.GetValue(materialIds.IndexOf(sourceKey)),"Use").Contains("[NeutronAlloy]"),"linked use "+sourceKey);
@@ -2904,19 +3145,19 @@ static class ApiTests
             for(int pass=0;pass<2;pass++)install.Invoke(null,new object[]{12f,10f,30f});
             var chem=((System.Collections.IEnumerable)Read(registry,"preProcessRecipes")).Cast<object>()
                 .Where(x=>Tags(x,"fabricators").Contains(bench)).ToArray();
-            Check(chem.Length==13 && chem.Select(r=>Read(r,"id")).Distinct().Count()==13,"thirteen distinct advanced mixes");
+            Check(chem.Length==14 && chem.Select(r=>Read(r,"id")).Distinct().Count()==14,"fourteen distinct advanced mixes");
             Check(!chem.Any(r=>Materials(r,"ingredients").ContainsKey("PuddingAmmoniaGas") ||
-                Materials(r,"ingredients").ContainsKey("Phosphorite")),"no retired reagent requests on the advanced station");
-            var expectedTime=new Dictionary<int,float>{{0,6},{1,6},{2,6},{3,6},{4,6},{5,5},{6,15},{7,15},{8,15},{12,20},{13,20},{14,20},{15,20}};
+                ((int)Read(r,"sortOrder")!=12 && Materials(r,"ingredients").ContainsKey("Phosphorite"))),"no retired reagent requests on the advanced station");
+            var expectedTime=new Dictionary<int,float>{{0,6},{1,6},{2,6},{3,6},{4,6},{5,5},{6,15},{7,15},{8,15},{11,20},{12,20},{13,20},{14,20},{15,20}};
             Check(chem.Select(r=>(int)Read(r,"sortOrder")).OrderBy(x=>x).SequenceEqual(expectedTime.Keys.OrderBy(x=>x)),"advanced recipe ranks");
             foreach(var r in chem){
                 int rank=(int)Read(r,"sortOrder");
                 var ins=Materials(r,"ingredients");
                 var outs=Materials(r,"results");
                 Check(Tags(r,"fabricators").Length==1 && (float)Read(r,"time")==expectedTime[rank],"advanced recipe time "+rank);
-                Check(outs.Count==1 && ins.Count==(rank==14?4:2) && Math.Abs(ins.Values.Sum()-outs.Values.Sum()-(rank==14?1:0))<.0001f,"single output, one packaging unit only on rank 14, mass conserved "+rank);
+                Check(outs.Count==1 && ins.Count==(rank==14?4:rank==12?3:2) && Math.Abs(ins.Values.Sum()-outs.Values.Sum()-(rank==14?1:0))<.0001f,"single output, one packaging unit only on rank 14, mass conserved "+rank);
                 var result=((Array)Read(r,"results")).GetValue(0);
-                Check((bool)Read(result,"storeElement")==(rank<=8 && rank!=5) && Read(result,"temperatureOperation").ToString()=="AverageTemperature",
+                Check((bool)Read(result,"storeElement")==(rank==11 || rank<=8 && rank!=5) && Read(result,"temperatureOperation").ToString()=="AverageTemperature",
                     "native liquid storage or solid drop "+rank);
                 if(rank<=4){
                     bool alcohol=rank>2,dry=rank%2==1;
@@ -2927,7 +3168,8 @@ static class ApiTests
                         Materials(x,"ingredients").All(kv=>ins.TryGetValue(kv.Key,out float qty) && qty==kv.Value)),
                         "basic and advanced order match "+rank);
                 }else if(rank==5)Check(ins["PuddingSlimeGel"]==1 && ins["Sand"]==4 && outs["PuddingFlocculant"]==5,"normal flocculant");
-                else if(rank==12)Check(ins["PuddingGelSediment"]==4 && ins["Dirt"]==1 && outs["Fertilizer"]==5,"solid fertilizer batch");
+                else if(rank==11)Check(ins["PuddingRaffinate"]==100 && ins["PuddingAmmoniaSolution"]==50 && outs["PuddingMixedEffluent"]==150,"2:1 mixed effluent");
+                else if(rank==12)Check(ins["PuddingGelSediment"]==30 && ins["Dirt"]==10 && ins["Phosphorite"]==10 && outs["Fertilizer"]==50,"solid fertilizer batch");
                 else if(rank==13)Check(ins["PuddingTin"]==1 && ins["PuddingSlimeGel"]==1 && outs["PuddingFlux"]==2,"solid soldering flux batch");
                 else if(rank==14)Check(ins["PuddingPotash"]==30 && ins["Sulfur"]==10 && ins["RefinedCarbon"]==10 &&
                     ins["PuddingPlantFiber"]==1 && outs["PuddingGunpowder"]==50,"one packaged batch supplies next order");
@@ -2965,7 +3207,7 @@ static class ApiTests
                 Check(!basicMixes.Any(r=>Materials(r,"results").ContainsKey(product)) &&
                     chem.Count(r=>Materials(r,"results").ContainsKey(product))==1,"advanced-only product "+product);
             }
-            Console.WriteLine("PASS 9 basic / 13 advanced mixes, sediment fertilizer only, flux, 50 kg packaged batch and 90 kg TNT, solid drops");
+            Console.WriteLine("PASS 9 basic / 14 advanced mixes, sediment fertilizer only, flux, 50 kg packaged batch and 90 kg TNT, solid drops");
             Check(batches.All(r=>(float)Read(r,"time")==12 && Tags(r,"fabricators").Length==1),"basic orders unchanged");
             var inlets=mod.GetType("Pudding.Slimes.Chemistry.AdvancedInlets",true);
             var inletSample=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(inlets);
@@ -2979,7 +3221,7 @@ static class ApiTests
             for(int wiring=0;wiring<8;wiring++){
                 inlets.GetField("mask",find).SetValue(inletSample,wiring);
                 var needs=(System.Collections.IDictionary)Activator.CreateInstance(filterNeeds.GetParameters()[0].ParameterType);
-                var feeds=new[]{("Water",1),("Ethanol",1),("PuddingDirtyGel",2),
+                var feeds=new[]{("Water",1),("Ethanol",1),("PuddingAmmoniaSolution",1),("PuddingRaffinate",2),("Phosphorite",0),("PuddingDirtyGel",2),
                     ("PuddingGunpowder",0),("Sand",0),("PuddingSlimeGel",0),("PuddingPotash",0),
                     ("Sulfur",0),("RefinedCarbon",0),("PuddingPlantFiber",0)};
                 foreach(var pair in feeds)needs[IngredientTag(pair.Item1)]=1f;
@@ -3062,6 +3304,9 @@ static class ApiTests
         var frames=machines.Where(x=>Tags(x,"fabricators").Contains("PuddingSlimeAssembler")).ToArray();
         Check(frames.Length==4,"four chassis");
         var royalFrame=frames.Single(x=>Materials(x,"results").ContainsKey("PuddingBionicIV"));
+        Check(Tags(royalFrame,"fabricators").Contains("PuddingDerelictAssembler"),"royal chassis on restored assembler");
+        CheckAssemblyPrefetch(mod,frames,royalFrame);
+        CheckRecipeLayout(mod,machines,frames,royalFrame);
         Check(Materials(royalFrame,"ingredients")["PuddingBioBattery"]==4 && (float)Read(royalFrame,"time")==240,"royal chassis");
         var grades=new[]{"PuddingBasicCore","PuddingMidCore","PuddingHighCore"};
         for(int grade=0;grade<3;grade++){
@@ -3513,7 +3758,17 @@ static class ApiTests
             (id:"PuddingLiquidAmmonia",  heat:4.414f,conductivity:.6881f,initial:218.15f),
             (id:"PuddingAmmoniaGas",     heat:2.244f,conductivity:.02064f,initial:293.15f)
         };
-        Check(phasesById.Count==6+phaseData.Length,"vent and ammonia phases, idempotent");
+        Check(phasesById.Count==10+phaseData.Length && phasesById.ContainsKey("PuddingAmmoniaSolution") && phasesById.ContainsKey("PuddingUrea"),"vent and ammonia phases, idempotent");
+        foreach(string id in new[]{"PuddingAmmoniaSolution","PuddingMixedEffluent"}){
+            bool solution=id=="PuddingAmmoniaSolution";
+            var fluid=phasesById[id];
+            float ValueOf(string name)=>Convert.ToSingle(entryClass.GetProperty(name).GetValue(fluid));
+            Check(ValueOf("maxMass")==(solution?950:1020) && ValueOf("specificHeatCapacity")==(solution?3.792f:3.63f) &&
+                ValueOf("thermalConductivity")==(solution?.58f:.47f),"aqueous profile "+id);
+            Check(ValueOf("lowTemp")==(solution?243.15f:265.15f) && ValueOf("highTemp")==(solution?378.15f:379.15f) &&
+                ValueOf("highTempTransitionOreMassConversion")==(solution?.2f:.1f) &&
+                (string)entryClass.GetProperty("highTempTransitionOreId").GetValue(fluid)==(solution?"PuddingAmmoniaGas":"PuddingIndustrialSludge"),"phase products "+id);
+        }
         for(int i=0;i<phaseData.Length;i++){
             var expectedPhase=phaseData[i];
             Check(phasesById.TryGetValue(expectedPhase.id,out var phaseEntry),"phase "+expectedPhase.id);
@@ -3577,9 +3832,33 @@ static class ApiTests
             }
         }
         var brules=mod.GetType("Pudding.Slimes.BionicRules",true);
-        Check((int)brules.GetMethod("Growth",find).Invoke(null,new object[]{4,10})==20 &&
+        Check(Enumerable.Range(0,11).All(level=>(int)brules.GetMethod("Growth",find).Invoke(null,new object[]{4,level})==level) &&
             (int)brules.GetMethod("Slots",find).Invoke(null,new object[]{4})==5 &&
             (int)brules.GetMethod("LimitOrder",find).Invoke(null,new object[]{8,4,10})==2,"royal growth, slots and load");
+        var pilotGate=mod.GetType("Pudding.Slimes.RoyalPilot",true).GetMethod("CanPilot",find);
+        foreach(int level in new[]{0,4,5,10})foreach(int skill in new[]{5,19,20,50})
+            Check((bool)pilotGate.Invoke(null,new object[]{level,skill})==(level>=5 && skill>=20),"royal pilot threshold");
+        var scienceUnit=mod.GetType("Pudding.Slimes.BionicLeash",true);
+        var scienceSample=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(scienceUnit);
+        scienceUnit.GetField("researchRank",find).SetValue(scienceSample,3);
+        int ChangeResearch(int tier,int direction){
+            scienceUnit.GetField("tier",find).SetValue(scienceSample,tier);
+            scienceUnit.GetMethod("ShiftResearch",find).Invoke(scienceSample,new object[]{direction});
+            return (int)scienceUnit.GetProperty("ResearchRank",find).GetValue(scienceSample);
+        }
+        Check(ChangeResearch(3,1)==3 && ChangeResearch(4,1)==4 && ChangeResearch(4,1)==5 &&
+            ChangeResearch(4,1)==5,"research royal-only, capped at 5");
+        for(int expected=4;expected>=0;expected--)Check(ChangeResearch(4,-1)==expected,"decrease research rank");
+        Check(ChangeResearch(4,-1)==0 && ChangeResearch(4,1)==1 && (bool)scienceUnit.GetField("replan",find).GetValue(scienceSample),
+            "disable research and resume with a new plan");
+        var panelType=mod.GetType("Pudding.Slimes.BionicSkillScreen",true);
+        var positionOf=panelType.GetMethod("PriorityRow",find);
+        int[][] visibleJobs={new[]{0,1},new[]{0,1,2,5},new[]{0,1,2,3,4,5},new[]{0,1,2,3,4,5}};
+        for(int tierIndex=0;tierIndex<4;tierIndex++)for(int stat=0;stat<6;stat++)
+            Check((int)positionOf.Invoke(null,new object[]{tierIndex+1,stat})==Array.IndexOf(visibleJobs[tierIndex],stat),
+                "compact unlocked jobs without changing job IDs");
+        var extraActions=new[]{"Science","SelectShip","Command"}.Select(k=>(int)panelType.GetField(k,find).GetRawConstantValue()).ToArray();
+        Check(extraActions.SequenceEqual(new[]{29,30,31}),"royal controls distinct from eight skills and five chip slots");
         var royalRange=mod.GetType("Pudding.Slimes.BionicRange",true).GetMethod("Inside",find);
         foreach(int x in new[]{-41,-40,0,40,41})foreach(int y in new[]{-21,-20,0,20,21})
             Check((bool)royalRange.Invoke(null,new object[]{4,x,y})==(Math.Abs(x)<=40 && Math.Abs(y)<=20),"royal range boundaries");
@@ -3613,9 +3892,10 @@ static class ApiTests
         for(int used=0;used<=21;used++) for(int grade=0;grade<=4;grade++)
             Check((bool)fit.Invoke(null,new object[]{used,grade})==(grade>=1 && grade<=4 && used+(grade==4?6:grade)<=20),"Bionic capacity");
         var limitOrder=brules.GetMethod("LimitOrder",find);
-        for(int used=0;used<=21;used++)for(int tier=1;tier<=3;tier++)
+        for(int used=0;used<=21;used++)for(int tier=1;tier<=4;tier++)
             foreach(int n in new[]{-1,0,1,2,3,10,20,99}){
-                int expected=Math.Max(0,Math.Min(n,(20-used)/tier));
+                int load=tier==4?6:tier;
+                int expected=Math.Max(0,Math.Min(n,(20-used)/load));
                 Check((int)limitOrder.Invoke(null,new object[]{used,tier,n})==expected,"finite assembler queue within load");
             }
         var clip=mod.GetType("Pudding.Slimes.StationMotion",true).GetMethod("Clip",find);
@@ -3696,6 +3976,24 @@ static class ApiTests
         var life=mod.GetType("Pudding.Slimes.SlimeLife",true);
         var giftType=mod.GetType("Pudding.Slimes.Gift",true);
         var speciesType=mod.GetType("Pudding.Slimes.Species",true);
+        {
+            var callType=mod.GetType("Pudding.Slimes.RanchCallProgress",true);
+            object callState=Activator.CreateInstance(callType);
+            bool Stalled(int cost,float elapsed)=>(bool)callType.GetMethod("Expired",find).Invoke(callState,new object[]{cost,elapsed});
+            for(int distance=20;distance>=1;distance--)Check(!Stalled(distance,1),"allow long ranch approach");
+            Check(!Stalled(2,8) && Stalled(1,1),"release blocked ranch call even if pacing");
+            callState=Activator.CreateInstance(callType);
+            Check(!Stalled(-1,8) && !Stalled(3,3),"route recovered before ranch timeout");
+            var drinker=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(life);
+            var lightningSpecies=((Array)speciesType.GetField("All").GetValue(null)).Cast<object>().First(x=>(string)speciesType.GetField("Key").GetValue(x)=="Lightning");
+            life.GetField("species",find).SetValue(drinker,lightningSpecies);
+            bool EndMilk(int cell,int feeder,float elapsed)=>(bool)life.GetMethod("EndStaleDrink",find).Invoke(drinker,new object[]{cell,feeder,elapsed});
+            Check(!EndMilk(42,42,4) && EndMilk(42,142,.2f),"milk stops on displacement");
+            life.GetMethod("BeginMilk",find).Invoke(drinker,null);
+            Check(!EndMilk(42,42,14) && EndMilk(42,42,1),"stalled drinking times out");
+            life.GetMethod("BeginMilk",find).Invoke(drinker,null);
+            Check(EndMilk(42,-1,.2f),"missing feeder releases drink");
+        }
         {
             var printer=mod.GetType("Pudding.Slimes.SlimeEggPackages",true);
             var package=game.GetType("CarePackageInfo",true);

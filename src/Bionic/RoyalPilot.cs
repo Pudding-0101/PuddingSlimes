@@ -24,7 +24,8 @@ namespace Pudding.Slimes
             if(craft!=null)foreach(var p in fleet)if(p!=null && p.Ship==craft)return p;
             return null;
         }
-        internal bool Qualified=>GetComponent<BionicLeash>().Level>=5 && GetComponent<BionicLeash>().Skill(4)>=20;
+        internal static bool CanPilot(int level,int machinery)=>level>=5 && machinery>=20;
+        internal bool Qualified=>CanPilot(GetComponent<BionicLeash>().Level,GetComponent<BionicLeash>().Skill(4));
         internal bool Ready{
             get{
                 var ship=Ship;
@@ -37,51 +38,67 @@ namespace Pudding.Slimes
             }
         }
         protected override void OnSpawn(){
-            base.OnSpawn();fleet.Add(this);Subscribe((int)GameHashes.RefreshUserMenu,Menu);
+            base.OnSpawn();fleet.Add(this);
         }
         protected override void OnCleanUp(){ClearSeat();fleet.Remove(this);base.OnCleanUp();}
         internal void StandDown(){
             if(seated && GetComponent<RoyalOperator>() is RoyalOperator op && op.GetWorkable() is RocketControlStationIdleWorkable)op.StopWork();
             if(seated && Ship!=null && Ship.ModuleInterface.GetPassengerModule()?.GetDupePilot()==null){
                 Ship.AutoPilotMultiplier=.5f;Ship.PilotSkillMultiplier=1;
+                var state=Seat.GetSMI<RocketControlStation.StatesInstance>();
+                if(state!=null)state.pilotSpeedMult=1f;
             }
             seated=false;
         }
         internal void ClearSeat(){StandDown();console=null;leaving=boarded=false;}
-        void Button(string label,System.Action click,string tip){
-            Game.Instance.userMenu.AddButton(gameObject,new KIconButtonMenu.ButtonInfo("action_power",label,click,tooltipText:tip),2f);
+        internal bool CanEnd=>Seat!=null && !leaving && (Ship==null ||
+            Ship.Status==Clustercraft.CraftStatus.Grounded ||
+            Ship.Status==Clustercraft.CraftStatus.InFlight && !Ship.IsFlightInProgress());
+        bool Available(RocketControlStation station){
+            if(station==null || !DlcManager.FeatureClusterSpaceEnabled())return false;
+            var craft=Craft(station);
+            if(craft==null || Assigned(craft)!=null || craft.ModuleInterface.GetRobotPilotModule()!=null)return false;
+            var cabin=craft.ModuleInterface.GetPassengerModule();
+            if(cabin==null || cabin.GetDupePilot()!=null || cabin.GetComponent<ClustercraftExteriorDoor>()?.HasTargetWorld()!=true)return false;
+            if(gameObject.GetMyWorldId()==station.gameObject.GetMyWorldId())return true;
+            var door=cabin.GetComponent<NavTeleporter>();
+            return craft.Status==Clustercraft.CraftStatus.Grounded && cabin.gameObject.GetMyWorldId()==gameObject.GetMyWorldId() &&
+                door!=null && GetComponent<BionicLeash>().InReach(door.GetCell());
         }
-        void Menu(object data){
-            var leash=GetComponent<BionicLeash>();
-            leash.ScienceMenu();
+        internal RocketControlStation NextStation(RocketControlStation current){
+            if(Seat!=null || !DlcManager.FeatureClusterSpaceEnabled())return null;
+            RocketControlStation first=null;
+            bool next=false;
+            foreach(var station in UnityEngine.Object.FindObjectsByType<RocketControlStation>(FindObjectsSortMode.InstanceID)){
+                if(!Available(station))continue;
+                if(next)return station;
+                if(first==null)first=station;
+                if(station==current)next=true;
+            }
+            return first;
+        }
+        internal string StationName(RocketControlStation station)=>Craft(station)?.gameObject.GetProperName();
+        internal bool CanBoard=>Qualified && !GetComponent<BionicLeash>().PoweredOff && !GetComponent<BionicCargo>().Loaded &&
+            !GetComponent<BionicMotion>().Moving && GetComponent<BionicCharge>().HasEnergy;
+        internal void PilotCommand(RocketControlStation station){
             if(Seat!=null){
-                if(Ship==null || Ship.Status==Clustercraft.CraftStatus.Grounded || Ship.Status==Clustercraft.CraftStatus.InFlight && !Ship.IsFlightInProgress())
-                    Button(Pick("解除驾驶","End pilot duty"),()=>{if(Ship!=null && Ship.Status!=Clustercraft.CraftStatus.Grounded)boarded=false;leaving=true;},Pick("从原舱门下船。","Return through the boarding hatch."));
+                if(!CanEnd)return;
+                if(Ship!=null && Ship.Status!=Clustercraft.CraftStatus.Grounded)boarded=false;
+                leaving=true;
                 return;
             }
-            if(!DlcManager.FeatureClusterSpaceEnabled())return;
-            foreach(var station in UnityEngine.Object.FindObjectsByType<RocketControlStation>(FindObjectsSortMode.None)){
-                var craft=Craft(station);
-                if(craft==null || Assigned(craft)!=null || craft.ModuleInterface.GetRobotPilotModule()!=null)continue;
-                var cabin=craft.ModuleInterface.GetPassengerModule();
-                if(cabin==null || cabin.GetDupePilot()!=null || !cabin.GetComponent<ClustercraftExteriorDoor>().HasTargetWorld())continue;
-                if(gameObject.GetMyWorldId()!=station.gameObject.GetMyWorldId() &&
-                    (craft.Status!=Clustercraft.CraftStatus.Grounded || cabin.gameObject.GetMyWorldId()!=gameObject.GetMyWorldId() ||
-                    !leash.InReach(cabin.GetComponent<NavTeleporter>().GetCell())))continue;
-                Button((Qualified?Pick("驾驶 · ","Pilot · "):Pick("需等级 5、机械 20 · ","Requires Lv 5, Machinery 20 · "))+craft.gameObject.GetProperName(),()=>{
-                    if(!Qualified || station==null || GetComponent<BionicLeash>().PoweredOff || Assigned(craft)!=null || GetComponent<BionicCargo>().Loaded ||
-                        GetComponent<BionicMotion>().Moving || !GetComponent<BionicCharge>().HasEnergy)return;
-                    leash.TakeCommand();console=new Ref<KPrefabID>(station.GetComponent<KPrefabID>());
-                },Pick("空载登舰。发射预留 24 千焦，每格及起降各耗 6 千焦。","Board empty. Reserve 24 kJ plus 6 kJ per hex, launch and landing."));
-            }
+            if(!CanBoard || !Available(station))return;
+            GetComponent<BionicLeash>().TakeCommand();
+            console=new Ref<KPrefabID>(station.GetComponent<KPrefabID>());
         }
     }
 
     public sealed partial class BionicLeash {
-        internal void ScienceMenu(){
-            Game.Instance.userMenu.AddButton(gameObject,new KIconButtonMenu.ButtonInfo("action_research",
-                Pick("研究优先级 · ","Research priority · ")+researchRank,()=>researchRank=(researchRank+1)%6,
-                tooltipText:Pick("0 停用，5 最高。","0 disables research, 5 is highest.")),2f);
+        internal int ResearchRank=>researchRank;
+        internal void ShiftResearch(int delta){
+            if(tier!=4)return;
+            researchRank=BionicSchedule.Shift(researchRank,delta);
+            replan=true;pause=0;
         }
         internal void TakeCommand(){
             if(BlockWork || battery.Stranded)Clear();
@@ -140,7 +157,10 @@ namespace Pudding.Slimes
                 if(p.boarded && ship.Status==Clustercraft.CraftStatus.Grounded){p.leaving=true;return true;}
                 p.ClearSeat();return false;
             }
-            ship.AutoPilotMultiplier=1f;ship.PilotSkillMultiplier=1f;
+            float speed=PilotRate;
+            ship.AutoPilotMultiplier=1f;ship.PilotSkillMultiplier=speed;
+            var state=p.Seat.GetSMI<RocketControlStation.StatesInstance>();
+            if(state!=null)state.pilotSpeedMult=speed;
             var driver=GetComponent<RoyalOperator>();
             if(ship.LaunchRequested && ship.Status==Clustercraft.CraftStatus.Grounded && ship.CheckReadyToLaunch()){
                 var launch=p.Seat.GetComponent<RocketControlStationLaunchWorkable>();
@@ -161,7 +181,7 @@ namespace Pudding.Slimes
     static class RoyalHelmSpeed {
         static bool Prefix(RocketControlStation.StatesInstance __instance,WorkerBase pilot){
             if(!(pilot is RoyalOperator))return true;
-            __instance.pilotSpeedMult=1f;return false;
+            __instance.pilotSpeedMult=pilot.GetComponent<BionicLeash>().PilotRate;return false;
         }
     }
     [HarmonyPatch(typeof(PassengerRocketModule),"CheckPilotBoarded")]

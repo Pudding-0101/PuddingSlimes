@@ -1,4 +1,4 @@
-slime | 史莱姆   |   作者：布丁   |   0.7.0 化学&酿造
+slime | 史莱姆   |   作者：布丁   |   0.8.0
 《缺氧》Windows 版，需启用《眼冒金星！》DLC
 构建测试所用游戏版本为 766861。模组自带所需资源，无需编译。
 
@@ -12,6 +12,7 @@ slime | 史莱姆   |   作者：布丁   |   0.7.0 化学&酿造
 4. 启动游戏，在“模组”中勾选“slime | 史莱姆”，按提示重启。
 
 升级提示
+升级前请备份存档。测试版中的硝酸和独立尿素合成机已移除，旧存档中的对应内容可能丢失。尿素改在气体反应釜合成。
 新开局才会生成新版湿谷和硫磺海，旧存档保留原有地形。
 更新后请检查果冻和钛金焊接台的原料库存。请勿同时启用本地版和工坊版。
 
@@ -26,13 +27,15 @@ Windows 日志位于 %USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\Pla
 再次启动游戏前先复制日志，分享前可遮去用户名等个人信息。
 卸载前请保留备份。含模组物品的存档不保证能在禁用模组后继续使用。
 
-slime 0.7.0   |   Author: Pudding   |   Chemistry & Brewing
+slime 0.8.0   |   Author: Pudding
 Requires Oxygen Not Included with Spaced Out! enabled. Built against game build 766861.
 
 Close the game and back up your saves. Open Documents\Klei\OxygenNotIncluded\mods\local
 and create missing folders if needed. Move any older PuddingSlimes folder outside mods.
 Extract the entire PuddingSlimes folder here. Check that local\PuddingSlimes\mod.yaml
 and PuddingSlimes.dll are side by side. Enable slime | 史莱姆 in Mods and restart.
+
+Back up saves before updating. Test builds containing nitric acid or a standalone Urea Synthesizer may lose these objects. Use the Gas Reactor for urea.
 
 New terrain in the Wet Valley and Sulfur Sea requires a new colony. Existing maps keep their terrain.
 Check the ingredients for jelly and Titanium Welding Station orders after upgrading.
@@ -45,3 +48,20 @@ Use normal story progression for rescues. Sandbox spawns do not replace story re
 Please report your game build, other mods, steps to reproduce, screenshots and Player.log.
 Copy the log before restarting. Remove personal information before sharing.
 Keep backups. Saves containing mod items may require the mod to remain enabled.
+
+0.8.0 源码、许可和署名 / Source, licenses and credits
+
+本版本对应源码见下方 v0.8.0 标签，发布页另附完整源码包。软件使用 MPL-2.0。
+项目有权授权的原创素材和文档采用 CC BY-NC-SA 4.0。外部内容见 NOTICE.md。
+作者与贡献者包括布丁（Pudding-0101）、YV3507、nonentity303。完整署名见 CREDITS.md。
+
+The v0.8.0 tag and source archive below contain the corresponding source for this DLL.
+Software is licensed under MPL-2.0. Original project assets and documentation are covered
+by CC BY-NC-SA 4.0 where applicable. See NOTICE.md and CREDITS.md for exceptions and credits.
+
+https://github.com/Pudding-0101/PuddingSlimes/tree/v0.8.0
+https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.8.0
+https://github.com/Pudding-0101/PuddingSlimes/blob/v0.8.0/NOTICE.md
+https://github.com/Pudding-0101/PuddingSlimes/blob/v0.8.0/CREDITS.md
+https://mozilla.org/MPL/2.0/
+https://creativecommons.org/licenses/by-nc-sa/4.0/

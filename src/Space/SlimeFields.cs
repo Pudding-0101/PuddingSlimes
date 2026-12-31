@@ -34,8 +34,8 @@ namespace Pudding.Slimes
                 new[]{TitaniumOre,"PuddingNitrogen","Katairite"},new[]{4f,3f,3f})
         };
         internal static readonly SlimeField Mixed=new SlimeField("SlimeMixing","史莱姆综合矿带","Mixed Slime Ore Field","foresty_ore_field",5,11,
-            "凝胶岩、萤石、锡矿、钛矿和氮气","Gelstone, Fluorite, Tin Ore, Titanium Ore and Nitrogen",
-            new[]{Dewdrop.Rock,Fluorite,TinOre,TitaniumOre,"PuddingNitrogen"},new[]{3f,2f,2f,1f,2f});
+            "凝胶岩、萤石、锡矿、钛矿、氮气和含硫海水","Gelstone, Fluorite, Tin Ore, Titanium Ore, Nitrogen and Sulfurous Seawater",
+            new[]{Dewdrop.Rock,Fluorite,TinOre,TitaniumOre,"PuddingNitrogen",Dewdrop.SeaWater},new[]{2.4f,1.6f,1.6f,.8f,1.6f,2f});
         internal Dictionary<SimHashes,float> Resources(){
             var result=new Dictionary<SimHashes,float>();
             for(int i=0;i<ore.Length;i++){

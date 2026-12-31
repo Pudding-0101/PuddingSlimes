@@ -66,6 +66,15 @@ namespace Pudding.Slimes
         static readonly string[] cn={"供应","挖掘","建造","农业","操作","烹饪"};
         static readonly string[] en={"Supply","Digging","Building","Farming","Operating","Cooking"};
         BionicLeash unit;
+        const int Science=3*BionicRules.AttributeCount+BionicRules.MaxSlots,SelectShip=Science+1,Command=Science+2;
+        readonly RectTransform[] rows=new RectTransform[BionicRules.StatCount];
+        RectTransform scienceRow,pilotRow,lowerPanel;
+        LayoutElement layout;
+        Image scienceArrow,shipButton,commandButton;
+        TextMeshProUGUI rate,shipLabel,commandLabel;
+        RoyalPilot pilot;
+        RocketControlStation selected;
+        bool assignedPilot;
         TMP_FontAsset font;
         TextMeshProUGUI points;
         readonly TextMeshProUGUI[] values=new TextMeshProUGUI[BionicRules.StatCount];
@@ -76,17 +85,19 @@ namespace Pudding.Slimes
         TextMeshProUGUI chipTitle;
         readonly Image[] chipButtons=new Image[BionicRules.MaxSlots],chipIcons=new Image[BionicRules.MaxSlots];
         readonly TextMeshProUGUI[] chipLabels=new TextMeshProUGUI[BionicRules.MaxSlots];
-        readonly KInputTextField[] assigned=new KInputTextField[BionicRules.StatCount];
+        readonly KInputTextField[] assigned=new KInputTextField[BionicRules.AttributeCount];
         KInputTextField editing;
         BionicLeash editingUnit;
-        readonly Image[] more=new Image[BionicRules.StatCount],less=new Image[BionicRules.StatCount];
+        readonly Image[] more=new Image[BionicRules.AttributeCount],less=new Image[BionicRules.AttributeCount];
+        RectTransform chipHelp;
+        int panelShift;
         static void Enable(Image button,bool on){
             button.raycastTarget=on;
             button.color=on?new Color(.56f,.24f,.41f):new Color(.62f,.62f,.64f);
         }
         public override string GetTitle()=>Pick("仿生技能","Bionic Skills");
         public override bool IsValidForTarget(GameObject target)=>target!=null && target.GetComponent<BionicLeash>()!=null;
-        public override void ClearTarget(){CancelEdit();unit=null;}
+        public override void ClearTarget(){CancelEdit();unit=null;pilot=null;selected=null;}
         public override void SetTarget(GameObject target)
         {
             var nextUnit=target==null?null:target.GetComponent<BionicLeash>();
@@ -94,17 +105,31 @@ namespace Pudding.Slimes
             unit=nextUnit;
             if(unit==null)return;
             if(points==null) Build();
+            var nextPilot=unit.GetComponent<RoyalPilot>();
+            if(pilot!=nextPilot)selected=null;
+            pilot=nextPilot;
+            SetPriorityLayout(BionicParts.Tier(unit.gameObject.PrefabID()));
+            if(pilot!=null && selected==null && pilot.Qualified)selected=pilot.NextStation(null);
             lastPoints=-1;
             RefreshRows();
         }
         internal void Apply(int i,int delta)
         {
             if(unit==null || !isActiveAndEnabled || i<0)return;
-            const int n=BionicRules.StatCount;
-            if(i>=3*n)unit.GetComponent<BionicSlots>().ToggleSocket(i-3*n);
+            const int n=BionicRules.AttributeCount;
+            if(i>=Science){
+                if(pilot==null)return;
+                if(i==Science)unit.ShiftResearch(delta);
+                else if(i==SelectShip)selected=pilot.NextStation(selected);
+                else if(i==Command && assignedPilot==(pilot.Seat!=null)){
+                    pilot.PilotCommand(selected);
+                    if(pilot.Seat==null)selected=pilot.NextStation(null);
+                }
+            }
+            else if(i>=3*n)unit.GetComponent<BionicSlots>().ToggleSocket(i-3*n);
             else if(i>=2*n)unit.Refund(i-2*n);
             else if(i>=n)unit.AddPoint(i-n);
-            else if(delta!=0 && unit.Skill(i)>=0)unit.ShiftPriority(i,delta);
+            else if(i<BionicRules.StatCount && delta!=0 && unit.Skill(i)>=0)unit.ShiftPriority(i,delta);
             RefreshRows();
         }
         internal void RefreshRows()
@@ -116,16 +141,18 @@ namespace Pudding.Slimes
             points.text=unit.GetComponent<BionicCargo>().LoadLabel();
             for(int i=0;i<BionicRules.StatCount;i++)
             {
+                if(!rows[i].gameObject.activeSelf)continue;
                 int v=unit.Skill(i);
                 bool open=v>=0;
                 if(lastPoints<0 || previous[i]!=v){
-                    values[i].text=open?v.ToString():Pick("锁定","Locked");
+                    values[i].text=v.ToString();
                     previous[i]=v;
                 }
                 arrows[i].raycastTarget=open;
                 arrows[i].sprite=sprites[open?Mathf.Clamp(unit.Priority(i),0,5):0];
                 arrows[i].color=open?Color.white:new Color(1,1,1,.24f);
             }
+            if(pilot!=null)RefreshRoyal();
             lastPoints=p;
             int count=slots.Installed;
             chipTitle.text=Pick("芯片 ","Chips ")+count+"/"+(int)slots.MaxCapacity+
@@ -147,10 +174,17 @@ namespace Pudding.Slimes
                 chipLabels[i].text=installed?Pick("已安装","Installed"):ordered?Pick("配送中","Ordered"):Pick("＋ 装入","＋ Install");
                 chipButtons[i].color=ordered?new Color(1f,.92f,.72f):Color.white;
             }
-            for(int i=0;i<BionicRules.StatCount;i++){
+            int extra=0;
+            for(int i=0;i<BionicRules.AttributeCount;i++){
                 int value=unit.Allocation(i);
                 bool open=unit.Skill(i)>=0;
                 var input=assigned[i];
+                if(i>=BionicRules.StatCount){
+                    // Allow refunds when a chip from a royal unit is reused on a lower tier.
+                    var row=(RectTransform)more[i].transform.parent;
+                    row.gameObject.SetActive(open || value>0);
+                    if(open || value>0)row.anchoredPosition=new Vector2(0,-573-32*extra++);
+                }
                 bool editable=value>0 || (open && p>0);
                 if(!editable && editing==input)CancelEdit();
                 if(input!=editing && !input.isFocused)input.SetTextWithoutNotify(value.ToString());
@@ -158,6 +192,10 @@ namespace Pudding.Slimes
                 Enable(more[i],open && p>0);
                 Enable(less[i],value>0);
             }
+            int height=588+32*extra;
+            chipHelp.anchoredPosition=new Vector2(0,16-height);
+            lowerPanel.offsetMin=new Vector2(0,panelShift-height);
+            layout.preferredHeight=layout.minHeight=height-panelShift;
         }
         static RectTransform Child(Transform parent,string name,float left,float right,float top,float height,bool stretch=false)
         {
@@ -258,18 +296,84 @@ namespace Pudding.Slimes
                     chip?unit.Points:-1);
             };
         }
+        internal static int PriorityRow(int tier,int stat){
+            if(stat>=BionicRules.StatCount || BionicRules.Initial(tier,stat)<0)return -1;
+            int position=0;
+            for(int i=0;i<stat;i++)if(BionicRules.Initial(tier,i)>=0)position++;
+            return position;
+        }
+        void SetPriorityLayout(int tier){
+            bool royal=pilot!=null;
+            scienceRow.gameObject.SetActive(royal);
+            pilotRow.gameObject.SetActive(royal);
+            int step=royal?26:35,visible=0;
+            for(int i=0;i<rows.Length;i++){
+                var row=rows[i];
+                int slot=PriorityRow(tier,i);
+                row.gameObject.SetActive(slot>=0);
+                if(slot<0)continue;
+                visible++;
+                int top=30+slot*step;
+                row.offsetMin=new Vector2(5,-top-step+1);
+                row.offsetMax=new Vector2(-5,-top);
+                foreach(RectTransform child in row){
+                    if(child.anchorMax.y!=1f)continue;
+                    int inset=child.name=="Priority" || child.name=="PriorityBackground"?2:0;
+                    child.offsetMin=new Vector2(child.offsetMin.x,-step+1+inset);
+                    child.offsetMax=new Vector2(child.offsetMax.x,-inset);
+                }
+            }
+            panelShift=(rows.Length-visible)*35;
+            lowerPanel.offsetMax=new Vector2(0,panelShift);
+        }
+        void RefreshRoyal(){
+            int rank=unit.ResearchRank;
+            scienceArrow.sprite=sprites[Mathf.Clamp(rank,0,5)];
+            rate.text=rank==0?Pick("停用","Off"):unit.ResearchRate.ToString("0.#%");
+            var seat=pilot.Seat;
+            assignedPilot=seat!=null;
+            bool qualified=pilot.Qualified;
+            shipLabel.text=assignedPilot?pilot.StationName(seat):
+                !qualified?Pick("等级 5 · 机械 20","Lv 5 · Mech 20"):
+                pilot.StationName(selected)??Pick("查找火箭","Find rocket");
+            shipButton.raycastTarget=!assignedPilot && qualified;
+            shipButton.color=shipButton.raycastTarget?new Color(.82f,.92f,.94f):Color.clear;
+            commandLabel.text=assignedPilot?(pilot.leaving?Pick("离舰中","Leaving"):Pick("解除","End")):Pick("登舰","Board");
+            Enable(commandButton,assignedPilot?pilot.CanEnd:selected!=null && pilot.CanBoard);
+        }
+        void RoyalRows(){
+            scienceRow=Child(transform,"Research",5,-5,186,25,true);
+            scienceRow.gameObject.AddComponent<Image>().color=new Color(.98f,.98f,1,.86f);
+            Label(Child(scienceRow,"Name",6,-107,0,25,true),Pick("研究","Research"),14,TextAlignmentOptions.MidlineLeft);
+            rate=Label(Child(scienceRow,"Rate",-105,-39,0,25),"",13,TextAlignmentOptions.Center);
+            Child(scienceRow,"PriorityBackground",-34,-4,2,21).gameObject.AddComponent<Image>().color=new Color(.65f,.63f,.69f);
+            scienceArrow=Control(Child(scienceRow,"Priority",-34,-4,2,21),Science,true);
+            scienceArrow.preserveAspect=true;
+            scienceRow.gameObject.AddComponent<ToolTip>().OnToolTip=()=>Pick("研究属性提高研究速度。左键提高优先级，右键降低，0 停用。","Research points increase research speed. Left-click to raise priority, right-click to lower it. Zero disables research.");
+            pilotRow=Child(transform,"Piloting",5,-5,212,27,true);
+            pilotRow.gameObject.AddComponent<Image>().color=new Color(.98f,.98f,1,.86f);
+            Label(Child(pilotRow,"Name",6,-1,0,27,true),Pick("驾驶","Pilot"),14,TextAlignmentOptions.MidlineLeft);
+            shipButton=Control(Child(pilotRow,"Rocket",49,-57,2,23,true),SelectShip,false);
+            shipLabel=Label(Child(shipButton.transform,"Target",1,-1,0,23,true),"",12,TextAlignmentOptions.Center);
+            shipLabel.enableAutoSizing=true;shipLabel.fontSizeMin=9;shipLabel.fontSizeMax=12;
+            shipLabel.overflowMode=TextOverflowModes.Ellipsis;
+            commandButton=Control(Child(pilotRow,"Command",-54,-3,2,23),Command,false);
+            commandLabel=Label(Child(commandButton.transform,"Label",0,0,0,23,true),"",12,TextAlignmentOptions.Center);
+            commandLabel.color=Color.white;
+            pilotRow.gameObject.AddComponent<ToolTip>().OnToolTip=()=>unit==null?"":SlimeText.Fmt("飞行速度 {0}\n","Flight speed {0}\n",unit.PilotRate.ToString("0.#%"))+Pick("需等级 5、机械 20。点击火箭名切换目标。机体需开机、有电、空载且静止。火箭须有可达的控制台且未分配驾驶员。","Requires level 5 and Machinery 20. Click the rocket name to cycle. The unit must be powered, stationary and unloaded. Choose a reachable rocket with an unassigned control station.");
+        }
         void Build()
         {
             var sample=DetailsScreen.Instance.GetComponentInChildren<LocText>(true);
             if(sample!=null)font=sample.font;
             for(int j=0;j<6;j++)sprites[j]=Assets.GetSprite(icons[j]);
-            var layout=gameObject.AddComponent<LayoutElement>();
+            layout=gameObject.AddComponent<LayoutElement>();
             layout.preferredHeight=layout.minHeight=588;
             layout.flexibleWidth=1;
             gameObject.AddComponent<Image>().color=new Color(.89f,.89f,.91f);
             points=Label(Child(transform,"Points",9,-6,2,30,true),"",13,TextAlignmentOptions.MidlineLeft);
             for(int i=0;i<BionicRules.StatCount;i++){
-                var row=Child(transform,"Skill"+i,5,-5,30+i*35,34,true);
+                var row=rows[i]=Child(transform,"Skill"+i,5,-5,30+i*35,34,true);
                 row.gameObject.AddComponent<Image>().color=new Color(.98f,.98f,1,.86f);
                 StatTip(row,i,false);
                 Label(Child(row,"Name",6,-107,0,34,true),Pick(cn[i],en[i]),14,TextAlignmentOptions.MidlineLeft);
@@ -278,36 +382,39 @@ namespace Pudding.Slimes
                 arrows[i]=Control(Child(row,"Priority",-34,-4,2,30),i,true);
                 arrows[i].preserveAspect=true;
             }
-            Label(Child(transform,"Help",3,-3,241,27,true),Pick("优先级  左键提高 · 右键降低","Priority   Left +   Right −"),13,TextAlignmentOptions.Center);
-            var tab=Child(transform,"Chip",5,-5,269,24,true);
+            RoyalRows();
+            lowerPanel=Child(transform,"ChipsAndStats",0,0,0,588,true);
+            Label(Child(lowerPanel,"Help",3,-3,241,27,true),Pick("优先级  左键提高 · 右键降低","Priority   Left +   Right −"),13,TextAlignmentOptions.Center);
+            var tab=Child(lowerPanel,"Chip",5,-5,269,24,true);
             tab.gameObject.AddComponent<Image>().color=new Color(.51f,.25f,.37f);
             chipTitle=Label(Child(tab,"Total",0,0,0,24,true),"",13,TextAlignmentOptions.Center);
             chipTitle.color=Color.white;
             var sprite=Def.GetUISprite(BionicParts.Chip).first;
             for(int i=0;i<BionicRules.MaxSlots;i++){
-                var socket=Child(transform,"ChipSlot"+i,0,0,295,65);
+                var socket=Child(lowerPanel,"ChipSlot"+i,0,0,295,65);
                 socket.anchorMin=new Vector2(i/(float)BionicRules.MaxSlots,1);
                 socket.anchorMax=new Vector2((i+1)/(float)BionicRules.MaxSlots,1);
                 socket.offsetMin=new Vector2(4,-360);
                 socket.offsetMax=new Vector2(-4,-295);
-                chipButtons[i]=Control(socket,3*BionicRules.StatCount+i,false);
+                chipButtons[i]=Control(socket,3*BionicRules.AttributeCount+i,false);
                 var icon=Child(socket,"Icon",0,0,2,40,true).gameObject.AddComponent<Image>();
                 icon.sprite=sprite;icon.preserveAspect=true;icon.raycastTarget=false;
                 chipIcons[i]=icon;
                 chipLabels[i]=Label(Child(socket,"State",0,0,42,21,true),"",12,TextAlignmentOptions.Center);
             }
-            for(int i=0;i<BionicRules.StatCount;i++){
-                var row=Child(transform,"Allocation"+i,5,-5,366+i*32,30,true);
+            for(int i=0;i<BionicRules.AttributeCount;i++){
+                var row=Child(lowerPanel,"Allocation"+i,5,-5,366+i*32,30,true);
                 row.gameObject.AddComponent<Image>().color=Color.clear;
                 StatTip(row,i,true);
                 Label(Child(row,"Stat",6,-112,0,30,true),BionicParts.Label(i),13,TextAlignmentOptions.MidlineLeft);
                 assigned[i]=PointField(row,i);
-                less[i]=Control(Child(row,"Refund",-65,-36,1,28),2*BionicRules.StatCount+i,false);
-                more[i]=Control(Child(row,"Assign",-32,-3,1,28),BionicRules.StatCount+i,false);
+                less[i]=Control(Child(row,"Refund",-65,-36,1,28),2*BionicRules.AttributeCount+i,false);
+                more[i]=Control(Child(row,"Assign",-32,-3,1,28),BionicRules.AttributeCount+i,false);
                 Label(Child(less[i].transform,"Minus",0,0,0,28,true),"−",20,TextAlignmentOptions.Center).color=Color.white;
                 Label(Child(more[i].transform,"Plus",0,0,0,28,true),"+",20,TextAlignmentOptions.Center).color=Color.white;
             }
-            Label(Child(transform,"ChipHelp",3,-3,560,24,true),Pick("成长与芯片共用点数，点击数字分配","Shared points. Type to allocate."),12,TextAlignmentOptions.Center);
+            chipHelp=Child(lowerPanel,"ChipHelp",3,-3,560,24,true);
+            Label(chipHelp,Pick("成长与芯片共用点数，点击数字分配","Shared points. Type to allocate."),12,TextAlignmentOptions.Center);
         }
     }
 }

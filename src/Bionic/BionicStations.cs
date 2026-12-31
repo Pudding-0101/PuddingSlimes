@@ -15,8 +15,8 @@ namespace Pudding.Slimes
         internal static readonly string[] GradeCores={Goods.Core,"PuddingMidCore","PuddingHighCore"};
         internal static readonly string[] Frames={"PuddingBionicI","PuddingBionicII","PuddingBionicIII","PuddingBionicIV"};
         internal const int LegacyModules=5;
-        internal static readonly string[] Stats={"Strength","Digging","Construction","Botany","Machinery","Cooking"};
-        static readonly string[] Labels={"力量","挖掘","建造","农业","机械","烹饪"};
+        internal static readonly string[] Stats={"Strength","Digging","Construction","Botany","Machinery","Cooking","Research","Piloting"};
+        static readonly string[] Labels={"力量","挖掘","建造","农业","机械","烹饪","研究","驾驶"};
         internal const string Chip="PuddingBiochip", Flux="PuddingFlux";
         internal static string ChipName=>Pick("生物芯片","Biochip");
         internal static string Body(int tier)=>"pudding_bionic_slime_"+tier+"_kanim";
@@ -139,7 +139,7 @@ namespace Pudding.Slimes
         private static StatusItem attributes;
         private string Describe()
         {
-            var text=new System.Text.StringBuilder(Pick("移动速度固定，生物芯片只影响工作属性。","Fixed movement speed. Biochips affect only work attributes."));
+            var text=new System.Text.StringBuilder(Pick("机体移动速度固定，驾驶属性仅提升火箭飞行速度。","Chassis movement speed is fixed. Piloting increases rocket flight speed only."));
             for(int i=0;i<BionicParts.Stats.Length;i++){
                 int initial=InitialAttribute(i);
                 if(initial<0) continue;

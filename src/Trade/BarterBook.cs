@@ -19,6 +19,7 @@ namespace Pudding.Slimes
     internal static class BarterBook
     {
         internal const int Seeds=1,Materials=2,Eggs=3;
+        internal static int Category(int slot)=>TradeTerms.Offer(slot)?1+(slot-1)%3:0;
         internal const int Crusher=1,Refinery=2,Centrifuge=4,Steel=8,Frosty=16;
         internal const int FirstTier=32;
         internal readonly struct Pair
@@ -103,7 +104,7 @@ namespace Pudding.Slimes
         {
             if(code==0 || code < -Pairs.Length || code>Pairs.Length)return default;
             var p=Pairs[Math.Abs(code)-1];
-            if(p.Slot!=slot)return default;
+            if(p.Slot!=Category(slot))return default;
             return code>0?p.Deal:p.Deal.Reverse();
         }
         // Same day, pool order and direction as the v4 trading preview. Do not
@@ -117,15 +118,16 @@ namespace Pudding.Slimes
                 return t^(t>>16);
             }
         }
-        internal static int Pick(int cycle,int slot,int access,Func<string,bool> exists)
+        internal static int Pick(int cycle,int slot,int access,Func<string,bool> exists,int first=0,int second=0)
         {
+            int category=Category(slot);
             var groups=new List<int>();
             var pool=new List<int>();
             for(int i=0;i<Pairs.Length;i++){
                 var pair=Pairs[i];
-                if(pair.Slot!=slot || (pair.Required&access)!=pair.Required ||
+                if(pair.Slot!=category || i+1==Math.Abs(first) || i+1==Math.Abs(second) || (pair.Required&access)!=pair.Required ||
                     !exists(pair.Deal.Give) || !exists(pair.Deal.Receive))continue;
-                if(slot!=Seeds && !groups.Contains(pair.Group))groups.Add(pair.Group);
+                if(category!=Seeds && !groups.Contains(pair.Group))groups.Add(pair.Group);
                 pool.Add(i+1);
             }
             if(pool.Count==0)return 0;

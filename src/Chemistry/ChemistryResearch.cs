@@ -99,8 +99,8 @@ namespace Pudding.Slimes.Chemistry
 
             if (includeReactor)
                 Add(advanced, branchDrop, GasSynthesis, Pick("气体合成","Gas Synthesis"),
-                    Pick("解锁气体反应釜，合成氨。","Unlocks the Gas Reactor for ammonia."),
-                    WetIds.Reactor);
+                    Pick("合成氨气、氨水和尿素，用于制作高级微肥。","Produce ammonia gas, aqueous ammonia and urea for advanced micronutrients."),
+                    WetIds.Reactor,AdvancedFarmConfig.ID);
             Add(advanced, branchDrop*2f, BlastMenu.Tech, Pick("爆震发电","Blast Power"),
                 Pick("投放 TNT，收集爆震能发电。\n解锁脉冲反应釜。","Launch TNT and collect blast energy.\nUnlock the Pulse Reactor."),
                 TntDispenserConfig.ID, BlastGeneratorConfig.ID, PulseReactorConfig.ID);

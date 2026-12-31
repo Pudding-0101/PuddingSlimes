@@ -20,7 +20,7 @@ namespace Pudding.Slimes.Chemistry
         [Serialize] private bool filterSea;
 
         internal bool SeaMode=>!distiller && filterSea;
-        internal int BaseMode=>PlantMode?3:SeaMode?2:EthanolBase?1:0;
+        internal int BaseMode=>Recovery?2:WasteMode?4:PlantMode?3:SeaMode?2:EthanolBase?1:0;
         static SimHashes SeaHash=>WetIds.HashOf(Seawater.Sea);
         static SimHashes MudHash=>WetIds.HashOf(Seawater.Sludge);
         bool SeaEmpty=>ports.Stored(SettledLiquid)==0 && ports.Stored(SettledWaste)==0 && sediment.ExactMassStored()==0 && sulfurBin.ExactMassStored()==0;

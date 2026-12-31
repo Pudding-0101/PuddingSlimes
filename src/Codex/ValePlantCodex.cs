@@ -11,6 +11,7 @@ namespace Pudding.Slimes
 {
     // Native plants generate the image, details, requirements, effects, recipes
     // and seed subentry. Supply only the introductory material normally in YAML.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator_Plants),nameof(CodexEntryGenerator_Plants.GenerateEntries))]
     internal static class ValePlantPages
     {
@@ -101,6 +102,7 @@ namespace Pudding.Slimes
 
     // DigOnly describes how the seed is returned. It does not make the farmable
     // tree forage-only. Adjust the codex index without changing gameplay tags.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator_Plants),"GenerateEntryForPlantCategory")]
     internal static class ValeTreeIndex
     {

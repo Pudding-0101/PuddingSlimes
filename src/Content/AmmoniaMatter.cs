@@ -11,13 +11,18 @@ namespace Pudding.Slimes
     internal static class AmmoniaMatter
     {
         internal const string Gas="PuddingAmmoniaGas", Liquid="PuddingLiquidAmmonia", Solid="PuddingSolidAmmonia";
+        internal const string Mixed="PuddingMixedEffluent",Frozen="PuddingFrozenAmmoniaSolution";
+        internal static readonly SimHashes Effluent=(SimHashes)Hash.SDBMLower(Mixed),FrozenId=(SimHashes)Hash.SDBMLower(Frozen);
+        internal const string Solution="PuddingAmmoniaSolution",Urea="PuddingUrea";
+        internal static readonly SimHashes Aqueous=(SimHashes)Hash.SDBMLower(Solution),Granules=(SimHashes)Hash.SDBMLower(Urea);
         internal const float MeltK=195.42f, BoilK=239.81f;
         internal static readonly SimHashes Vapor=(SimHashes)Hash.SDBMLower(Gas);
         internal static readonly SimHashes Fluid=(SimHashes)Hash.SDBMLower(Liquid);
         internal static readonly SimHashes Ice=(SimHashes)Hash.SDBMLower(Solid);
         static readonly Color32 Tint=new Color32(215,227,252,255);
         static string Key(string id) => "STRINGS.ELEMENTS."+id.ToUpperInvariant()+".";
-        static string ArtKey(SimHashes id) => id==Vapor ? "pudding_item_ammoniagas_kanim"
+        static string ArtKey(SimHashes id) => id==Aqueous?"pudding_item_aqueousammonia_kanim":
+            id==Effluent?"pudding_item_mixedeffluent_kanim":id==FrozenId?"pudding_item_frozenaqueous_kanim":id==Vapor ? "pudding_item_ammoniagas_kanim"
             : id==Fluid ? "pudding_item_liquidammonia_kanim" : id==Ice ? "pudding_item_solidammonia_kanim" : null;
         static void Add(SubstanceTable table, Dictionary<SimHashes,Tag> tags,
             string id, SimHashes hash, SimHashes basis, Element.State state, string title, string desc)
@@ -27,10 +32,17 @@ namespace Pudding.Slimes
             tags[hash]=TagManager.Create(id,title);
             if(table.GetSubstance(hash)!=null)return;
             var source=table.GetSubstance(basis);
-            var sub=ModUtil.CreateSubstance(id,state,source.anim,source.material,Tint,Tint,Tint);
+            var tint=hash==Effluent?new Color32(145,126,56,255):hash==Aqueous || hash==FrozenId?new Color32(93,213,219,255):Tint;
+            var sub=ModUtil.CreateSubstance(id,state,source.anim,source.material,tint,tint,tint);
             if(state==Element.State.Liquid)
             {
-                sub.Gradient.colorKeys=new[]{
+                sub.Gradient.colorKeys=hash==Effluent?new[]{
+                    new GradientColorKey(new Color32(235,211,112,255),0f),new GradientColorKey(tint,.46f),
+                    new GradientColorKey(new Color32(75,59,37,255),1f)
+                }:hash==Aqueous?new[]{
+                    new GradientColorKey(new Color32(211,255,250,255),0f),new GradientColorKey(tint,.46f),
+                    new GradientColorKey(new Color32(32,119,166,255),1f)
+                }:new[]{
                     new GradientColorKey(new Color32(248,252,255,255),0f),
                     new GradientColorKey(new Color32(234,243,255,255),.22f),
                     new GradientColorKey(Tint,.54f),
@@ -44,6 +56,14 @@ namespace Pudding.Slimes
 
         internal static void Register(SubstanceTable table, Dictionary<SimHashes,Tag> tags)
         {
+            Add(table,tags,Mixed,Effluent,SimHashes.Water,Element.State.Liquid,
+                Pick("混合废液","Mixed Effluent"),Pick("高级化学调配台将萃余液和氨水按 2∶1 调配。用沉降桶分离污染水和工业污泥。","Mix Raffinate and Aqueous Ammonia in a 2:1 ratio at the Advanced Chemical Station. A Settling Tank separates Polluted Water and Industrial Sludge."));
+            Add(table,tags,Frozen,FrozenId,SimHashes.Ice,Element.State.Solid,Pick("冻结氨水","Frozen Aqueous Ammonia"),
+                Pick("氨水降至 −30 ℃ 后冻结，融化后还原为氨水。","Aqueous Ammonia freezes at −30 °C and melts back into solution."));
+            Add(table,tags,Solution,Aqueous,SimHashes.Water,Element.State.Liquid,
+                Pick("氨水","Aqueous Ammonia"),Pick("含氨 20% 的水溶液。高级农业站每份高级微肥消耗 2 kg。可蒸馏回收氨气，也可与萃余液调配。−30 ℃ 冻结，105 ℃ 分解为 80% 蒸汽与 20% 氨气。","A 20% solution of ammonia in water. The Advanced Farm Station uses 2 kg per dose. Distill to recover ammonia or mix with Raffinate. Freezes at −30 °C and splits into 80% Steam and 20% Ammonia Gas at 105 °C."));
+            Add(table,tags,Urea,Granules,SimHashes.Fertilizer,Element.State.Solid,
+                Pick("尿素","Urea"),Pick("气体反应釜生产的颗粒。高级农业站每份高级微肥消耗 3 kg。","Granules from a Gas Reactor. The Advanced Farm Station uses 3 kg per dose."));
             Add(table,tags,Gas,Vapor,SimHashes.Oxygen,Element.State.Gas,
                 Pick("氨气","Ammonia Gas"),
                 Pick("氨气（NH₃）不可呼吸，会刺激复制人的眼睛。它能为食物提供无菌环境。降温后凝结为液氨。\n• 气体反应釜用氮气和氢气合成氨。",
@@ -72,6 +92,36 @@ namespace Pudding.Slimes
         }
         internal static void Entries(List<ElementEntry> entries)
         {
+            if(!entries.Exists(e=>e.elementId==Solution)){
+                var v=Entry(Solution,Element.State.Liquid,3.792f,.58f,293.15f,950f);
+                v.maxMass=950;v.liquidCompression=1.01f;v.speed=150;v.minHorizontalFlow=v.minVerticalFlow=.1f;
+                v.molarMass=17.8f;v.strength=.7f;v.lightAbsorptionFactor=.32f;
+                v.lowTemp=243.15f;v.lowTempTransitionTarget=Frozen;
+                v.highTemp=378.15f;v.highTempTransitionTarget="Steam";
+                v.highTempTransitionOreId=Gas;v.highTempTransitionOreMassConversion=.2f;
+                entries.Add(v);
+            }
+            if(!entries.Exists(e=>e.elementId==Frozen)){
+                var v=Entry(Frozen,Element.State.Solid,2.1f,1.9f,233.15f,950f);
+                v.molarMass=17.8f;v.maxMass=950;v.strength=.5f;v.hardness=2;v.materialCategory="Liquifiable";
+                v.highTemp=243.15f;v.highTempTransitionTarget=Solution;
+                entries.Add(v);
+            }
+            if(!entries.Exists(e=>e.elementId==Mixed)){
+                var v=Entry(Mixed,Element.State.Liquid,3.63f,.47f,293.15f,1020f);
+                v.maxMass=1020;v.molarMass=24;v.liquidCompression=1.01f;v.speed=88;
+                v.minHorizontalFlow=v.minVerticalFlow=.12f;v.strength=.7f;v.lightAbsorptionFactor=.61f;
+                v.lowTemp=265.15f;v.lowTempTransitionTarget="Ice";
+                v.highTemp=379.15f;v.highTempTransitionTarget="Steam";
+                v.lowTempTransitionOreId=v.highTempTransitionOreId=Chemistry.Seawater.Sludge;
+                v.lowTempTransitionOreMassConversion=v.highTempTransitionOreMassConversion=.1f;
+                entries.Add(v);
+            }
+            if(!entries.Exists(e=>e.elementId==Urea)){
+                var v=Entry(Urea,Element.State.Solid,1.4f,.5f,293.15f,100f);
+                v.molarMass=60;v.maxMass=1300;v.strength=.4f;v.hardness=2;v.materialCategory="Agriculture";
+                entries.Add(v);
+            }
             if(!entries.Exists(e=>e.elementId==Gas)){
                 var g=Entry(Gas,Element.State.Gas,2.244f,.02064f,293.15f,.708f);
                 g.flow=.1f;g.defaultPressure=101.3f;g.materialCategory="Unbreathable";
@@ -101,7 +151,7 @@ namespace Pudding.Slimes
         }
         internal static void BindArt()
         {
-            foreach(var id in new[]{Vapor,Fluid,Ice}){
+            foreach(var id in new[]{Vapor,Fluid,Ice,Aqueous,Effluent,FrozenId}){
                 var e=ElementLoader.FindElementByHash(id);
                 if(e?.substance==null || e.substance.elementID!=id)continue;
                 if(id==Vapor && e.IsGas)ApplyPreservation(Rottable.AtmosphereModifier);
@@ -111,6 +161,7 @@ namespace Pudding.Slimes
             }
         }
 
+        [HarmonyPatchCategory(Pudding.Slimes.Entry.AfterLocalization)]
         [HarmonyPatch(typeof(Def),nameof(Def.GetUISprite),new[]{typeof(object),typeof(string),typeof(bool)})]
         internal static class AmmoniaIcon
         {

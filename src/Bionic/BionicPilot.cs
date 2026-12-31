@@ -9,7 +9,7 @@ namespace Pudding.Slimes
         [Serialize] private int[] ranks={3,3,3,3,3,3};
         // New save keys deliberately ignore the prototype's 60-second awards.
         // Keep saved point ownership so removed chips retain their settings.
-        [Serialize] private int[] spentLevelPoints=new int[BionicRules.StatCount];
+        [Serialize] private int[] spentLevelPoints=new int[BionicRules.AttributeCount];
         [Serialize] private double totalWorkSeconds;
         [Serialize] private bool returning;
         internal const int MaxLevel=10;
@@ -17,17 +17,44 @@ namespace Pudding.Slimes
         private void NormalizeSave(){
             int known=ranks?.Length??0;
             System.Array.Resize(ref ranks,BionicRules.StatCount);
-            System.Array.Resize(ref spentLevelPoints,BionicRules.StatCount);
+            System.Array.Resize(ref spentLevelPoints,BionicRules.AttributeCount);
             if(double.IsNaN(totalWorkSeconds) || double.IsInfinity(totalWorkSeconds) || totalWorkSeconds<0)
                 totalWorkSeconds=0;
             int budget=GrowthPoints;
-            for(int i=0;i<BionicRules.StatCount;i++){
-                ranks[i]=i<known?BionicSchedule.Shift(ranks[i],0):3;
+            if(tier==4)NormalizeRoyalGrowth(budget);
+            for(int i=0;i<BionicRules.AttributeCount;i++){
+                if(i<ranks.Length)ranks[i]=i<known?BionicSchedule.Shift(ranks[i],0):3;
                 int amount=spentLevelPoints[i];
                 // A corrupt slot must not consume points from later valid slots.
                 if(amount<0 || amount>GrowthPoints || BionicRules.Initial(tier,i)<0)amount=0;
                 spentLevelPoints[i]=System.Math.Min(budget,amount);
                 budget-=spentLevelPoints[i];
+            }
+        }
+        // Older royal chassis earned two points per level. Preserve valid saves
+        // within the new budget and scale only excess permanent allocations.
+        // The chip allocation arrays are separate and stay with their chips.
+        private void NormalizeRoyalGrowth(int budget){
+            int total=0;
+            for(int i=0;i<spentLevelPoints.Length;i++){
+                if(spentLevelPoints[i]<0 || spentLevelPoints[i]>2*budget)spentLevelPoints[i]=0;
+                total+=spentLevelPoints[i];
+            }
+            if(total<=budget)return;
+            // Largest remainders keep the full budget without favoring early slots.
+            int left=budget;
+            var remainder=new int[spentLevelPoints.Length];
+            for(int i=0;i<spentLevelPoints.Length;i++){
+                int share=spentLevelPoints[i]*budget;
+                spentLevelPoints[i]=share/total;
+                remainder[i]=share%total;
+                left-=spentLevelPoints[i];
+            }
+            for(;left>0;left--){
+                int best=0;
+                for(int i=1;i<remainder.Length;i++)if(remainder[i]>remainder[best])best=i;
+                spentLevelPoints[best]++;
+                remainder[best]=-1;
             }
         }
         internal static int Threshold(int level)=>150*level*(level+3);
@@ -55,6 +82,8 @@ namespace Pudding.Slimes
             return initial<0?-1:initial+spentLevelPoints[i];
         }
         internal int Skill(int i)=>Learned(i)<0?-1:Learned(i)+GetComponent<BionicSlots>().FixedBonus(i);
+        internal float ResearchRate=>1f+System.Math.Max(0,Skill(BionicRules.Research))*Db.Get().AttributeConverters.ResearchSpeed.multiplier;
+        internal float PilotRate=>1f+System.Math.Max(0,Skill(BionicRules.Piloting))*(Db.Get().AttributeConverters.PilotingSpeed?.multiplier??.025f);
         internal int Points=>FreeGrowth+GetComponent<BionicSlots>().FreePoints;
         internal int Allocation(int i)=>spentLevelPoints[i]+GetComponent<BionicSlots>().Assigned(i);
         // One visible balance. Spend permanent points first and refund removable
@@ -77,9 +106,9 @@ namespace Pudding.Slimes
             while(current<target && AddPoint(i))current++;
             while(current>target && Refund(i))current--;
         }
-        internal int Priority(int i)=>Learned(i)<0?0:BionicSchedule.Rank(tier,i,ranks[i]);
+        internal int Priority(int i)=>i>=ranks.Length || Learned(i)<0?0:BionicSchedule.Rank(tier,i,ranks[i]);
         internal void ShiftPriority(int i,int delta){
-            if(Learned(i)<0)return;
+            if(i>=ranks.Length || Learned(i)<0)return;
             ranks[i]=BionicSchedule.Shift(ranks[i],delta);
             replan=true;pause=0;
         }

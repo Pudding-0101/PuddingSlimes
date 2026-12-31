@@ -94,12 +94,12 @@ namespace Pudding.Slimes
             int code=displayedOffers[key-1]=account.Code(key);
             var deal=held?owner.CurrentSwap:BarterBook.Get(key,code);
             bool ready=deal.Valid && BarterBook.Exists(deal.Give) && BarterBook.Exists(deal.Receive);
-            c.name.text=(held && code==0?Pick("原订单","Prior deal"):SlotName(key))+" · "+PartnerName(Partner(displayDay,key));
+            c.name.text=(held && code==0?Pick("原订单","Prior deal"):SlotName(BarterBook.Category(key)))+" · "+PartnerName(Partner(displayDay,key));
             c.detail.rectTransform.offsetMin=new Vector2(57,-76);
             c.detail.rectTransform.offsetMax=new Vector2(-4,-26);
             c.price.text=done?Pick("已成交","Filled"):held?Pick("已接单","Claimed"):ready?"":Pick("未解锁","Locked");
             c.detail.text=done && !ready?Pick("本周期交易已完成","Completed this cycle"):
-                code!=0 && !ready?Pick("当前存档缺少所需物品","Unavailable in this save"):LockedOffer(key);
+                code!=0 && !ready?Pick("当前存档缺少所需物品","Unavailable in this save"):LockedOffer(BarterBook.Category(key));
             if(ready){
                 SetIcon(c,deal.Receive);
                 string unit=deal.Pieces?"":" kg";

@@ -36,7 +36,7 @@ namespace Pudding.Slimes
         }
         readonly Choice[] tabs=new Choice[3],groups=new Choice[SaleGroups],grades=new Choice[2];
         readonly Image[] lines=new Image[3];
-        readonly Card[] cards=new Card[ShelfCount(1)];
+        readonly Card[] cards=new Card[System.Math.Max(Meals.Length,System.Math.Max(Offers,ShelfCount(1)))];
         TradeStation target;
         TMP_FontAsset font;
         TextMeshProUGUI balance,hint,status,summary;
@@ -63,7 +63,7 @@ namespace Pudding.Slimes
             int pos=tab==Buy?ShelfPosition(target.Key):-1;
             SetQuantity(pos>=0?target.Lots:1);
             group=tab==Buy && target.Key==BottledCluster.Key?BottledCluster.Category:pos>=0?ShelfGroup(pos):tab==Sell?SaleGroup(target.Key):0;
-            selected=pos>=0?ShelfSlot(group,pos):tab==Barter?target.Key-1:tab==Buy?0:SaleSlot(target.Key);
+            selected=pos>=0?ShelfSlot(group,pos):tab==Barter?OfferRow(target.Key):tab==Buy?0:SaleSlot(target.Key);
             listTab=-1;
             reserve=tab==Sell && Reserve(target.Key);
             Draw();
@@ -78,12 +78,12 @@ namespace Pudding.Slimes
         // Don't show a replacement product or new price on an outstanding pre-update purchase.
         bool OldPurchase=>tab==Buy && target.Kind==Buy && target.Key!=BottledCluster.Key && (ShelfPosition(target.Key)<0 || target.LegacyTerms);
         int Key(int slot)=>tab==Buy?(OldPurchase?target.Key:Collection?BottledCluster.Key:ShelfKey(group,slot)):
-            tab==Barter?slot+1:SaleKey(group,slot,reserve);
+            tab==Barter?OfferKey(slot):SaleKey(group,slot,reserve);
         void Order(bool repeat)
         {
             if(target==null || !isActiveAndEnabled || target.Kind!=0)return;
             if(Collection){ConfirmCluster();return;}
-            target.Request(tab,Key(selected),tab==Buy?quantity:1,repeat,displayDay,tab==Barter?displayedOffers[selected]:0);
+            target.Request(tab,Key(selected),tab==Buy?quantity:1,repeat,displayDay,tab==Barter?displayedOffers[Key(selected)-1]:0);
             Draw();
         }
         void Build()
@@ -195,7 +195,7 @@ namespace Pudding.Slimes
             if(FieldCurio.Sale(sku) is FieldCurio art)return art.Name;
             if(sku==HatSale)return Pick("圣诞帽","Santa Hat");
             if(sku==MugSale)return Pick("办公马克杯","Office Mug");
-            if(sku==CustardSale)return Pick("焦糖布丁","Caramel Pudding");
+            if(FoodSale(sku))return SwapName(TradeStation.Cargo(sku));
             if(Wine(sku)){
                 var w=WineSet.All[StyleIndex(sku)];
                 return Pick(w.ZhTitle(Reserve(sku)),w.Title(Reserve(sku)));
@@ -216,7 +216,7 @@ namespace Pudding.Slimes
             account.PrepareOffers();
             int left=0;
             for(int i=1;i<=Offers;i++)if(Available(displayDay,displayDay,account.Completed,i) && (account.Code(i)!=0 || account.Owner(i)!=null))left++;
-            summary.text=SlimeText.Fmt("易货 {0}/3","Deals {0}/3",left);
+            summary.text=SlimeText.Fmt("易货 {0}/{1}","Deals {0}/{1}",left,Offers);
             for(int i=0;i<3;i++){
                 bool on=tab==i+1;
                 tabs[i].text.text=i==0?Pick("出售","Sell"):i==1?Pick("点数商店","Shop"):Pick("以物易物","Barter");

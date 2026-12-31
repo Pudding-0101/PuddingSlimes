@@ -15,8 +15,8 @@ namespace Pudding.Slimes
         {
             switch(id){
                 case FiberFilter.Id:
-                    return Fmt("• 制作　在{0}用 10 kg {1}编织 20 秒，得到 1 张滤网。\n• 安装　{2}自动请求配送。所有配方共用同一张滤网，切换配方不会恢复耐久。\n• 耐久　每处理完 100 kg 原液消耗 2%。全新滤网可处理 50 批，共 5,000 kg。\n• 更换　耗尽后滤网消失，最后一批仍可排料。下一批须等新网送到。拆下的滤网保留剩余耐久，只有全新滤网可以堆叠。",
-                        "• Weave 10 kg of {1} into one mesh at the {0} in 20 s.\n• The {2} requests a mesh automatically. All recipes share it. Switching recipes preserves wear.\n• Each completed 100 kg batch uses 2% durability. A new mesh treats 50 batches (5,000 kg).\n• A spent mesh disappears. The last batch can drain, but the next needs a replacement. Removed meshes retain their durability. Only unused meshes stack.",
+                    return Fmt("• 制作　在{0}用 10 kg {1}编织 20 秒，得到 1 张滤网。\n• 安装　{2}自动请求配送。所有配方共用同一张滤网，切换配方不会恢复耐久。\n• 耐久　每完成一批消耗 2%。全新滤网可处理 50 批，常规原液共 5,000 kg，混合废液共 7,500 kg。\n• 更换　耗尽后滤网消失，最后一批仍可排料。下一批须等新网送到。拆下的滤网保留剩余耐久，只有全新滤网可以堆叠。",
+                        "• Weave 10 kg of {1} into one mesh at the {0} in 20 s.\n• The {2} requests a mesh automatically. All recipes share it. Switching recipes preserves wear.\n• Each completed batch uses 2% durability. A new mesh treats 50 batches (5,000 kg of regular feed or 7,500 kg of Mixed Effluent).\n• A spent mesh disappears. The last batch can drain, but the next needs a replacement. Removed meshes retain their durability. Only unused meshes stack.",
                         link(CraftingTableConfig.ID),link(P.FiberId),link(WetIds.Settle));
                 case P.FiberId:
                     return Fmt("• 采收　人工种植的{0}每 4 周期产出 40 kg，可继续采收。植物纤维不能替代芦苇纤维。\n• 编织　{1}每 20 秒用 10 kg 植物纤维制成 1 张{2}。一次收成可织 4 张。\n• 制油　{3}用 38 kg 植物纤维、2 kg {4}和 60 kg 清水，40 秒制成 100 kg {5}。送入{6}静置 300 秒可分离出 25 kg {7}。\n• 包装　{8}每批用 1 kg 植物纤维作包装，20 秒产出 50 kg {9}。",

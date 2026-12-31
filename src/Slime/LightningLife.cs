@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using KSerialization;
 using static Pudding.Slimes.SlimeText;
@@ -95,10 +96,40 @@ namespace Pudding.Slimes
             }
         }
         internal void StartRest(){anim.Play("sleep_pre");anim.Queue("sleep_loop",KAnim.PlayMode.Loop);}
-        private sealed class PowerSearch : PathFinderQuery
+        // CircuitManager exposes input transformers only. Track output devices
+        // once per game, but never retain a circuit ID or a stored joule reading.
+        sealed class OutputTransformers
+        {
+            static readonly ConditionalWeakTable<CircuitManager,OutputTransformers> tables=new ConditionalWeakTable<CircuitManager,OutputTransformers>();
+            readonly HashSet<PowerTransformer> devices=new HashSet<PowerTransformer>();
+            public OutputTransformers(){
+                Components.Generators.OnAdd+=Add;
+                Components.Generators.OnRemove+=Remove;
+                foreach(var g in Components.Generators.Items)Add(g);
+            }
+            void Add(Generator g){if(g is PowerTransformer t)devices.Add(t);}
+            void Remove(Generator g){if(g is PowerTransformer t)devices.Remove(t);}
+            internal static bool Live(CircuitManager cm,ushort id){
+                foreach(var t in tables.GetOrCreateValue(cm).devices)
+                    if(t && t.CircuitID==id && t.JoulesAvailable>0)return true;
+                return false;
+            }
+        }
+        private sealed class PowerSearch : SearchRoute
         {
             internal SlimeLife life;
-            public override bool IsMatch(int cell,int parent,int cost)
+            internal PowerSearch():base(256){}
+            protected override bool ReplayValid(Navigator nav){
+                int goal=life.candidate!=Grid.InvalidCell?life.candidate:life.standby;
+                return goal==Grid.InvalidCell || nav.CanReach(goal);
+            }
+            protected override void ClearMatch(){
+                life.candidate=life.standby=Grid.InvalidCell;
+                life.unpowered.Clear();
+                if(life.occupied!=Grid.InvalidCell)
+                    life.unpowered.Add(Game.Instance.circuitManager.GetCircuitID(life.occupied));
+            }
+            protected override bool Match(int cell)
             {
                 if(!life.Accept(cell,true))return false;
                 life.candidate=cell;
@@ -111,7 +142,7 @@ namespace Pudding.Slimes
         private void FindPower(){
             standby=Grid.InvalidCell;
             unpowered.Clear();
-            GetComponent<Navigator>().RunQuery(search);
+            search.Search(GetComponent<Navigator>(),Grid.PosToCell(gameObject),nightTask);
         }
         // The grid can sample load before the chore sees a newly placed building.
         internal static bool OpenWire(int cell)
@@ -144,11 +175,11 @@ namespace Pudding.Slimes
             var generators=cm.GetGeneratorsOnCircuit(id);
             if(generators!=null)foreach(var g in generators)if(g && g.JoulesAvailable>0)return true;
             // Output transformers live outside the ordinary generator list.
-            if(cm.HasGenerators(id))foreach(var g in Components.Generators.Items)
-                if(g is PowerTransformer && g && g.CircuitID==id && g.JoulesAvailable>0)return true;
+            bool hasSource=cm.HasGenerators(id);
+            if(hasSource && OutputTransformers.Live(cm,id))return true;
             // A demand-driven source can be idle until a consumer connects. Keep
             // searching for live power before accepting a standby circuit.
-            if(cm.HasGenerators(id) || cm.GetBatteriesOnCircuit(id)?.Count>0){
+            if(hasSource || cm.GetBatteriesOnCircuit(id)?.Count>0){
                 if(standby==Grid.InvalidCell)standby=cell;
                 if(cell==candidate && cell==standby && !OtherWorkReady())return true;
             }
@@ -243,7 +274,7 @@ namespace Pudding.Slimes
                 candidate=standby=Grid.InvalidCell;
                 unpowered.Clear();
                 unpowered.Add(current);
-                GetComponent<Navigator>().RunQuery(search);
+                search.Search(GetComponent<Navigator>(),Grid.PosToCell(gameObject),nightTask);
                 return candidate==Grid.InvalidCell &&
                     (cm.HasGenerators(current) || cm.GetBatteriesOnCircuit(current)?.Count>0);
             }
@@ -275,6 +306,7 @@ namespace Pudding.Slimes
             port=null;button=null;rod=null;
             if(owners.TryGetValue(occupied,out var owner)&&owner==this)owners.Remove(occupied);
             occupied=candidate=Grid.InvalidCell;
+            search?.Invalidate();
             powerActive=false;retry=.6f;
         }
         internal float ChargeDemand(int c)
@@ -305,7 +337,7 @@ namespace Pudding.Slimes
                     var art=Assets.GetAnim("pudding_lightning_grumpy_kanim");
                     var sprite=art==null?null:Def.GetUISpriteFromMultiObjectAnim(art,"ui");
                     if(sprite!=null)Assets.Sprites[icon]=sprite;
-                    sulking=new StatusItem(icon,Pick("气鼓鼓","Sulking"),
+                    sulking=new StatusItem(icon,Pick("气鼓鼓 · 清晨储能不足","Sulking · Low Dawn Charge"),
                         Pick("清晨储能不足 85%，今天拒绝发电。今晚可以继续吸电。","Below 85% charge at dawn. Refuses to generate power today and can recharge tonight."),
                         sprite!=null?icon:"",sprite!=null?StatusItem.IconType.Custom:StatusItem.IconType.Info,
                         NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
@@ -318,7 +350,7 @@ namespace Pudding.Slimes
                     var art=Assets.GetAnim("pudding_lightning_grumpy_kanim");
                     var sprite=art==null?null:Def.GetUISpriteFromMultiObjectAnim(art,"ui");
                     if(sprite!=null)Assets.Sprites[icon]=sprite;
-                    fullStatic=new StatusItem("PuddingStaticFull",Pick("气鼓鼓","Sulking"),
+                    fullStatic=new StatusItem("PuddingStaticFull",Pick("气鼓鼓 · 踩踏电荷已满","Sulking · Static Charge Full"),
                         Pick("踩踏电荷已满。白天会寻找最近能到达且未满的引雷针。交出电荷后才能继续踩踏。","Static charge is full. By day it seeks the nearest reachable Lightning Rod with room. It can press buttons again after the transfer."),
                         sprite!=null?icon:"",sprite!=null?StatusItem.IconType.Custom:StatusItem.IconType.Info,
                         NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
@@ -327,6 +359,7 @@ namespace Pudding.Slimes
             }
             if(anim==null || anim.CurrentAnim==null)return;
             var clip=anim.CurrentAnim.name;
+            if(drinkingMilk)return;
             bool sulk=(full || low) && !Held && !Splitting && !RanchBusy && !powerActive;
             if(clip=="grumpy_loop" && !sulk)anim.Play("idle_loop",KAnim.PlayMode.Loop);
             if(sulk && clip=="idle_loop")anim.Play("grumpy_loop",KAnim.PlayMode.Loop);

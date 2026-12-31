@@ -17,6 +17,11 @@ public class Assets{
 }
 public class GameUtil{public static GameObject KInstantiate(GameObject g,Grid.SceneLayer l)=>Assets.TryGetPrefab(SimHashes.Mud);}
 namespace Pudding.Slimes.Chemistry {
+ static class AmmoniaMatter {
+  public const string Mixed="PuddingMixedEffluent";
+  public static readonly SimHashes Aqueous=WetIds.HashOf("PuddingAmmoniaSolution"),Effluent=WetIds.HashOf(Mixed),Vapor=WetIds.HashOf("PuddingAmmoniaGas");
+ }
+ static class Mathf {public static float Min(float a,float b)=>Math.Min(a,b);}
  static class FiberFilter{public const int FiberKg=10; public static readonly SimHashes Id=WetIds.HashOf("PuddingFiberFilter");}
  static class WetChemSettings{
   public static float CoolantKgS=10,Watts=2000;
@@ -45,7 +50,7 @@ namespace Pudding.Slimes.Chemistry {
    var ctrl=go.AddOrGet<WetSeparation>();if(still)ctrl.InstallStill();
    p.Spawn();ctrl.Spawn();
    var bins=ctrl.GetComponents<Storage>();
-   Check(bins.Length==7,"seven distinct storage bins");
+   Check(bins.Length==(still?8:7),"appended gas store on still only");
    if(!still){
     Check(bins[0]==p.Tank(0) && bins[1]==ctrl.solution && bins[2]==ctrl.additive && bins[3]==ctrl.sediment &&
       bins[4]==ctrl.sulfurBin && bins[5]==ctrl.meshSlot && bins[6]==p.Tank(2),"original five storages retain their ordinals");
@@ -54,7 +59,7 @@ namespace Pudding.Slimes.Chemistry {
    }
    foreach(var bin in bins)
     Check(bin.StoredFlags==(still?Storage.StandardInsulatedStorage:Storage.StandardSealedStorage),
-          still?"all seven still stores insulated":"settler remains sealed only");
+          still?"all still stores insulated":"settler remains sealed only");
    return ctrl;
   }
   FilterWear LoadMesh(){
@@ -352,7 +357,37 @@ namespace Pudding.Slimes.Chemistry {
    Tick(10);Check(ports.Stored(2)==66.5f && Batch.Stage==Phase.Drain,"blocked with 66.5");
    ports.Select(2,Route.Bottle);Tick(10);Check(ports.Tank(2).dropped==66.5f && Batch.Stage==Phase.Empty && Batch.Sequence==1,"exact last bottle");
   }
+  void WasteCheck(){
+   PreferFloc=true;ChooseBase(4);
+   Check(WasteMode && !PreferFloc && solidFetch.paused && solution.capacityKg==150 && sediment.capacityKg==25,"effluent capacity and delivery");
+   solution.AddLiquid(AmmoniaMatter.Effluent,149,298);Tick();
+   Check(Batch.Stage==Phase.Empty,"partial charge waits");
+   solution.AddLiquid(AmmoniaMatter.Effluent,1,298);Tick();Until(Phase.Process);
+   ChooseBase(0);Check(WasteMode && Batch.Remaining==300,"locked effluent");
+   sediment.capacityKg=24;Tick(1505);
+   Check(Batch.Stage==Phase.Process && solution.ExactMassStored()==150 && Mesh.Remaining==50,"blocked effluent preserves input and mesh");
+   sediment.capacityKg=25;Tick();
+   Check(Batch.Stage==Phase.Ready && solution.ExactMassStored()==0 && Mesh.Remaining==49 &&
+     sediment.GetMassAvailable(MudHash)==25 && ports.Tank(0).GetMassAvailable(SimHashes.DirtyWater)==125,"125 + 25 single settlement");
+  }
+  void RecoveryCheck(bool pipe){
+   ChooseBase(2);if(pipe)ports.Select(2,Route.Pipe);var flow=Game.Instance.liquidConduitFlow;
+   Check(Recovery && ports.Material(0)==AmmoniaMatter.Aqueous && ports.Tank(2).capacityKg==80,"aqueous recovery mode");
+   ports.Tank(0).AddLiquid(AmmoniaMatter.Aqueous,100,298);
+   gas.missing=gasCell;Tick();Check(ports.Stored(0)==100,"missing gas pipe protects feed");gas.missing=-1;
+   double total=0,water=0;
+   for(int i=0;i<110;i++){
+    flow.packets.Clear();flow.AddElement(ports.Cell(3),SimHashes.Water,2,290);flow.Tick(.2f);
+    water+=flow.GetContents(ports.Cell(2)).mass;
+    Tick();gas.Tick(.2f);
+    var p=gas.GetContents(gasCell);total+=p.mass;
+    Check(p.mass==0 || p.element==AmmoniaMatter.Vapor,"gas identity");gas.packets.Clear();
+   }
+   Check(Math.Abs(total-20)<.001 && Math.Abs(water+ports.Stored(2)+ports.Tank(2).dropped-80)<.001 && ports.Stored(0)<.001,"20/80 recovery "+total+" "+water+" feed "+ports.Stored(0));
+  }
   public static void Main(){
+   Setup(false).WasteCheck();Setup(true).RecoveryCheck(true);Setup(true).RecoveryCheck(false);
+   Console.WriteLine("PASS effluent 150 to 125/25 and recovery 100 to 20/80");
    ExerciseStill();
    ExerciseExtraction();
    Setup(false).PlantRoute();Setup(false).FilterCycle();

@@ -32,7 +32,7 @@ namespace Pudding.Slimes
         private Guid status;
         internal bool Available => remaining>0 && life.EligibleForJoy && !life.NeedsMeal;
         // An existing embrace must finish normally, including its single reward.
-        internal bool CanStartHug => Available && !life.RanchBusy && !life.BlocksHug;
+        internal bool CanStartHug => Available && !life.RanchBusy && !life.CommittedSteel && !life.BlocksHug;
         internal bool Seek => Available && !life.RanchBusy && ((Rules.Cycle-remaining)%180f)<60f &&
             (reaction==null || !reaction.IsReacting);
         internal bool KeepWaiting => Seek && !life.YieldHug;

@@ -39,7 +39,7 @@ namespace Pudding.Slimes.Chemistry
             flowKgS=0;
         }
 
-        bool FlowFull()=>ports.Stored(Concentrate)>=ports.Tank(Concentrate).capacityKg ||
+        bool FlowFull()=>(Recovery?!GasOutletReady:ports.Stored(Concentrate)>=ports.Tank(Concentrate).capacityKg) ||
             ports.Stored(Water)>=ports.Tank(Water).capacityKg ||
             (EssenceMode && residue.ExactMassStored()>=residue.capacityKg);
 
@@ -47,7 +47,7 @@ namespace Pudding.Slimes.Chemistry
         static bool Filled(Storage bin)=>bin.ExactMassStored()>=bin.capacityKg*.999998f;
         void BottleFlow()
         {
-            if(Filled(ports.Tank(Concentrate)))ports.Bottle(Concentrate);
+            if(!Recovery && Filled(ports.Tank(Concentrate)))ports.Bottle(Concentrate);
             if(Filled(ports.Tank(Water)))ports.Bottle(Water);
             if(EssenceMode && Filled(residue))ports.DropBottles(residue,spentId);
         }
@@ -56,7 +56,7 @@ namespace Pudding.Slimes.Chemistry
         bool PlanStill(float feed,float left,float right,float waste,float kelvin,float distillateK)
         {
             flowInputs[0]=new ChemLot(ports.Tank(Feed),ports.Material(Feed),feed);
-            flowOutputs[0]=new ChemLot(ports.Tank(Concentrate),ports.Material(Concentrate),left,kelvin);
+            flowOutputs[0]=new ChemLot(Recovery?recoveredGas:ports.Tank(Concentrate),Recovery?AmmoniaMatter.Vapor:ports.Material(Concentrate),left,kelvin);
             flowOutputs[1]=new ChemLot(ports.Tank(Water),ports.Material(Water),right,distillateK);
             if(EssenceMode)flowOutputs[2]=new ChemLot(residue,spentId,waste,kelvin);
             return ChemInventory.CanConvert(flowInputs,flowOutputs,true,out _);
@@ -97,7 +97,7 @@ namespace Pudding.Slimes.Chemistry
             BottleFlow();
             if(FlowFull() || ports.Stored(Feed)<=0)return false;
             var input=ports.Tank(Feed);
-            var left=ports.Tank(Concentrate);
+            var left=Recovery?recoveredGas:ports.Tank(Concentrate);
             var right=ports.Tank(Water);
             // Use only the first available parcel, in the same order as
             // ConsumeAndGetDisease. Do not borrow heat from later deliveries.
@@ -111,12 +111,12 @@ namespace Pudding.Slimes.Chemistry
                 !(source.Temperature>0) || !(source.Element.specificHeatCapacity>0)){
                 waitMaterials=true;return false;
             }
-            var a=ElementLoader.FindElementByHash(ports.Material(Concentrate));
+            var a=ElementLoader.FindElementByHash(Recovery?AmmoniaMatter.Vapor:ports.Material(Concentrate));
             var b=ElementLoader.FindElementByHash(ports.Material(Water));
             var c=EssenceMode?ElementLoader.FindElementByHash(spentId):null;
-            float k=EssenceMode?SlurryK:source.Element.highTemp;
-            if(!LiquidAt(a,k) || b==null || !b.IsLiquid || !(b.specificHeatCapacity>0) ||
-               EssenceMode && (!LiquidAt(b,k) || !LiquidAt(c,k))){
+            float k=Recovery?353.15f:EssenceMode?SlurryK:source.Element.highTemp;
+            if((Recovery?(a==null || !a.IsGas || !(a.specificHeatCapacity>0)):!LiquidAt(a,k)) || b==null || !b.IsLiquid || !(b.specificHeatCapacity>0) ||
+               Recovery && !LiquidAt(b,k) || EssenceMode && (!LiquidAt(b,k) || !LiquidAt(c,k))){
                 waitMaterials=true;return false;
             }
             double feedKg=input.capacityKg,richKg=left.capacityKg,returnKg=right.capacityKg;
@@ -124,7 +124,9 @@ namespace Pudding.Slimes.Chemistry
             double budget=dt/duration*FlowSteps+flowRemainder;
             double limit=Math.Min(source.Mass/feedKg,Math.Min(Room(left),Room(right)));
             if(EssenceMode)limit=Math.Min(limit,Room(residue));
-            double request=Math.Min(limit,Math.Floor(budget)/FlowSteps);
+            // At 5 kg/s the 20% gas stream exactly fills a 1 kg/s pipe.
+            // Do not round a parcel above dt and leave trace gas blocking the next tick.
+            double request=Math.Min(limit,Recovery?dt/duration:Math.Floor(budget)/FlowSteps);
             if(request<=0){if(budget<1)flowRemainder=budget;return false;}
 
             var reason=PlanCoolant(dt,out var coolant,out var kg,out var maxK);
@@ -132,7 +134,7 @@ namespace Pudding.Slimes.Chemistry
             double coldCapacity=kg*(double)coolant.Element.specificHeatCapacity;
             double part=request,heat,heaterKDTU=0;
             float distillateK=k;
-            if(!EssenceMode){
+            if(!EssenceMode && !Recovery){
                 var steam=ElementLoader.FindElementByHash(EthanolBase?SimHashes.EthanolGas:SimHashes.Steam);
                 if(steam==null || !(steam.specificHeatCapacity>0) || !(k>b.highTemp && b.highTemp>b.lowTemp)){
                     waitMaterials=true;return false;
@@ -156,7 +158,7 @@ namespace Pudding.Slimes.Chemistry
                 // Solvent recovery has its own product temperatures and heat load.
                 double initial=feedKg*source.Element.specificHeatCapacity*source.Temperature;
                 double target=(richKg*a.specificHeatCapacity+returnKg*b.specificHeatCapacity+
-                    wasteKg*c.specificHeatCapacity)*k;
+                    (EssenceMode?wasteKg*c.specificHeatCapacity:0))*k;
                 double sensible=(initial-target)/duration;
                 double load=20+Math.Max(0,sensible);
                 // 20 kDTU/s separation duty at nominal throughput. A warm feed
@@ -183,7 +185,7 @@ namespace Pudding.Slimes.Chemistry
             reason=MoveCoolant(dt,heat,out var absorbed,out _);
             if(reason!=CoolingStop.None)return BlockCooling(reason);
             ChemInventory.Commit(flowInputs,flowOutputs,true,feed);
-            flowRemainder=part<request || request>=limit?0:budget-Math.Floor(budget);
+            flowRemainder=Recovery || part<request || request>=limit?0:budget-Math.Floor(budget);
             // Bill only the mass committed after feed, space and coolant limits.
             workRate=(float)Math.Min(1,part*heaterKDTU/(dt*WetChemSettings.HeaterKDTUPerSecond));
             coolingRate=(float)Math.Min(1,part/request);

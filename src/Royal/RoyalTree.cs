@@ -51,7 +51,7 @@ namespace Pudding.Slimes
             float step = Mathf.Max(420f,anchor.width+120f);
             string[] names = {SlimeText.Pick("皇族知识","Royal Knowledge"),SlimeText.Pick("皇家冶金","Royal Metallurgy"),SlimeText.Pick("皇家生物技术","Royal Biotechnology"),SlimeText.Pick("皇家航天技术","Royal Spaceflight")};
             string[] desc = {SlimeText.Pick("皇后和公主重逢时解锁史莱姆研究台。","Reunite the Queen and the Princess to unlock the Slime Research Station."),SlimeText.Pick("在分子熔炉中冶炼皇家合金。","Forge Royal Alloy in the Molecular Forge."),SlimeText.Pick("解锁高级培养皿和晶体保育柜。","Unlock the Advanced Culture Dish and Crystal Nursery."),SlimeText.Pick("用星尘驱动火箭。\n扩充载货、采矿和居住空间。","Power rockets with Stardust.\nExpand cargo, mining and living space.")};
-            string[][] unlocks = {new[]{RoyalLabConfig.ID,RoyalKnowledge.Point},new[]{"PuddingRoyalAlloy",RoyalBlastGeneratorConfig.ID},new[]{"PuddingAdvancedDish","PuddingNursery"},RocketSpecs.Ids};
+            string[][] unlocks = {new[]{RoyalLabConfig.ID,RoyalKnowledge.Point},new[]{"PuddingRoyalAlloy",RoyalBlastGeneratorConfig.ID},new[]{"PuddingAdvancedDish","PuddingNursery"},RocketSpecs.Ids.Concat(new[]{StarGateConfig.ID,StarFreightConfig.ID}).ToArray()};
             string[] types = {"basic","advanced","nuclear","orbital",RoyalKnowledge.Point};
             int[,] costs = {{0,0,0,0,1},{50,70,40,30,50},{70,100,80,50,100},{150,150,100,100,150}};
             for(int i=0;i<4;i++)

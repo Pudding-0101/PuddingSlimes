@@ -19,6 +19,8 @@ namespace Pudding.Slimes.Chemistry
         Operational power;
         ConduitFlow liquids;
         Tag water,ethanol,gel;
+        static Tag Solution=>AmmoniaMatter.Solution;
+        static Tag Spent=>ExtractOrder.Spent;
         int mask;
         bool updating;
         internal static void Install(GameObject go)
@@ -59,7 +61,7 @@ namespace Pudding.Slimes.Chemistry
             if(mixer)mixer.Lines=null;
             base.OnCleanUp();
         }
-        int FeedFor(Tag item)=>(item==water || item==ethanol)?Clean:item==gel?Dirty:0;
+        int FeedFor(Tag item)=>(item==water || item==ethanol || item==Solution)?Clean:(item==gel || item==Spent)?Dirty:0;
         bool Wired(Tag item)=> (mask & FeedFor(item))!=0;
         void Refresh()
         {
@@ -82,8 +84,8 @@ namespace Pudding.Slimes.Chemistry
         internal void Filter(Dictionary<Tag,float> needs)
         {
             if(mask==0 || needs.Count==0)return;
-            if((mask&Clean)!=0){needs.Remove(water);needs.Remove(ethanol);}
-            if((mask&Dirty)!=0)needs.Remove(gel);
+            if((mask&Clean)!=0){needs.Remove(water);needs.Remove(ethanol);needs.Remove(Solution);}
+            if((mask&Dirty)!=0){needs.Remove(gel);needs.Remove(Spent);}
         }
         internal static float Limit(float want,float stocked,float roomKg,float kgPerUnit,float packetUnits)
         {
@@ -116,10 +118,15 @@ namespace Pudding.Slimes.Chemistry
             try{
                 if(!Enabled())return;
                 if((mask&Clean)!=0){
-                    if(liquids.GetContents(cells[0]).element==SimHashes.Ethanol)Receive(0,ethanol,SimHashes.Ethanol);
+                    if(liquids.GetContents(cells[0]).element==AmmoniaMatter.Aqueous)Receive(0,Solution,AmmoniaMatter.Aqueous);
+                    else if(liquids.GetContents(cells[0]).element==SimHashes.Ethanol)Receive(0,ethanol,SimHashes.Ethanol);
                     else Receive(0,water,SimHashes.Water);
                 }
-                if((mask&Dirty)!=0)Receive(1,gel,WetIds.HashOf(ValeMatter.Dirty));
+                if((mask&Dirty)!=0){
+                    var id=WetIds.HashOf(ExtractOrder.Spent);
+                    if(liquids.GetContents(cells[1]).element==id)Receive(1,Spent,id);
+                    else Receive(1,gel,WetIds.HashOf(ValeMatter.Dirty));
+                }
             }finally{updating=false;}
         }
         void Receive(int i,Tag tag,SimHashes type)

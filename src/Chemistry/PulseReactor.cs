@@ -15,15 +15,15 @@ namespace Pudding.Slimes.Chemistry
         internal const string Nitride="PuddingTitaniumNitride";
         internal static readonly PulseOrder Culture=new PulseOrder(PulseDrive.Blast,PopTrial.AttemptKg,
             new[]{new Item(PopTrial.Input,1)},new[]{new Item(PopTrial.Output,1)},PopTrial.Seconds,
-            Pick("按成功产出的晶体数下单。每轮消耗 10 kg TNT，首次成功率 2%，每次失败增加 2 个百分点并重试。TNT 不足时暂停，补足后继续。每枚成品直接落地。",
-                "Queue the number of crystals to produce. Each attempt uses 10 kg of TNT. Success starts at 2% and rises by 2 percentage points per failure. Retries pause until enough TNT arrives. Each crystal drops on the floor."));
+            Pick("按成功产出的晶体数下单。最多预存 200 kg TNT，备足 10 kg 即可开始，每轮消耗 10 kg TNT，首次成功率 2%，每次失败增加 2 个百分点并重试。TNT 不足时暂停，补足后继续。每枚成品直接落地。",
+                "Queue the number of crystals to produce. The reactor stocks up to 200 kg of TNT. Each attempt can start with just 10 kg and consumes that amount. Success starts at 2% and rises by 2 percentage points per failure. Retries pause until enough TNT arrives. Each crystal drops on the floor."));
         internal static readonly PulseOrder[] Catalog={
             new PulseOrder(PulseDrive.Electric,1,new[]{new Item(BionicParts.Titanium,77),new Item(VentMatter.Gas,23)},
                 new[]{new Item(Nitride,100)},40,Pick("用电脉冲使钛与瓶装氮气反应，合成氮化钛。","Use an electric pulse to react Titanium with bottled Nitrogen and produce Titanium Nitride.")),
             new PulseOrder(PulseDrive.Electric,1,new[]{new Item("PuddingRoyalGel",10),new Item(Solvents.PlantOil,40)},
                 new[]{new Item(Solvents.Royal,50)},30,Pick("用电击催化节省皇家凝胶，产量可供一批萃取。","Use less Royal Gel to make enough solvent for one extraction.")),
-            new PulseOrder(PulseDrive.Electric,3,new[]{new Item(TungstenSteel.Id,70),new Item("Katairite",20),new Item("Diamond",10)},
-                new[]{new Item(NeutronAlloy.Id,100)},60,NeutronAlloy.Description)
+            new PulseOrder(PulseDrive.Electric,3,new[]{new Item(TungstenSteel.Id,700),new Item("Katairite",200),new Item("Diamond",100)},
+                new[]{new Item(NeutronAlloy.Id,1000)},300,NeutronAlloy.Description)
         };
         internal const string FullCell="PuddingChargedBioBattery";
         internal readonly string Id,Clip;
@@ -147,12 +147,12 @@ namespace Pudding.Slimes.Chemistry
         }
     }
 
-    public sealed class PulseFabricator:ComplexFabricator,ISim33ms,ISim200ms
+    public sealed class PulseFabricator:ComplexFabricator,ISim200ms
     {
         KBatchedAnimController view;
         PulseOrder current;
         PulseCulture culture;
-        float lastProgress,display;
+        bool playing;
         internal static bool IsCulture(ComplexRecipe recipe)=>recipe!=null && recipe.id==PulseOrder.Culture.Id;
         protected override bool HasIngredients(ComplexRecipe recipe,Storage storage)=>
             IsCulture(recipe) ? culture!=null && !IsCulture(CurrentWorkingOrder) && culture.Ready(storage)
@@ -164,11 +164,11 @@ namespace Pudding.Slimes.Chemistry
             base.OnSpawn();
             culture?.Bind(this);
             view=GetComponent<KBatchedAnimController>();
-            Sim33ms(0);
+            RefreshMotion();
         }
 
         // Keep both inputs visible to native fetching. A failed attempt spends
-        // only TNT, so the next fetch fills only the missing charge.
+        // only TNT. Native fetches replenish the reserve without moving the crystal.
         protected override void TransferCurrentRecipeIngredientsForBuild()
         {
             if(!IsCulture(CurrentWorkingOrder))base.TransferCurrentRecipeIngredientsForBuild();
@@ -186,13 +186,26 @@ namespace Pudding.Slimes.Chemistry
         public new void Sim200ms(float dt)
         {
             culture?.RefreshInput();
-            if(!IsCulture(CurrentWorkingOrder)){base.Sim200ms(dt);return;}
+            if(!IsCulture(CurrentWorkingOrder)){
+                base.Sim200ms(dt);
+                RefreshMotion();
+                return;
+            }
+            current=null;
             if(culture.Tick())base.CompleteWorkingOrder();
         }
 
-        // Interpolate native 200 ms updates only for display. A stalled order
-        // cannot replay its pulse or mint another empty cell on resume.
-        public void Sim33ms(float dt)
+        // The 72-frame electric clip closes seamlessly after three seconds.
+        // Fit whole cycles to the order. Only entering, pausing or resuming
+        // seeks the native player. Animation events never advance production.
+        internal static int ArcCycles(float seconds)=>Math.Max(1,(int)Math.Round(seconds/3d));
+        internal static float ArcPhase(float progress,int cycles)
+        {
+            double elapsed=(double)progress*cycles;
+            return (float)(elapsed-Math.Floor(elapsed));
+        }
+
+        void RefreshMotion()
         {
             if(view==null || IsCulture(CurrentWorkingOrder))return;
             var spec=PulseOrder.Find(CurrentWorkingOrder);
@@ -202,24 +215,50 @@ namespace Pudding.Slimes.Chemistry
                 if(view.CurrentAnim?.name!=idle)view.Play(idle,KAnim.PlayMode.Loop);
                 return;
             }
-            float p=Mathf.Clamp01(GetPercentComplete());
-            if(current!=spec || p<lastProgress || view.CurrentAnim?.name!=spec.Clip){
-                current=spec;
-                display=lastProgress=p;
-                view.Play(spec.Clip,KAnim.PlayMode.Once,0f);
+            bool running=operational.IsOperational;
+            bool same=current==spec && view.CurrentAnim?.name==spec.Clip;
+            if(same && playing==running)return;
+            float seconds=CurrentWorkingOrder.time;
+            int cycles=ArcCycles(seconds);
+            float phase=same?view.GetPositionPercent():ArcPhase(GetPercentComplete(),cycles);
+            current=spec;
+            playing=running;
+            view.Play(spec.Clip,KAnim.PlayMode.Loop,running?3f*cycles/seconds:0f);
+            view.SetPositionPercent(phase);
+        }
+    }
+
+    // Only the fetch calculation needs a larger quantity. Keep the recipe,
+    // readiness check and consumption at one attempt. The native queue handles
+    // stock subtraction, pending deliveries, cancellation and material needs.
+    [HarmonyPatch(typeof(ComplexFabricator),"UpdateOpenOrders")]
+    internal static class PulseStock
+    {
+        internal static float FetchAmount(Item item,ComplexFabricator machine)
+        {
+            return machine is PulseFabricator && item.material==PopTrial.Token
+                ? PulseCultureSupply.ReserveKg : item.amount;
+        }
+
+        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var amount=AccessTools.PropertyGetter(typeof(Item),nameof(Item.amount));
+            var fetch=AccessTools.Method(typeof(PulseStock),nameof(FetchAmount));
+            foreach(var code in instructions){
+                if(code.Calls(amount)){
+                    yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Ldarg_0).MoveLabelsFrom(code);
+                    code.opcode=System.Reflection.Emit.OpCodes.Call;
+                    code.operand=fetch;
+                }
+                yield return code;
             }
-            if(operational.IsOperational){
-                display=Mathf.MoveTowards(display,p,dt/CurrentWorkingOrder.time);
-                if(p!=lastProgress)display=Mathf.Max(display,lastProgress);
-            }
-            lastProgress=p;
-            view.SetPositionPercent(display);
         }
     }
 
     [HarmonyPatch(typeof(ComplexFabricator),nameof(ComplexFabricator.GetRecipePrefetchCount))]
     internal static class PulseCultureSupply
     {
+        internal const int ReserveKg=200;
         static void Postfix(ComplexFabricator __instance,ComplexRecipe __0,ref int __result)
         {
             // Even the last working order may need more attempts. Never preload

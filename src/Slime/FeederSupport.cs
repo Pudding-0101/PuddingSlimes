@@ -6,6 +6,7 @@ namespace Pudding.Slimes
 {
     // A feeder's filters are *critter prefab tags*, not the food IDs. Keep the vanilla
     // and third-party categories and leave the player's saved TreeFilterable choices alone.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CreatureFeederConfig),nameof(CreatureFeederConfig.ConfigurePost))]
     internal static class FeederSupport
     {

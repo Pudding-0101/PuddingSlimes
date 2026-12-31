@@ -349,11 +349,11 @@ namespace Pudding.Slimes
                     "• 先让[LightningSlime]给[LightningRod]充能。等它进入半径 4 格内，再把自动化信号由红变绿。放电无伤害，无法穿墙。\n• 幼体长大后仍然带电，繁殖和分裂产生的晶体不会带电。",
                     "• Let a [LightningSlime] charge the [LightningRod]. Switch from red to green when this critter is within 4 tiles. Walls block the harmless discharge.\n• Charged hatchlings stay charged as adults. The crystals they produce or leave behind are uncharged.")));
                 rows.Add(Section(SlimeText.Pick("喜悦爆炸","Joyful Bursts"),SlimeText.Pick(
-                    "• 成体幸福度为正时，每秒判定一次。每点幸福度提供 0.2% 的触发概率，最高 4%。触发后冷却 10 秒。\n• 普通形态释放 300 kJ 爆震能，对周围 1 格内的生物造成 5 点伤害。\n• 带电形态释放 600 kJ 爆震能，对周围 2 格内的生物造成 10 点伤害。\n• 喜悦爆炸不会伤及自身，也不会破坏地形。",
-                    "• Happy adults roll once per second. Each point of Happiness gives a 0.2% chance, up to 4%. A burst starts a 10 s cooldown.\n• An ordinary burst releases 300 kJ and deals 5 damage to creatures within 1 tile.\n• A charged burst releases 600 kJ and deals 10 damage to creatures within 2 tiles.\n• The Slime and surrounding terrain are unharmed.")));
+                    "• 成体幸福度为正时定时爆炸。幸福度为 5、10、12 时，间隔分别为 204、132、120 秒。超过 12 按 12 计，降至 0 或以下暂停计时。\n• 逃生等紧急行动优先。准备爆炸时会中断照料、进食和休息。\n• 提前 8 秒寻找可达的爆震发电机或皇家爆震发电机。优先覆盖最多台完好的发电机，台数相同时优先选择可收能总量更高的位置，再按路程就近选择。到点仍在路上时，抵达后引爆。\n• 没有可达的发电机时，在附近随机选点，到点在当前位置引爆。\n• 普通形态释放 100 kJ 爆震能，对周围 1 格内的生物造成 5 点伤害。\n• 带电形态释放 300 kJ 爆震能，对周围 2 格内的生物造成 10 点伤害。\n• 喜悦爆炸不会伤及自身，也不会破坏地形。",
+                    "• Adults burst every 204, 132 or 120 s at 5, 10 or 12 Happiness respectively. Happiness above 12 counts as 12. The timer pauses at zero or below.\n• Emergencies such as fleeing take priority. Burst preparation interrupts grooming, feeding and rest.\n• With 8 s left, the Slime seeks a reachable standard or Royal Blast Generator. It covers as many intact generators as possible, breaking ties by total energy they can store, then by shortest path. If still traveling when ready, it bursts on arrival.\n• If none is reachable, it picks a random nearby spot and bursts wherever it is when the timer runs out.\n• An ordinary burst releases 100 kJ and deals 5 damage to creatures within 1 tile.\n• A charged burst releases 300 kJ and deals 10 damage to creatures within 2 tiles.\n• The Slime and surrounding terrain are unharmed.")));
                 rows.Add(Section(SlimeText.Pick("暴躁","Agitation"),SlimeText.Pick(
-                    "• 成体的幸福度连续低于 −10 超过 30 秒就会自爆。\n• 及时将幸福度恢复到 −10 或以上即可重置计时。\n• 普通型对半径 3 格内的复制人和小动物造成 10 点伤害，带电型对半径 5 格内的目标造成 50 点伤害。",
-                    "• An adult self-destructs if its Happiness stays below −10 for more than 30 s.\n• Raising Happiness to −10 or higher resets the timer.\n• An ordinary blast deals 10 damage to Duplicants and critters within 3 tiles. A charged blast deals 50 damage within 5 tiles.")+"\n• "+BlastGuide.Destruction+"\n• "+BlastGuide.AlloyProtection));
+                    "• 成体的幸福度连续低于 −9 超过 30 秒就会自爆。\n• 及时将幸福度恢复到 −9 或以上即可重置计时。\n• 普通型对半径 3 格内的复制人和小动物造成 10 点伤害，带电型对半径 5 格内的目标造成 50 点伤害。",
+                    "• An adult self-destructs if its Happiness stays below −9 for more than 30 s.\n• Raising Happiness to −9 or higher resets the timer.\n• An ordinary blast deals 10 damage to Duplicants and critters within 3 tiles. A charged blast deals 50 damage within 5 tiles.")+"\n• "+BlastGuide.Destruction+"\n• "+BlastGuide.AlloyProtection));
             }
             AddProducts(id,s,rows);
             if(s!=null && !s.SplitsAtOldAge && Assets.TryGetPrefab(s.Egg)!=null)
@@ -362,6 +362,7 @@ namespace Pudding.Slimes
         }
     }
 
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator_Creatures),"GenerateCreatureDescriptionContainers")]
     internal static class SlimeCreaturePages
     {
@@ -372,6 +373,7 @@ namespace Pudding.Slimes
         }
     }
 
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.GenerateFoodEntries))]
     internal static class SlimeFoodPages
     {
@@ -405,6 +407,7 @@ namespace Pudding.Slimes
         }
     }
 
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.GenerateConstructionMaterialEntries))]
     internal static class SlimeConstructionPages
     {

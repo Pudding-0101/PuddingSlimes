@@ -20,6 +20,7 @@ namespace Pudding.Slimes
         // puts the main component first. Do not reorder the delivery/refund array.
         internal static bool UsesAlloy(string id)
         {
+            if(id==StarGateConfig.ID || id==StarFreightConfig.ID)return true;
             if(id=="PuddingAdvancedDish" || id=="PuddingNursery") return true;
             if(id==RocketSpecs.CeramicOxygen.Id)return true;
             foreach(var part in RocketSpecs.Parts) if(part.Id==id) return true;

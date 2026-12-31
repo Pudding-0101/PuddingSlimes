@@ -5,6 +5,7 @@ namespace Pudding.Slimes
 {
     // Sandbox groups by CreatureBrain.species. The codex additionally enumerates
     // the base game's static tags. Keep the prefab, egg and baby IDs independent.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(GameTags.Creatures.Species), nameof(GameTags.Creatures.Species.AllSpecies_REFLECTION))]
     internal static class SlimeFamily
     {
@@ -29,6 +30,7 @@ namespace Pudding.Slimes
 
     // CodexCache sorts the subentries before choosing the first available
     // icon. Pin Blue explicitly so sorting or another mod can't change it.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(CodexEntryGenerator_Creatures), "GenerateCritterEntry")]
     internal static class SlimeFamilyPage
     {

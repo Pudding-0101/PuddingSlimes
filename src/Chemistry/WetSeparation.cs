@@ -17,20 +17,21 @@ namespace Pudding.Slimes.Chemistry
         // Saved separately per machine. Old units default to the original water route.
         [Serialize] private bool ethanolBase;
         internal bool EthanolBase=>ethanolBase && !PlantMode && !SeaMode && !EssenceMode;
-        SimHashes DilutionId=>PlantMode?BlendHash:SeaMode?SeaHash:EthanolBase?WetIds.AlcoholGelHash:WetIds.DilutedHash;
-        SimHashes NutrientId=>PlantMode?OilHash:SeaMode?SimHashes.DirtyWater:EthanolBase?WetIds.AlcoholFeedHash:WetIds.FeedHash;
+        SimHashes DilutionId=>WasteMode?AmmoniaMatter.Effluent:PlantMode?BlendHash:SeaMode?SeaHash:EthanolBase?WetIds.AlcoholGelHash:WetIds.DilutedHash;
+        SimHashes NutrientId=>WasteMode?SimHashes.DirtyWater:PlantMode?OilHash:SeaMode?SimHashes.DirtyWater:EthanolBase?WetIds.AlcoholFeedHash:WetIds.FeedHash;
         internal bool BaseEditable=>machine!=null && ports!=null && power!=null && !machine.Batch.Busy &&
             (distiller?RecipeEditable && !EssenceMode:Batch.Stage==Phase.Empty && SeaEmpty);
 
         void ConfigureSettler()
         {
-            ports.SetMaterial(SettlerFeed,DilutionId,SettlingBatchKg);
-            ports.SetMaterial(SettledLiquid,NutrientId,PlantMode?PlantBlend.OilKg:SeaMode?Seawater.WaterKg:80);
+            sediment.capacityKg=WasteMode?25:SedimentKg+1;
+            ports.SetMaterial(SettlerFeed,DilutionId,WasteMode?150:SettlingBatchKg);
+            ports.SetMaterial(SettledLiquid,NutrientId,WasteMode?125:PlantMode?PlantBlend.OilKg:SeaMode?Seawater.WaterKg:80);
         }
 
         internal void ChooseBase(int mode)
         {
-            if(!BaseEditable || BaseMode==mode || mode<0 || mode>(distiller?1:3))return;
+            if(!BaseEditable || BaseMode==mode || mode<0 || mode>(distiller?2:4))return;
             if(distiller){
                 // Return every incompatible parcel under its old identity first.
                 ports.ReturnFeed(Feed);ports.ReturnFeed(Concentrate);ports.ReturnFeed(Water);
@@ -39,14 +40,15 @@ namespace Pudding.Slimes.Chemistry
             }else{
                 ports.Gate(SettlerFeed,false);
                 solidFetch.Pause(true,"Change settling solvent");
-                if((mode==3 || (mode!=2 && !preferFloc)) && additive.ExactMassStored()>0)
+                if((mode>=3 || (mode!=2 && !preferFloc)) && additive.ExactMassStored()>0)
                     additive.DropAll(vent_gas:false,dump_liquid:false,do_disease_transfer:false);
                 if(solution.ExactMassStored()>0)
                     solution.DropAll(vent_gas:false,dump_liquid:false,do_disease_transfer:false);
                 if(solution.ExactMassStored()>0){Gates();return;}
             }
+            industrial=mode==(distiller?2:4);
             plantBlend=mode==3;
-            filterSea=mode==2;
+            filterSea=!distiller && mode==2;
             ethanolBase=mode==1;
             waitCooling=waitHeat=waitMaterials=false;
             if(distiller)ConfigureFeed();else ConfigureSettler();
@@ -69,15 +71,15 @@ namespace Pudding.Slimes.Chemistry
         internal bool IsSettler=>!distiller;
         internal const int FlocCapacityKg=20, FlocRefillKg=10;
         internal float FlocStock=>additive.GetMassAvailable((Tag)WetIds.Floc);
-        internal bool WaitingForFloc=>!distiller && !PlantMode &&
+        internal bool WaitingForFloc=>!distiller && !WasteMode && !PlantMode &&
             (Batch.Stage==Phase.Empty ? PreferFloc :
              (Batch.Stage==Phase.Fill || Batch.Stage==Phase.Process) && (SeaMode || Batch.Accelerated)) &&
             FlocStock<Seawater.FlocKg;
         internal bool PreferFloc
         {
-            get=>!distiller && !PlantMode && (SeaMode || preferFloc);
+            get=>!distiller && !WasteMode && !PlantMode && (SeaMode || preferFloc);
             set{
-                if(distiller || PlantMode || SeaMode || power==null || machine==null || solidFetch==null || value==preferFloc)return;
+                if(distiller || WasteMode || PlantMode || SeaMode || power==null || machine==null || solidFetch==null || value==preferFloc)return;
                 preferFloc=value;
                 // Re-evaluate deliveries immediately. The current batch has its own locked mode.
                 Gates();
@@ -89,6 +91,7 @@ namespace Pudding.Slimes.Chemistry
             distiller=true;
             vapor=InsulateStillTank(Bin(gameObject,95));
             residue=InsulateStillTank(Bin(gameObject,Extraction.WasteKg));
+            recoveredGas=InsulateStillTank(Bin(gameObject,20));
         }
         internal void InstallSettler(ChemLine inlet)
         {
@@ -128,6 +131,8 @@ namespace Pudding.Slimes.Chemistry
             if(distiller){
                 vapor=ports.Local(config.vapor);
                 residue=ports.Local(config.residue);
+                recoveredGas=ports.Local(config.recoveredGas);
+                if(recoveredGas==null)return ports.InvalidLayout("recovered ammonia");
                 if(vapor==null || residue==null || vapor==residue)return ports.InvalidLayout("distiller vapor or residue");
             }else{
                 solution=ports.Local(config.solution);
@@ -157,6 +162,7 @@ namespace Pudding.Slimes.Chemistry
             if(!ResolveSetup())return;
             if(distiller){
                 consumer=GetComponent<EnergyConsumer>();
+                ConnectRecovery();
                 ConfigureFeed();
             }else ConfigureSettler();
             InstallControls();
@@ -180,7 +186,7 @@ namespace Pudding.Slimes.Chemistry
                 ports.Gate(SettledWaste,PlantMode && drain);
             }else{
                 ports.Gate(Feed,fill && FlowMode && !FlowFull());
-                ports.Gate(Concentrate,drain || run && FlowMode);
+                ports.Gate(Concentrate,!Recovery && (drain || run && FlowMode));
                 ports.Gate(Water,drain || run && FlowMode);
                 // Both ends of the coolant circuit remain open between batches.
                 ports.Gate(CoolIn,run);
@@ -226,6 +232,11 @@ namespace Pudding.Slimes.Chemistry
             var mesh=NeedsFilter?Mesh:null;
             if((NeedsFilter && mesh==null) || WaitingForFloc)return;
             if(b.Stage==Phase.Empty){
+                if(WasteMode){
+                    if(SeaEmpty && solution.GetMassAvailable(DilutionId)>=150)
+                        b.Begin(AmmoniaMatter.Mixed,false,1,()=>true);
+                    return;
+                }
                 if(SeaMode){StartSea();return;}
                 if(solution.GetMassAvailable(DilutionId)<SettlingBatchKg || !SeaEmpty)return;
                 bool fast=PreferFloc;
@@ -241,7 +252,7 @@ namespace Pudding.Slimes.Chemistry
                         WetChemSettings.AcceleratedSeconds:WetChemSettings.SettleSeconds);
                     break;
                 case Phase.Process:
-                    waitMaterials=!(SeaMode?FinishSea(ticket):Settle(ticket));
+                    waitMaterials=!(WasteMode?TreatWaste(ticket):SeaMode?FinishSea(ticket):Settle(ticket));
                     // Only a successful Process -> Ready material transfer wears the mesh.
                     if(!waitMaterials)mesh.Use(meshSlot);
                     break;

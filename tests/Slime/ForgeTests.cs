@@ -9,12 +9,14 @@ class RanchStation {
 class RanchableMonitor {
  public class Instance {
   public RanchStation TargetRanchStation;
-  public class Grooming {public bool running;public bool IsRunning()=>running;}
+  public class Grooming {public bool running=false;public bool IsRunning()=>running;}
   public Grooming States=new Grooming();
   public bool ShouldGoGetRanched()=>TargetRanchStation!=null&&TargetRanchStation.IsRunning()&&TargetRanchStation.ready;
  }
 }
 class Entity {
+ public int instance;
+ public int GetInstanceID()=>instance;
  public RanchableMonitor.Instance monitor;
  public T GetSMI<T>() where T:class=>monitor as T;
  public int GetPosition()=>1;
@@ -26,10 +28,39 @@ class Controller {
  public Clip CurrentAnim=new Clip();
  public void SetPositionPercent(float f){if(f<0||f>=1||float.IsNaN(f))throw new Exception("bad frame");frame=f;}
 }
+abstract class PathFinderQuery {public abstract bool IsMatch(int cell,int parent,int cost);}
+class GameClock {
+ public static GameClock Instance=new GameClock();
+ public float time;
+ public float GetTime()=>time;
+}
+class CavityInfo {
+ public System.Collections.Generic.List<int> cells=new System.Collections.Generic.List<int>();
+ public bool dirty=false;
+ public CavityInfo GetCavityForCell(int cell)=>this;
+}
+class Navigator {
+ public static int[] path=new[]{0};
+ public static object NavState=new object();
+ public object NavGrid=>NavState;
+ public static int scans;
+ public int GetNavigationCost(int cell)=>Array.IndexOf(path,cell);
+ public void RunQuery(PathFinderQuery query){
+  scans++;
+  int cost=0;
+  foreach(int c in path)if(query.IsMatch(c,c,++cost))break;
+ }
+}
 class Grid {
- public static bool IsWorldValidCell(int c)=>c==0;
- public static int PosToCell(Entity g)=>0;
- public static float[] Temperature={500},Mass={9};public static Elem[] Element={new Elem()};
+ public const int WidthInCells=32;
+ public static int here;
+ public static bool IsWorldValidCell(int c)=>c>=0 && c<256;
+ public static int PosToCell(Entity g)=>here;
+ public static float[] Temperature=new float[256],Mass=new float[256];
+ public static bool[] Solid=new bool[256];
+ public static int[] WorldIdx=new int[256];
+ public static Elem[] Element=new Elem[256];
+ static Grid(){for(int i=0;i<256;i++){Temperature[i]=500;Element[i]=new Elem();}Mass[0]=9;}
  public class Elem {public SimHashes id=SimHashes.Oxygen;}
 }
 class CellEventLogger {public static CellEventLogger Instance=new CellEventLogger();public int ElementEmitted=1;}
@@ -48,6 +79,7 @@ class ElementLoader {
 }
 class Game {
  public static class BrainScheduler {public static void PrioritizeBrain(CreatureBrain brain){Trace.requests++;}}
+ public CavityInfo roomProber;
  public static Game Instance=new Game();public Game massConsumedCallbackManager=>this;
  public Action<Game,object> cb; public float mass;public int index=0;
  public Game Add(Action<Game,object> a,object o,string id){cb=a;return this;}
@@ -55,7 +87,13 @@ class Game {
 class SimMessages {
  public static bool delayed=false;
  public static float portion=1;
+ public static int source;
+ public static void ConsumeMass(int c,SimHashes e,float m,byte width,byte height,int idx){
+  if(width!=1 || height!=1)throw new Exception();
+  ConsumeMass(c,e,m,1,idx);
+ }
  public static void ConsumeMass(int c,SimHashes e,float m,byte r,int idx){
+  source=c;
   if(e!=SimHashes.Oxygen || m<=0)throw new Exception();
   var g=Game.Instance;g.mass=m*portion;Trace.used+=g.mass;if(!delayed)g.cb(g,null);
  }
@@ -73,10 +111,10 @@ public sealed partial class SlimeLife {
  Entity transform=new Entity(),gameObject=new Entity();
  T GetComponent<T>()where T:new()=>new T();
  static int n;
- static void Eq(float actual,float reference){if(Math.Abs(actual-reference)>.0001f)throw new Exception(actual+" != "+reference);n++;}
+ static void Eq(float actual,float reference){if(Math.Abs(actual-reference)>.0001f){Console.WriteLine("Failure "+n+" "+actual+" != "+reference);throw new Exception(actual+" != "+reference);}n++;}
  void Tick(int count=1){
   for(int i=0;i<count;i++){
-    Forge(0,.2f);
+    Forge(Grid.here,.2f);
     if(!forging && CanForge){StartForging();Trace.anim++;}
     for(int j=0;j<6 && forging;j++){
       if(!AdvanceForging(1f/30)) StopForging();
@@ -116,17 +154,11 @@ public sealed partial class SlimeLife {
    SimMessages.delayed=delayed;a.Forge(0,.2f);
    float consumed=Trace.used;
    station.ready=true;
-   Eq(a.CanForge?1:0,0);Eq(a.AdvanceForging(.033f)?1:0,0);a.StopForging();
-   a.Tick(8);
+   Eq(a.ForgeTask?1:0,1);Eq(a.AdvanceForging(.033f)?1:0,1);
    if(delayed){Game.Instance.cb(Game.Instance,null);SimMessages.delayed=false;}
    Eq(a.oxygen,consumed);Eq(a.batch,100);Eq(a.pending?1:0,0);
-   monitor.States.running=true;station.ready=false;
-   a.Tick(250);
-   Eq(a.RanchBusy?1:0,1);Eq(Trace.used,consumed);Eq(Trace.steel,0);Eq(Trace.iron,0);Eq(Trace.co2,0);
-   Eq(Trace.anim,1);Eq(Trace.requests,1);
-   monitor.States.running=false;monitor.TargetRanchStation=null;
-   a.Tick();if(consumed<4)Eq(a.anim.frame,consumed/4);
    a.Tick(110);Eq(Trace.used,4);Eq(Trace.steel,88.5f);Eq(Trace.iron,0);Eq(Trace.co2,5.5f);
+   Eq(Trace.anim,1);Eq(Trace.requests,1);Eq(a.ForgeTask?1:0,0);
   }
   Trace.Reset();
   var target=new RanchStation{ready=true};
@@ -134,10 +166,92 @@ public sealed partial class SlimeLife {
   waiting.gameObject.monitor=new RanchableMonitor.Instance{TargetRanchStation=target};
   Grid.Temperature[0]=300;waiting.Tick(25);Eq(waiting.queued,100);Eq(Trace.iron,0);
   Grid.Temperature[0]=500;target.active=false;waiting.Tick(11);Eq(Trace.used,.8f);
-  target.active=true;waiting.Tick(8);Eq(Trace.used,.8f);Eq(waiting.forging?1:0,0);
+  target.active=true;waiting.Tick(8);Eq(Trace.used,1.44f);Eq(waiting.forging?1:0,1);
   target.ready=false;waiting.Tick(65);Eq(Trace.used,4);Eq(Trace.steel,88.5f);Eq(Trace.co2,5.5f);
  }
+ static void Cross(){
+  Grid.here=100;
+  foreach(int delta in new[]{0,-32,32,-1,1}){
+   Trace.Reset();Grid.Mass[100+delta]=5;
+   var a=new SlimeLife{queued=100};a.Tick(2);
+   Eq(Trace.used,.08f);Eq(SimMessages.source,100+delta);
+   Grid.Mass[100+delta]=0;
+  }
+  Grid.Mass[133]=9;Grid.Mass[101]=5;Grid.Temperature[101]=473.15f;
+  Grid.Mass[99]=4;Grid.WorldIdx[99]=1;
+  Grid.Mass[68]=4;Grid.Solid[68]=true;
+  Grid.Mass[132]=4;Grid.Element[132].id=SimHashes.CarbonDioxide;
+  Eq(OxygenAt(100),-1);
+  Grid.Mass[133]=Grid.Mass[101]=Grid.Mass[99]=Grid.Mass[68]=Grid.Mass[132]=0;
+  Grid.Temperature[101]=500;Grid.WorldIdx[99]=0;Grid.Solid[68]=false;Grid.Element[132].id=SimHashes.Oxygen;
+  Grid.Mass[95]=5;Eq(OxygenAt(96),-1);Grid.Mass[95]=0;
+  Grid.Mass[105]=5;Grid.Mass[117]=5;
+  Navigator.path=new int[129];
+  for(int j=0;j<128;j++)Navigator.path[j]=100;
+  Navigator.path[128]=104;Trace.Reset();
+  var late=new SlimeLife{queued=100};late.Tick(1);Eq(late.OxygenStand,104);Eq(Trace.iron,0);
+  Navigator.path=new[]{100,101,102,117};
+  var far=new SlimeLife{queued=100};far.Tick(1);Eq(far.OxygenStand,117);Eq(Trace.iron,0);
+  Navigator.path=new int[0];
+  var deferred=new SlimeLife{queued=100};deferred.Tick(10);Eq(deferred.queued,100);Eq(Trace.iron,0);
+  Navigator.path=new[]{100,101,102};Navigator.NavState=null;
+  deferred.Tick(10);Eq(deferred.queued,100);Eq(Trace.iron,0);Navigator.NavState=new object();
+  deferred.Tick(1);Eq(Trace.iron,0);
+  Navigator.path=new[]{100,101,102,103,104};deferred.Tick(6);Eq(deferred.OxygenStand,104);Eq(Trace.iron,0);
+  Navigator.path=new[]{100,101,102};Trace.Reset();
+  var blocked=new SlimeLife{queued=100};blocked.Tick();Eq(Trace.iron,0);blocked.Tick(8);Eq(Trace.iron,90);Eq(Trace.used,0);
+  Navigator.path=new[]{100,101,102,103,104,105};Trace.Reset();
+  var b=new SlimeLife{queued=100};b.Tick(3);Eq(b.OxygenStand,104);Eq(Trace.used,0);Eq(Trace.iron,0);
+  Eq(b.ForgeTask?1:0,1);Eq(b.CanForge?1:0,0);
+  Grid.here=104;b.Tick(11);Eq(Trace.used,.8f);Eq(SimMessages.source,105);
+  Grid.Mass[105]=0;b.Tick(10);Eq(b.ForgeTask?1:0,1);Eq(Trace.used,.8f);
+  Grid.Mass[101]=4;Navigator.path=new[]{104,103,102,101};b.Tick(7);Eq(b.OxygenStand,102);
+  b.EndForgeTask();b.Held=true;b.Tick(5);Eq(b.ForgeTask?1:0,0);Eq(Trace.used,.8f);
+  b.Held=false;Grid.here=102;b.Tick(60);Eq(Trace.used,4);Eq(Trace.steel,88.5f);Eq(Trace.iron,0);
+  Grid.Mass[101]=Grid.Mass[117]=0;Grid.here=0;Navigator.path=new[]{0};
+ }
+ static void Herd(){
+  Trace.Reset();
+  Grid.here=100;
+  Navigator.path=new[]{100,101,102,103,104};
+  var room=Game.Instance.roomProber=new CavityInfo();
+  room.cells.AddRange(Navigator.path);
+  var herd=new SlimeLife[25];
+  for(int i=0;i<herd.Length;i++){
+   herd[i]=new SlimeLife{batch=100,oxygen=1};
+   herd[i].gameObject.instance=i;
+  }
+  Navigator.scans=0;
+  int peak=0;
+  for(int t=0;t<300;t++){
+   GameClock.Instance.time=t*.2f;
+   int before=Navigator.scans;
+   foreach(var a in herd)a.Tick();
+   peak=Math.Max(peak,Navigator.scans-before);
+  }
+  Console.WriteLine("25 adults without oxygen, 60 s: "+Navigator.scans+" full searches, peak "+peak+" in 200 ms");
+  if(Navigator.scans>325 || peak>5)throw new Exception("excessive pathfinding");
+  Eq(Trace.iron,0);Eq(Trace.used,0);
+  int prior=Navigator.scans;
+  Grid.Mass[105]=5;
+  for(int t=300;t<307;t++){
+   GameClock.Instance.time=t*.2f;
+   foreach(var a in herd)a.Tick();
+  }
+  foreach(var a in herd){Eq(a.OxygenStand,104);Eq(a.oxygen,1);Eq(a.ForgeTask?1:0,1);}
+  Eq(Navigator.scans,prior);
+  Navigator.path=new[]{100,101};
+  var isolated=new SlimeLife{queued=100};
+  isolated.Tick();Eq(Trace.iron,0);Eq(Navigator.scans,prior+1);
+  isolated.Tick(7);Eq(Trace.iron,90);Eq(Navigator.scans,prior+2);
+  Grid.Mass[105]=0;Navigator.path=new[]{100,101,102,103,104};
+  var stale=new SlimeLife{queued=100};stale.Tick();Eq(stale.OxygenStand,-1);Eq(Trace.iron,90);
+  Grid.Mass[101]=5;herd[0].Tick(2);Eq(Trace.used,.08f);Eq(herd[0].oxygen,1.08f);
+  Grid.Mass[101]=0;Game.Instance.roomProber=null;Grid.here=0;Navigator.path=new[]{0};
+ }
  static void Main(){
+  Herd();
+  Cross();
   Grooming();
   TraceSample();
   foreach(var t in new[]{473.15f,480f,620f})foreach(var gas in new[]{0f,.5f,10f}){

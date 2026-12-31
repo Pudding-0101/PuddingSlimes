@@ -76,6 +76,7 @@ public class NavTableValidator {
 }
 public class GameNavGrids {public NavGrid WalkerGrid1x1=new NavGrid(),WalkerGrid2x2=new NavGrid(),WalkerBabyGrid1x1=new NavGrid(); public class FloorValidator{public static bool IsWalkableCell(int c,int b,bool d)=>Grid.IsValidCell(b)&&(Grid.Solid[b]||Grid.FakeFloor[b]);}}
 public class NavGrid {
+ public Action<List<int>> OnNavGridUpdateComplete;
  public string id; public NavTableValidator validator; public CellOffset[] bounds;
  public struct Transition {public NavType start,end;public string preAnim,anim;}
  public struct NavTypeData {public NavType navType;public string idleAnim;}
@@ -84,6 +85,8 @@ public class NavGrid {
 }
 public class Pathfinding {public Dictionary<string,NavGrid> grids=new Dictionary<string,NavGrid>();public void AddNavGrid(NavGrid n){grids[n.id]=n;}}
 public class Navigator:KMonoBehaviour {
+ public NavGrid NavGrid=new NavGrid();
+ public int flags=0;
  public int[] reachable={};public int queries,reserved=Grid.InvalidCell;
  public void RunQuery(PathFinderQuery q){
    queries++;q.ClearResult();
@@ -207,6 +210,44 @@ public class Verify {
   var baby=grids.grids[SlimeSurfaceGrids.Young];
   Check(Array.TrueForAll(baby.transitions,x=>x.start!=NavType.Hover || x.end==NavType.Hover),"no baby shore transition");
   Check(Array.Exists(baby.transitions,x=>x.start==NavType.Hover && x.end==NavType.Hover && x.anim=="swim_loop"),"baby swims");
+  foreach(string id in grids.grids.Keys){
+   Array.Clear(Grid.Mass,0,144);
+   var g=At(18);g.GetComponent<Navigator>().NavGridName=id;
+   var surface=g.Add(new SlimeSurface());surface.Spawn();
+   var art=g.GetComponent<KBatchedAnimController>();
+   float Y()=>g.transform.pos.y+art.Offset.y-1.01f;
+   Grid.Element[18].id=Grid.Element[30].id=SimHashes.Water;
+   Fill(18,247.7f,1000);Fill(30,10,1000);
+   Step(surface,5);
+   Check(Grid.PosToCell(g)==18 && Math.Abs(Y())<.001,"vent packet over shallow floor "+id);
+   Fill(30,0,1000);Step(surface,2);
+   Fill(18,503.4f,1000);Step(surface,6);
+   Fill(18,247.7f,1000);
+   for(int i=0;i<12;i++){
+    float before=Y();Step(surface,1);
+    Check(Y()>=-.001f && Y()<=before+.001f,"interrupted ascent settles onto floor "+id);
+   }
+   Check(Math.Abs(Y())<.001 && Math.Abs(art.Offset.y)<.001,"no stranded mid-step "+id);
+   Fill(18,503.4f,1000);
+   for(int i=0;i<45;i++){
+    float before=Y();Step(surface,1);
+    Check(Y()<=.445f && Y()>=before-.001f && Y()-before<.14f,"no crest overshoot "+id+" "+i);
+   }
+   Check(Grid.PosToCell(g)==30 && Math.Abs(Y()-.4434f)<.002,"partial pool anchored safely "+id);
+   for(int i=0;i<48;i++){
+    Fill(30,i%6<3?10:0,1000);Step(surface,1);
+    Check(Math.Abs(Y()-.4434f)<.002,"falling liquid packet must not lift slime "+id);
+   }
+   Fill(18,0,1000);Step(surface,3);
+   Check(Math.Abs(Y()-.4434f)<.002,"brief loss of support does not snap sprite "+id);
+   Fill(18,503.4f,1000);Step(surface,6);
+   Check(Math.Abs(Y()-.4434f)<.002,"stable after refill "+id);
+   Fill(30,10,1000);Fill(18,1000,1000);Step(surface);
+   Check(Math.Abs(Y()-.95f)<.002,"real top layer on full pool "+id);
+   Fill(30,0,1000);Fill(18,0,1000);Step(surface);
+   Check(art.Offset.y==0,"drained pool releases art "+id);
+  }
+  Console.WriteLine("PASS shallow vent, rising water, refill, real top layer and drain");
   foreach(float full in new[]{1000f,1100f,1200f,870f}){
    Fill(18,full,full);Fill(30,full*.35f,full);
    Check(SlimeSurface.Afloat(42) && !SlimeSurface.Afloat(30),"35% support");
@@ -374,7 +415,7 @@ public class Verify {
   }
   var shore=At(17);var nav=shore.GetComponent<Navigator>();var seeker=shore.Add(new SlimeLife());
   Fill(18,798.3f,800);nav.reachable=new[]{16,17};seeker.Tick();Check(!seeker.CanSeekLiquid,"no unreachable meals");
-  nav.reachable=new[]{16,17,30};for(int i=0;i<7;i++)seeker.Tick();
+  nav.reachable=new[]{16,17,30};nav.NavGrid.OnNavGridUpdateComplete?.Invoke(new List<int>{30});for(int i=0;i<7;i++)seeker.Tick();
   Check(seeker.CanSeekLiquid&&seeker.LiquidStand==30&&!seeker.CanSip,"seek reachable surface");
 
   var distant=At(16); var far=distant.Add(new SlimeLife());var farNav=distant.GetComponent<Navigator>();
@@ -383,12 +424,28 @@ public class Verify {
   far.Tick();Check(!far.CanSeekLiquid,"bounded short search");
   for(int ii=0;ii<30;ii++)far.Tick();
   Check(far.CanSeekLiquid && far.LiquidStand==30,"extended search finds distant pool");
+  Console.WriteLine("Liquid path queries to reach distant source: "+farNav.queries);
+  Check(farNav.queries==2,"reuse limited passes without skipping extended pass");
   Grid.Solid[30]=true;farNav.reachable=new int[0];far.Tick();
   Check(!far.CanSeekLiquid && far.LiquidStand==-1,"reject stale blocked pool");Grid.Solid[30]=false;
   seeker.BeginLiquid();seeker.Sip(true);seeker.Tick();Check(!seeker.pending,"no remote sip");
   shore.transform.pos=Grid.CellToPosCBC(30);seeker.Held=true;Check(!seeker.CanSip,"held");
   seeker.Held=false;seeker.Splitting=true;Check(!seeker.CanSip,"split");seeker.Splitting=false;
   Fill(18,0,800);seeker.Tick();Check(!seeker.pending&&!seeker.CanSip,"drained pool");
+  foreach(bool mossy in new[]{false,true}){
+    var dry=At(16);var waiting=dry.Add(new SlimeLife());var walk=dry.GetComponent<Navigator>();
+    if(mossy)waiting.species=Species.Lookup("PuddingMossySlime");
+    walk.reachable=new[]{16,17,30};
+    Fill(18,0,800);waiting.Tick();
+    Check(!waiting.CanSeekLiquid && walk.queries==1,"empty route recorded");
+    Fill(18,800,800);Grid.Element[18].id=mossy?SimHashes.PhytoOil:SimHashes.Water;
+    for(int i=0;i<6;i++)waiting.Tick();
+    Check(!waiting.CanSeekLiquid && walk.queries==1,"unsuitable refill ignored on replay");
+    Grid.Element[18].id=mossy?SimHashes.Water:SimHashes.PhytoOil;
+    for(int i=0;i<6;i++)waiting.Tick();
+    Check(waiting.CanSeekLiquid && waiting.LiquidStand==30 && walk.queries==1,"suitable refill found on replay");
+    Fill(18,0,800);
+  }
   var thirsty=At(16);var drinker=thirsty.Add(new SlimeLife());drinker.species=Species.Lookup("PuddingMossySlime");
   var route=thirsty.GetComponent<Navigator>();route.reachable=new[]{16,17,30};
   Fill(18,1000,1000);Grid.Element[18].id=SimHashes.PhytoOil;

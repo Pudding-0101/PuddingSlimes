@@ -22,10 +22,22 @@ namespace Pudding.Slimes
         public override void ClearTarget(){}
     }
 
+    public sealed class StarAnimalTarget : SideScreenContent
+    {
+        internal static bool IsPortal(GameObject target)=>target!=null &&
+            target.GetComponent<StarPassenger>()!=null && target.GetComponent<TreeFilterable>()!=null;
+        public override bool IsValidForTarget(GameObject target)=>IsPortal(target);
+        public override string GetTitle()=>Pick("允许输送的小动物","Allowed Critters");
+        public override void SetTarget(GameObject target){}
+        public override void ClearTarget(){}
+    }
+
     [HarmonyPatch(typeof(DetailsScreen),"OnPrefabInit")]
     static class BionicStorageTab
     {
         const TabType StorageTab=(TabType)0x505544;
+        const TabType AnimalsTab=(TabType)0x505545;
+        const string Animals="STRINGS.UI.PUDDING.PORTALANIMALS.";
         const string Title="STRINGS.UI.PUDDING.STORAGE.TITLE";
         const string Tooltip="STRINGS.UI.PUDDING.STORAGE.TOOLTIP";
         static void Postfix(DetailsScreen __instance,ref Tab[] ___sidescreenTabs,
@@ -45,19 +57,37 @@ namespace Pudding.Slimes
                 Icon=Assets.GetSprite("action_sweep") ?? __instance.GetTabOfType(TabType.Config).Icon,
                 ValidateTargetCallback=(target,_)=>BionicStorageTarget.IsStation(target)
             };
+            AddTree<BionicStorageTarget>(__instance,ref ___sidescreenTabs,___original_tab,___original_tab_body,
+                ___sideScreens,tree,tab,"PuddingAutoCollect");
+            if(!DlcManager.FeatureClusterSpaceEnabled() || __instance.GetTabOfType(AnimalsTab)!=null)return;
+            Strings.Add(Animals+"TITLE",Pick("动物","Critters"));
+            Strings.Add(Animals+"TOOLTIP",Pick("勾选本端允许送出的小动物，并开启「是否启用动物输送」。不勾选则不输送动物。",
+                "Select types to send from this end and turn on Enable Animal Transport. An empty selection sends none."));
+            var animals=new Tab{
+                type=AnimalsTab,Title_Key=Animals+"TITLE",Tooltip_Key=Animals+"TOOLTIP",
+                Icon=Assets.GetSprite("action_follow") ?? __instance.GetTabOfType(TabType.Config).Icon,
+                ValidateTargetCallback=(target,_)=>StarAnimalTarget.IsPortal(target)
+            };
+            AddTree<StarAnimalTarget>(__instance,ref ___sidescreenTabs,___original_tab,___original_tab_body,
+                ___sideScreens,tree,animals,"PuddingPortalAnimals");
+        }
+        static void AddTree<T>(DetailsScreen __instance,ref Tab[] ___sidescreenTabs,
+            GameObject ___original_tab,GameObject ___original_tab_body,List<ScreenRef> ___sideScreens,
+            ScreenRef tree,Tab tab,string name) where T:SideScreenContent
+        {
             Array.Resize(ref ___sidescreenTabs,___sidescreenTabs.Length+1);
             ___sidescreenTabs[___sidescreenTabs.Length-1]=tab;
             tab.Initiate(___original_tab,___original_tab_body,t=>__instance.SelectSideScreenTab(t.type));
             tab.SetSelected(false);
             tab.SetVisible(false);
-            var gate=new GameObject("PuddingAutoCollect",typeof(RectTransform));
+            var gate=new GameObject(name,typeof(RectTransform));
             gate.SetActive(false);
             gate.transform.SetParent(__instance.transform,false);
-            var target=gate.AddComponent<BionicStorageTarget>();
+            var target=gate.AddComponent<T>();
             target.ContentContainer=gate;
             var view=Util.KInstantiateUI<SideScreenContent>(tree.screenPrefab.gameObject,tab.bodyInstance);
             view.gameObject.SetActive(false);
-            ___sideScreens.Add(new ScreenRef{name=gate.name,tab=StorageTab,screenPrefab=target,
+            ___sideScreens.Add(new ScreenRef{name=gate.name,tab=tab.type,screenPrefab=target,
                 screenInstance=view,offset=tree.offset});
         }
     }
@@ -68,6 +98,6 @@ namespace Pudding.Slimes
     static class BionicStorageStatus
     {
         static bool Prefix(TreeFilterable __instance)=>__instance.showUserMenu ||
-            __instance.GetComponent<BionicCharger>()==null;
+            (__instance.GetComponent<BionicCharger>()==null && __instance.GetComponent<StarPassenger>()==null);
     }
 }

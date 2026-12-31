@@ -4,6 +4,7 @@ using static Pudding.Slimes.SlimeText;
 
 namespace Pudding.Slimes
 {
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(GeoTunerConfig),nameof(GeoTunerConfig.ConfigureBuildingTemplate))]
     internal static class VentTuning
     {

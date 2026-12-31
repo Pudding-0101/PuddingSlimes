@@ -44,7 +44,7 @@ namespace Pudding.Slimes
         static void Postfix(ComplexFabricator __instance,ComplexRecipe recipe,ref int __result){
             if(__result>0 && __instance is SlimeAssemblyMachine m)
                 __result=BionicRules.LimitOrder(SlimeAssemblyMachine.Built+SlimeAssemblyMachine.Cost(m.CurrentWorkingOrder),
-                    SlimeAssemblyMachine.Cost(recipe),__result);
+                    SlimeAssemblyMachine.RecipeTier(recipe),__result);
         }
     }
 

@@ -19,14 +19,14 @@ namespace Pudding.Slimes.Chemistry
             return new ReactorCycle{
                 Dt=.2,FeedA=ReactorCycle.NShare,FeedB=ReactorCycle.HShare,Iron=5,Room=1,Litres=30,
                 FeedK=723.15,FeedCapacity=3.38,
-                Liquid=liquid,GasCp=2.244,LiquidCp=4.414,Melt=195.42,Boil=239.81,
-                CoolK=liquid?205:293.15,CoolKg=2,CoolCp=liquid?8.44:4.179,CoolBoil=liquid?710:372.5,Cooler=CoolerState.Bypass
+                Water=1,WaterK=293.15,WaterCp=4.179,Liquid=liquid,GasCp=2.244,LiquidCp=3.792,Melt=195.42,Boil=239.81,
+                CoolK=293.15,CoolKg=2,CoolCp=liquid?8.44:4.179,CoolBoil=liquid?710:372.5,Cooler=CoolerState.Bypass
             };
         }
         static void Validate(ReactorCycle t)
         {
             Check(t.Watts>=0 && t.Watts<=2000.00001 && t.Made>=0 && t.Rate<=.25000001,"power and mass");
-            Check((t.Made*ReactorCycle.IronRatio<=t.Iron+1e-9) && t.Made<=t.Room+1e-9 &&
+            Check((t.Made*ReactorCycle.IronRatio<=t.Iron+1e-9) && t.Output<=t.Room+1e-9 && (!t.Liquid || 4*t.Made<=t.Water+1e-9) &&
                 t.Made*ReactorCycle.NShare<=t.FeedA+1e-9 && t.Made*ReactorCycle.HShare<=t.FeedB+1e-9,"inventory");
             Check(t.ChamberK<=Math.Max(t.FeedK,723.15)+1e-6,"heater ceiling");
             Close(t.Made*(ReactorCycle.NShare+ReactorCycle.HShare),t.Made,"mass balance");
@@ -35,10 +35,10 @@ namespace Pudding.Slimes.Chemistry
             double hot=t.FeedCapacity*(t.ChamberK-t.FeedK);
             if(t.Made>0){
                 Check(t.State==ReactionState.Running && t.Pressure<=20.0001,"operating state");
-                Check(t.Liquid?t.ProductK>t.Melt+3 && t.ProductK<t.Boil-3:t.ProductK>t.Boil+3,"product phase");
+                Check(t.Liquid?t.ProductK>276.15 && t.ProductK<=370.001:t.ProductK>t.Boil+3,"product phase");
                 Check(t.ReturnK<t.CoolBoil-3 && t.ReturnK>=t.CoolK,"safe return");
                 Close(t.HeatRemoved,t.CoolCp*t.CoolKg*(t.ReturnK-t.CoolK),"coolant balance");
-                double sensible=t.Liquid?(t.ChamberK-t.Boil)*t.GasCp+(t.Boil-t.ProductK)*t.LiquidCp:
+                double sensible=t.Liquid?t.ChamberK*t.GasCp+4*t.WaterK*t.WaterCp-5*t.ProductK*t.LiquidCp:
                     (t.ChamberK-t.ProductK)*t.GasCp;
                 Close(heat+t.Made*sensible,hot+t.HeatRemoved,"reaction and cooling");
                 Check(t.ProductK+1e-6>=t.ReturnK,"no reverse transfer");
@@ -72,13 +72,17 @@ namespace Pudding.Slimes.Chemistry
                 t=Hot();t.Cooler=c;t.CoolKg=0;Stop(t,ReactionState.Cooling,c);
             }
             t=Hot();t.CoolK=t.CoolBoil-3;Stop(t,ReactionState.Cooling,CoolerState.Hot);
-            t=Hot(true);t.CoolK=293;Stop(t,ReactionState.Cooling,CoolerState.CannotCondense);
+            t=Hot(true);t.Water=0;Stop(t,ReactionState.Water);
+            t=Hot(true);t.Water=.1;t.Plan();Validate(t);Close(t.Output/t.Dt,.625,"half water supply");
+            t=Hot(true);t.Room=0;Stop(t,ReactionState.Product);
+            t=Hot(true);t.Plan();Validate(t);Close(t.Output/t.Dt,1.25,"solution output");
+            t=Hot();t.Water=0;t.Plan();Validate(t);Close(t.Rate,.25,"dry gas");
             t=Hot();t.CoolKg=.1;t.Plan();Validate(t);
             Check(t.Cooler==CoolerState.Limited && t.Made>0 && t.Rate<.25,"rate reduction");
             foreach(bool liquid in new[]{false,true}){
                 t=Hot(liquid);t.CoolK=165;t.CoolCp=9;t.Plan();Validate(t);
-                Close(t.ProductK,(liquid?t.Melt:t.Boil)+3.002,"bypass floor");
-                t=Hot(liquid);t.Room=.01;t.Plan();Validate(t);Close(t.Made,.01,"partial room");
+                Close(t.ProductK,(liquid?273.15:t.Boil)+3.002,"bypass floor");
+                t=Hot(liquid);t.Room=.01;t.Plan();Validate(t);Close(t.Output,.01,"partial room");
                 t=Hot(liquid);t.Iron=.00005;t.Plan();Validate(t);Close(t.Made,.01,"last iron");
             }
             var rnd=new Random(123);

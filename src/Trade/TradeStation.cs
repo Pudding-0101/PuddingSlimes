@@ -54,19 +54,22 @@ namespace Pudding.Slimes
         [Serialize] int day=-1;
         [Serialize] int completed;
         [Serialize] int seedCode,materialCode,eggCode;
+        [Serialize] int[] extraCodes=new int[Offers-3];
         readonly TradeStation[] owners=new TradeStation[Offers];
         internal int Points=>points;
         internal int Day=>day;
         internal int Completed=>completed;
         internal void Sync(int today)
         {
+            if(extraCodes==null || extraCodes.Length!=Offers-3)Array.Resize(ref extraCodes,Offers-3);
             if(day==today)return;
             day=today;
             completed=0;
             seedCode=materialCode=eggCode=0;
+            Array.Clear(extraCodes,0,extraCodes.Length);
             Array.Clear(owners,0,owners.Length);
         }
-        internal int Code(int slot)=>slot==1?seedCode:slot==2?materialCode:slot==3?eggCode:0;
+        internal int Code(int slot)=>slot==1?seedCode:slot==2?materialCode:slot==3?eggCode:slot>=4 && slot<=Offers?extraCodes[slot-4]:0;
         // Roll each slot once, across all stations. A locked slot can open when
         // its first group becomes available, without changing the other two.
         internal void PrepareOffers()
@@ -75,10 +78,13 @@ namespace Pudding.Slimes
             for(int slot=1;slot<=Offers;slot++){
                 if(Code(slot)!=0 || Owner(slot)!=null || !Available(day,day,completed,slot))continue;
                 int cycle=day+1; // GameUtil.GetCurrentCycle uses the displayed, one-based cycle.
-                int roll=BarterBook.Pick(cycle,slot,BarterBook.Access(slot,cycle),BarterBook.Exists);
+                int category=BarterBook.Category(slot);
+                int roll=BarterBook.Pick(cycle,slot,BarterBook.Access(category,cycle),BarterBook.Exists,
+                    Code(slot-3),Code(slot-6));
                 if(slot==1)seedCode=roll;
                 else if(slot==2)materialCode=roll;
-                else eggCode=roll;
+                else if(slot==3)eggCode=roll;
+                else extraCodes[slot-4]=roll;
             }
         }
         internal TradeStation Owner(int grade)=>owners[grade-1];
@@ -148,7 +154,7 @@ namespace Pudding.Slimes
         internal float Deposited=>kind==0 || kind==Buy ? 0:bin.GetAmountAvailable(fetch.RequestedItemTag);
         internal static string Cargo(int sku)=>FieldCurio.Sale(sku) is FieldCurio art?art.id:
             sku==HatSale?Extras.Hat:sku==MugSale?"artifact_officemug":
-            sku==CustardSale?Goods.Caramel:Wine(sku)?WineId(sku):Slurry(sku)?CoreProcessing.Slurry(sku):
+            FoodSale(sku)?Meals[SaleSlot(sku)].id:Wine(sku)?WineId(sku):Slurry(sku)?CoreProcessing.Slurry(sku):
             Extraction.Crystal(sku>=8,(sku-4)%4+1);
         internal bool Shipping=>kind==Sell || kind==Barter;
         internal bool CanReceive=>kind==Sell || (kind==Barter && GameClock.Instance!=null && quoted==GameClock.Instance.GetCycle());
@@ -197,6 +203,7 @@ namespace Pudding.Slimes
         bool ResolveSwap(TradeAccount ledger,int code,bool restoring)
         {
             if(restoring && code==0){
+                if(!Slurry(key))return false;
                 var legacy=LegacyQuote(quoted,key);
                 swap=new Swap(Cargo(key),LotKg,legacy.Element,legacy.Kg,false);
             }else{

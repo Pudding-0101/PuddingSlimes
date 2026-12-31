@@ -5,6 +5,7 @@ namespace Pudding.Slimes
 {
     // The vanilla gas branch bypasses Substance.anim and returns element_gas.
     // Tag, prefab and substance lookups delegate to this overload with an Element.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(Def), nameof(Def.GetUISprite), new[] { typeof(object), typeof(string), typeof(bool) })]
     internal static class NitrogenIcon
     {

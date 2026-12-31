@@ -9,7 +9,9 @@ namespace Pudding.Slimes
             var rates=Db.Get().AttributeConverters;
             float rate=stat==1?rates.DiggingSpeed.multiplier:
                 stat==2?rates.ConstructionSpeed.multiplier:stat==3?rates.HarvestSpeed.multiplier:
-                stat==4?rates.MachinerySpeed.multiplier:stat==BionicRules.Cooking?rates.CookingSpeed.multiplier:0f;
+                stat==4?rates.MachinerySpeed.multiplier:stat==BionicRules.Cooking?rates.CookingSpeed.multiplier:
+                stat==BionicRules.Research?rates.ResearchSpeed.multiplier:
+                stat==BionicRules.Piloting?(rates.PilotingSpeed?.multiplier??.025f):0f;
             return Format(tier,stat,learned,assigned,free,rate,rates.PlantTendSpeed.multiplier);
         }
 
@@ -46,6 +48,12 @@ namespace Pudding.Slimes
                 case 3:
                     effect=SlimeText.Fmt("每点提高收割、拔除和制作微肥的速度 {0}，提高播种、施肥和作物照料速度 {1}，并延长照料效果 10%。",
                                "Each point speeds up harvesting, uprooting and making micronutrient fertilizer by {0}, and planting, fertilizing and tending by {1}. Tending effects last 10% longer per point.",each,Percent(tending));
+                    break;
+                case BionicRules.Research:
+                    effect=SlimeText.Fmt("每点提高研究速度 {0}。当前研究速度 {1}。","Each point increases research speed by {0}. Current research speed is {1}.",each,Percent(1f+level*rate));
+                    break;
+                case BionicRules.Piloting:
+                    effect=SlimeText.Fmt("每点提高火箭飞行速度 {0}。当前飞行速度 {1}。需等级 5、机械 20。","Each point increases rocket speed by {0}. Current flight speed is {1}. Requires level 5 and Machinery 20.",each,Percent(1f+level*rate));
                     break;
                 case BionicRules.Cooking:
                     effect=SlimeText.Fmt("每点提高烹饪速度 {0}。可烹制食物、研磨香料、取出熏制品和操作酿酒桶。发酵时间不变。",

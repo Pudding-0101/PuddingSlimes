@@ -26,6 +26,7 @@ pudding_fractionator_cap
 pudding_fractionator_tier
 pudding_gas_reactor
 pudding_pulse_reactor
+pudding_advanced_farm_station
 pudding_blast_generator
 pudding_royal_blast_generator
 pudding_tnt_dispenser

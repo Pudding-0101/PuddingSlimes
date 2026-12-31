@@ -481,7 +481,7 @@ class MapTests
         var home=worlds[Dewdrop.Home];
         if(bands.Where(x=>x.Key.StartsWith(Dewdrop.Band)).Any(x=>x.Value.Any(y=>y.content=="SandStone" || y.content=="ToxicSand")))throw new Exception("Vale strata");
         SlimeField.Install(map);
-        var names=new[]{"PuddingGelstone Water PuddingTinOre","PuddingFluorite Granite SlimeMold","MoltenIron PuddingMoltenTin Magma","PuddingTitaniumOre PuddingNitrogen Katairite","PuddingGelstone PuddingFluorite PuddingTinOre PuddingTitaniumOre PuddingNitrogen"};
+        var names=new[]{"PuddingGelstone Water PuddingTinOre","PuddingFluorite Granite SlimeMold","MoltenIron PuddingMoltenTin Magma","PuddingTitaniumOre PuddingNitrogen Katairite","PuddingGelstone PuddingFluorite PuddingTinOre PuddingTitaniumOre PuddingNitrogen PuddingSulfurSeawater"};
         var fields=SlimeField.Home.Concat(new[]{SlimeField.Mixed}).ToArray();
         for(int i=0;i<5;i++){
             var f=fields[i];
@@ -501,7 +501,11 @@ class MapTests
             if(cfg.anim!=f.anim || cfg.poiType.harvestableElements.Count!=f.ore.Length ||
                 !cfg.nameStringKey.String.EndsWith(f.id.ToUpperInvariant()+".NAME"))throw new Exception("native field "+f.id);
         }
-        Console.WriteLine("PASS native POI registration");
+        var sea=(SimHashes)Hash.SDBMLower("PuddingSulfurSeawater");
+        var mixedOre=configs.Single(x=>x.id==SlimeField.Mixed.Prefab).poiType.harvestableElements;
+        if(mixedOre[sea]!=2f || !SlimeField.Mixed.weight.SequenceEqual(new[]{2.4f,1.6f,1.6f,.8f,1.6f,2f}) ||
+           SlimeField.Home.Any(f=>f.Resources().ContainsKey(sea)))throw new Exception("mixed field seawater weights");
+        Console.WriteLine("PASS native POI registration and 20% Sulfurous Seawater in mixed field only");
         var guarantee=Klei.CustomSettings.SubworldMixingSettingConfig.GuaranteeMixingLevelId;
         var attempt=Klei.CustomSettings.SubworldMixingSettingConfig.TryMixingLevelId;
         if(SlimeField.Mix(map,1,guarantee) || SlimeField.Mix(layout,1,"Disabled") ||

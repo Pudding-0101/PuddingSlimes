@@ -25,7 +25,35 @@ static class CodexRouteTests {
             Run();
         }catch(Exception e){Console.WriteLine(e);Environment.ExitCode=1;}
     }
+    static void CheckLocalizationOrder(){
+        var groups=(Dictionary<string,List<Type>>)typeof(Harmony).GetMethod("BuildCategoryCache",flags)
+            .Invoke(null,new object[]{mod});
+        var late=groups[(string)Get("Entry","AfterLocalization")];
+        var targets=new HashSet<Type>{typeof(GameTags.Creatures.Species),typeof(CodexEntryGenerator),
+            typeof(CodexEntryGenerator_Creatures),typeof(CodexEntryGenerator_Plants),typeof(GeoTunerConfig),
+            typeof(CreatureFeederConfig),typeof(Def),typeof(AccessControlSideScreen),typeof(Telescope),
+            typeof(IdleStates),typeof(SimpleInfoScreen)};
+        var seen=new HashSet<Type>();
+        foreach(var t in mod.GetTypes())
+            foreach(var patch in t.GetCustomAttributes<HarmonyPatch>()){
+                var target=patch.info.declaringType;
+                if(!targets.Contains(target))continue;
+                Check(late.Contains(t),"early localization-sensitive patch "+t.FullName);
+                seen.Add(target);
+            }
+        Check(seen.SetEquals(targets),"missing localization-sensitive targets");
+        var hook=T("Entry+LocalizedPatches");
+        var load=PatchProcessor.GetOriginalInstructions(T("Entry").GetMethod("OnLoad",flags));
+        Check(load.Any(i=>i.Calls(typeof(Harmony).GetMethod("PatchAllUncategorized",new[]{typeof(Assembly)}))) &&
+            !load.Any(i=>i.Calls(typeof(KMod.UserMod2).GetMethod("OnLoad",flags))),"early PatchAll");
+        Check(PatchProcessor.GetOriginalInstructions(hook.GetMethod("Postfix",flags)).Any(i=>
+            i.Calls(typeof(Harmony).GetMethod("PatchCategory",new[]{typeof(Assembly),typeof(string)}))),"late PatchCategory");
+        Check(!late.Contains(hook) && hook.GetCustomAttributes<HarmonyPatch>().Any(a=>
+            a.info.declaringType==typeof(Localization) && a.info.methodName=="Initialize"),"localization hook");
+        Console.WriteLine("PASS localization order: "+late.Count+" patches, "+seen.Count+" target types");
+    }
     static void Run(){
+        CheckLocalizationOrder();
         var button=AccessTools.Method(typeof(DetailsScreen),"CodexEntryButton_GetCodexId");
         foreach(var n in new[]{"CodexEntryButton_Refresh","CodexEntryButton_OnClick"})
             Check(PatchProcessor.GetOriginalInstructions(AccessTools.Method(typeof(DetailsScreen),n)).Any(i=>i.Calls(button)),n);
@@ -43,7 +71,9 @@ static class CodexRouteTests {
         string hash=((SimHashes)Hash.SDBMLower(id0)).ToString();
         pages[hash]=live;
         Console.WriteLine("Nitride native key "+hash+" prefab hit="+pages.ContainsKey(CodexCache.FormatLinkID(id0))+" elements="+rows.Count);
-        Check(rows.Count==96 && rows.Select(d=>d.elementId).Distinct().Count()==96,"element inventory changed");
+        Check(rows.Count==100 && rows.Select(d=>d.elementId).Distinct().Count()==100,"element inventory changed");
+        foreach(var id in new[]{"PuddingAmmoniaSolution","PuddingMixedEffluent","PuddingFrozenAmmoniaSolution"})
+            Check(rows.Any(d=>d.elementId==id),"missing recovery element "+id);
         foreach(var d in rows) Console.WriteLine(string.Join("\t",d.elementId,d.state,string.Join(",",d.tags??new string[0]),d.lowTempTransitionTarget,d.highTempTransitionTarget,d.highTempTransitionOreId));
         Check(mod.GetType("Pudding.Slimes.SlimeSelectionLink")!=null,"Missing selection fallback");
         var els=new List<Element>();
@@ -159,7 +189,7 @@ static class CodexRouteTests {
             Check(Resolve(id)==null,"foreign, storage or invalid "+id);
         Call("SlimeElementLinks","Index",new List<Element>());
         Check(Resolve(id0)==null,"stale cache");
-        Check(expected.Count==95 && hash=="-1813723905","nitride and expected element routes");
+        Check(expected.Count==99 && hash=="-1813723905","nitride and expected element routes");
         var grid=PatchProcessor.GetOriginalInstructions(AccessTools.Method(typeof(CodexEntryGenerator),"GenerateConstructionMaterialEntries"));
         var patched=(IEnumerable<CodeInstruction>)Call("SlimeConstructionPages","Transpiler",grid);
         Check(patched.Count(i=>i.Calls(AccessTools.Method(T("SlimeConstructionPages"),"MemberName")))==1,"material grid");

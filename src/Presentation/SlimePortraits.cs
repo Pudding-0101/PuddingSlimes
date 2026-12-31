@@ -9,6 +9,7 @@ namespace Pudding.Slimes
     // Use the original UI layer before the animation packer fits it into a
     // small, offset atlas slot. A custom portrait bypasses Def's own sprite
     // cache and naming, so the sprites below are cached and named here instead.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(Def),nameof(Def.GetSpriteFromKAnimFile))]
     internal static class SlimePortraits
     {

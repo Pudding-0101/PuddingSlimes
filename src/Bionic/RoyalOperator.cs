@@ -72,6 +72,7 @@ namespace Pudding.Slimes
     }
 
     // The base-game telescope assumes a Duplicant thermal component in its UI callback.
+    [HarmonyPatchCategory(Entry.AfterLocalization)]
     [HarmonyPatch(typeof(Telescope),"OnWorkableEvent")]
     static class MechanicalScope {
         static bool Prefix(Telescope __instance,Workable.WorkableEvent ev){
@@ -210,7 +211,7 @@ namespace Pudding.Slimes
                 worker.StartWork(new WorkerBase.StartWorkInfo(w));
             }
             if(!motion.Busy || w==null || w.GetWorker()!=worker){ReleaseJob();return;}
-            float rate=ResearchJob(w)?Mathf.Clamp(1f+.025f*(Skill(4)-5),1,1.5f):1f;
+            float rate=ResearchJob(w)?ResearchRate:1f;
             var task=royalTask;
             var result=worker.Work(dt*rate*w.GetEfficiencyMultiplier(worker));
             Earn(dt);battery.Travel(dt);

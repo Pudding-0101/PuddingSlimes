@@ -18,6 +18,7 @@ namespace Pudding.Slimes.Chemistry
                 return (product==WetIds.Diluted?1:3)+(first==(Tag)WetIds.Dust?0:1);
             if(product==WetIds.Floc)return 5;
             for(int i=1;i<=3;i++)if(product==CoreProcessing.Solution(i))return 5+i;
+            if(product==AmmoniaMatter.Mixed)return 11;
             if(product=="Fertilizer")return 12;
             if(product==PopTrial.Powder)return 14;
             if(product==PopTrial.Token)return 15;
@@ -70,8 +71,10 @@ namespace Pudding.Slimes.Chemistry
                     CoreProcessing.Solution(i),CoreProcessing.SolutionKg,sol,
                     Pick("将核心粉末溶于清水。所得溶液与粉末同级。","Dissolve Core Powder in Water. The solution retains its grade."));
             // Preserve the previous recipe IDs and their sort keys. Leave the retired sort key unused.
-            Add(new[]{new Item(WetIds.Mud,4),new Item(SimHashes.Dirt.CreateTag(),1)},"Fertilizer",5,20,
-                Pick("将底泥与泥土混合制成肥料。","Mix Gel Sediment and Dirt to make Fertilizer."),solid:true);
+            Add(new[]{new Item(ExtractOrder.Spent,100),new Item(AmmoniaMatter.Solution,50)},AmmoniaMatter.Mixed,150,20,
+                Pick("将萃余液与氨水按 2∶1 混合，送入沉降桶回收污染水和工业污泥。","Mix two parts Raffinate with one part Aqueous Ammonia for separation in a Settling Tank."));
+            Add(new[]{new Item(WetIds.Mud,30),new Item(SimHashes.Dirt.CreateTag(),10),new Item(SimHashes.Phosphorite.CreateTag(),10)},"Fertilizer",50,20,
+                Pick("将凝胶底泥、泥土与磷矿制成肥料。","Mix Gel Sediment, Dirt and Phosphorite to make Fertilizer."),solid:true);
             // The Plant Fiber is packaging, separate from the 50 kg product.
             Add(new[]{new Item(ValeGoods.Potash,30),new Item(SimHashes.Sulfur.CreateTag(),10),
                     new Item(SimHashes.RefinedCarbon.CreateTag(),10),new Item(PuddingPuffpodConfig.FiberId,1)},
@@ -95,8 +98,8 @@ namespace Pudding.Slimes.Chemistry
             Strings.Add(k+"NAME",Pick("高级化学调配台","Advanced Chemical Station"));
             Strings.Add(k+"DESC",Pick("两根搅拌轴反向旋转，能同时处理粉料和液料。",
                 "Counter-rotating paddles mix powders and liquids together."));
-            Strings.Add(k+"EFFECT",Pick("• 左上白口接清水或乙醇，左侧中间白口接污浊凝胶。\n• 固体原料通过搬运配送。液体原料未接管时可人工配送。\n• 右下绿口排出液体，也可在「配置」中选择瓶装。\n• 絮凝剂、肥料、助焊剂、封装火药和 TNT 直接落地。",
-                "• The upper left inlet takes Water or Ethanol. The middle left inlet takes Dirty Gel.\n• Solids require delivery. Liquids can be delivered when their inlet is disconnected.\n• Send liquids through the lower right outlet or select bottles in Config.\n• Flocculant, Fertilizer, Soldering Flux, Packaged Gunpowder and TNT drop as solids."));
+            Strings.Add(k+"EFFECT",Pick("• 左上白口接清水、乙醇或氨水，左侧中间白口接污浊凝胶或萃余液。\n• 固体原料通过搬运配送。液体原料未接管时可人工配送。\n• 右下绿口排出液体，也可在「配置」中选择瓶装。\n• 絮凝剂、肥料、助焊剂、封装火药和 TNT 直接落地。",
+                "• The upper left inlet takes Water, Ethanol or Aqueous Ammonia. The middle left inlet takes Dirty Gel or Raffinate.\n• Solids require delivery. Liquids can be delivered when their inlet is disconnected.\n• Send liquids through the lower right outlet or select bottles in Config.\n• Flocculant, Fertilizer, Soldering Flux, Packaged Gunpowder and TNT drop as solids."));
             SlimeBuildMenu.AddChemical(AdvancedMix.Id);
         }
     }
@@ -157,6 +160,7 @@ namespace Pudding.Slimes.Chemistry
             ports=GetComponent<ChemPorts>();
             if(ports!=null && ports.Resolve()){
                 outStorage=ports.Tank(ChemLayouts.MixedLiquid);
+                outStorage.capacityKg=150;
                 ChemLayouts.DrainMix(ports);
             }
             anim=GetComponent<KBatchedAnimController>();

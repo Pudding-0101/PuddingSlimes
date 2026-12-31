@@ -16,7 +16,7 @@ namespace Pudding.Slimes
         {
             Index(ElementLoader.elements);
             // Phase diagrams use the localized tag name for unlinked elements.
-            foreach(string id in new[]{AmmoniaMatter.Gas,AmmoniaMatter.Liquid,AmmoniaMatter.Solid}){
+            foreach(string id in new[]{AmmoniaMatter.Gas,AmmoniaMatter.Liquid,AmmoniaMatter.Solid,AmmoniaMatter.Solution,AmmoniaMatter.Frozen,AmmoniaMatter.Mixed,AmmoniaMatter.Urea}){
                 var matter=ElementLoader.FindElementByName(id);
                 if(matter!=null && Resolve(id,out var phase))ValeChemBook.Alias(id,matter.name,phase);
             }

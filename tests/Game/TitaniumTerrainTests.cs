@@ -21,6 +21,28 @@ class TitaniumTerrainTests
     static void Check(bool condition,string why){if(!condition)throw new Exception(why);}
     static void Run(string folder)
     {
+        Check(TitaniumSky.Matches(TitaniumTerrain.Moon,64,96) &&
+            !TitaniumSky.Matches("expansion1::worlds/NiobiumMoonlet",64,96) &&
+            !TitaniumSky.Matches(null,64,96) && !TitaniumSky.Matches(TitaniumTerrain.Moon,64,97),"exact moon only");
+        var original=TitaniumTerrain.Generate(7126,Array.Empty<string>(),null);
+        int repaired=0;
+        for(int x=0;x<64;x++){
+            int surface=95;
+            while(surface>0 && original[64*surface+x].element==SimHashes.Vacuum)surface--;
+            for(int y=0;y<96;y++){
+                var id=original[64*y+x].element;
+                Check(!TitaniumSky.Blocked(x,y,id,false),"original terrain retained");
+                bool sky=x>=2 && x<=61 && y>surface;
+                Check(TitaniumSky.Blocked(x,y,SimHashes.Unobtanium,false)==sky,"simulated obstruction");
+                if(!sky)continue;
+                Check(!TitaniumSky.Blocked(x,y,SimHashes.Unobtanium,true) &&
+                    !TitaniumSky.Blocked(x,y,SimHashes.MaficRock,false) &&
+                    !TitaniumSky.Blocked(x,y,SimHashes.Vacuum,false),"occupied, other material or second load");
+                repaired++;
+            }
+        }
+        Check(repaired>2000 && !TitaniumSky.Blocked(55,6,SimHashes.Unobtanium,false),"protect vent");
+        Console.WriteLine("PASS titanium sky: "+repaired+" injected obstructions, boundaries, buildings and reload");
         var data=new GameSpawnData();
         TitaniumTerrain.InstallLab(data);
         Check(data.buildings.Count==181 && data.otherEntities.Count==26,"entity count");

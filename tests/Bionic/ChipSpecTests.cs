@@ -11,7 +11,7 @@ class ChipSpecTests
     { return new Lot {Grams=grams,Route=route,Element=id}; }
     static bool Weld(params Lot[] lots){return Rules.CanWeld(true,750,250,500,lots,N);}
     static void CheckTypedTotals(){
-        var example=new[]{new int[6],new int[6],new int[6]};
+        var example=new[]{new int[8],new int[8],new int[8]};
         Expect(Rules.SetTotal(example,0,"5") && Rules.SetTotal(example,4,"25"),"type 5/25");
         Expect(Rules.SetTotal(example,4,"15") && example[0][0]==5 && example[0][4]==5 &&
             example[1][4]==10 && example[2][4]==0,"release ten points from last chip");
@@ -21,12 +21,12 @@ class ChipSpecTests
         Expect(Rules.SetTotal(example,4,"0") && example[0][4]+example[1][4]+example[2][4]==0,
             "zero refunds all points of only this stat");
         Expect(!Rules.SetTotal(new int[0][],0,"9"),"no chip");
-        var broken=new[]{new int[6],new int[]{0,0,12,0,0,0}};
+        var broken=new[]{new int[8],new int[]{0,0,12,0,0,0,0,0}};
         Expect(!Rules.SetTotal(broken,0,"5") && broken[0][0]==0,"validate before changing a chip");
-        for(int count=1;count<=3;count++)for(int stat=0;stat<6;stat++){
+        for(int count=1;count<=5;count++)for(int stat=0;stat<8;stat++){
             var slots=new int[count][];
-            for(int k=0;k<count;k++)slots[k]=new int[6];
-            int other=(stat+1)%6;
+            for(int k=0;k<count;k++)slots[k]=new int[8];
+            int other=(stat+1)%8;
             slots[0][other]=3;
             foreach(int value in new[]{30,1,7,29,0,17,12,5,-1,99999}){
                 Expect(Rules.SetTotal(slots,stat,value.ToString()),"set numeric target");
@@ -39,14 +39,16 @@ class ChipSpecTests
                     left+used+3==10*count,"cap and conservation");
             }
         }
-        Console.WriteLine("PASS chip input: all tiers, 6 stats, clamp, invalid, 5/25 to 5/15, refund and per-chip conservation");
+        Console.WriteLine("PASS chip input: all tiers, 8 stats, clamp, invalid, 5/25 to 5/15, refund and per-chip conservation");
     }
     public static void Main(){
         CheckTypedTotals();
         int[] old={1,0,2,0,4};
-        Expect(Rules.Restore(ref old) && old.Length==6 && old[0]==1 && old[2]==2 && old[4]==4 && old[5]==0,"five-stat save migration");
+        Expect(Rules.Restore(ref old) && old.Length==8 && old[0]==1 && old[2]==2 && old[4]==4 && old[5]==0,"five-stat save migration");
         Expect(Rules.TryChange(old,"Cooking",3) && Rules.Restore(ref old) && old[5]==3,"cooking survives ejection and reload");
-        var chips=new[]{new int[6],new int[6],new int[6]};
+        int[] six={0,0,0,0,1,2};
+        Expect(Rules.Restore(ref six) && six.Length==8 && six[5]==2 && Rules.TryChange(six,"Research",3) && Rules.TryChange(six,"Piloting",4) && !Rules.TryChange(six,"Cooking",1),"six-stat migration and royal point sharing");
+        var chips=new[]{new int[8],new int[8],new int[8]};
         for(int n=1;n<=3;n++){
             var active=new int[n][];
             Array.Copy(chips,active,n);
@@ -59,7 +61,7 @@ class ChipSpecTests
         Expect(!Rules.AdjustPool(new int[0][],1,1) && !Rules.AdjustPool(chips,2,-1),"empty and underflow");
         Console.WriteLine("PASS shared chip points: 0/10/20/30, refund, reassign, retained allocations");
         int valid=0,free;
-        int[] a=new int[6];
+        int[] a=new int[8];
         for(int k=0;k<1771561;k++){
             int n=k,total=0;
             for(int i=0;i<6;i++) { a[i]=n%11; total+=a[i]; n/=11; }
@@ -69,8 +71,8 @@ class ChipSpecTests
         }
         Expect(valid==8008,"distribution count");
         Console.WriteLine("PASS 1771561 combinations, 8008 valid including partially spent.");
-        a=new int[6];
-        var b=new int[6];
+        a=new int[8];
+        var b=new int[8];
         foreach(string key in Rules.Stats){
             Expect(Rules.TryChange(a,key,10),"max");
             Expect(!Rules.TryChange(a,key,1),"overflow");
@@ -83,7 +85,7 @@ class ChipSpecTests
         Expect(!Rules.TryChange(a,"Botany",int.MaxValue),"integer guard");
         Expect(Rules.TryChange(a,"Digging",6)&&Rules.TryChange(a,"Strength",4),"mixed");
         Expect(Rules.TryChange(b,"Machinery",10)&&a[1]==6&&a[0]==4,"independent chips");
-        Console.WriteLine("PASS six attributes, independent budgets, refund, invalid data, speed excluded.");
+        Console.WriteLine("PASS eight attributes, independent budgets, refund, invalid data, speed excluded.");
         Lot[] enough={G(1000)};
         Expect(!Weld(),"no bottle");
         Expect(!Weld(G(100000,Route.Pipe)),"pipe");

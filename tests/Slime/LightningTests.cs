@@ -25,12 +25,15 @@ public class KMonoBehaviour:Obj {
     public void Subscribe(int hash,Action<object> cb)=>gameObject.GetComponent<LogicPorts>().notify=cb;
 }
 public class Actor:Obj {
+    public string Name;
+    public Actor PrefabID()=>this;
+    public static int lookups;
     public int cell=5; public bool activeInHierarchy=true,milk,condo,dead;
     public RanchableMonitor.Instance monitor=new RanchableMonitor.Instance();
     readonly Dictionary<Type,object> parts=new Dictionary<Type,object>();
     public T Put<T>(T part){parts[typeof(T)]=part;return part;}
     public T GetComponent<T>() where T:class=>parts.TryGetValue(typeof(T),out object x)?x as T:null;
-    public bool TryGetComponent<T>(out T value) where T:class=>(value=GetComponent<T>())!=null;
+    public bool TryGetComponent<T>(out T value) where T:class{lookups++;return (value=GetComponent<T>())!=null;}
     public T GetSMI<T>() where T:class=>monitor as T;
     public bool HasTag(int tag)=>dead;
 }
@@ -63,8 +66,20 @@ public interface IEnergyConsumer {}
 public class Generator:Obj { public float JoulesAvailable;public ushort CircuitID; }
 public class PowerTransformer:Generator {}
 public static class Components {
-    public static class Generators { public static Generator[] Items=new Generator[0]; }
-    public static class Brains { public static List<KMonoBehaviour> Items=new List<KMonoBehaviour>(); }
+    public static Registry Generators=new Registry();
+    public sealed class Registry {
+        public event Action<Generator> OnAdd,OnRemove;
+        public List<Generator> Items=new List<Generator>();
+        public void Add(Generator g){Items.Add(g);OnAdd?.Invoke(g);}
+        public void Remove(Generator g){Items.Remove(g);OnRemove?.Invoke(g);}
+    }
+    public static BrainList Brains=new BrainList();
+    public sealed class BrainList {
+        public List<KMonoBehaviour> Items=new List<KMonoBehaviour>();
+        public event Action<KMonoBehaviour> OnAdd,OnRemove;
+        public void Add(KMonoBehaviour brain){Items.Add(brain);OnAdd?.Invoke(brain);}
+        public void Remove(KMonoBehaviour brain){if(Items.Remove(brain))OnRemove?.Invoke(brain);}
+    }
 }
 public class CircuitManager {
     public enum ConnectionStatus { Powered,Off }
@@ -105,9 +120,15 @@ public static class Grid {
     public static bool FastTestLineOfSightSolid(int a,int b,int x,int y)=>field || (x!=9 && x!=10);
 }
 public abstract class PathFinderQuery { public abstract bool IsMatch(int cell,int parent,int cost); }
+public class NavGrid {public Action<List<int>> OnNavGridUpdateComplete;}
+public enum NavType {Floor,Hover}
 public class Navigator {
+    public NavGrid NavGrid=new NavGrid();
+    public int queries,flags=0;
+    public NavType CurrentNavType;
+    public bool CanReach(int cell)=>Array.IndexOf(reachable,cell)>=0;
     public int[] reachable={5,6,8,14};
-    public void RunQuery(PathFinderQuery q){int cost=0;foreach(int x in reachable)if(q.IsMatch(x,0,cost++))break;}
+    public void RunQuery(PathFinderQuery q){queries++;int cost=0;foreach(int x in reachable)if(q.IsMatch(x,0,cost++))break;}
 }
 public class BigButton:Obj {
     public static int Count=1;public int Cell=5,contacts; public bool Ready=true,jumping,accept=true;
@@ -178,6 +199,7 @@ public class Cal {public float value=2500000;public void ApplyDelta(float cal)=>
 namespace Pudding.Slimes {
     public sealed partial class SlimeLife:KMonoBehaviour {
         Species species;
+        bool drinkingMilk=false;
         bool baby,Held,Splitting=false,paid=false,deathStarted=false;
         Anim anim=new Anim();
         Cal energy=new Cal();
@@ -193,7 +215,7 @@ namespace Pudding.Slimes {
             gameObject.Put(new KSelectable());chores=gameObject.Put(new ChoreConsumer());
             wire=gameObject.Put(new LightningPort());joy=gameObject.Put(new SlimeJoy());
             if(IsElectric)TickLightning(.2f);
-            Components.Brains.Items.Add(this);
+            gameObject.Name=species.Id;Components.Brains.Add(this);
         }
         void Start(bool charging=false){
             TickLightning(4);
@@ -259,6 +281,10 @@ namespace Pudding.Slimes {
             Check(pad.contacts==100 && a.staticPresses==100 && !a.CanPressButton && tick>=992 && tick<=995,"exactly 100 real contacts");
             op.IsOperational=otherOp.IsOperational=false;a.TickLightning(4);
             Check(!a.PlanPower(false)&&a.staticStatus!=Guid.Empty,"no rod means sulking");
+            a.drinkingMilk=true;a.anim.Play("idle_loop");a.TickLightning(.2f);
+            Check(a.anim.CurrentAnim.name=="idle_loop","do not overwrite queued milk animation");
+            a.drinkingMilk=false;a.TickLightning(.2f);
+            Check(a.anim.CurrentAnim.name=="grumpy_loop","restore sulking after milk");
             clock.night=true;a.energy.value=104800;
             Check(a.YieldHug && a.BlocksHug,"a live wire takes priority over waiting for a hug");
             a.chores.egg=o.milk=o.condo=a.joy.Seek=true;
@@ -278,11 +304,40 @@ namespace Pudding.Slimes {
             Check(!a.YieldHug && !a.BlocksHug,"no live wire permits a hug");
             o.condo=true;Check(!a.CanRestHere,"rest yields to condo");o.condo=false;
             grid.standby=true;
+            var transformer=new PowerTransformer{CircuitID=1,JoulesAvailable=1};
+            Components.Generators.Add(transformer);
+            Check(OutputTransformers.Live(grid,1),"existing output transformer");
+            transformer.JoulesAvailable=0;
+            Check(!OutputTransformers.Live(grid,1),"depleted transformer");
+            transformer.CircuitID=2;transformer.JoulesAvailable=12;
+            Check(!OutputTransformers.Live(grid,1) && OutputTransformers.Live(grid,2),"transformer rewired");
+            Components.Generators.Remove(transformer);
+            Check(!OutputTransformers.Live(grid,2),"removed transformer");
+            Components.Generators.Add(transformer);
+            Check(OutputTransformers.Live(grid,2),"new transformer");
+            Components.Generators.Remove(transformer);
             a.Start(true);
             a.wire.SetConnectionStatus(CircuitManager.ConnectionStatus.Off);
             a.anim.Play("sleep_loop");
             Check(a.RunPower(2.2f) && grid.loads.Count==1 && !a.wire.IsPowered &&
                 a.wire.WattsNeededWhenActive==480 && a.energy.value==1250000,"idle source sees demand without granting energy");
+            var dockNav=a.GetComponent<Navigator>();
+            int scans=dockNav.queries;
+            for(int probe=0;probe<12;probe++)Check(a.RunPower(2f),"idle charger retained");
+            Console.WriteLine("Stationary power path queries in 12 retries: "+(dockNav.queries-scans));
+            Check(dockNav.queries-scans==3,"reuse failed power routes with periodic refresh");
+            var routes=dockNav.reachable;
+            dockNav.reachable=new[]{6,7};
+            dockNav.NavGrid.OnNavGridUpdateComplete?.Invoke(new List<int>{7});
+            Check(a.RunPower(2f) && dockNav.queries==scans+4,"changed navigation forces fresh route");
+            (Grid.Objects[7,1]=new Actor()).Put(new Wire());
+            Grid.Objects[7,0]=new Actor();
+            Check(a.RunPower(2f) && dockNav.queries==scans+4,"covered live wire rejected during replay");
+            Grid.Objects[7,0]=null;
+            Check(!a.RunPower(2f) && dockNav.queries==scans+4 && a.candidate==7,"new live wire visible on original retry");
+            Grid.Objects[7,1]=null;
+            dockNav.reachable=routes;
+            dockNav.NavGrid.OnNavGridUpdateComplete?.Invoke(new List<int>{7});
             grid.live=true;
             a.wire.SetConnectionStatus(CircuitManager.ConnectionStatus.Powered);
             Check(a.energy.value==1259600 && grid.loads.Count==1,"same load resumes after power returns");
@@ -298,7 +353,7 @@ namespace Pudding.Slimes {
             grid.live=false;
             var nav=a.GetComponent<Navigator>();
             var oldReach=nav.reachable;
-            nav.reachable=new[]{6,7};
+            nav.reachable=new[]{6,7};nav.NavGrid.OnNavGridUpdateComplete?.Invoke(new List<int>{7});
             (Grid.Objects[7,1]=new Actor()).Put(new Wire());
             a.Start(true);
             Check(a.Goal==7 && grid.loads.Count==1,"live circuit preferred over closer standby circuit");
@@ -334,7 +389,7 @@ namespace Pudding.Slimes {
             mon.TargetRanchStation.ready=false;a.Start();op.IsOperational=false;
             Check(!a.RunPower(.2f),"disabled rod");a.StopPower();op.IsOperational=true;
             var nearby=new SlimeLife("Pop",8);
-            var babyPop=new SlimeLife("Pop",12){baby=true};
+            var babyPop=new SlimeLife("Pop",12){baby=true};babyPop.gameObject.Name=babyPop.species.Baby;
             var outside=new SlimeLife("Pop",13);
             var wall=new SlimeLife("Pop",9);
             var door=new SlimeLife("Pop",10);
@@ -402,6 +457,19 @@ namespace Pudding.Slimes {
                 restored.Remove();
                 Check(LightningRod.Count==0,"balanced full and empty cleanup");
             }
+            for(int i=0;i<500;i++)Components.Brains.Add(new KMonoBehaviour());
+            var fresh=new SlimeLife("Pop",13);fresh.gameObject.cell=8;
+            var removed=new SlimeLife("Pop",8);Components.Brains.Remove(removed);
+            var inactive=new SlimeLife("Pop",8);inactive.gameObject.activeInHierarchy=false;
+            var deadPop=new SlimeLife("Pop",8);deadPop.gameObject.dead=true;
+            var charged=new SlimeLife("ChargedPop",8);
+            Actor.lookups=0;
+            Check(ChargeNearbyPops(8)==1 && fresh.PopCharged && !removed.PopCharged,"new and removed after first discharge");
+            Check(ChargeNearbyPops(8)==0,"no repeated conversion");
+            Console.WriteLine("Two discharges with 500 unrelated brains: "+Actor.lookups+" component lookups");
+            Check(Actor.lookups==0,"no repeated component discovery");
+            inactive.gameObject.activeInHierarchy=true;
+            Check(ChargeNearbyPops(8)==1 && inactive.PopCharged && !deadPop.PopCharged && !charged.popCharged,"recheck activity, death and species");
             Console.WriteLine("PASS "+checks+" lightning checks: ranch, egg, capture, milk, condo, hug, night priority, wire debit, 100 presses, rod storage 0-10, interruptions, automation, walls and worlds.");
         }
     }

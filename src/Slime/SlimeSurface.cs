@@ -116,7 +116,8 @@ namespace Pudding.Slimes
         private Navigator nav;
         private KBatchedAnimController anim;
         private bool wide,baby,rising;
-        private float offset;
+        private float offset,filmTime,dryTime;
+        private const float SettleSeconds=.2f;
         // DrowningMonitor also counts a thin lower layer covered by another liquid.
         internal static bool Wet(int c) => Grid.IsWorldValidCell(c) && !Grid.Solid[c] && Grid.IsNavigatableLiquid(c);
         internal static bool WetBody(int c,bool large)
@@ -244,6 +245,29 @@ namespace Pudding.Slimes
             anim.Offset=v;
             offset=value;
         }
+        // A vent can leave a thin packet in the air over a partly filled tile.
+        // Preserve native drowning, escape and navigation checks, including layered liquids.
+        private static bool FallingPacket(int upper)
+        {
+            if(!Grid.IsWorldValidCell(upper) || !Grid.IsLiquid(upper) || Grid.IsSubstantialLiquid(upper))return false;
+            int lower=Grid.CellBelow(upper);
+            return Grid.IsWorldValidCell(lower) && Grid.IsLiquid(lower) &&
+                Grid.Element[lower].id==Grid.Element[upper].id &&
+                Grid.Mass[lower]<Math.Min(1000f,Grid.Element[lower].defaultValues.mass)*.95f;
+        }
+        private float SurfaceOffset(int cell,int column)
+        {
+            int below=Grid.CellBelow(column);
+            bool film=FallingPacket(column);
+            bool skim=Grid.IsLiquid(column) && !film;
+            float fill=Mathf.Clamp01(Grid.Mass[skim?column:below]/1000f);
+            float delta=film && !Grid.IsSubstantialLiquid(below) ? -1f : fill-(skim?0f:1f)-.06f;
+            if(wide && delta<0){
+                int right=Grid.CellRight(cell);
+                if(GameNavGrids.FloorValidator.IsWalkableCell(right,Grid.CellBelow(right),false))return 0;
+            }
+            return delta;
+        }
         private void Rest(bool water)
         {
             if(!anim || nav.IsMoving() || anim.CurrentAnim==null) return;
@@ -254,17 +278,47 @@ namespace Pudding.Slimes
         public void Sim33ms(float dt)
         {
             if(!nav || Held)
-            { ClearShaft(); SetWaterline(0); rising=false; return; }
+            { ClearShaft(); SetWaterline(0); rising=false; filmTime=dryTime=0; return; }
             var pos=transform.GetPosition();
             int cell=Grid.PosToCell(pos);
-            if(!Grid.IsWorldValidCell(cell) || Grid.Solid[cell]) { ClearShaft(); SetWaterline(0); rising=false; return; }
+            if(!Grid.IsWorldValidCell(cell) || Grid.Solid[cell]) { ClearShaft(); SetWaterline(0); rising=false; filmTime=dryTime=0; return; }
             bool wet=WetBody(cell,wide);
             if(!wet) ClearShaft();
+            // A single simulation packet must not lift a grounded walker. If it
+            // persists, let the native submerged-body safety path take priority.
+            if(wet && !rising && !nav.IsMoving() && Footing(cell,wide,true) &&
+               !Grid.IsSubstantialLiquid(cell) && FallingPacket(Grid.CellAbove(cell)) &&
+               (!wide || (!Wet(Grid.CellRight(cell)) && !Wet(Grid.CellAbove(Grid.CellRight(cell)))))){
+                filmTime+=dt;
+                if(filmTime<SettleSeconds && !GameComps.Gravities.Has(gameObject)){SetWaterline(0);Rest(false);return;}
+            }else filmTime=0;
             int column=wet ? -1 : SurfaceColumn(cell,wide);
+            if(wet || column>=0)dryTime=0;
             if(!wet && column<0)
             {
                 if(baby && nav.CurrentNavType==NavType.Hover && !nav.IsMoving()) nav.SetCurrentNavType(NavType.Floor);
-                rising=false; SetWaterline(0); Rest(false); return;
+                if((rising || offset!=0) && !nav.IsMoving()){
+                    if(Footing(cell,wide,false)){
+                        // A refill can vanish halfway through a step, while the
+                        // navigator is still in its original grounded cell.
+                        float floor=Grid.CellToPosCBC(cell,Grid.SceneLayer.Creatures).y;
+                        float visible=Math.Max(floor,pos.y+offset);
+                        if(rising && !GameComps.Gravities.Has(gameObject)){
+                            pos.y=Mathf.MoveTowards(pos.y,floor,3f*dt);
+                            transform.SetPosition(pos);
+                            rising=pos.y>floor+.001f;
+                        }else{
+                            rising=false;
+                            floor=pos.y;
+                            visible=Math.Max(floor,visible);
+                        }
+                        SetWaterline(Mathf.MoveTowards(visible,floor,4f*dt)-pos.y);
+                        Rest(false);return;
+                    }
+                    // Do not pull the sprite upward when gravity takes over.
+                    if((dryTime+=dt)<SettleSeconds){rising=false;return;}
+                }
+                rising=false;SetWaterline(Mathf.MoveTowards(offset,0,4f*dt));Rest(false);return;
             }
 
             // Let FallStates turn off its own gravity. Never remove the original
@@ -281,16 +335,15 @@ namespace Pudding.Slimes
             }
             if(wet)
             {
-                SetWaterline(0);
                 // Keep native steps (including their in-between frames) intact.
-                if(shaftGoal!=Grid.InvalidCell && nav.IsMoving() && nav.GetReservedCell()==shaftGoal) return;
+                if(shaftGoal!=Grid.InvalidCell && nav.IsMoving() && nav.GetReservedCell()==shaftGoal) {SetWaterline(0);return;}
                 // Keep an active ground escape intact. When stationary and able to
                 // reach the waterline, retain the normal passive rise.
                 // Terrain can change between DestinationReached and this tick.
                 if(Footing(cell,wide,true) &&
                    ((!rising && !landed && nav.IsMoving() && nav.CurrentNavType==NavType.Floor) || !CanSurface(cell)))
                 {
-                    rising=false;
+                    rising=false;SetWaterline(0);
                     if(baby && nav.CurrentNavType==NavType.Hover)nav.SetCurrentNavType(NavType.Floor);
                     Rest(false);
                     return;
@@ -303,7 +356,13 @@ namespace Pudding.Slimes
                 { rising=false; return; }
                 // Rise at a bounded speed, one clear cell at a time, in game seconds.
                 float target=Grid.CellToPosCBC(next,Grid.SceneLayer.Creatures).y;
+                float previous=pos.y+offset;
                 pos.y=Mathf.MoveTowards(pos.y,target,3f*dt);
+                // Keep the safe navigation anchor, but stop the visible feet at
+                // the waterline even before the last upward step is complete.
+                int top=WetBody(next,wide)?-1:SurfaceColumn(next,wide);
+                float visible=top<0?pos.y:Math.Min(pos.y,target+SurfaceOffset(next,top));
+                SetWaterline(Mathf.MoveTowards(previous,visible,4f*dt)-pos.y);
                 rising=true;
                 transform.SetPosition(pos);
                 Rest(true);
@@ -322,17 +381,7 @@ namespace Pudding.Slimes
                 }
             }
             rising=false;
-            bool skim=Grid.IsLiquid(column);
-            int support=skim ? column : Grid.CellBelow(column);
-            // Match Grid.IsVisiblyInLiquid. Default mass controls navigation only.
-            float fill=Mathf.Clamp01(Grid.Mass[support]/1000f);
-            float targetOffset=fill-(skim?0f:1f)-.06f;
-            if(wide && targetOffset<0)
-            {
-                int right=Grid.CellRight(cell);
-                if(GameNavGrids.FloorValidator.IsWalkableCell(right,Grid.CellBelow(right),false))
-                    targetOffset=0;
-            }
+            float targetOffset=SurfaceOffset(cell,column);
             SetWaterline(Mathf.MoveTowards(offset,targetOffset,4f*dt));
             Rest(true);
         }

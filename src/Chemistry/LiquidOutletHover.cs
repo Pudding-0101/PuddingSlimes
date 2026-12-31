@@ -26,19 +26,36 @@ namespace Pudding.Slimes.Chemistry
             var building=go.GetComponent<Building>();
             if(building==null || building.Def==null)return;
             string id=building.Def.PrefabID;
+            if(id==StarFreightConfig.ID){
+                if(Grid.OffsetCell(building.NaturalBuildingCell(),building.GetRotatedOffset(StarFreight.Offset(3)))==cell)
+                    Draw(__instance,1,Heading(1,Pick("星际来液","Incoming interstellar liquid")),
+                        go.GetComponent<StarFreight>()?.LiquidState()??Construction());
+                return;
+            }
+            if(id==AdvancedFarmConfig.ID){
+                if(Grid.OffsetCell(building.NaturalBuildingCell(),building.GetRotatedOffset(AdvancedFarmConfig.Water))!=cell)return;
+                Draw(__instance,0,Pick("氨水入口","Aqueous ammonia inlet"),go.GetComponent<FarmFeed>()==null?Construction():
+                    ReactorRoute(0,Connected(cell),true,0));
+                return;
+            }
             if(id==WetIds.Reactor){
                 foreach(var port in ReactorLayout.Pipes){
                     if(port.Kind!=ConduitType.Liquid || port.Cell(building)!=cell)continue;
                     var reactor=go.GetComponent<GasReactor>();
+                    if(port.Input && port.Offset.y==1){
+                        Draw(__instance,0,Pick("清水入口 · 合成氨水","Water inlet · Aqueous ammonia"),
+                            reactor==null?Construction():ReactorRoute(0,Connected(cell),reactor.LiquidMode,0));
+                        return;
+                    }
                     bool productPort=port.OutletNumber==1;
                     var tank=productPort || reactor==null?null:reactor.CoolantTank(port.Input);
                     string name=TankName(tank);
                     string label=port.Input?Pick("冷却液入口","Coolant inlet")+(name==null?"":" · "+name):
-                        Heading(port.OutletNumber,productPort?Pick("液氨","Liquid Ammonia"):
+                        Heading(port.OutletNumber,productPort?(reactor?.WaterOutlet==true?Pick("清水","Water"):Pick("氨水","Aqueous Ammonia")):
                             Product(LiquidOutlet.CoolantReturn,name,false));
                     float pending=productPort?(reactor?.Pending(true)??0):(tank?.ExactMassStored()??0);
                     Draw(__instance,port.OutletNumber,label,reactor==null?Construction():
-                        ReactorRoute(port.OutletNumber,Connected(cell),reactor.LiquidMode,pending));
+                        ReactorRoute(port.OutletNumber,Connected(cell),reactor.LiquidMode || reactor.UreaMode,pending));
                     return;
                 }
                 return;
@@ -76,6 +93,10 @@ namespace Pudding.Slimes.Chemistry
             bool preview=live==null;
             bool pipe=Connected(cell);
             string product=Product(line.outlet,preview?null:Material(line),line.element==SimHashes.Water);
+            if(!preview && line.outlet==LiquidOutlet.Concentrate && live.GetComponent<WetSeparation>()?.Recovery==true){
+                Draw(__instance,line.outletNumber,Pick("浓缩液出口","Concentrate"),Pick("氨水模式停用 · 请接顶部气管","Inactive during recovery · Connect the top gas outlet"));
+                return;
+            }
             string title=Heading(line.outletNumber,product);
             string route=line.outlet==LiquidOutlet.SettledWaste && !preview && live.GetComponent<WetSeparation>()?.PlantMode!=true
                 ?Pick("仅用于植物混合液","Plant Blend only"):preview?Construction():

@@ -117,7 +117,7 @@ Invoke-OfflineTest 'Bionic cycle' {
 
 $surfaceTest=Join-Path $base 'SurfaceTests.exe'
 Invoke-OfflineTest 'Surface and liquid' {
-& $dotnet @opts -target:exe "-out:$surfaceTest" @simRefs "$PSScriptRoot/tests/Slime/SurfaceTests.cs" "$PSScriptRoot/tests/Slime/WideSurfaceTests.cs" "$PSScriptRoot/src/Core/Rules.cs" "$PSScriptRoot/src/Slime/Moisture.cs" "$PSScriptRoot/src/Slime/SlimeSurface.cs" "$PSScriptRoot/src/Slime/LiquidFeed.cs" "$PSScriptRoot/src/Royal/RoyalGift.cs" "$PSScriptRoot/src/Royal/RoyalGiftEating.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
+& $dotnet @opts -target:exe "-out:$surfaceTest" @simRefs "$PSScriptRoot/tests/Slime/SurfaceTests.cs" "$PSScriptRoot/tests/Slime/WideSurfaceTests.cs" "$PSScriptRoot/src/Core/Rules.cs" "$PSScriptRoot/src/Slime/Moisture.cs" "$PSScriptRoot/src/Slime/SlimeSurface.cs" "$PSScriptRoot/src/Slime/LiquidFeed.cs" "$PSScriptRoot/src/Slime/SearchRoute.cs" "$PSScriptRoot/src/Royal/RoyalGift.cs" "$PSScriptRoot/src/Royal/RoyalGiftEating.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
   if ($LASTEXITCODE) {throw 'Surface test build failed.'}
   & $surfaceTest
   if ($LASTEXITCODE) {throw 'Surface tests failed.'}
@@ -131,7 +131,7 @@ Invoke-OfflineTest 'Comfort conversion' {
 }
 $lightningTest=Join-Path $base 'LightningTests.exe'
 Invoke-OfflineTest 'Lightning priorities and rod' {
-  & $dotnet @opts -target:exe "-out:$lightningTest" @simRefs "$PSScriptRoot/tests/Slime/LightningTests.cs" "$PSScriptRoot/src/Content/LightningRod.cs" "$PSScriptRoot/src/Slime/StaticCharge.cs" "$PSScriptRoot/src/Slime/LightningLife.cs" "$PSScriptRoot/src/Slime/SlimeRanch.cs" "$PSScriptRoot/src/Slime/PopCharge.cs" "$PSScriptRoot/src/Core/Rules.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
+  & $dotnet @opts -target:exe "-out:$lightningTest" @simRefs "$PSScriptRoot/tests/Slime/LightningTests.cs" "$PSScriptRoot/src/Content/LightningRod.cs" "$PSScriptRoot/src/Slime/StaticCharge.cs" "$PSScriptRoot/src/Slime/LightningLife.cs" "$PSScriptRoot/src/Slime/SearchRoute.cs" "$PSScriptRoot/src/Slime/SlimeRanch.cs" "$PSScriptRoot/src/Slime/PopCharge.cs" "$PSScriptRoot/src/Core/Rules.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
   if ($LASTEXITCODE) {throw 'Lightning test build failed.'}
   & $lightningTest
   if ($LASTEXITCODE) {throw 'Lightning tests failed.'}
@@ -251,6 +251,7 @@ foreach($item in @('core','jelly','berry','gummy','rainbow','custard','caramel',
 $stations=@('pudding_bionic_charger','pudding_bionic_station','pudding_slime_workbench','pudding_slime_assembler','pudding_dish','pudding_advanced_dish','pudding_nursery','pudding_royal_lab','pudding_interstellar_phone')
 $stations+='pudding_titanium_nitrogen_vent'
 $stations+='pudding_tin_volcano'
+$stations+=@('pudding_star_gate','pudding_star_freight')
 $stations+=@('pudding_dewdrop_telepad','pudding_dewdrop_minipod')
 $artNames+=$stations
 $artNames+=@('pudding_super_wire','pudding_super_bridge','pudding_super_transformer')

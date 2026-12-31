@@ -9,13 +9,29 @@ namespace Pudding.Slimes
 {
     public sealed class Entry : KMod.UserMod2
     {
+        // Harmony may JIT the original method during patching. Species tags and
+        // room constraints capture translated strings once, including when a
+        // patched method touches them indirectly through the codex.
+        internal const string AfterLocalization="PuddingSlimes.AfterLocalization";
+        [HarmonyPatch(typeof(Localization),nameof(Localization.Initialize))]
+        internal static class LocalizedPatches
+        {
+            static bool installed;
+            static void Postfix()
+            {
+                if(installed)return;
+                Patching.PatchCategory(typeof(Entry).Assembly,AfterLocalization);
+                installed=true;
+            }
+        }
+
         internal static Harmony Patching;
         public override void OnLoad(Harmony harmony)
         {
             Patching=harmony;
             SlimeText.Initialize(mod.ContentPath);
             PrincessCinema.DirectoryPath=System.IO.Path.Combine(mod.ContentPath,"movies");
-            base.OnLoad(harmony);
+            harmony.PatchAllUncategorized(typeof(Entry).Assembly);
             TinVolcano.Install(harmony);
             Construction.Register(NitrideMaterial.Conductor,NitrideMaterial.Title,NitrideMaterial.Description);
             Construction.Register(Construction.HighStrengthAlloy,Construction.AlloyTitle,BlastGuide.AlloyProtection);
@@ -27,7 +43,7 @@ namespace Pudding.Slimes
             Construction.Register(RocketSpecs.CeramicMaterial,SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"));
             SlimeFamily.RegisterNames();
             Strings.Add("STRINGS.CREATURES.SPECIES.PUDDINGCATSLIME.NAME",SlimeText.Pick("圣诞猫猫","Jinglepaws"));
-            Debug.Log("[PuddingSlimes] 0.7.0 loaded (Chemistry & Brewing)");
+            Debug.Log("[PuddingSlimes] 0.8.0 loaded");
         }
     }
 
@@ -84,7 +100,7 @@ namespace Pudding.Slimes
             if(s.Lightning) desc=SlimeBook.Special(s);
             if(s.Star) desc=UltimateRules.StarDescription(baby);
             if(s.Key=="BlazingSteel") desc=baby ? SlimeText.Pick("吃铁矿，只产出铁。满 5 周期长大后才会吸氧炼钢。","Youngsters eat Iron Ore and produce only Iron. They learn to breathe in Oxygen and make Steel at 5 cycles.") :
-                SlimeText.Pick("吃铁矿，通常产出铁。环境温度超过 200 °C 且有氧气时，吸入氧气炼钢。","Eats Iron Ore and usually produces Iron. In Oxygen hotter than 200 °C, it takes a deep breath and makes Steel instead.");
+                SlimeText.Pick("吃铁矿后会寻找可达的高温氧气，从自身和上下左右吸入超过 200 °C 的氧气炼钢。开炼前找不到氧气则产铁。","Seeks reachable Oxygen hotter than 200 °C after eating Iron Ore. Draws from its own cell and the four adjacent cells to make Steel. Produces Iron if none is found before starting.");
             if(s.Key=="Resin") desc=(baby?SlimeText.Pick("幼体满 5 周期后长大。","Hatchlings mature at 5 cycles. "):SlimeText.Pick("成年后可剪取塑料。","Adults can be sheared for Plastic. "))+
                 SlimeText.Pick("饥饿时会主动寻找可达的液面。每 60 kg 植物润滑油提供 250 千卡，同量花蜜或树脂提供 500 千卡。不能吸收树液。","When hungry, it seeks out a reachable liquid surface. Each 60 kg supplies 250 kcal from Phyto Oil or 500 kcal from Nectar or Resin. It can't absorb Sap.");
             if(s.Experiment) desc=baby?SlimeText.Pick("爱吃各种食物，长大后占据两格宽、两格高的空间。","Eats a bit of everything. Once grown, it needs two tiles of width and two of height."):SlimeText.Pick("吸食脚下的食物，每摄入 1,000 千卡产生 10 kg 树液。饥肠辘辘又找不到食物时会休眠。","Draws in food from the ground and produces 10 kg of Sap per 1,000 kcal consumed. If it runs out of food while starving, it goes dormant.");
@@ -222,14 +238,15 @@ namespace Pudding.Slimes
         // The order in this builder also determines which activities can interrupt power work.
         internal static void AddActivities(ChoreTable.Builder table,Species s,bool baby,bool nocturnal,GameObject go,KAnimFile art)
         {
-            table.PushInterruptGroup()
+            // Emergency states above may preempt a committed batch. Ordinary chores wait.
+            table.Add(new SlimeSmelt.Def(),!baby && s.Key=="BlazingSteel")
+                .Add(new BurstTrip.Def(),!baby && s.Creeper).PushInterruptGroup()
                 .Add(new CreatureSleepStates.Def(),(baby && !s.Ultimate && !s.Lightning) || nocturnal).Add(new FixedCaptureStates.Def())
                 // Only a real nighttime wire reservation ranks above ranching. Passive
                 // sleep, button pressing and rod use share the slot just before idle.
                 .Add(new LightningTask.Def(true),s.Lightning)
                 .Add(new UltimateActivity.Def(),s.Ultimate)
                 .Add(new RanchedStates.Def(),!baby).Add(new LayEggStates.Def(),!baby && !s.Ultimate)
-                .Add(new SlimeSmelt.Def(),!baby && s.Key=="BlazingSteel")
                 .Add(new EatStates.Def(),!s.Ultimate && !s.Lightning && s.Key!="Resin")
                 .Add(new DelightStates.Def(),!s.Lightning)
                 .Add(new VisitPool.Def(),s.SeeksMoisture)

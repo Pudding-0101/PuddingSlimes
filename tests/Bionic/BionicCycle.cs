@@ -174,7 +174,7 @@ public class Db{
  public Perk CanCraftElectronics=new Perk{Id="CanCraftElectronics"},CanMakeMissiles=new Perk{Id="CanMakeMissiles"};
  public class Rate{public float multiplier,baseValue;public Rate(float factor){multiplier=factor;}}
  public Rate SeedHarvestChance=new Rate(.033f),DiggingSpeed=new Rate(.25f),ConstructionSpeed=new Rate(.25f),HarvestSpeed=new Rate(.05f),
-  PlantTendSpeed=new Rate(.025f),MachinerySpeed=new Rate(.1f),CookingSpeed=new Rate(.05f);
+  PlantTendSpeed=new Rate(.025f),MachinerySpeed=new Rate(.1f),CookingSpeed=new Rate(.05f),ResearchSpeed=new Rate(.4f),PilotingSpeed=new Rate(.025f);
 }
 namespace TUNING{
  public class DUPLICANTSTATS{
@@ -211,6 +211,25 @@ public class RoomTracker:Component{public bool valid=true;public bool IsInCorrec
 public class PowerControlStationConfig{
  public const string ROLE_PERK="CanPowerTinker";
  public static Tag TINKER_TOOLS=new Tag(),MATERIAL_FOR_TINKER=new Tag();
+}
+namespace Pudding.Slimes {
+ public static class AmmoniaMatter {
+  public sealed class TestElement {readonly Tag tag;public TestElement(string id){tag=id;}public Tag CreateTag()=>tag;}
+  public static readonly TestElement Granules=new TestElement("PuddingUrea"),Aqueous=new TestElement("PuddingAmmoniaSolution");
+ }
+}
+namespace Pudding.Slimes.Chemistry {
+ // This harness uses ordinary fabricators. PulseStockTests exercises the real
+ // pulse reactor and the TNT-specific reserve against the game assemblies.
+ internal static class PulseStock {
+  internal static float FetchAmount(ComplexRecipe.Part part,ComplexFabricator machine)=>part.amount;
+ }
+ public static class AdvancedToolsConfig {public const string ID="PuddingAdvancedFarmTools";}
+ public static class AdvancedFarmConfig {
+  public const string ID="PuddingAdvancedFarmStation",Boost="PuddingAdvancedFarmTinker";
+  public static bool Ready(Storage bin)=>bin!=null && bin.FindFirstWithMass(FarmStationConfig.MATERIAL_FOR_TINKER,5)!=null &&
+   bin.GetMassAvailable(AmmoniaMatter.Granules.CreateTag())>=3 && bin.GetMassAvailable(AmmoniaMatter.Aqueous.CreateTag())>=2;
+ }
 }
 public class FarmStationConfig{
  public static Tag TINKER_TOOLS=new Tag(),MATERIAL_FOR_TINKER=new Tag();
@@ -462,7 +481,7 @@ public class Pickupable:Component{
 }
 namespace Pudding.Slimes{
  public class SlimeText{internal static string Fmt(string zh,string en,params object[] args)=>string.Format(zh,args);public static string Pick(string a,string b)=>a;}
- public class BionicSlots:Component{public int[] bonus=new int[6];public int FixedBonus(int i)=>bonus[i];
+ public class BionicSlots:Component{public int[] bonus=new int[8];public int FixedBonus(int i)=>bonus[i];
   public int Assigned(int i)=>bonus[i];
   public int FreePoints;
   public bool AdjustPool(int i,int delta){
@@ -671,7 +690,7 @@ namespace Pudding.Slimes{
    BionicParts.TestTier=1;
   }
   static void GrowthTest(int h){
-   for(int tier=1;tier<=3;tier++){
+   for(int tier=1;tier<=4;tier++){
     BionicParts.TestTier=tier;
     var u=NewUnit(h);
     Check(u.Level==0 && u.LevelPercent==0 && u.Points==0 && u.NextCost==600,"new chassis starts at zero");
@@ -690,15 +709,16 @@ namespace Pudding.Slimes{
     for(int i=0;i<10;i++)Check(u.AddPoint(0),"spend one point");
     Check(!u.AddPoint(1) && u.Skill(0)==strength+10 && u.Points==0 && u.Level==10,"no eleventh point");
     var pool=u.GetComponent<BionicSlots>();
-    pool.FreePoints=tier*10;
-    int cap=(tier+1)*10;
+    int chips=(tier==4?5:tier)*10;
+    pool.FreePoints=chips;
+    int cap=10+chips;
     u.SetAllocation(0,"999");
-    Check(u.Allocation(0)==cap && u.Points==0 && pool.bonus[0]==tier*10,"joint cap");
+    Check(u.Allocation(0)==cap && u.Points==0 && pool.bonus[0]==chips,"joint cap");
     u.SetAllocation(0,"0");u.SetAllocation(5,"999");
     Check(u.Allocation(5)==(tier==1?0:cap) && u.Points==(tier==1?cap:0),"refund and reassign to unlocked cooking");
     if(tier>1){
      u.SetAllocation(5,"7");
-     Check(u.Points==cap-7 && pool.FreePoints==tier*10 && u.Skill(5)==BionicRules.Initial(tier,5)+7,"refund chip points first");
+     Check(u.Points==cap-7 && pool.FreePoints==chips && u.Skill(5)==BionicRules.Initial(tier,5)+7,"refund chip points first");
     }
    }
    BionicParts.TestTier=3;
@@ -765,11 +785,11 @@ namespace Pudding.Slimes{
    }
    var unit=Load(null,null);
    var ranks=(int[])ranksField.GetValue(unit);var spent=(int[])spentField.GetValue(unit);
-   Check(ranks.Length==6 && ranks[0]==3 && ranks[4]==3 && spent.Length==6 && spent[0]==0 && spent[4]==0,"null arrays reset");
+   Check(ranks.Length==6 && ranks[0]==3 && ranks[4]==3 && spent.Length==8 && spent[0]==0 && spent[4]==0,"null arrays reset");
    Check(unit.Learned(0)==BionicRules.Initial(3,0) && unit.Points==0 && unit.Priority(0)==3,"null arrays usable");
    unit=Load(new[]{5,5},new[]{1},2);
    ranks=(int[])ranksField.GetValue(unit);spent=(int[])spentField.GetValue(unit);
-   Check(ranks.Length==6 && ranks[0]==5 && ranks[1]==5 && ranks[4]==3 && spent.Length==6 && spent[0]==1 && spent[4]==0 && unit.Points==1,"short arrays preserve existing values");
+   Check(ranks.Length==6 && ranks[0]==5 && ranks[1]==5 && ranks[4]==3 && spent.Length==8 && spent[0]==1 && spent[4]==0 && unit.Points==1,"short arrays preserve existing values");
    unit=Load(new[]{2,0,4,5,1,3},new[]{1,0,2,0,1,6},5);
    Check(unit.Priority(0)==2 && unit.Priority(4)==1 && unit.Points==1,"extra fields ignored without erasing progress");
    unit=Load(new[]{-1,6,0,5,2},new[]{-3,99,10,11,4},10);
@@ -781,6 +801,29 @@ namespace Pudding.Slimes{
    ranks=(int[])ranksField.GetValue(unit);spent=(int[])spentField.GetValue(unit);
    Check(ranks[0]==3 && ranks[4]==5 && spent[0]==1 && spent[2]==2 && unit.Priority(5)==3 && spent[5]==0,"valid arrays kept, cooking defaults added");
    Check(unit.Learned(0)==BionicRules.Initial(3,0)+1 && unit.Priority(4)==5,"valid progress kept");
+   Check(!unit.AddPoint(6) && !unit.AddPoint(7),"royal attributes locked below tier IV");
+   BionicParts.TestTier=4;
+   for(int level=1;level<=10;level++){
+    unit=Load(null,new[]{0,0,0,0,level*2,0},level);
+    Check(unit.GrowthPoints==level && unit.Allocation(4)==level && unit.Points==0,"legacy double growth stays in its original stat");
+   }
+   unit=Load(new[]{3,3,3,3,0,3},new[]{0,0,0,0,15,1},10);
+   Check(unit.Allocation(4)==9 && unit.Allocation(5)==1 && unit.Points==0,"legacy six-stat growth scaled proportionally");
+   unit=Load(null,new[]{0,0,0,0,0,0,8,12},10);
+   Check(unit.Allocation(6)==4 && unit.Allocation(7)==6 && unit.Points==0,"legacy research and piloting preserve their shares");
+   unit=Load(null,(int[])spentField.GetValue(unit),10);
+   Check(unit.Allocation(6)==4 && unit.Allocation(7)==6 && unit.Points==0,"repeat load does not scale again");
+   unit=Load(new[]{3,3,3,3,0,3},new[]{0,0,0,0,5,1},10);
+   Check(unit.Skill(4)==10 && unit.Skill(5)==5 && unit.ResearchRate==1f && unit.PilotRate==1f && unit.Points==4,"retain six allocations within budget, no mechanical speed bonus");
+   unit.GetComponent<BionicSlots>().FreePoints=50;
+   unit.SetAllocation(6,"10");
+   Check(unit.ResearchRate==5f && unit.PilotRate==1f && unit.Points==44,"research spends growth and chip points");
+   unit.SetAllocation(7,"20");
+   Check(unit.ResearchRate==5f && unit.PilotRate==1.5f && unit.Points==24,"piloting independent of research");
+   unit.SetAllocation(6,"0");unit.SetAllocation(7,"0");
+   Check(unit.Points==54 && unit.ResearchRate==1f && unit.PilotRate==1f,"royal refunds restore both rates");
+   unit.SetAllocation(4,"0");unit.SetAllocation(5,"0");unit.SetAllocation(7,"100");
+   Check(unit.Allocation(7)==60 && unit.Points==0 && !unit.AddPoint(6),"all eight attributes share the 60 point cap");
    BionicParts.TestTier=1;
   }
 

@@ -28,7 +28,8 @@ namespace Pudding.Slimes.Chemistry
             new Pipe(ConduitType.Gas,false,2,3),      // Gaseous product
             new Pipe(ConduitType.Liquid,false,2,1,1), // Liquid product
             new Pipe(ConduitType.Liquid,true,-1,0),   // Coolant
-            new Pipe(ConduitType.Liquid,false,2,0,2)  // Coolant return
+            new Pipe(ConduitType.Liquid,false,2,0,2), // Coolant return
+            new Pipe(ConduitType.Liquid,true,-1,1)    // Clean process water
         };
 
         internal static void Configure(BuildingDef def)
