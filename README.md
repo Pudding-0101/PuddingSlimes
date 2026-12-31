@@ -64,3 +64,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Game "D:\SteamL
 本轮维护通过离线检查、完整构建和中英文 API 检查。实机游玩和旧档回归待验证。独立的[湿谷美术归档](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next)含演示和预览，构建时无需下载。
 
 [开发进度与生态设计](PROGRESS.md) · [历史版本记录](README.history.md) · [English guide](README.en.md)
+
+## 使用许可
+
+项目软件采用 [MPL-2.0](LICENSE)。项目有权授权的原创美术、动画、音视频、剧情和文档采用 [CC BY-NC-SA 4.0](LICENSE_ASSETS.md)。第三方内容保留原条款，使用前请核对[文件范围和外部依赖](NOTICE.md)及[贡献者署名](CREDITS.md)。

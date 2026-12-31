@@ -71,3 +71,7 @@ Rescue the Queen, then give both Slimes room to stand freely on the same level, 
 Build a Slime Research Station and assign a Duplicant with Advanced Research. Each Royal Research point uses 5 kg of Royal Gel. Royal Metallurgy unlocks Royal Alloy at the Molecular Forge. Royal Biotechnology unlocks the Advanced Culture Dish and Crystal Nursery.
 
 The Stardust Engine burns 200 g of Stardust and 5 kg of Solid Oxygen per hex. A full load of 10 kg of Stardust and 250 kg of Solid Oxygen gives a range of 50 hexes. Use a Solid Oxidizer Tank and reserve enough fuel for the return trip.
+
+## Licensing
+
+Project software is available under the [Mozilla Public License 2.0](LICENSE). Original art, animations, audio, video, narrative and documentation that the contributors can license are available under [CC BY-NC-SA 4.0](LICENSE_ASSETS.md). Third-party content retains its own terms. See [scope and dependencies](NOTICE.md) and [credits](CREDITS.md).
