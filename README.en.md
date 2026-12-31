@@ -1,5 +1,7 @@
 # slime
 
+**[0.8.2 · Gas release, TNT flight protection and startup improvements](docs/updates/0.8.2.en.md)**
+
 **[0.8.1 · Startup fix](docs/updates/0.8.1.en.md)**
 
 Author: Pudding

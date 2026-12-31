@@ -8,12 +8,11 @@ using TUNING;
 
 namespace Pudding.Slimes.Chemistry
 {
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class TrialFacilities
     {
         internal const string Bed="PuddingCrystalBed", Royal="PuddingRoyalCrystalBed", Extractor="PuddingEssenceExtractor";
         internal const string Seed="PuddingBedHighSeed";
-        static void Prefix()
+        internal static void RegisterBuildings()
         {
             Register(Bed,Pick("普通晶床","Crystal Bed"),
                 SlimeText.Fmt("高阶史莱姆核心是晶种。每批消耗 {0} kg 史莱姆凝胶和 5 kg 浓缩营养液，可采收 15 kg 结晶。",

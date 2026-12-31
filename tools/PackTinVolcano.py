@@ -25,7 +25,9 @@ for s,(w,ht,uv) in symbols.items():
  build+=u(h(s),h(s),0,0,1,0,1,0)+f(0,0,w,ht,*(a/1254 for a in uv))
 (dest/(name+'_build.bytes')).write_bytes(build+table(symbols))
 def layer(s,x,y,glow=0):
- return u(h(s),0,h(s),0)+f(1,1,1-glow*.10,1-glow*.20,1,0,0,1,x,y,0)
+ # KGlobalAnimParser uses alpha * red, and requires all three multipliers to match.
+ shade=1-glow*.20
+ return u(h(s),0,h(s),0)+f(1,shade,shade,shade,1,0,0,1,x,y,0)
 clips={'inactive':10,'shake':40,'erupt':60,'erupt_water':60,'ui':5}
 data=b'';elements=0
 for clip,n in clips.items():

@@ -100,7 +100,7 @@ namespace Pudding.Slimes
         public float GetSliderMax(int i)=>3;
         public float GetSliderValue(int i)=>target;
         public string GetSliderTooltipKey(int i)=>Slider+"TOOLTIP";
-        public string GetSliderTooltip(int i)=>Fmt("水平射程 {0} 格，遇到实体格提前停下。离开发射器后倒计时 5 秒。","Travels up to {0} tiles horizontally, stopping at a solid tile. Five-second countdown starts on launch.",target);
+        public string GetSliderTooltip(int i)=>Fmt("水平射程 {0} 格，遇到实体格提前停下。出膛后倒计时 5 秒，落地后才会被其他爆炸引爆。","Travels up to {0} tiles horizontally, stopping at a solid tile. The 5-second fuse starts at launch. Other blasts can trigger TNT only after it lands.",target);
         public void SetSliderValue(float value,int i){target=Mathf.Clamp(Mathf.RoundToInt(value),1,3);}
         protected override void OnSpawn()
         {
@@ -221,9 +221,14 @@ namespace Pudding.Slimes
             if(index==null)index=new FlightCells<BlastFlight>();
             var shots=index.At(cell,flightRevision,flying,FlightCell);
             if(shots==null)return 0;
+            // A floor can disappear without the shot moving. Inspect it at collection
+            // time, not when building the position index or loading a saved shot.
+            int below=Step(cell,0,-1);
+            bool supported=below!=Grid.InvalidCell && Grid.IsSolidCell(below);
             float kg=0;
             foreach(var f in shots)
-                if(FlightCell(f)==cell && flying.Contains(f))kg+=f.Consume();
+                if(FlightCell(f)==cell && BlastMath.CanChainFlight(f.steps,supported) && flying.Contains(f))
+                    kg+=f.Consume();
             return kg;
         }
         float Consume()

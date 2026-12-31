@@ -49,6 +49,9 @@ namespace Pudding.Slimes
         internal static float BatchKg(int count)=>ShotCount(count)*ShotKg;
         internal static int RequestCount(bool high,bool green,int count,float stock)
             =>!high && green && stock>=BatchKg(count)?ShotCount(count):0;
+        // Only secondary blasts check this. The launch fuse keeps running in flight.
+        internal static bool CanChainFlight(int remainingSteps,bool supported)
+            =>remainingSteps==0 && supported;
         // Both Creeper species retain blast immunity at both ages.
         internal static float DamageTo(BlastOrigin source,bool happy,string prefab,float kg)
         {

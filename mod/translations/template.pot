@@ -172,7 +172,7 @@ msgctxt "PUDDING.F6411FD5685D04D810DF"
 msgid "\nThe Queen "
 msgstr ""
 
-#: src/Content/BlastMenu.cs:29
+#: src/Content/BlastMenu.cs:28
 msgctxt "PUDDING.6A40E3CDC3F2DD7B1132"
 msgid "\nThe left tile supplies power and accepts the enable signal. The battery on the right displays stored blast energy and outputs its charge signal. A full grid still consumes stored energy."
 msgstr ""
@@ -268,8 +268,8 @@ msgid "\n• Set door access by chassis tier under Robots. On horizontal doors, 
 msgstr ""
 
 #: src/Codex/ValeChemBook.cs:115
-msgctxt "PUDDING.BFBC4DF9F6AD2A479082"
-msgid "\n• TNT deals 5 damage per 10 kg to Duplicants and critters in range. A 50 kg blast deals 25 damage. Mass is combined within a cell and hits from separate blasts stack. The radius starts at 4 tiles and increases to 5, 6, 7 or 8 tiles at 20, 40, 80 or 160 kg in the same cell.\n• Loose, armed, rail and stored TNT can detonate in a chain, except inside the sealed Pulse Reactor."
+msgctxt "PUDDING.3AEF57A7E21F2C25E7E5"
+msgid "\n• TNT deals 5 damage per 10 kg to Duplicants and critters in range. A 50 kg blast deals 25 damage. Mass is combined within a cell and hits from separate blasts stack. The radius starts at 4 tiles and increases to 5, 6, 7 or 8 tiles at 20, 40, 80 or 160 kg in the same cell.\n• Loose TNT, rail cargo and stored TNT can detonate in a chain, except inside the sealed Pulse Reactor.\n• Launched TNT can chain only after horizontal travel ends and it lands. Its fuse expires five seconds after launch, even in midair."
 msgstr ""
 
 #: src/Codex/BlastGuide.cs:56
@@ -387,7 +387,7 @@ msgctxt "PUDDING.52622274C70568609ED5"
 msgid " Crystal of its own kind."
 msgstr ""
 
-#: src/Content/DishConfig.cs:213
+#: src/Content/DishConfig.cs:212
 msgctxt "PUDDING.B88093C92A8B3F92962D"
 msgid " Crystal. A tame hatchling will emerge after 30 cycles."
 msgstr ""
@@ -917,7 +917,7 @@ msgctxt "PUDDING.C420F5A88EBE7F927B9B"
 msgid "150 kg of Mixed Effluent per batch. No Flocculant."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:93
+#: src/Chemistry/WetDeviceConfigs.cs:92
 msgctxt "PUDDING.BCA41AC11E251523AF5D"
 msgid "150 kg of Mixed Effluent settles in 300 s into 125 kg of Polluted Water and 25 kg of Industrial Sludge without Flocculant. Other recipes take 100 kg per batch. After 50 batches, a replacement is requested automatically.\nWhen enabled, each batch requires 1 kg of Flocculant and waits if short. Below {2} kg, delivery is requested up to {3} kg, even during processing. Changes apply to the next batch.\n\n• Water- or ethanol-based Diluted Gel    Settles in {0} s into 80 kg of nutrient solution and 20 kg of sediment.\n• Faster settling    Add 1 kg of Flocculant to cut the time to {1} s and increase sediment to 21 kg.\n• Sulfurous Seawater    Requires 1 kg of Flocculant. Yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge.\n• Plant Blend    Settles in 300 s without Flocculant. Yields 25 kg of Plant Oil, 60 kg of Polluted Water and 15 kg of Gel Sediment."
 msgstr ""
@@ -932,7 +932,7 @@ msgctxt "PUDDING.0DB186424F114606995D"
 msgid "2,400 kcal per serving, quality 0, base shelf life of 8 cycles.\nHarvest a ripe Glowcap for one crown. Eat it raw or cook it on an Electric Grill to make one Fried Mushroom."
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:178
+#: src/Chemistry/LocalBeds.cs:177
 msgctxt "PUDDING.8BD766453F04F716891E"
 msgid "20–25 °C, 1.5–2.5 kg gas per tile, darkness. Missing inputs pause growth."
 msgstr ""
@@ -1002,7 +1002,7 @@ msgctxt "PUDDING.D93374661D1413E1ECE6"
 msgid "A Cluster in a Bottle"
 msgstr ""
 
-#: src/Content/DishConfig.cs:39
+#: src/Content/DishConfig.cs:38
 msgctxt "PUDDING.7AC6961CE82E22311511"
 msgid "A Duplicant peels a lemon or cracks a coconut in {0} s at base speed. The flesh retains its freshness. Collect peels and shells separately. Juicing runs automatically in 10 s batches once the ingredient and an equal mass of Water are available. Connect a Water pipe at the lower right or leave it disconnected for bottled deliveries. Juice leaves through the lower left outlet or in bottles if unconnected. Duplicants can mix bottled juices using a Coconut Shell. Four servings drop per batch. No power required."
 msgstr ""
@@ -1012,7 +1012,7 @@ msgctxt "PUDDING.C41843437AF4DD870B7A"
 msgid "A Family Reunited"
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:19
+#: src/Chemistry/LocalBeds.cs:18
 msgctxt "PUDDING.044299F583551767B047"
 msgid "A High-Tier Core seeds the bed. Each batch consumes {0} kg of Slime Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of crystals."
 msgstr ""
@@ -1032,7 +1032,7 @@ msgctxt "PUDDING.C396B5739607B590173C"
 msgid "A Rainbow Core seeds the Royal Crystal Bed and stays in place. Each batch consumes {0} kg of Royal Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of Royal Crystals in 600 s."
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:22
+#: src/Chemistry/LocalBeds.cs:21
 msgctxt "PUDDING.1E265B8EB1BB63C144F2"
 msgid "A Rainbow Core seeds the bed. Each batch consumes 10 kg of Royal Gel and 5 kg of Concentrated Nutrient Solution."
 msgstr ""
@@ -1047,7 +1047,7 @@ msgctxt "PUDDING.5AEEB2922B04EB149D50"
 msgid "A Rocket Platform awaits on Dewdrop Shard. Slime Vale and the Sulfur Sea sit above a bed of molten metals."
 msgstr ""
 
-#: src/Content/BlastMenu.cs:35
+#: src/Content/BlastMenu.cs:34
 msgctxt "PUDDING.1C9F329782ABFD82D2B3"
 msgid "A Royal Alloy flywheel that spins like a tiny crown."
 msgstr ""
@@ -1057,12 +1057,12 @@ msgctxt "PUDDING.097D2517717C959233AA"
 msgid "A Royal Thank-You"
 msgstr ""
 
-#: src/Vale/ValeStatue.cs:48
+#: src/Vale/ValeStatue.cs:47
 msgctxt "PUDDING.C946B72361C833F1A484"
 msgid "A Slime carved from Gelstone."
 msgstr ""
 
-#: src/Content/SuperGrid.cs:39
+#: src/Content/SuperGrid.cs:38
 msgctxt "PUDDING.0FA7A0A47FCFCE512A1E"
 msgid "A Titanium Nitride core carries heavy loads through walls."
 msgstr ""
@@ -1087,7 +1087,7 @@ msgctxt "PUDDING.D24AA95FE189B64FE3C0"
 msgid "A blue gem catches the starlight beneath a golden cap."
 msgstr ""
 
-#: src/Content/DishConfig.cs:34
+#: src/Content/DishConfig.cs:33
 msgctxt "PUDDING.2D4786B9D66578BDFA24"
 msgid "A busy counter for shipments between distant colonies."
 msgstr ""
@@ -1132,7 +1132,7 @@ msgctxt "PUDDING.FC4F65C48E7F76A7989F"
 msgid "A cryogenic liquid that readily boils when warmed."
 msgstr ""
 
-#: src/Content/DishConfig.cs:59
+#: src/Content/DishConfig.cs:58
 msgctxt "PUDDING.A18E418A33CEAE6849ED"
 msgid "A culture dish made from Royal Alloy."
 msgstr ""
@@ -1172,7 +1172,7 @@ msgctxt "PUDDING.F2D65A94F05E7C990F60"
 msgid "A flux blended from refined Tin and Slime Gel."
 msgstr ""
 
-#: src/Content/BlastMenu.cs:31
+#: src/Content/BlastMenu.cs:30
 msgctxt "PUDDING.70D53471332EE9F0B02E"
 msgid "A flywheel made from any High-Strength Alloy turns a brief jolt into steady power."
 msgstr ""
@@ -1277,7 +1277,7 @@ msgctxt "PUDDING.E9EF79784581D8555332"
 msgid "A paste made from alloy gel and Lime. Squeeze it from the tube to prepare a batch for smelting."
 msgstr ""
 
-#: src/Content/DishConfig.cs:43
+#: src/Content/DishConfig.cs:42
 msgctxt "PUDDING.AEC8F78D7BDA6A7107AD"
 msgid "A place for little critters to let off some static."
 msgstr ""
@@ -1287,7 +1287,7 @@ msgctxt "PUDDING.E29FB41FA2F9ACC1CC5F"
 msgid "A princess of the Slime royal family. She eats Rainbow Jelly and produces Royal Gel. Once tame, she seeks out Cores on the ground and eats 1 kg at a time, up to 10 kg per cycle. She never ages or reproduces."
 msgstr ""
 
-#: src/Content/DishConfig.cs:38
+#: src/Content/DishConfig.cs:37
 msgctxt "PUDDING.0C1041086103DD914F48"
 msgid "A rack of utensils and a board sturdy enough to crack coconuts on."
 msgstr ""
@@ -1312,9 +1312,9 @@ msgctxt "PUDDING.9AA5C2387DE96BECE33B"
 msgid "A ripe Glowcap emits 200 lux within a two-tile radius until harvested or wilted. Plant the spores or combine them with Fluorite Powder in a Spice Grinder to make Nightglow Spice."
 msgstr ""
 
-#: src/Content/BlastMenu.cs:39
-msgctxt "PUDDING.99A2275535D8CEE39389"
-msgid "A rising edge powers a one-second launch of 1–20 TNT charges at 10 kg each. Horizontal range is 1–3 tiles. The five-second timer starts at launch."
+#: src/Content/BlastMenu.cs:38
+msgctxt "PUDDING.82E7ADB62D497E0F7E0B"
+msgid "A rising edge powers a one-second launch of 1–20 TNT charges at 10 kg each. Horizontal range is 1–3 tiles. The five-second fuse starts at launch. Only landed shots can chain."
 msgstr ""
 
 #: src/Worldgen/LemonTree.cs:85
@@ -1337,7 +1337,7 @@ msgctxt "PUDDING.DDE61042BE38AD327674"
 msgid "A silver-flecked ore that can be refined into Tin."
 msgstr ""
 
-#: src/Royal/RoyalTree.cs:154
+#: src/Royal/RoyalTree.cs:153
 msgctxt "PUDDING.096C23B94518527187DF"
 msgid "A single drop of Royal Gel holds the secrets of the royal family."
 msgstr ""
@@ -1347,7 +1347,7 @@ msgctxt "PUDDING.FEB8B3BFF451C41431BF"
 msgid "A small core formed inside a basic Slime. Different additives can steer its offspring toward very different diets."
 msgstr ""
 
-#: src/Vale/ValeStatue.cs:31
+#: src/Vale/ValeStatue.cs:30
 msgctxt "PUDDING.BCC9A392B73F79387144"
 msgid "A smile waits inside the Gelstone."
 msgstr ""
@@ -1367,7 +1367,7 @@ msgctxt "PUDDING.B9B5129BED45E21907EC"
 msgid "A special alloy that withstands high temperatures and conducts heat quickly. A golden rim frames its pale violet surface."
 msgstr ""
 
-#: src/Content/DishConfig.cs:41
+#: src/Content/DishConfig.cs:40
 msgctxt "PUDDING.92A0EB3C4FF24DA30F22"
 msgid "A spring pad for Lightning Slimes."
 msgstr ""
@@ -1622,7 +1622,7 @@ msgctxt "PUDDING.36D4380ED2A4BAD58B62"
 msgid "Adults use {0:N0} kcal per cycle and store {1:N0} kcal. Hatchlings use {2:N0} kcal per cycle and store {3:N0} kcal.\nEach egg costs {4:N0} kcal. Tame adults must be happy at the start of the last cycle and above 90% energy to begin splitting."
 msgstr ""
 
-#: src/Chemistry/AdvancedChemicalStation.cs:98
+#: src/Chemistry/AdvancedChemicalStation.cs:97
 msgctxt "PUDDING.B0A3C9BC0B31D9D8FD62"
 msgid "Advanced Chemical Station"
 msgstr ""
@@ -1637,7 +1637,7 @@ msgctxt "PUDDING.C9548B815E2A3FD7FBFF"
 msgid "Advanced Core"
 msgstr ""
 
-#: src/Content/DishConfig.cs:59
+#: src/Content/DishConfig.cs:58
 msgctxt "PUDDING.623A14A19CBB12A90F70"
 msgid "Advanced Culture Dish"
 msgstr ""
@@ -1932,7 +1932,7 @@ msgctxt "PUDDING.5E8B55CE26D98BEBBF5B"
 msgid "Assembly"
 msgstr ""
 
-#: src/Content/DishConfig.cs:46
+#: src/Content/DishConfig.cs:45
 msgctxt "PUDDING.E493B8C5A49566CACFCF"
 msgid "Assign up to 3 units in Config. In Storage, select loose items for automatic collection at Supply priority. Work range starts at the lower-left charging bay. One unit charges while others wait at idle power. Holds 10,000 kg. Full storage allows charging and power outages allow unloading."
 msgstr ""
@@ -2097,7 +2097,7 @@ msgctxt "PUDDING.3A0459E9405064238F5D"
 msgid "Balance after purchase: {0:N0}"
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:27
+#: src/Chemistry/CellarBuildings.cs:26
 msgctxt "PUDDING.214299E8A66B8AD011B4"
 msgid "Bar Counter"
 msgstr ""
@@ -2137,7 +2137,7 @@ msgctxt "PUDDING.8BE6EBF2330C42F8CE0E"
 msgid "Base {0}  +  Allocated {1}"
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:87
+#: src/Chemistry/WetDeviceConfigs.cs:86
 msgctxt "PUDDING.FCB139FFC461EA65E2AF"
 msgid "Basic Chemical Station"
 msgstr ""
@@ -2212,7 +2212,7 @@ msgctxt "PUDDING.A54BAFE52F50A16D0C67"
 msgid "Berry Lemon Wine"
 msgstr ""
 
-#: src/Content/DishConfig.cs:41
+#: src/Content/DishConfig.cs:40
 msgctxt "PUDDING.5E6CD18385150B86CF1A"
 msgid "Big Button"
 msgstr ""
@@ -2257,17 +2257,17 @@ msgctxt "PUDDING.9A071E40D5B97C099F3C"
 msgid "Bionic Skills"
 msgstr ""
 
-#: src/Content/DishConfig.cs:53
+#: src/Content/DishConfig.cs:52
 msgctxt "PUDDING.24A426C14145F06FA138"
 msgid "Bionic Slime Assembler"
 msgstr ""
 
-#: src/Content/DishConfig.cs:47
+#: src/Content/DishConfig.cs:46
 msgctxt "PUDDING.534E0563D4CB859F9C4D"
 msgid "Bionic Slime Charging Station"
 msgstr ""
 
-#: src/Content/DishConfig.cs:49
+#: src/Content/DishConfig.cs:48
 msgctxt "PUDDING.230C13E57AD05BFBD1A4"
 msgid "Bionic Slime Charging Station (Legacy)"
 msgstr ""
@@ -2287,7 +2287,7 @@ msgctxt "PUDDING.1EDDB2172C2CDDC16F5A"
 msgid "Bionic Slime Chassis Mk 3"
 msgstr ""
 
-#: src/Content/BlastMenu.cs:30
+#: src/Content/BlastMenu.cs:29
 msgctxt "PUDDING.CBBB1749D00FED143AC6"
 msgid "Blast Generator"
 msgstr ""
@@ -2357,7 +2357,7 @@ msgctxt "PUDDING.2EF67CC06762684727C3"
 msgid "Blooms near a Slime or a finished Slime Sculpture, increasing nearby Decor."
 msgstr ""
 
-#: src/Core/Rules.cs:410 src/Vale/ValeStatue.cs:43
+#: src/Core/Rules.cs:410 src/Vale/ValeStatue.cs:42
 msgctxt "PUDDING.4422AD8C5E1C763CCCA5"
 msgid "Blue Slime"
 msgstr ""
@@ -2392,7 +2392,7 @@ msgctxt "PUDDING.2A34A3AC8232F398626D"
 msgid "Botany"
 msgstr ""
 
-#: src/Content/DishConfig.cs:52
+#: src/Content/DishConfig.cs:51
 msgctxt "PUDDING.5E8091286ACCCD530C0A"
 msgid "Both biochips and bio-batteries require Soldering Flux. Duplicants and units of Mk II or higher can deliver bottled Nitrogen for chips."
 msgstr ""
@@ -2492,12 +2492,12 @@ msgctxt "PUDDING.1BE1B3A661BAC51EA9DF"
 msgid "Build and power an Interstellar Phone Booth under Ranching on this planetoid. Both the Princess and a Duplicant with the Ranching skill must be able to reach it."
 msgstr ""
 
-#: src/Presentation/SlimeBuildMenu.cs:37
+#: src/Presentation/SlimeBuildMenu.cs:42
 msgctxt "PUDDING.0739A07FF9D51C3EA88C"
 msgid "Build chemical processing equipment."
 msgstr ""
 
-#: src/Presentation/SlimeBuildMenu.cs:102
+#: src/Presentation/SlimeBuildMenu.cs:107
 msgctxt "PUDDING.E571775E10C5541ABC28"
 msgid "Build slime facilities."
 msgstr ""
@@ -2602,7 +2602,7 @@ msgctxt "PUDDING.8A1B8141BDC25BA0BD86"
 msgid "Cannot return to the charging area. Restore access or carry the sleeping unit back to its station."
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:12
+#: src/Chemistry/CellarBuildings.cs:11
 msgctxt "PUDDING.4B6169B06168E80FE2BD"
 msgid "Capacity    100 kg.\nFilling    Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles.\nSealing    Seal early or wait for the target fill (default 100%). Once sealed, only withdrawals are allowed.\nAging    After 50 cycles, the remaining wine becomes Cellar Reserve."
 msgstr ""
@@ -2642,12 +2642,12 @@ msgctxt "PUDDING.6EBAF0B4D663D77BA0AC"
 msgid "Carries 100 kW through walls.\nNo Decor penalty."
 msgstr ""
 
-#: src/Content/SuperGrid.cs:45
+#: src/Content/SuperGrid.cs:44
 msgctxt "PUDDING.6327FC7381E8827B580C"
 msgid "Carries up to 100 kW between the ends without connecting the wire underneath."
 msgstr ""
 
-#: src/Content/SuperGrid.cs:40
+#: src/Content/SuperGrid.cs:39
 msgctxt "PUDDING.065C4C64E84C77EE583E"
 msgid "Carries up to 100 kW through walls and floors without a Decor penalty. The weakest wire or bridge limits the circuit."
 msgstr ""
@@ -2717,12 +2717,12 @@ msgctxt "PUDDING.DBE6B515B99FBD6A9F84"
 msgid "Changing wine will pause deliveries."
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:77
+#: src/Space/StarGateConfig.cs:76
 msgctxt "PUDDING.CAD842D1EC1843DDC25D"
 msgid "Channel"
 msgstr ""
 
-#: src/Space/StarLink.cs:120
+#: src/Space/StarLink.cs:130
 msgctxt "PUDDING.8D6A3E92589B81ECB13D"
 msgid "Channel {0} · "
 msgstr ""
@@ -2737,7 +2737,7 @@ msgctxt "PUDDING.E43207579CF014D48B64"
 msgid "Charge "
 msgstr ""
 
-#: src/Content/BlastMenu.cs:22
+#: src/Content/BlastMenu.cs:21
 msgctxt "PUDDING.6055175D937FFE9CC083"
 msgid "Charge threshold"
 msgstr ""
@@ -2767,7 +2767,7 @@ msgctxt "PUDDING.B9BE72E3C9A7867EFE3C"
 msgid "Charging and Alerts"
 msgstr ""
 
-#: src/Space/StarLink.cs:131
+#: src/Space/StarLink.cs:143
 msgctxt "PUDDING.6FC19F5F5C023EEFFBC3"
 msgid "Charging {0}%"
 msgstr ""
@@ -2802,7 +2802,7 @@ msgctxt "PUDDING.2D2F1DD0BDC7E1F62B2B"
 msgid "Chemical processing"
 msgstr ""
 
-#: src/Chemistry/ChemistryResearch.cs:48 src/Codex/SlimeEggGuide.cs:243 src/Presentation/SlimeBuildMenu.cs:104 src/Presentation/SlimeBuildMenu.cs:33
+#: src/Chemistry/ChemistryResearch.cs:48 src/Codex/SlimeEggGuide.cs:243 src/Presentation/SlimeBuildMenu.cs:109 src/Presentation/SlimeBuildMenu.cs:38
 msgctxt "PUDDING.96239D24282F73A74045"
 msgid "Chemistry"
 msgstr ""
@@ -3122,7 +3122,7 @@ msgctxt "PUDDING.354BAA688F9A5B9BA616"
 msgid "Confirm purchase"
 msgstr ""
 
-#: src/Space/StarLink.cs:121
+#: src/Space/StarLink.cs:131
 msgctxt "PUDDING.0A1672BB77F9F37D0C85"
 msgid "Conflict: use one device on each of two asteroids"
 msgstr ""
@@ -3147,7 +3147,7 @@ msgctxt "PUDDING.EA79E28CDCA243AEB981"
 msgid "Connect top-right coolant return 3"
 msgstr ""
 
-#: src/Space/StarLink.cs:130
+#: src/Space/StarLink.cs:142
 msgctxt "PUDDING.CA3DBABACFA0043B5B47"
 msgid "Connected"
 msgstr ""
@@ -3182,7 +3182,7 @@ msgctxt "PUDDING.59E6C2206C592BC366EA"
 msgid "Contains {0}. Equip a Drillcone and cargo modules for the harvested materials."
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:25
+#: src/Chemistry/LocalBeds.cs:24
 msgctxt "PUDDING.7A2A21BD6EDDD8896DAA"
 msgid "Continuously processes 100 kg of Core Solution and 50 kg of solvent per 30 s at full speed (5 kg/s combined output). Catalysis uses 500 g of crystal per 100 kg of Core Solution. Extract contains 10% essence. Low supply slows production. Full outlets pause it. Pipes discharge continuously and bottles drop in full lots."
 msgstr ""
@@ -3252,7 +3252,7 @@ msgctxt "PUDDING.EA4819268F48401A36F9"
 msgid "Coolant too hot. Returning it unchanged"
 msgstr ""
 
-#: src/Space/StarLink.cs:127
+#: src/Space/StarLink.cs:139
 msgctxt "PUDDING.1DEBAD008DA1E66A9EB2"
 msgid "Cooldown: {0} s"
 msgstr ""
@@ -3327,12 +3327,12 @@ msgctxt "PUDDING.DA602D34C72401B6563B"
 msgid "Countdown"
 msgstr ""
 
-#: src/Chemistry/AdvancedChemicalStation.cs:99
+#: src/Chemistry/AdvancedChemicalStation.cs:98
 msgctxt "PUDDING.2A46520FAB9B519178BA"
 msgid "Counter-rotating paddles mix powders and liquids together."
 msgstr ""
 
-#: src/Royal/InterstellarPhoneConfig.cs:52
+#: src/Royal/InterstellarPhoneConfig.cs:51
 msgctxt "PUDDING.BF51238C79EF6AC1FB69"
 msgid "Counts as a ranching building in a Stable. At 100 Affinity, the rescued Princess comes here for help. A Rancher picks her up and calls Mom on speakerphone. The Rancher's work priorities and the booth's priority determine when the errand gets done."
 msgstr ""
@@ -3432,12 +3432,12 @@ msgctxt "PUDDING.8E6736D6476DAB8725F9"
 msgid "Crushing"
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:18
+#: src/Chemistry/LocalBeds.cs:17
 msgctxt "PUDDING.3D4698004141A2754FE3"
 msgid "Crystal Bed"
 msgstr ""
 
-#: src/Content/DishConfig.cs:58
+#: src/Content/DishConfig.cs:57
 msgctxt "PUDDING.45BD9537CD9340D86AB1"
 msgid "Crystal Nursery"
 msgstr ""
@@ -3452,7 +3452,7 @@ msgctxt "PUDDING.62FBFD9326997FCE0E91"
 msgid "Crystal culture"
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:177
+#: src/Chemistry/LocalBeds.cs:176
 msgctxt "PUDDING.8250CE058C7361F3809E"
 msgid "Crystal growth"
 msgstr ""
@@ -3497,7 +3497,7 @@ msgctxt "PUDDING.90560C109651330F349F"
 msgid "Culture Creeper Crystal"
 msgstr ""
 
-#: src/Content/DishConfig.cs:60
+#: src/Content/DishConfig.cs:59
 msgctxt "PUDDING.00815A672CC6EB8F4326"
 msgid "Culture Dish"
 msgstr ""
@@ -3597,7 +3597,7 @@ msgctxt "PUDDING.3E6F092582C8BE210B80"
 msgid "Depleted"
 msgstr ""
 
-#: src/Content/DishConfig.cs:55
+#: src/Content/DishConfig.cs:54
 msgctxt "PUDDING.C1C79ECE642EEDED4CD2"
 msgid "Derelict Assembler"
 msgstr ""
@@ -3667,7 +3667,7 @@ msgctxt "PUDDING.EA743E3609209F27628C"
 msgid "Digging"
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:88
+#: src/Chemistry/WetDeviceConfigs.cs:87
 msgctxt "PUDDING.D88EC63C70F68E449FE0"
 msgid "Dilute Slime Gel with Water. Dirty Gel and Dirty Gel Dust accept Water or Ethanol. Mix Sand with Slime Gel to make Flocculant."
 msgstr ""
@@ -3732,7 +3732,7 @@ msgctxt "PUDDING.4870D9C388AF8849F990"
 msgid "Dissolve Core Powder in Water. The solution retains its grade."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:214
+#: src/Chemistry/WetDeviceConfigs.cs:213
 msgctxt "PUDDING.6EB56C507FB87EBD55F8"
 msgid "Dissolve a single grade of Core Powder in bottled Water. The solution retains its grade."
 msgstr ""
@@ -3752,7 +3752,7 @@ msgctxt "PUDDING.85D75C81E4ADD8159495"
 msgid "Distillation"
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:96
+#: src/Chemistry/WetDeviceConfigs.cs:95
 msgctxt "PUDDING.EA6A532CC772052C91DA"
 msgid "Distiller"
 msgstr ""
@@ -3767,7 +3767,7 @@ msgctxt "PUDDING.256FA04CD25E96D06A9C"
 msgid "Distilling 100 kg of extract yields 10 kg of matching slurry, 45 kg of the original solvent at outlet 2 and 45 kg of separately bottled Raffinate.\n• Recover 20 kg of Ammonia Gas and 80 kg of Water from 100 kg of solution at 80 °C. Connect the top center gas outlet, bottom right water outlet and coolant loop."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:97
+#: src/Chemistry/WetDeviceConfigs.cs:96
 msgctxt "PUDDING.E134D9400C2FE770A3B6"
 msgid "Distills nutrients, essence extract or aqueous ammonia. Recovery uses the top center gas outlet and bottom right water outlet. Stored materials are insulated from the machine and its surroundings.\n• Output    Up to 5 kg/s excluding coolant. Pipes drain continuously. Bottles drop in full batches.\n• Power    Draws up to 2,000 W as needed, supplying 1.2 kDTU/s per watt. The machine generates 24 kDTU/s while running.\n• Cooling    Coolant circulates while enabled and powered. It passes through unheated when idle. Limited cooling slows production. A blocked return stops it."
 msgstr ""
@@ -3842,7 +3842,7 @@ msgctxt "PUDDING.58437FC632342CC16FEA"
 msgid "Drop items currently being transported. Installed Biochips are removed with their settings intact. Materials, the grade core and batteries used to build the chassis are not refunded."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:217
+#: src/Chemistry/WetDeviceConfigs.cs:216
 msgctxt "PUDDING.A595BEF0C8BA90ECE01E"
 msgid "Drops solid Flocculant for five batches."
 msgstr ""
@@ -3862,17 +3862,17 @@ msgctxt "PUDDING.9797A8AA4CF219545459"
 msgid "Dry"
 msgstr ""
 
-#: src/Content/BlastMenu.cs:38
+#: src/Content/BlastMenu.cs:37
 msgctxt "PUDDING.250E270D76443D0B1120"
 msgid "Duplicants and Auto-Sweepers can load up to 200 kg of TNT."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:89
+#: src/Chemistry/WetDeviceConfigs.cs:88
 msgctxt "PUDDING.BFE875033DFC949172BB"
 msgid "Duplicants fill orders. Drops bottled Diluted Gel or solid Flocculant."
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:36
+#: src/Chemistry/LocalBeds.cs:35
 msgctxt "PUDDING.9D250994EE07582FF49F"
 msgid "Duplicants harvest mature crystals. Keep the bed dark, at 20–25 °C and 1.5–2.5 kg of gas per tile for the best quality."
 msgstr ""
@@ -3902,7 +3902,7 @@ msgctxt "PUDDING.F276AA59F439C2478B10"
 msgid "Each 50 kg batch of {0} requires an additional 1 kg of {1} for packaging."
 msgstr ""
 
-#: src/Content/DishConfig.cs:187
+#: src/Content/DishConfig.cs:186
 msgctxt "PUDDING.6800812DAC212E8F6404"
 msgid "Each batch produces 3,000 kg of Royal Alloy. Key ingredients include 300 kg of Composite Flux, 10 Tempered Cores (100 kg) and 1 Rainbow Core (10 kg)."
 msgstr ""
@@ -3927,7 +3927,7 @@ msgctxt "PUDDING.92864F589D72B733FDD1"
 msgid "Each breeding costs {0} kcal, {1}% of the stomach capacity."
 msgstr ""
 
-#: src/Content/BlastMenu.cs:26
+#: src/Content/BlastMenu.cs:25
 msgctxt "PUDDING.4C6C896E652072C73469"
 msgid "Each charge weighs 10 kg. More TNT in one blast extends generator collection range."
 msgstr ""
@@ -4007,7 +4007,7 @@ msgctxt "PUDDING.6EDB8DBD42A4CF8FC5B7"
 msgid "Each point speeds up harvesting, uprooting and making micronutrient fertilizer by {0}, and planting, fertilizing and tending by {1}. Tending effects last 10% longer per point."
 msgstr ""
 
-#: src/Content/DishConfig.cs:202
+#: src/Content/DishConfig.cs:201
 msgctxt "PUDDING.53321B0C2DCCF4597F35"
 msgid "Each serving provides 500 kcal. "
 msgstr ""
@@ -4227,7 +4227,7 @@ msgctxt "PUDDING.C4BDD810DAC4BEEBF6ED"
 msgid "Essence Extract Ⅲ · Royal Solvent"
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:24
+#: src/Chemistry/LocalBeds.cs:23
 msgctxt "PUDDING.2E76432F2EBA99F5E8F7"
 msgid "Essence Extractor"
 msgstr ""
@@ -4292,7 +4292,7 @@ msgctxt "PUDDING.BE8657DD0C575D414005"
 msgid "Evenstar"
 msgstr ""
 
-#: src/Royal/InterstellarPhoneConfig.cs:51
+#: src/Royal/InterstellarPhoneConfig.cs:50
 msgctxt "PUDDING.A72C2E96A80857BD185D"
 msgid "Every so often, a distant gurgle comes through the receiver."
 msgstr ""
@@ -4337,7 +4337,7 @@ msgctxt "PUDDING.775E185D9E77AF93265A"
 msgid "Experiment Slime"
 msgstr ""
 
-#: src/Worldgen/TitaniumBiome.cs:100
+#: src/Worldgen/TitaniumBiome.cs:99
 msgctxt "PUDDING.8E08D81DD6744428A464"
 msgid "Exploration"
 msgstr ""
@@ -4407,12 +4407,12 @@ msgctxt "PUDDING.DAEE76491E26F7FF15C9"
 msgid "Feed 8.5 kg ammonia gas above and 11 kg carbon dioxide below. Heat to 180 °C and compress to 15 MPa, then react for 60 s to produce 15 kg Urea and 4.5 kg Water. No catalyst or coolant required."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:92
+#: src/Chemistry/WetDeviceConfigs.cs:91
 msgctxt "PUDDING.7393A7AE2A99F6C97B2B"
 msgid "Feed at the top-left white inlet. Primary liquid exits at bottom right (green). Plant Blend also yields Polluted Water at bottom left (blue). Choose bottles or pipes separately. Requires no power."
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:34
+#: src/Chemistry/LocalBeds.cs:33
 msgctxt "PUDDING.3E88CAF112F965E1FBA2"
 msgid "Feed solution at top left and solvent at top right. Green outlet 1 at bottom left carries extract. Blue outlet 2 at bottom right carries raffinate. Hover over an outlet in the Plumbing Overlay for details."
 msgstr ""
@@ -4422,12 +4422,12 @@ msgctxt "PUDDING.A9FDED3BE919AA271A9E"
 msgid "Feed this Slime until it is more than 90% full."
 msgstr ""
 
-#: src/Content/DishConfig.cs:203
+#: src/Content/DishConfig.cs:202
 msgctxt "PUDDING.899AF6F9FD535423B524"
 msgid "Feed to a Basic Slime to breed Mossy Slimes."
 msgstr ""
 
-#: src/Content/DishConfig.cs:205
+#: src/Content/DishConfig.cs:204
 msgctxt "PUDDING.6C6F6FBB290AC75BD80A"
 msgid "Feed to a Basic Slime to breed Smooth Slimes."
 msgstr ""
@@ -4442,12 +4442,12 @@ msgctxt "PUDDING.B67B36D4C8EC2C028A14"
 msgid "Feed to a Basic Slime to increase the chance of a [SmoothSlime] hatchling."
 msgstr ""
 
-#: src/Content/DishConfig.cs:206
+#: src/Content/DishConfig.cs:205
 msgctxt "PUDDING.13336A79A356379F3948"
 msgid "Feed to a Mossy Slime to breed Resin Slimes."
 msgstr ""
 
-#: src/Content/DishConfig.cs:207
+#: src/Content/DishConfig.cs:206
 msgctxt "PUDDING.238B03EBA2AC821E2395"
 msgid "Feed to a Smooth Slime to breed Blazing Steel Slimes."
 msgstr ""
@@ -4482,7 +4482,7 @@ msgctxt "PUDDING.AE837F9AD5508ADFEE16"
 msgid "Fermentation"
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:22
+#: src/Chemistry/CellarBuildings.cs:21
 msgctxt "PUDDING.684D972F6FEDA01064FF"
 msgid "Fermentation Keg"
 msgstr ""
@@ -4617,12 +4617,12 @@ msgctxt "PUDDING.36BB8B54EFE19471DE3D"
 msgid "Find rocket"
 msgstr ""
 
-#: src/Content/DishConfig.cs:166
+#: src/Content/DishConfig.cs:165
 msgctxt "PUDDING.25FE9F85CAE1D954FEF2"
 msgid "Fire 100 kg of Ceramic again with 50 kg of Slime Gel and 25 kg of fuel to make 100 kg of Gel-Glazed Ceramic."
 msgstr ""
 
-#: src/Core/Rules.cs:418 src/Vale/ValeStatue.cs:43
+#: src/Core/Rules.cs:418 src/Vale/ValeStatue.cs:42
 msgctxt "PUDDING.200DAD3309BB2FAC01E3"
 msgid "Firefly Slime"
 msgstr ""
@@ -4992,7 +4992,7 @@ msgctxt "PUDDING.6BCB49A0B68EF2050AA9"
 msgid "Gas Range　1 serving of {0} + 1 {1} + 5 kg of {2} → 1 {3}.\n"
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:100
+#: src/Chemistry/WetDeviceConfigs.cs:99
 msgctxt "PUDDING.ED80E8301180E69A74E5"
 msgid "Gas Reactor"
 msgstr ""
@@ -5067,7 +5067,7 @@ msgctxt "PUDDING.C647E6DB8606D6046D46"
 msgid "Generating Power"
 msgstr ""
 
-#: src/Codex/SlimeBiomeCards.cs:191 src/Codex/SlimeBiomeCards.cs:231 src/Codex/SlimeHabitatGuide.cs:321 src/Codex/SlimeHabitatGuide.cs:336 src/Worldgen/TitaniumBiome.cs:98
+#: src/Codex/SlimeBiomeCards.cs:191 src/Codex/SlimeBiomeCards.cs:231 src/Codex/SlimeHabitatGuide.cs:321 src/Codex/SlimeHabitatGuide.cs:336 src/Worldgen/TitaniumBiome.cs:97
 msgctxt "PUDDING.8695D8389F3DC7B3487D"
 msgid "Geology and Resources"
 msgstr ""
@@ -5207,12 +5207,12 @@ msgctxt "PUDDING.B6EC8ED29BA6CAA5C7FD"
 msgid "Grow Royal Crystals."
 msgstr ""
 
-#: src/Content/DishConfig.cs:215
+#: src/Content/DishConfig.cs:214
 msgctxt "PUDDING.A481094767B214E92DEE"
 msgid "Grow a Pudding Slime Crystal that hatches into a tame baby."
 msgstr ""
 
-#: src/Content/DishConfig.cs:213
+#: src/Content/DishConfig.cs:212
 msgctxt "PUDDING.C266194F0C69D38454EC"
 msgid "Grow one "
 msgstr ""
@@ -5232,7 +5232,7 @@ msgctxt "PUDDING.B8424868F431B2C99896"
 msgid "Grows at 10–25 °C. A farmed plant uses 20 kg of Basic Nutrient Solution per cycle in darkness. Fruits again after harvest."
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:182
+#: src/Chemistry/LocalBeds.cs:181
 msgctxt "PUDDING.BDF57567361716640C5E"
 msgid "Growth "
 msgstr ""
@@ -5472,7 +5472,7 @@ msgctxt "PUDDING.032CE4644D6EFFE3A8F7"
 msgid "Holds 54 t of solids. Uses the same ports and filters as a Large Cargo Bay."
 msgstr ""
 
-#: src/Content/BlastMenu.cs:27
+#: src/Content/BlastMenu.cs:26
 msgctxt "PUDDING.4361AAE2739ECCA152FC"
 msgid "Horizontal range"
 msgstr ""
@@ -5507,7 +5507,7 @@ msgctxt "PUDDING.1F7CC90A18392659C012"
 msgid "Idle"
 msgstr ""
 
-#: src/Content/DishConfig.cs:41
+#: src/Content/DishConfig.cs:40
 msgctxt "PUDDING.B8C579F2A73099FCDBCD"
 msgid "Idle adult Lightning Slimes generate electricity by jumping on it during daytime."
 msgstr ""
@@ -5582,7 +5582,7 @@ msgctxt "PUDDING.6319188AC5C936AFD522"
 msgid "Industrial runoff pools in sedimentary basins. Puffpods grow in the mud and Coconut Palms on the sand. A buried geyser erupts 95 °C Sulfurous Seawater. A Settling Tank needs 1 kg of Flocculant per 100 kg of Sulfurous Seawater."
 msgstr ""
 
-#: src/Content/DishConfig.cs:33 src/Trade/TradeScreen.cs:50
+#: src/Content/DishConfig.cs:32 src/Trade/TradeScreen.cs:50
 msgctxt "PUDDING.0D8FF4DE1ACA694FE825"
 msgid "Infinite Trading Post"
 msgstr ""
@@ -5592,7 +5592,7 @@ msgctxt "PUDDING.9F92AFFAF3EE048C464C"
 msgid "Ingredient Supply"
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:20
+#: src/Chemistry/CellarBuildings.cs:19
 msgctxt "PUDDING.1AADA2A4FEDA468FEE0A"
 msgid "Ingredients per Batch"
 msgstr ""
@@ -5667,12 +5667,12 @@ msgctxt "PUDDING.227D2659370185658226"
 msgid "Intermediate Core"
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:83
+#: src/Space/StarGateConfig.cs:82
 msgctxt "PUDDING.E33A6056101090E2490B"
 msgid "Interstellar Freight Link"
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:76 src/Space/StarLink.cs:107
+#: src/Space/StarGateConfig.cs:75 src/Space/StarLink.cs:115
 msgctxt "PUDDING.75BDECABE34A745987EC"
 msgid "Interstellar Link"
 msgstr ""
@@ -5682,7 +5682,7 @@ msgctxt "PUDDING.6169B1DF150B535C5177"
 msgid "Interstellar Phone Booth"
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:79
+#: src/Space/StarGateConfig.cs:78
 msgctxt "PUDDING.C219BB2AB63ADCB6896C"
 msgid "Interstellar Portal"
 msgstr ""
@@ -5727,7 +5727,7 @@ msgctxt "PUDDING.36F321EF2DDF5F809E2E"
 msgid "Jade Bay"
 msgstr ""
 
-#: src/Core/Entities.cs:61 src/Core/Rules.cs:401 src/Core/Rules.cs:427 src/Vale/ValeStatue.cs:43
+#: src/Core/Entities.cs:61 src/Core/Rules.cs:401 src/Core/Rules.cs:427 src/Vale/ValeStatue.cs:42
 msgctxt "PUDDING.3987A96FC23BFE0786F4"
 msgid "Jinglepaws"
 msgstr ""
@@ -5777,7 +5777,7 @@ msgctxt "PUDDING.0A858554FFF900115AF2"
 msgid "Keep stored charges and arm the next green signal."
 msgstr ""
 
-#: src/Content/DishConfig.cs:58
+#: src/Content/DishConfig.cs:57
 msgctxt "PUDDING.20ABF535A807029A0E48"
 msgid "Keep this outside the Stable. Eggs inside still count toward the room's population."
 msgstr ""
@@ -5792,7 +5792,7 @@ msgctxt "PUDDING.502DC870F3A08C59D660"
 msgid "Keg Pressure"
 msgstr ""
 
-#: src/Content/DishConfig.cs:37
+#: src/Content/DishConfig.cs:36
 msgctxt "PUDDING.E4A8450784A8BE129CB6"
 msgid "Kitchen Prep Table"
 msgstr ""
@@ -5807,7 +5807,7 @@ msgctxt "PUDDING.5813904281F0C69E4065"
 msgid "Last selection"
 msgstr ""
 
-#: src/Content/BlastMenu.cs:24
+#: src/Content/BlastMenu.cs:23
 msgctxt "PUDDING.D7F13270C4D7F7D32266"
 msgid "Launch Settings"
 msgstr ""
@@ -5892,12 +5892,12 @@ msgctxt "PUDDING.946DE3F32101FD61A0D4"
 msgid "Lets Duplicants share a drink during downtime to boost Morale."
 msgstr ""
 
-#: src/Content/DishConfig.cs:59
+#: src/Content/DishConfig.cs:58
 msgctxt "PUDDING.A2251C3E18E30538F45B"
 msgid "Lets Ranchers make mutagenic food or revive fossil eggs in half the usual time. Accepts Automation signals."
 msgstr ""
 
-#: src/Content/SuperGrid.cs:44
+#: src/Content/SuperGrid.cs:43
 msgctxt "PUDDING.7C39AE8430CEDCC0903C"
 msgid "Lets two circuits cross while keeping them separate."
 msgstr ""
@@ -5942,7 +5942,7 @@ msgctxt "PUDDING.3489F470E7559860E0E1"
 msgid "Light and Irrigation"
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:80
+#: src/Space/StarGateConfig.cs:79
 msgctxt "PUDDING.EDA475A50B2069212508"
 msgid "Light takes a detour around the rim."
 msgstr ""
@@ -5962,7 +5962,7 @@ msgctxt "PUDDING.5710D9327E588FAA6B4A"
 msgid "Lightning Creeper Slime"
 msgstr ""
 
-#: src/Content/DishConfig.cs:42
+#: src/Content/DishConfig.cs:41
 msgctxt "PUDDING.DB62C24CF01E9471D6A9"
 msgid "Lightning Rod"
 msgstr ""
@@ -5977,7 +5977,7 @@ msgctxt "PUDDING.B517F76BC743F07C9473"
 msgid "Lightning Slime Eggs {0} kg total, {1} {2} kg"
 msgstr ""
 
-#: src/Content/SuperGrid.cs:50
+#: src/Content/SuperGrid.cs:49
 msgctxt "PUDDING.8D46499A88F218B27FAF"
 msgid "Limit output to 0.1–100 kW. Defaults to 2 kW. Supply and demand determine the actual output. Generates heat only while delivering power downstream. Parallel sources add together."
 msgstr ""
@@ -6077,7 +6077,7 @@ msgctxt "PUDDING.5DC5070815CB54E79E44"
 msgid "Look for [CatSlime] resting on the ice and the occasional [Wort] nearby."
 msgstr ""
 
-#: src/Worldgen/TitaniumBiome.cs:100
+#: src/Worldgen/TitaniumBiome.cs:99
 msgctxt "PUDDING.2C44D661CD9DB186C01B"
 msgid "Look for the [Vent]. A fossil locker remains in the abandoned assembly laboratory."
 msgstr ""
@@ -6182,7 +6182,7 @@ msgctxt "PUDDING.840E04E2538C2B5A4C6F"
 msgid "Mass    {0:0} kg each\nNatural incubation    {1} cycles\nHatchling    A young {2} matures in {3:0} cycles."
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:85
+#: src/Space/StarGateConfig.cs:84
 msgctxt "PUDDING.04FDD1649FC9EAC18F25"
 msgid "Match freight channels on different asteroids. Each sending end draws 2 kW plus 0.5 kW per starmap hex, shared by all three lines. Both ends need power. Gas above, liquid in the middle, rail below. Each route works independently in both directions. Blocked packets stay at the inlet. No live passengers."
 msgstr ""
@@ -6202,7 +6202,7 @@ msgctxt "PUDDING.8DF2F171664F8F76243D"
 msgid "Mature"
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:181
+#: src/Chemistry/LocalBeds.cs:180
 msgctxt "PUDDING.18693525D49176A76FE8"
 msgid "Mature · Awaiting harvest"
 msgstr ""
@@ -6297,7 +6297,7 @@ msgctxt "PUDDING.DB4EB079F0C61BBF105D"
 msgid "Miserable"
 msgstr ""
 
-#: src/Content/DishConfig.cs:170
+#: src/Content/DishConfig.cs:169
 msgctxt "PUDDING.2DFC9B992EFF96F62AF0"
 msgid "Mix 10 kg of Refined Alloy Gel with 10 kg of Lime to make 10 kg of Composite Flux."
 msgstr ""
@@ -6312,22 +6312,22 @@ msgctxt "PUDDING.0CE208FB7F99D358C7EB"
 msgid "Mix 100 kg of Ethanol-Diluted Gel. Set the Settling Tank to Ethanol."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:236
+#: src/Chemistry/WetDeviceConfigs.cs:235
 msgctxt "PUDDING.1B971A2B02CB0503132A"
 msgid "Mix 20 kg of dust with 80 kg of Water and bottle for settling."
 msgstr ""
 
-#: src/Content/DishConfig.cs:173
+#: src/Content/DishConfig.cs:172
 msgctxt "PUDDING.322F15D2B248DAFEF335"
 msgid "Mix 30 kg of Low-Grade Alloy Gel with 10 kg of Lime to make 10 kg of Composite Flux."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:225
+#: src/Chemistry/WetDeviceConfigs.cs:224
 msgctxt "PUDDING.9BFFD98EC612E0C380DA"
 msgid "Mix 40 kg of Slime Gel with 60 kg of Water to make 100 kg of Diluted Gel. Select Water at the Settling Tank to obtain 80 kg of Basic Nutrient Solution."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:239
+#: src/Chemistry/WetDeviceConfigs.cs:238
 msgctxt "PUDDING.F0EA6854D7F1C38EB7DE"
 msgid "Mix 40 kg of bottled Dirty Gel with 60 kg of bottled Water to produce 100 kg of Diluted Gel, one full batch for the Settling Tank."
 msgstr ""
@@ -6672,7 +6672,7 @@ msgctxt "PUDDING.E08DA283CA854D3D4BE6"
 msgid "On a red-to-green transition, spend one charge to permanently charge all uncharged Creeper Slimes in reach. Holding green does not repeat."
 msgstr ""
 
-#: src/Presentation/ResearchHints.cs:58 src/Vale/ValeStatue.cs:32
+#: src/Presentation/ResearchHints.cs:58 src/Vale/ValeStatue.cs:31
 msgctxt "PUDDING.E9005C2E0E5EA61455CD"
 msgid "Once carved, the sculpture makes nearby Dewbells bloom."
 msgstr ""
@@ -6682,7 +6682,7 @@ msgctxt "PUDDING.495577AF9475C3702B73"
 msgid "Once tame, the Princess eats Cores in 1 kg bites, up to 10 kg per cycle."
 msgstr ""
 
-#: src/Chemistry/PulseReactor.cs:98
+#: src/Chemistry/PulseReactor.cs:97
 msgctxt "PUDDING.8E987F54DAFA4B7BC523"
 msgid "Once the hatch locks, it's safe for Duplicants to blink."
 msgstr ""
@@ -6727,12 +6727,12 @@ msgctxt "PUDDING.022910A0DFF4E1BD96F9"
 msgid "One little poke sets the whole plate quivering."
 msgstr ""
 
-#: src/Content/SuperGrid.cs:49
+#: src/Content/SuperGrid.cs:48
 msgctxt "PUDDING.0A596F7B69FA12807749"
 msgid "One slider sets the power budget for the downstream circuit."
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:28
+#: src/Chemistry/CellarBuildings.cs:27
 msgctxt "PUDDING.6B384A2C2CA8A2AC26D1"
 msgid "One to three Duplicants can drink together during downtime. A 500 g glass takes 15 s and grants +2 Morale, or +4 for reserve. Tipsy Duplicants gain +5 Creativity and may slip while walking."
 msgstr ""
@@ -6822,17 +6822,17 @@ msgctxt "PUDDING.B50E5F6B67C044B857E4"
 msgid "Output "
 msgstr ""
 
-#: src/Content/SuperGrid.cs:36
+#: src/Content/SuperGrid.cs:35
 msgctxt "PUDDING.DAD5D22333B04D3968DA"
 msgid "Output Power Limit"
 msgstr ""
 
-#: src/Content/BlastMenu.cs:23
+#: src/Content/BlastMenu.cs:22
 msgctxt "PUDDING.BC2C87EF508DE53E7846"
 msgid "Outputs green at or above the threshold."
 msgstr ""
 
-#: src/Content/SuperGrid.cs:153
+#: src/Content/SuperGrid.cs:152
 msgctxt "PUDDING.2C56CE7B2FF91DFBB83A"
 msgid "Outputs up to {0} W. Limit parallel sources individually."
 msgstr ""
@@ -6857,7 +6857,7 @@ msgctxt "PUDDING.DCD3EA9A085446DA63CC"
 msgid "Packaged Gunpowder"
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:81
+#: src/Space/StarGateConfig.cs:80
 msgctxt "PUDDING.B7A304FCDA594925ABDE"
 msgid "Pair portals on two asteroids using the same channel. Each end charges for 5 s at 4 kW plus 1 kW per starmap hex. Assign a Duplicant or select allowed types in Critters and turn on Enable Animal Transport. Both ends share a 60 s cooldown after each transfer. No freight."
 msgstr ""
@@ -6962,7 +6962,7 @@ msgctxt "PUDDING.D88487362B858AC5760B"
 msgid "Peeled lemons balance sweet Bubbleberries with a hint of Pincha Peppernut. A royal favorite."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:98
+#: src/Chemistry/WetDeviceConfigs.cs:97
 msgctxt "PUDDING.F61C87ADD03E14FB1F12"
 msgid "Per 100 kg of feed\n• Nutrient solution    5 kg of concentrate at 105 °C for water or 84 °C for ethanol, plus 95 kg of Water or Ethanol.\n• Essence Extract    10 kg of Essence Slurry, 45 kg of matching solvent and 45 kg of bottled waste.\n\nPlumbing\n• Feed at top left. Supply coolant at middle right.\n• Green 1 (bottom left)    Concentrate or Essence Slurry.\n• Blue 2 (bottom right)    Water or recovered solvent.\n• Purple 3 (top right)    Returning coolant.\n\nVapor transfers heat to the coolant. Flow, specific heat and inlet temperatures determine both outlet temperatures."
 msgstr ""
@@ -7337,12 +7337,12 @@ msgctxt "PUDDING.7367BCD2EA1416675070"
 msgid "Produces 1 Core (10 kg) every 5 active cycles. {0:N0} s remaining.\n"
 msgstr ""
 
-#: src/Content/DishConfig.cs:60
+#: src/Content/DishConfig.cs:59
 msgctxt "PUDDING.4962078CDF76502F6FC9"
 msgid "Produces 5 servings of Mutagenic Cores per batch. Feeding them to the right parents increases the chance of a variant during regular breeding."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:101
+#: src/Chemistry/WetDeviceConfigs.cs:100
 msgctxt "PUDDING.86BE4657CAC058E6B8F2"
 msgid "Produces Urea or synthesizes ammonia gas from Nitrogen and Hydrogen. Aqueous ammonia requires four parts Water per part ammonia. Ammonia synthesis requires a separate coolant loop."
 msgstr ""
@@ -7402,7 +7402,7 @@ msgctxt "PUDDING.7306F8A00BC9692B1C7A"
 msgid "Pull back the tin lid to reveal a delicate, wobbly gel. Its base shelf life is 30 cycles. Counts as meat for Carnivore."
 msgstr ""
 
-#: src/Chemistry/PulseReactor.cs:97
+#: src/Chemistry/PulseReactor.cs:96
 msgctxt "PUDDING.515F7EE6DE657070081D"
 msgid "Pulse Reactor"
 msgstr ""
@@ -7487,7 +7487,7 @@ msgctxt "PUDDING.08C7E7AE07C63ACCC442"
 msgid "Raise a Toast"
 msgstr ""
 
-#: src/Content/DishConfig.cs:60
+#: src/Content/DishConfig.cs:59
 msgctxt "PUDDING.89909B477BC3EA9A12D6"
 msgid "Ranchers can use the Cores left behind by adult Slimes to raise new varieties."
 msgstr ""
@@ -7512,7 +7512,7 @@ msgctxt "PUDDING.834511B1BA766A59C1C9"
 msgid "Reactor controls"
 msgstr ""
 
-#: src/Space/StarLink.cs:132
+#: src/Space/StarLink.cs:144
 msgctxt "PUDDING.C06CF9DAE27CBD431124"
 msgid "Ready"
 msgstr ""
@@ -7537,7 +7537,7 @@ msgctxt "PUDDING.441777A95BB836060A84"
 msgid "Ready · All trading posts share credits"
 msgstr ""
 
-#: src/Content/DishConfig.cs:45
+#: src/Content/DishConfig.cs:44
 msgctxt "PUDDING.1A10950C0C6B637DE8B9"
 msgid "Recharge on the left and store collected items on the right."
 msgstr ""
@@ -7587,7 +7587,7 @@ msgctxt "PUDDING.A9F574A24089482839C0"
 msgid "Refine 50 kg of Iron Ore, 50 kg of Wolframite and 10 kg of Composite Flux into 100 kg of Tungsten Steel at a Metal Refinery. Each batch takes 40 seconds and consumes 10 kg in processing losses."
 msgstr ""
 
-#: src/Content/DishConfig.cs:177
+#: src/Content/DishConfig.cs:176
 msgctxt "PUDDING.C76DDB9536DD659F6351"
 msgid "Refine 50 kg of Steel, 40 kg of Refined Alloy Gel and 10 kg of Composite Flux into 60 kg of Memory Steel. Processing loss is 40 kg."
 msgstr ""
@@ -7732,7 +7732,7 @@ msgctxt "PUDDING.9D9E30525039196A0613"
 msgid "Repair the [DerelictAssembler] to recover the plans under Animal Control. Connect 480 W and prepare a [BionicStation]. Duplicants follow Operating priority. A [BionicIV] can also take orders with Operating enabled. Machinery affects speed. Lighting the work tile adds 15% efficiency.\n\nEach chassis uses one matching core (10 kg). No [Biochip] required.\n• [BionicI] — 1 [BasicCore], 1 [BioBattery] · 60 s · 1 load point.\n• [BionicII] — 1 [MidCore], 2 batteries · 120 s · 2 load points.\n• [BionicIII] — 1 [HighCore], 3 batteries · 180 s · 3 load points.\n• [BionicIV] — 1 [RainbowCore], 4 batteries · 240 s · 6 load points.\n\nMk I also needs 100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these four amounts for Mk II and quadruple them for Mk III.\nFor the Royal chassis, add 600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass. No ordinary Slime Gel is needed.\nAll worlds share 20 load points. Orders reserve points immediately. Cancel an order or dismantle a unit to free them."
 msgstr ""
 
-#: src/Content/DishConfig.cs:57
+#: src/Content/DishConfig.cs:56
 msgctxt "PUDDING.B14656A42DF677C8AB63"
 msgid "Repair to recover the Bionic Slime Assembler plans."
 msgstr ""
@@ -7757,7 +7757,7 @@ msgctxt "PUDDING.059DF097D9EA8C7BAC97"
 msgid "Requirements unmet"
 msgstr ""
 
-#: src/Royal/RoyalTree.cs:155
+#: src/Royal/RoyalTree.cs:154
 msgctxt "PUDDING.D14D3C96246BB297B1E0"
 msgid "Requires a Duplicant with Advanced Research or a Royal chassis with research enabled. Each Royal Research point costs 5 kg of Royal Gel and takes 60 seconds at base speed."
 msgstr ""
@@ -7772,7 +7772,7 @@ msgctxt "PUDDING.8C01F71D8643D87AD917"
 msgid "Requires a Mk III or Royal chassis."
 msgstr ""
 
-#: src/Content/DishConfig.cs:58
+#: src/Content/DishConfig.cs:57
 msgctxt "PUDDING.5787EF2CD399F4E03457"
 msgid "Requires an initial charge of 100 kg of Royal Gel. While powered, suspends incubation and prevents viability loss for up to 100 Critter Eggs or Crystals."
 msgstr ""
@@ -7872,7 +7872,7 @@ msgctxt "PUDDING.34DEFBC1EF30DA03B7C3"
 msgid "Resin Slime"
 msgstr ""
 
-#: src/Content/DishConfig.cs:53
+#: src/Content/DishConfig.cs:52
 msgctxt "PUDDING.9F07D7BD63C8DD1F9828"
 msgid "Restore the derelict assembler to recover its plans."
 msgstr ""
@@ -7882,7 +7882,7 @@ msgctxt "PUDDING.A3CDDA3DC31F1E2F8036"
 msgid "Resume work and charging. Waking up does not restore battery charge."
 msgstr ""
 
-#: src/Content/DishConfig.cs:50
+#: src/Content/DishConfig.cs:49
 msgctxt "PUDDING.06C9D6648863E0F107BD"
 msgid "Retains its original footprint with storage and automatic collection."
 msgstr ""
@@ -7917,7 +7917,7 @@ msgctxt "PUDDING.9BC26F9AC54D44C47870"
 msgid "Reunite the Queen and the Princess to unlock the Slime Research Station."
 msgstr ""
 
-#: src/Content/DishConfig.cs:200
+#: src/Content/DishConfig.cs:199
 msgctxt "PUDDING.F5A2EB7E7699D79C55AD"
 msgid "Revive a fossil to obtain a Lightning Slime Egg."
 msgstr ""
@@ -7987,12 +7987,12 @@ msgctxt "PUDDING.F36B30F5FA37EFEE7A00"
 msgid "Royal Biotechnology"
 msgstr ""
 
-#: src/Content/BlastMenu.cs:34
+#: src/Content/BlastMenu.cs:33
 msgctxt "PUDDING.40E47EDCA715A2F5A826"
 msgid "Royal Blast Generator"
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:21
+#: src/Chemistry/LocalBeds.cs:20
 msgctxt "PUDDING.0F2508A280BB81F58B28"
 msgid "Royal Crystal Bed"
 msgstr ""
@@ -8107,7 +8107,7 @@ msgctxt "PUDDING.699BF3ADF5A70F2F092E"
 msgid "Seal and Age"
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:18
+#: src/Chemistry/CellarBuildings.cs:17
 msgctxt "PUDDING.889C3F4DECD7183504B7"
 msgid "Seal at Fill"
 msgstr ""
@@ -8187,7 +8187,7 @@ msgctxt "PUDDING.E389783A5CE8C3F1A94F"
 msgid "Select Urea at the Gas Reactor. Feed ammonia gas above and carbon dioxide below. No catalyst required. After reaching 180 °C and 15 MPa, a 60 s reaction converts 8.5 kg ammonia gas and 11 kg carbon dioxide into 15 kg Urea and 4.5 kg Water. Return the water to the Gas Reactor."
 msgstr ""
 
-#: src/Space/StarLink.cs:119
+#: src/Space/StarLink.cs:129
 msgctxt "PUDDING.29E179D2D2512245FD54"
 msgid "Select a channel"
 msgstr ""
@@ -8202,7 +8202,7 @@ msgctxt "PUDDING.1D1C1B6408B46E86F021"
 msgid "Select outgoing types in Critters. An empty selection sends none. Both ends share a 60 s cooldown. Duplicants have priority. Arrivals must leave and re-enter before they can be sent again."
 msgstr ""
 
-#: src/Content/DishConfig.cs:53
+#: src/Content/DishConfig.cs:52
 msgctxt "PUDDING.28894BFE5A7E6D886FA0"
 msgid "Select the chassis grade directly. Mk I, Mk II, Mk III and Royal units have 1, 2, 3 and 5 chip slots, respectively."
 msgstr ""
@@ -8232,7 +8232,7 @@ msgctxt "PUDDING.33CE7A80F9CA08B798F5"
 msgid "Sell one"
 msgstr ""
 
-#: src/Content/DishConfig.cs:35
+#: src/Content/DishConfig.cs:34
 msgctxt "PUDDING.2D1AD7CF9B893286FDF9"
 msgid "Sell slurry, crystals, wine, collectibles or food in Config. You can also shop or barter. Slurry and wine enter by pipe at top left and solids by rail at top right. Disconnected inputs allow deliveries. Research unlocks 17 shop items. All posts share credits and 9 deals per cycle, 3 each for seeds, materials and Slime eggs."
 msgstr ""
@@ -8277,22 +8277,22 @@ msgctxt "PUDDING.9F110CBDD4C493CC9D17"
 msgid "Set research priority in Bionic Skills. Zero disables it. Select a project and supply the station. Supports research stations, supercomputers, materials and orbital research, the [RoyalLab], scopes and analysis. Enable Operating for chemistry, crystal harvesting and assembly. Automated processes run independently."
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:19
+#: src/Chemistry/CellarBuildings.cs:18
 msgctxt "PUDDING.780951E07DC68949942C"
 msgid "Set the fill level at which deliveries stop and aging starts."
 msgstr ""
 
-#: src/Content/SuperGrid.cs:37
+#: src/Content/SuperGrid.cs:36
 msgctxt "PUDDING.6C87A3304693EDBB9156"
 msgid "Set the limit to suit the downstream circuit."
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:21
+#: src/Chemistry/CellarBuildings.cs:20
 msgctxt "PUDDING.C0872B5196039D9CA1B2"
 msgid "Set the mass of ingredients for one batch."
 msgstr ""
 
-#: src/Content/BlastMenu.cs:28
+#: src/Content/BlastMenu.cs:27
 msgctxt "PUDDING.DF111C56536550B30945"
 msgid "Set the number of tiles in front of the dispenser."
 msgstr ""
@@ -8312,7 +8312,7 @@ msgctxt "PUDDING.8909F0A7DAD296B62277"
 msgid "Settling"
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:91
+#: src/Chemistry/WetDeviceConfigs.cs:90
 msgctxt "PUDDING.279BC014D0F312B33A6E"
 msgid "Settling Tank"
 msgstr ""
@@ -8492,12 +8492,12 @@ msgctxt "PUDDING.DA6BC6C942C62FA2F497"
 msgid "Slime Recipes"
 msgstr ""
 
-#: src/Royal/RoyalTree.cs:153
+#: src/Royal/RoyalTree.cs:152
 msgctxt "PUDDING.7A7662627330C09A23FC"
 msgid "Slime Research Station"
 msgstr ""
 
-#: src/Codex/ValeChemBook.cs:48 src/Vale/ValeStatue.cs:30
+#: src/Codex/ValeChemBook.cs:48 src/Vale/ValeStatue.cs:29
 msgctxt "PUDDING.C977F47AEE8BF777DE98"
 msgid "Slime Sculpture"
 msgstr ""
@@ -8512,7 +8512,7 @@ msgctxt "PUDDING.FF567224FB43A53D9C6E"
 msgid "Slime eggs"
 msgstr ""
 
-#: src/Presentation/SlimeBuildMenu.cs:101 src/Slime/SlimeFamily.cs:19
+#: src/Presentation/SlimeBuildMenu.cs:106 src/Slime/SlimeFamily.cs:19
 msgctxt "PUDDING.5622B981F47882D9EF18"
 msgid "Slimes"
 msgstr ""
@@ -8562,7 +8562,7 @@ msgctxt "PUDDING.E792CC056B846F5DD118"
 msgid "Soldering Flux removes oxides from the pads. Bottled nitrogen protects the joints. Assign 10 points without changing speed or job access."
 msgstr ""
 
-#: src/Content/DishConfig.cs:52
+#: src/Content/DishConfig.cs:51
 msgctxt "PUDDING.3FF5D11C6A7EECF62E33"
 msgid "Soldering Flux removes surface oxides so solder can spread across the metal. Bottled nitrogen displaces air to limit oxidation during soldering."
 msgstr ""
@@ -8882,7 +8882,7 @@ msgctxt "PUDDING.0BE059FAB43206F2A845"
 msgid "Stores solid oxidizer for a rocket."
 msgstr ""
 
-#: src/Content/DishConfig.cs:44
+#: src/Content/DishConfig.cs:43
 msgctxt "PUDDING.B8F28803AB6B89D11D9D"
 msgid "Stores up to 10 charges from Lightning Slimes. The top output is green only when full. Each red-to-green transition at the bottom input spends one charge to permanently charge nearby Creeper Slimes and fill the nearest available Bio Battery within 4 tiles."
 msgstr ""
@@ -8992,17 +8992,17 @@ msgctxt "PUDDING.BC36802AB87A88A578F3"
 msgid "Sulking · Static Charge Full"
 msgstr ""
 
-#: src/Content/SuperGrid.cs:48
+#: src/Content/SuperGrid.cs:47
 msgctxt "PUDDING.C184B6E515580230A00F"
 msgid "Superconducting Transformer"
 msgstr ""
 
-#: src/Content/SuperGrid.cs:38
+#: src/Content/SuperGrid.cs:37
 msgctxt "PUDDING.CE536AD44E37A2E89384"
 msgid "Superconducting Wire"
 msgstr ""
 
-#: src/Content/SuperGrid.cs:43
+#: src/Content/SuperGrid.cs:42
 msgctxt "PUDDING.283C213719FBBBEEC6D5"
 msgid "Superconducting Wire Bridge"
 msgstr ""
@@ -9097,12 +9097,12 @@ msgctxt "PUDDING.653AB68C779629870C06"
 msgid "TNT (countdown)"
 msgstr ""
 
-#: src/Content/BlastMenu.cs:37
+#: src/Content/BlastMenu.cs:36
 msgctxt "PUDDING.F7DE38C4F8D229103324"
 msgid "TNT Dispenser"
 msgstr ""
 
-#: src/Content/BlastMenu.cs:25
+#: src/Content/BlastMenu.cs:24
 msgctxt "PUDDING.6CAE814EF9B1AA0CB0B4"
 msgid "TNT per Launch"
 msgstr ""
@@ -9342,12 +9342,12 @@ msgctxt "PUDDING.4DDC271135210DEDF571"
 msgid "The keg accepts one batch at a time. The next batch can load once the keg is empty."
 msgstr ""
 
-#: src/Content/BlastMenu.cs:36
+#: src/Content/BlastMenu.cs:35
 msgctxt "PUDDING.960DC9CDA6D7F3B3EECF"
 msgid "The left flywheel collects double energy in a 5×5 area, up to 13×13 for TNT detonated together. Stores 4,800 kJ and generates 8,000 W."
 msgstr ""
 
-#: src/Content/BlastMenu.cs:32
+#: src/Content/BlastMenu.cs:31
 msgctxt "PUDDING.BAAB9F7F641F76412F07"
 msgid "The left flywheel collects in a 3×3 area, up to 11×11 for TNT detonated together. Stores 1,200 kJ and generates 2,000 W."
 msgstr ""
@@ -9357,7 +9357,7 @@ msgctxt "PUDDING.C7EC1C73186CDFD88580"
 msgid "The lower green port on the {0} delivers aqueous ammonia. Supply 4 kg of Water per kg of ammonia through the separate inlet. Coolant stays in its own loop."
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:84
+#: src/Space/StarGateConfig.cs:83
 msgctxt "PUDDING.8B64F646C9CC796A47AB"
 msgid "The next section of pipe is on another asteroid."
 msgstr ""
@@ -9367,7 +9367,7 @@ msgctxt "PUDDING.01F7F69AD4411F18D9BA"
 msgid "The passenger has been rescued. The satellite now holds an empty pod."
 msgstr ""
 
-#: src/Content/DishConfig.cs:56
+#: src/Content/DishConfig.cs:55
 msgctxt "PUDDING.E0E2DC064113A55AEEAE"
 msgid "The titanium supports are still intact."
 msgstr ""
@@ -9607,7 +9607,7 @@ msgctxt "PUDDING.4E79EBB038EBF305EF8C"
 msgid "Titanium Vapor"
 msgstr ""
 
-#: src/Content/DishConfig.cs:52
+#: src/Content/DishConfig.cs:51
 msgctxt "PUDDING.DD4739951226194A6E98"
 msgid "Titanium Welding Station"
 msgstr ""
@@ -9652,7 +9652,7 @@ msgctxt "PUDDING.DDBF221ACB601BD57423"
 msgid "Transfer Duplicants and living critters between asteroids."
 msgstr ""
 
-#: src/Space/StarLink.cs:129
+#: src/Space/StarLink.cs:141
 msgctxt "PUDDING.D14C52176AF7B455409C"
 msgid "Transferring"
 msgstr ""
@@ -9663,8 +9663,8 @@ msgid "Translucent gelstone rims the freshwater pools. Giant Slime fossils smile
 msgstr ""
 
 #: src/Content/TntDispenser.cs:103
-msgctxt "PUDDING.09829EEC3CEA6B63808D"
-msgid "Travels up to {0} tiles horizontally, stopping at a solid tile. Five-second countdown starts on launch."
+msgctxt "PUDDING.1928FC95A57E8A1EC98D"
+msgid "Travels up to {0} tiles horizontally, stopping at a solid tile. The 5-second fuse starts at launch. Other blasts can trigger TNT only after it lands."
 msgstr ""
 
 #: src/Bionic/BionicCapture.cs:45
@@ -9832,7 +9832,7 @@ msgctxt "PUDDING.A1A3A2FD0956756A2F92"
 msgid "Urea · {0:0.#}/60 s"
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:244
+#: src/Chemistry/WetDeviceConfigs.cs:243
 msgctxt "PUDDING.1FBA788B8FF0843B5C71"
 msgid "Use Ethanol instead of Water. Select Ethanol at the Settling Tank. The solution distills at a lower temperature and cannot irrigate crops."
 msgstr ""
@@ -10012,7 +10012,7 @@ msgctxt "PUDDING.9AD6A690011427F9FA96"
 msgid "Waiting for a passing Duplicant or one idling on the same tile. Gives a gift after a successful hug."
 msgstr ""
 
-#: src/Space/StarLink.cs:124
+#: src/Space/StarLink.cs:134 src/Space/StarLink.cs:136
 msgctxt "PUDDING.1033A6EE055CD3994E37"
 msgid "Waiting for asteroid coordinates"
 msgstr ""
@@ -10032,7 +10032,7 @@ msgctxt "PUDDING.3A042866DC75DF722B38"
 msgid "Waiting for delivery · 1 kg required"
 msgstr ""
 
-#: src/Chemistry/LocalBeds.cs:182
+#: src/Chemistry/LocalBeds.cs:181
 msgctxt "PUDDING.7A250985168975F59945"
 msgid "Waiting for gel or concentrate "
 msgstr ""
@@ -10052,7 +10052,7 @@ msgctxt "PUDDING.0E1B126EDFCA6711F01D"
 msgid "Waiting for nighttime charging above 90%."
 msgstr ""
 
-#: src/Space/StarLink.cs:122
+#: src/Space/StarLink.cs:132
 msgctxt "PUDDING.F94C0B501DBA0A5D533F"
 msgid "Waiting for partner"
 msgstr ""
@@ -10062,7 +10062,7 @@ msgctxt "PUDDING.3ADE76DDB284AEEEE17C"
 msgid "Waiting for power"
 msgstr ""
 
-#: src/Space/StarLink.cs:128
+#: src/Space/StarLink.cs:140
 msgctxt "PUDDING.754AA983D54ABB37D6AC"
 msgid "Waiting for power at both ends"
 msgstr ""
@@ -10217,12 +10217,12 @@ msgctxt "PUDDING.F41E130EDBED38F953BF"
 msgid "Wine"
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:25
+#: src/Chemistry/CellarBuildings.cs:24
 msgctxt "PUDDING.6017AA17BC48C0A8039F"
 msgid "Wine Cask"
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:35
+#: src/Chemistry/CellarBuildings.cs:34
 msgctxt "PUDDING.7C65B8F24132E7B198DF"
 msgid "Wine above 50 °C turns into an equal mass of Polluted Water."
 msgstr ""
@@ -10302,7 +10302,7 @@ msgctxt "PUDDING.0FC7D26E0E1D2BE44693"
 msgid "Youngsters eat Iron Ore and produce only Iron. They learn to breathe in Oxygen and make Steel at 5 cycles."
 msgstr ""
 
-#: src/Space/StarGateConfig.cs:78
+#: src/Space/StarGateConfig.cs:77
 msgctxt "PUDDING.703B1DA666C9D6FBADFD"
 msgid "Zero disables the link. Match two devices of the same type on different asteroids."
 msgstr ""
@@ -10457,7 +10457,7 @@ msgctxt "PUDDING.9AB44F4967567F9E977E"
 msgid "{0} Crystals ({1} kg) + {2} kg of {3}"
 msgstr ""
 
-#: src/Space/StarLink.cs:125
+#: src/Space/StarLink.cs:137
 msgctxt "PUDDING.F9928BCE99CDFF2C42EA"
 msgid "{0} hexes · {1} kW · "
 msgstr ""
@@ -10582,7 +10582,7 @@ msgctxt "PUDDING.65047637D5E274855FD9"
 msgid "• Allow 1×3 tiles and supply {0} kg of {1} per cycle.\n• Harvest 40 kg of Plant Fiber every 4 cycles. Leaves keep growing.\n• Weave the fiber into a {2}.\n• Pulverize it with Lemon Peel and Water to make {3}. Settle the blend for {4}."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:102
+#: src/Chemistry/WetDeviceConfigs.cs:101
 msgctxt "PUDDING.5CF134869A057AD2EF41"
 msgid "• Ammonia　Nitrogen above, Hydrogen below. Each 100 kg uses 500 g of Iron and yields the same mass of Rust.\n• Rated output is 250 g/s for gas or 1.25 kg/s for solution. Insufficient cooling slows or stops production without changing the selected phase.\n• Urea    Supply 8.5 kg ammonia gas above and 11 kg carbon dioxide below. Heat to 180 °C and compress to 15 MPa (up to 2,000 W), then run at 240 W for 60 s to produce 15 kg Urea and 4.5 kg Water at the liquid outlet. No catalyst or coolant required.\n• White ports take inputs, green ports deliver product and blue returns coolant. A red signal stops synthesis but permits powered circulation."
 msgstr ""
@@ -10787,7 +10787,7 @@ msgctxt "PUDDING.7E232B307B5532C1EACB"
 msgid "• Either Chemical Station produces 100 kg per batch.\n• Liquid　40 kg of {0} or {1} + 60 kg of Water.\n• Dust　20 kg of {2} + 80 kg of Water.\n• Pipe the advanced station’s lower right outlet to the tank’s upper left inlet.\n• Set both ends to pipe mode. Select water on the tank.\n• Settle for {5} s to obtain 80 kg of {3} and 20 kg of {4}.\n• Add 1 kg of {6} to cut the wait to {7} s and raise the sediment yield to 21 kg.\n• Freezes at −6 °C. At 110 °C it yields about 4.9% Dirt and 95.1% Steam."
 msgstr ""
 
-#: src/Chemistry/PulseReactor.cs:102
+#: src/Chemistry/PulseReactor.cs:101
 msgctxt "PUDDING.FB083E6E6DFC342071C2"
 msgid "• Electric recipes return one empty cell per charged cell used.\n• Choose Culture Creeper Crystal and set a quantity or select continuous production. Each crystal requires one Blazing Steel Slime Crystal.\n• Each {0} s attempt costs {1} kg of TNT on completion. The first attempt has a 2% chance. Each failure adds 2 percentage points and starts a retry.\n• Each success drops one crystal. Culture pauses until enough TNT arrives. Cancel to return unused materials and keep the failure count.\n• The sealed blast cannot power generators."
 msgstr ""
@@ -10857,7 +10857,7 @@ msgctxt "PUDDING.7AA67510323D208CC6A2"
 msgid "• Have a Duplicant search the locker beside the [DerelictAssembler] on the Titanium Asteroid for 1 [FossilEgg]. Dismantling the locker first destroys the egg.\n• Add 50 kg of [SlimeGel] and 100 kg of [Water]. Revival takes 600 s in a [Dish] or 300 s in an [AdvancedDish].\n• The resulting [LightningSlimeCrystal] still needs to hatch."
 msgstr ""
 
-#: src/Chemistry/CellarBuildings.cs:23
+#: src/Chemistry/CellarBuildings.cs:22
 msgctxt "PUDDING.5801A56F4A9F478EEA6D"
 msgid "• Ingredients    Load 10–50 kg plus 1% Active Yeast. Supply juice or wort through the lower left inlet, or deliver bottles when disconnected. Supply sugar and yeast separately.\n• Fermentation    After inoculation by a cook, allow 0.8–4 cycles at full speed. Runs at full speed at 15–25 °C and half speed in the rest of the 10–30 °C range.\n• Heat    Produces {0} DTU/s at full speed. Heat scales with fermentation speed.\n• Output    Choose 2 kg bottles or a pipe.\n{1}"
 msgstr ""
@@ -11177,7 +11177,7 @@ msgctxt "PUDDING.00BB6AD37B1478D846C4"
 msgid "• The [QueenSlime] produces 1 Core (10 kg) every 5 active cycles while free to move, with over 85% energy and at least 10 Happiness.\n• Members of the royal family also leave 1 Rainbow Core (10 kg) each on death."
 msgstr ""
 
-#: src/Chemistry/AdvancedChemicalStation.cs:101
+#: src/Chemistry/AdvancedChemicalStation.cs:100
 msgctxt "PUDDING.9A19B3AC49E68D11BC3E"
 msgid "• The upper left inlet takes Water, Ethanol or Aqueous Ammonia. The middle left inlet takes Dirty Gel or Raffinate.\n• Solids require delivery. Liquids can be delivered when their inlet is disconnected.\n• Send liquids through the lower right outlet or select bottles in Config.\n• Flocculant, Fertilizer, Soldering Flux, Packaged Gunpowder and TNT drop as solids."
 msgstr ""
@@ -11213,8 +11213,8 @@ msgid "• Unlocked by Blast Power.\n• Requires 100 kg of any High-Strength Al
 msgstr ""
 
 #: src/Codex/BlastGuide.cs:52
-msgctxt "PUDDING.2E3FAE3DEEBD863E6773"
-msgid "• Unlocked by Blast Power. Uses 200 kg of Obsidian and occupies 1×1 tile.\n• Holds 200 kg of TNT. Duplicants and Auto-Sweepers can load it. The arm must reach both the TNT and the dispenser.\n• Each red-to-green signal fires once and draws 120 W for one second. No idle power draw.\n• Flip to change direction. Choose a distance of 1–3 tiles in the side panel. Defaults to one tile.\n• Select 1–20 TNT charges per launch, 10 kg each. The default is 1. The rising edge locks the count. If stock is short, refill and trigger again.\n• The five-second timer begins at launch. Holding green does not repeat a shot.\n• The power and automation wires use separate layers on the same tile."
+msgctxt "PUDDING.CFD359B9F88A9B82CA74"
+msgid "• Unlocked by Blast Power. Uses 200 kg of Obsidian and occupies 1×1 tile.\n• Holds 200 kg of TNT. Duplicants and Auto-Sweepers can load it. The arm must reach both the TNT and the dispenser.\n• Each red-to-green signal fires once and draws 120 W for one second. No idle power draw.\n• Flip to change direction. Choose a distance of 1–3 tiles in the side panel. Defaults to one tile.\n• Select 1–20 TNT charges per launch, 10 kg each. The default is 1. The rising edge locks the count. If stock is short, refill and trigger again.\n• The five-second fuse starts at launch and can expire in midair. Holding green does not repeat a shot.\n• Other blasts can trigger a shot only after it finishes moving horizontally and lands on a solid tile. TNT stored in the dispenser can still be triggered.\n• The power and automation wires use separate layers on the same tile."
 msgstr ""
 
 #: src/Codex/BlastGuide.cs:63

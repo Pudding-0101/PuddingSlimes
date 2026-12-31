@@ -9,7 +9,11 @@ namespace Pudding.Slimes
     public sealed class StarLink:KMonoBehaviour,ISim200ms,ISaveLoadable,IMultiSliderControl,ISliderControl
     {
         internal const string Key="STRINGS.UI.UISIDESCREENS.PUDDINGSTARLINK.";
-        static readonly List<StarLink> links=new List<StarLink>();
+        // A scene reload may skip cleanup of the old endpoints. Never pair across games.
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Game,List<StarLink>> sessions=
+            new System.Runtime.CompilerServices.ConditionalWeakTable<Game,List<StarLink>>();
+        List<StarLink> links;
+        Game session;
         static StatusItem status;
         [Serialize] int channel;
         [Serialize] float charge;
@@ -73,7 +77,9 @@ namespace Pudding.Slimes
             if(channel<=0 || channel!=candidate || !sameType)return 0;
             return alreadyPaired || world<0 || otherWorld<0 || world==otherWorld || interior?-1:1;
         }
-        static void Rematch(){
+        void Rematch(){
+            if(links==null || !ReferenceEquals(session,Game.Instance))return;
+            links.RemoveAll(link=>!link || !link.gameObject);
             foreach(var a in links){
                 StarLink other=null;
                 a.conflict=false;
@@ -85,7 +91,7 @@ namespace Pudding.Slimes
                     if(match<0){other=null;a.conflict=true;break;}
                     if(match>0)other=b;
                 }
-                if(a.Peer!=other){
+                if(!ReferenceEquals(a.Peer,other)){
                     var gate=a.GetComponent<StarPassenger>();
                     if(a.Peer!=null)gate?.ClearSelection();
                     a.Peer=other;a.Run(false);
@@ -102,6 +108,8 @@ namespace Pudding.Slimes
             consumer=GetComponent<EnergyConsumer>();
             art=GetComponent<KBatchedAnimController>();
             charge=Mathf.Clamp(charge,0,5);
+            session=Game.Instance;
+            links=sessions.GetOrCreateValue(session);
             links.Add(this);Rematch();
             if(status==null){
                 status=new StatusItem("PuddingStarLink",Pick("星际配对","Interstellar Link"),"","",
@@ -112,7 +120,9 @@ namespace Pudding.Slimes
             GetComponent<KSelectable>().AddStatusItem(status,this);
         }
         protected override void OnCleanUp(){
-            links.Remove(this);Peer=null;Rematch();
+            Peer=null;
+            if(links!=null && links.Remove(this))Rematch();
+            links=null;session=null;
             base.OnCleanUp();
         }
         internal string Label(){
@@ -120,7 +130,9 @@ namespace Pudding.Slimes
             string prefix=Fmt("频道 {0} · ","Channel {0} · ",channel);
             if(conflict)return prefix+Pick("频道冲突，需两颗星球各一台","Conflict: use one device on each of two asteroids");
             if(Peer==null)return prefix+Pick("等待配对","Waiting for partner");
-            prefix+=Peer.gameObject.GetMyWorld().GetProperName()+" · ";
+            var world=Peer.gameObject.GetMyWorld();
+            if(!world)return prefix+Pick("等待星图定位","Waiting for asteroid coordinates");
+            prefix+=world.GetProperName()+" · ";
             if(distance<=0)return prefix+Pick("等待星图定位","Waiting for asteroid coordinates");
             prefix+=Fmt("{0} 格 · {1} 千瓦 · ","{0} hexes · {1} kW · ",distance,(Watts(cargo!=null,distance)/1000f).ToString("0.#"));
             double wait=Cooldown;

@@ -1,4 +1,4 @@
-slime | 史莱姆   |   作者：布丁   |   0.8.1
+slime | 史莱姆   |   作者：布丁   |   0.8.2
 《缺氧》Windows 版，需启用《眼冒金星！》DLC
 构建测试所用游戏版本为 766861。模组自带所需资源，无需编译。
 
@@ -27,7 +27,7 @@ Windows 日志位于 %USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\Pla
 再次启动游戏前先复制日志，分享前可遮去用户名等个人信息。
 卸载前请保留备份。含模组物品的存档不保证能在禁用模组后继续使用。
 
-slime 0.8.1   |   Author: Pudding
+slime 0.8.2   |   Author: Pudding
 Requires Oxygen Not Included with Spaced Out! enabled. Built against game build 766861.
 
 Close the game and back up your saves. Open Documents\Klei\OxygenNotIncluded\mods\local
@@ -49,19 +49,19 @@ Please report your game build, other mods, steps to reproduce, screenshots and P
 Copy the log before restarting. Remove personal information before sharing.
 Keep backups. Saves containing mod items may require the mod to remain enabled.
 
-0.8.1 源码、许可和署名 / Source, licenses and credits
+0.8.2 源码、许可和署名 / Source, licenses and credits
 
-本版本对应源码见下方 v0.8.1 标签，发布页另附完整源码包。软件使用 MPL-2.0。
+本版本对应源码见下方 v0.8.2 标签，发布页另附完整源码包。软件使用 MPL-2.0。
 项目有权授权的原创素材和文档采用 CC BY-NC-SA 4.0。外部内容见 NOTICE.md。
 作者与贡献者包括布丁（Pudding-0101）、YV3507、nonentity303。完整署名见 CREDITS.md。
 
-The v0.8.1 tag and source archive below contain the corresponding source for this DLL.
+The v0.8.2 tag and source archive below contain the corresponding source for this DLL.
 Software is licensed under MPL-2.0. Original project assets and documentation are covered
 by CC BY-NC-SA 4.0 where applicable. See NOTICE.md and CREDITS.md for exceptions and credits.
 
-https://github.com/Pudding-0101/PuddingSlimes/tree/v0.8.1
-https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.8.1
-https://github.com/Pudding-0101/PuddingSlimes/blob/v0.8.1/NOTICE.md
-https://github.com/Pudding-0101/PuddingSlimes/blob/v0.8.1/CREDITS.md
+https://github.com/Pudding-0101/PuddingSlimes/tree/v0.8.2
+https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.8.2
+https://github.com/Pudding-0101/PuddingSlimes/blob/v0.8.2/NOTICE.md
+https://github.com/Pudding-0101/PuddingSlimes/blob/v0.8.2/CREDITS.md
 https://mozilla.org/MPL/2.0/
 https://creativecommons.org/licenses/by-nc-sa/4.0/

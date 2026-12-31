@@ -7,7 +7,6 @@ using static Pudding.Slimes.SlimeText;
 
 namespace Pudding.Slimes
 {
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class SuperGrid
     {
         internal const string WireId="PuddingSuperWire",BridgeId="PuddingSuperBridge",TransformerId="PuddingSuperTransformer";
@@ -31,7 +30,7 @@ namespace Pudding.Slimes
             ModUtil.AddBuildingToPlanScreen("Power",id,group,after);
             BUILDINGS.PLANSUBCATEGORYSORTING[id]=group;
         }
-        static void Prefix()
+        internal static void RegisterBuildings()
         {
             Strings.Add(SuperPowerLimit.Key+"TITLE",Pick("输出功率上限","Output Power Limit"));
             Strings.Add(SuperPowerLimit.Key+"TIP",Pick("按下游线路的承载能力设置输出功率。","Set the limit to suit the downstream circuit."));

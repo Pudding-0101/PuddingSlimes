@@ -6,7 +6,6 @@ using Item = ComplexRecipe.RecipeElement;
 
 namespace Pudding.Slimes
 {
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class DishMenu
     {
         static void Add(string id,string name,string desc,string effect)
@@ -28,7 +27,7 @@ namespace Pudding.Slimes
             ModUtil.AddBuildingToPlanScreen(group,id,section,after);
             TUNING.BUILDINGS.PLANSUBCATEGORYSORTING[id]=section;
         }
-        static void Prefix()
+        internal static void RegisterBuildings()
         {
             Add(TradeStationConfig.ID,STRINGS.UI.FormatAsLink(SlimeText.Pick("无限贸易站","Infinite Trading Post"),CodexCache.FormatLinkID(TradeStationConfig.ID)),
                 SlimeText.Pick("殖民地之间流通的不止是信号，还有一箱箱好东西。","A busy counter for shipments between distant colonies."),

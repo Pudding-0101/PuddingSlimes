@@ -4,10 +4,10 @@ using UnityEngine;
 using static Pudding.Slimes.SlimeText;
 namespace Pudding.Slimes.Chemistry
 {
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class FarmSupply
     {
-        internal static void Prefix(){
+        internal const string PlanCategory="Farm",PlanSection="farming";
+        internal static void RegisterBuildings(){
             void Name(string id,string name,string desc,string effect){
                 string key="STRINGS.BUILDINGS.PREFABS."+id.ToUpperInvariant()+".";
                 Strings.Add(key+"NAME",name);Strings.Add(key+"DESC",desc);Strings.Add(key+"EFFECT",effect);
@@ -16,7 +16,8 @@ namespace Pudding.Slimes.Chemistry
                 Pick("在温室内制作高级微肥。","Produces advanced micronutrient fertilizer in a Greenhouse."),
                 Pick("每份需要 5 kg 肥料、3 kg 尿素和 2 kg 管输氨水。生长加成翻倍，持续时间同普通微肥，效果不叠加。",
                 "Uses 5 kg Fertilizer, 3 kg Urea and 2 kg piped Aqueous Ammonia per dose. Doubles the growth bonus with normal duration. Does not stack."));
-            ModUtil.AddBuildingToPlanScreen("Food",AdvancedFarmConfig.ID,"farming","FarmStation");
+            ModUtil.AddBuildingToPlanScreen(PlanCategory,AdvancedFarmConfig.ID,PlanSection,"FarmStation");
+            TUNING.BUILDINGS.PLANSUBCATEGORYSORTING[AdvancedFarmConfig.ID]=PlanSection;
         }
         internal static void Port(GameObject go,ConduitType type,CellOffset pos){
             go.AddComponent<ConduitSecondaryInput>().portInfo=new ConduitPortInfo(type,pos);

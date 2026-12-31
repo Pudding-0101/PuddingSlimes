@@ -76,10 +76,9 @@ namespace Pudding.Slimes.Chemistry
         internal static readonly SimHashes FeedHash=HashOf(Nutrient), RichHash=HashOf(Rich), DilutedHash=HashOf(Diluted);
     }
 
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class WetRegistration
     {
-        static void Prefix(ref List<Type> types)
+        internal static void RegisterBuildings(ref List<Type> types)
         {
             // Do not alter shared type discovery for other loaders.
             var list=new List<Type>(types);

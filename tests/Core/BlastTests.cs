@@ -104,6 +104,13 @@ static class BlastTests
     {
         TntCollection();
         FlightLookup();
+        for(int remaining=1;remaining<=2;remaining++){
+            Need(!BlastMath.CanChainFlight(remaining,true),"flying over a ledge is not landing");
+            Need(!BlastMath.CanChainFlight(remaining,false),"horizontal flight is protected");
+        }
+        Need(!BlastMath.CanChainFlight(0,false),"falling after horizontal travel or a blocked shot");
+        Need(BlastMath.CanChainFlight(0,true),"a supported shot can chain immediately");
+        Need(!BlastMath.CanChainFlight(0,false),"removing the floor restores protection while falling");
         Need(BlastMath.ShotCount(0)==1 && BlastMath.ShotCount(21)==20,"old saves and batch limit");
         for(int count=1;count<=20;count++){
             float kg=count*10;

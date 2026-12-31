@@ -40,10 +40,9 @@ namespace Pudding.Slimes
         }
     }
 
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class PhonePlan
     {
-        static void Prefix()
+        internal static void RegisterBuildings()
         {
             const string id=InterstellarPhoneConfig.ID;
             string key="STRINGS.BUILDINGS.PREFABS."+id.ToUpperInvariant()+".";

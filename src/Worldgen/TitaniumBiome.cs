@@ -66,10 +66,9 @@ namespace Pudding.Slimes
 
     // The starmap caches the sprite the first time the row is instantiated.
     // Use the same early, main-thread event as the other HUD sprites.
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class TitaniumBiomeLoad
     {
-        static void Prefix()
+        internal static void RegisterBuildings()
         {
             if(!DlcManager.IsExpansion1Active())return;
             TitaniumBiome.Register();

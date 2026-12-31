@@ -1612,6 +1612,9 @@ static class ApiTests
         foreach(var key in new[]{"animalTransport","arrivals"})
             Check(T("StarPassenger").GetField(key,flags).GetCustomAttributesData().Any(a=>a.AttributeType.Name=="Serialize"),
                 "portal toggle and arrival protection saved");
+        Check(!T("StarLink").GetField("links",flags).IsStatic &&
+            T("StarLink").GetField("sessions",flags).FieldType.GetGenericArguments()[0].Name=="Game",
+            "interstellar endpoints must not share a global list across save reloads");
         Check(T("StarLink").GetField("readyAt",flags).GetCustomAttributesData().Any(a=>a.AttributeType.Name=="Serialize"),
             "shared portal delay saved at both ends");
         double cooldown=(double)T("StarLink").GetField("CooldownSeconds",flags).GetRawConstantValue();
@@ -1637,6 +1640,14 @@ static class ApiTests
             Check((int)port.GetType().GetField("x").GetValue(port)==(i%2==0?-2:2) &&
                 (int)port.GetType().GetField("y").GetValue(port)==i/2,"separate freight inlets and outlets");
         }
+        Check((string)T("Chemistry.FarmSupply").GetField("PlanCategory",flags).GetRawConstantValue()=="Farm" &&
+            (string)T("Chemistry.FarmSupply").GetField("PlanSection",flags).GetRawConstantValue()=="farming",
+            "advanced farm belongs beside FarmStation");
+        Check((string)Call("StarGatePlan","Category","PuddingStarFreight")=="Conveyance" &&
+            (string)Call("StarGatePlan","Section","PuddingStarFreight")=="conveyancestructures" &&
+            (string)Call("StarGatePlan","Category","PuddingStarGate")=="Equipment","only freight moves to shipping");
+        foreach(string shortcut in new[]{"PuddingAdvancedFarmStation","PuddingStarFreight","PuddingStarGate"})
+            Check((bool)Call("SlimeBuildMenu","IsFacility",shortcut),"Slime menu shortcut "+shortcut);
         var fixtures=(string[])Get("SlimeFacilityPages","Fixtures");
         var notes=(Dictionary<string,string>)Get("DewBook","Notes");
         var portalNote=notes["PuddingStarGate"];
@@ -1672,6 +1683,7 @@ static class ApiTests
         if(powerIds.Contains("PuddingTntDispenser")){
             var description=notes["PuddingTntDispenser"];
             Check(description.Contains(english?"1–20":"1～20"),"TNT per launch guide");
+            Check(description.Contains(english?"midair":"仍在空中") && description.Contains(english?"lands on a solid tile":"落在实心格上"),"launcher fuse and chain protection guide");
             var launcherType=T("TntDispenser");
             Check(launcherType.GetInterfaces().Any(t=>t.Name=="IMultiSliderControl") &&
                 !launcherType.GetInterfaces().Any(t=>t.Name=="ISingleSliderControl"),"one two-row launcher panel");
@@ -2772,6 +2784,28 @@ static class ApiTests
             "install the dessert hook after the database is ready");
         var all=mod.GetTypes();
         const BindingFlags find=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly;
+        {
+            var registration=mod.GetType("Pudding.Slimes.BuildingRegistration",true).GetMethod("Prefix",find);
+            MethodInfo[] CallsIn(MethodInfo m)=>((System.Collections.IEnumerable)reader.Invoke(null,new object[]{m,null}))
+                .Cast<object>().Select(i=>i.GetType().GetField("operand").GetValue(i)).OfType<MethodInfo>().ToArray();
+            var groups=CallsIn(registration).Where(m=>m.Name=="RegisterBuildings").Select(m=>m.DeclaringType.Name);
+            Check(string.Join(",",groups)=="BlastMenu,DishMenu,PhonePlan,RoyalPlan,StarGatePlan,SuperGrid,TitaniumBiomeLoad,ValeFurniture,AdvancedChemicalMenu,CellarBuildings,FarmSupply,TrialFacilities,PulseMenu,WetRegistration","all building registrations once, in order");
+            var phaseGasType=mod.GetType("Pudding.Slimes.Chemistry.PhaseGases",true);
+            var step=game.GetType("Game",true).GetMethod("StepTheSim",find);
+            var code=reader.Invoke(null,new object[]{step,null});
+            var changed=(System.Collections.IEnumerable)phaseGasType.GetMethod("Transpiler",find).Invoke(null,new[]{code});
+            Check(changed.Cast<object>().Count(i=>Equals(i.GetType().GetField("operand").GetValue(i),phaseGasType.GetMethod("SpawnProduct",find)))==1,
+                "replace only the simulation ore callback");
+            var emit=CallsIn(phaseGasType.GetMethod("SpawnProduct",find));
+            Check(emit.Count(m=>m.Name=="AddRemoveSubstance")==1 && emit.Count(m=>m.Name=="SpawnResource")==1,"grid gas and normal drop paths");
+            var sizes=mod.GetType("Pudding.Slimes.AnimationCapacity",true).GetMethod("Sizes",find);
+            bool Accept(byte[] bytes)=> (bool)sizes.Invoke(null,new object[]{bytes,0,0,0,0});
+            var header=new byte[116];
+            Buffer.BlockCopy(new int[]{0x4d494e41,5,1,1,1},0,header,0,20);
+            Check(Accept(header) && !Accept(new byte[12]),"safe ANIM header");
+            BitConverter.GetBytes(int.MaxValue).CopyTo(header,8);
+            Check(!Accept(header),"reject impossible ANIM reservation");
+        }
         var silver=mod.GetType("Pudding.Slimes.TinVolcanoSkin",true).GetMethod("Silver",find);
         var colorType=silver.ReturnType;
         foreach(byte alpha in new byte[]{0,1,127,255}){
@@ -3816,6 +3850,10 @@ static class ApiTests
             var applyRates=mod.GetType("Pudding.Slimes.SlimeAtmosphereRates",true).GetMethod("Apply",find);
             var rates=(System.Collections.IDictionary)Activator.CreateInstance(applyRates.GetParameters()[0].ParameterType);
             var foreignGas=Enum.Parse(vapor.GetType(),"Oxygen");
+            var release=mod.GetType("Pudding.Slimes.Chemistry.PhaseGases",true).GetMethod("IsVapor",find);
+            bool Emits(object id)=>(bool)release.Invoke(null,new[]{id});
+            Check(Emits(vapor) && Emits(nitrogen) && !Emits(foreignGas) && !Emits(Enum.Parse(vapor.GetType(),"Steam")) &&
+                !Emits(ammonia.GetField("Effluent",find).GetValue(null)),"only ammonia and nitrogen secondary gases");
             rates[foreignGas]=.125f;
             var preserve=ammonia.GetMethod("ApplyPreservation",find);
             var storage=(System.Collections.IDictionary)Activator.CreateInstance(preserve.GetParameters()[0].ParameterType);

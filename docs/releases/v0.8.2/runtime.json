@@ -1,0 +1,37 @@
+{
+  "version": "0.8.2",
+  "sourceSha256": "7a83e837ecd9ed74356934bc0e7246c6f52cd08647e724de85d664b7925e0f31",
+  "dllSha256": "647ed30c9321a565a4b3b40aa450f8ece74d0b2cbbceb7d164d02566c52da8f6",
+  "checks": {
+    "oni-clean": {
+      "passed": true,
+      "extraMods": 0,
+      "exit": 0,
+      "logSha256": "65dd5b0fbf5955a8d94422feda5b27a6c008ebce482d684813e3176cb6eb41cf"
+    },
+    "oni-all": {
+      "passed": true,
+      "extraMods": 0,
+      "exit": 0,
+      "logSha256": "a259d390f116b3f7828d38d4cc47cbf027376bba6276e6ed5803d546f1e5e029"
+    },
+    "oni-new": {
+      "passed": true,
+      "extraMods": 0,
+      "exit": 0,
+      "logSha256": "ff29dc275a87c3d21c8e42a67df6b75cd52408c6688bee64eb9b6001723552d3"
+    },
+    "oni-full-load": {
+      "passed": true,
+      "extraMods": 31,
+      "exit": 0,
+      "logSha256": "f65f42938b181f2fe93817dce8b19039454578bfbe73fde9a2b0e2a864d6cf39"
+    },
+    "moono-all-mods": {
+      "passed": true,
+      "extraMods": 31,
+      "exit": 0,
+      "logSha256": "76487b246d9f17716d58581903144a650244e6db1fb5833d4b81682ad56013ba"
+    }
+  }
+}

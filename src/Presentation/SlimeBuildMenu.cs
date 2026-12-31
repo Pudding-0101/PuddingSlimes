@@ -21,11 +21,16 @@ namespace Pudding.Slimes
         private static readonly HashSet<string> Shortcuts=new HashSet<string>(StringComparer.Ordinal);
         internal static IEnumerable<string> ChemicalIds => Registered;
 
+        // Advanced Farm Station already has a process guide. Give it a build
+        // shortcut without publishing a second facility page in the codex.
+        internal static bool IsFacility(string id)=>id==global::Pudding.Slimes.Chemistry.AdvancedFarmConfig.ID ||
+            Array.IndexOf(SlimeFacilityPages.Fixtures,id)>=0;
+
         // PlanScreen uses PLANORDER directly for search, copied buildings,
         // research highlights and button ownership. All need the same owner.
         internal static void AddChemical(string id)
         {
-            if(string.IsNullOrEmpty(id) || Array.IndexOf(SlimeFacilityPages.Fixtures,id)>=0 ||
+            if(string.IsNullOrEmpty(id) || IsFacility(id) ||
                id==LegacyBionicChargerConfig.ID || Array.Exists(RocketSpecs.Parts,p=>p.Id==id)) return;
             var plans=TUNING.BUILDINGS.PLANORDER;
             if(!plans.Exists(plan=>plan.category==Chemicals))
@@ -85,7 +90,7 @@ namespace Pudding.Slimes
                 foreach(var row in plan.buildingAndSubcategoryData)
                 {
                     string id=row.Key;
-                    if(Array.IndexOf(SlimeFacilityPages.Fixtures,id)<0) continue;
+                    if(!IsFacility(id)) continue;
                     if(id==BionicParts.Ruin || id==FossilLockerConfig.ID || id==LegacyBionicChargerConfig.ID ||
                        Shortcuts.Contains(id)) continue;
                     var def=Assets.GetBuildingDef(id);

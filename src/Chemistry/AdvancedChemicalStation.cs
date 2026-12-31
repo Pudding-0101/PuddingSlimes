@@ -89,10 +89,9 @@ namespace Pudding.Slimes.Chemistry
         }
     }
 
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class AdvancedChemicalMenu
     {
-        static void Prefix()
+        internal static void RegisterBuildings()
         {
             const string k="STRINGS.BUILDINGS.PREFABS.PUDDINGADVANCEDCHEMICALSTATION.";
             Strings.Add(k+"NAME",Pick("高级化学调配台","Advanced Chemical Station"));

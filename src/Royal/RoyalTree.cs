@@ -142,10 +142,9 @@ namespace Pudding.Slimes
         }
     }
 
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class RoyalPlan
     {
-        static void Prefix()
+        internal static void RegisterBuildings()
         {
             StationIcons.Register();
             if(DlcManager.IsExpansion1Active()) RoyalModuleConfig.Register();

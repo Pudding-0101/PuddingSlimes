@@ -234,6 +234,13 @@ static class ArtTests
                     {
                         uint symbol=b.ReadUInt32();
                         Check(symbols.Contains(symbol),"unknown symbol");
+                        // ANIM v5 stores A, B, G, R. ONI uses A * R and asserts B == G == R.
+                        long colorStart=b.BaseStream.Position;
+                        b.BaseStream.Position=colorStart+16;
+                        float blue=b.ReadSingle(), green=b.ReadSingle(), red=b.ReadSingle();
+                        if(blue!=green || green!=red)
+                            Check(false,"unequal ANIM multipliers in "+label+" frame "+j+" layer "+k);
+                        b.BaseStream.Position=colorStart;
                         if(id=="pudding_lightning_slime" && (label=="split_loop" || label=="split_pst") && names[symbol]=="zap_tail"){
                             long pos=b.BaseStream.Position;
                             Check(k>0,"lightning split tail layer");

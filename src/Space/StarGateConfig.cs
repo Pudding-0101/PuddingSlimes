@@ -68,10 +68,9 @@ namespace Pudding.Slimes
         public new const string ID="PuddingStarFreight";
         protected override bool Freight=>true;
     }
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     static class StarGatePlan
     {
-        static void Prefix(){
+        internal static void RegisterBuildings(){
             if(!DlcManager.FeatureClusterSpaceEnabled())return;
             Strings.Add(StarLink.Key+"PANEL",Pick("星际配对","Interstellar Link"));
             Strings.Add(StarLink.Key+"TITLE",Pick("频道","Channel"));
@@ -85,11 +84,15 @@ namespace Pudding.Slimes
                 Pick("在不同星球配对同频道物流通道。发送端消耗 2 千瓦加星图距离每格 0.5 千瓦，三路共用，需两端通电。上层气体、中层液体、下层固体轨道，三路独立双向传输。堵塞时物资留在入口。不能运送活体。",
                 "Match freight channels on different asteroids. Each sending end draws 2 kW plus 0.5 kW per starmap hex, shared by all three lines. Both ends need power. Gas above, liquid in the middle, rail below. Each route works independently in both directions. Blocked packets stay at the inlet. No live passengers."));
         }
+        internal static string Category(string id)=>id==StarFreightConfig.ID?"Conveyance":"Equipment";
+        internal static string Section(string id)=>id==StarFreightConfig.ID?"conveyancestructures":"research";
         static void Add(string id,string name,string desc,string effect){
             string key="STRINGS.BUILDINGS.PREFABS."+id.ToUpperInvariant()+".";
             Strings.Add(key+"NAME",name);Strings.Add(key+"DESC",desc);Strings.Add(key+"EFFECT",effect);
-            ModUtil.AddBuildingToPlanScreen("Equipment",id,"research",RoyalLabConfig.ID);
-            BUILDINGS.PLANSUBCATEGORYSORTING[id]="research";
+            string section=Section(id);
+            ModUtil.AddBuildingToPlanScreen(Category(id),id,section,
+                id==StarFreightConfig.ID?"SolidConduitOutbox":RoyalLabConfig.ID);
+            BUILDINGS.PLANSUBCATEGORYSORTING[id]=section;
         }
     }
 }

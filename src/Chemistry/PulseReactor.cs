@@ -88,10 +88,9 @@ namespace Pudding.Slimes.Chemistry
         }
     }
 
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class PulseMenu
     {
-        static void Prefix()
+        internal static void RegisterBuildings()
         {
             const string key="STRINGS.BUILDINGS.PREFABS.PUDDINGPULSEREACTOR.";
             Strings.Add(key+"NAME",Pick("脉冲反应釜","Pulse Reactor"));

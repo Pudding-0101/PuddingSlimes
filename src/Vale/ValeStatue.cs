@@ -9,10 +9,9 @@ namespace Pudding.Slimes
     // Keep the automatic building scanner away from an unpriced recipe.
 #if PUDDING_VALE_STATUE
     public sealed class ValeStatueConfig : ValeStatueBase {}
-    [HarmonyPatch(typeof(GeneratedBuildings),nameof(GeneratedBuildings.LoadGeneratedBuildings))]
     internal static class ValeFurniture
     {
-        static void Prefix()=>ValeStatueBase.Menu();
+        internal static void RegisterBuildings()=>ValeStatueBase.Menu();
     }
     [HarmonyPatch(typeof(Db),nameof(Db.Initialize))]
     internal static class ValeArt
