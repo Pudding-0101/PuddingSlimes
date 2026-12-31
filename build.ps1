@@ -86,12 +86,26 @@ foreach ($p in Get-ChildItem -LiteralPath $packText -File -Filter '*.po') {
 }
 $test=Join-Path $base 'RulesTests.exe'
 Invoke-OfflineTest 'Rules and balance' {
-& $dotnet @opts -target:exe "-out:$test" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Core\Rules.cs" "$PSScriptRoot\tests\Core\RulesTests.cs" "$PSScriptRoot\tests\Core\BalanceTests.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
+& $dotnet @opts -target:exe "-out:$test" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Core\Rules.cs" "$PSScriptRoot\src\Content\PopTrial.cs" "$PSScriptRoot\tests\Core\RulesTests.cs" "$PSScriptRoot\tests\Core\BalanceTests.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
   if ($LASTEXITCODE) { throw 'Rules test build failed.' }
   & $test
   if ($LASTEXITCODE) { throw 'Tests failed.' }
 }
 $simRefs=@("/r:$fx\mscorlib.dll","/r:$fx\System.dll","/r:$fx\System.Core.dll")
+$blastTest=Join-Path $base 'BlastTests.exe'
+Invoke-OfflineTest 'Blast energy and crystal conversion' {
+  & $dotnet @opts -target:exe "-out:$blastTest" @simRefs "$PSScriptRoot/src/Content/PopTrial.cs" "$PSScriptRoot/src/Content/BlastRules.cs" "$PSScriptRoot/tests/Core/BlastTests.cs"
+  if ($LASTEXITCODE) { throw 'Blast test build failed.' }
+  & $blastTest
+  if ($LASTEXITCODE) { throw 'Blast tests failed.' }
+}
+$reactorTest=Join-Path $base 'ReactorTests.exe'
+Invoke-OfflineTest 'Gas reactor' {
+  & $dotnet @opts -target:exe "-out:$reactorTest" @simRefs "$PSScriptRoot/src/Chemistry/ReactorCycle.cs" "$PSScriptRoot/tests/Chemistry/ReactorTests.cs"
+  if ($LASTEXITCODE) { throw 'Reactor test compilation failed.' }
+  & $reactorTest
+  if ($LASTEXITCODE) { throw 'Reactor tests failed.' }
+}
 $cycle=Join-Path $base 'BionicCycle.exe'
 $cycleFiles='BionicRules','BionicSchedule','BionicRange','BionicDoors','BionicReturn','BionicLeash','BionicPilot','BionicQueue','BionicPathMap','BionicPortion','BionicSweep','BionicDeliveries','BionicJobs' | ForEach-Object { Join-Path $PSScriptRoot "src/Bionic/$_.cs" }
 Invoke-OfflineTest 'Bionic cycle' {
@@ -114,6 +128,13 @@ Invoke-OfflineTest 'Comfort conversion' {
   if ($LASTEXITCODE) {throw 'Comfort test build failed.'}
   & $comfortTest
   if ($LASTEXITCODE) {throw 'Comfort tests failed.'}
+}
+$lightningTest=Join-Path $base 'LightningTests.exe'
+Invoke-OfflineTest 'Lightning priorities and rod' {
+  & $dotnet @opts -target:exe "-out:$lightningTest" @simRefs "$PSScriptRoot/tests/Slime/LightningTests.cs" "$PSScriptRoot/src/Content/LightningRod.cs" "$PSScriptRoot/src/Slime/StaticCharge.cs" "$PSScriptRoot/src/Slime/LightningLife.cs" "$PSScriptRoot/src/Slime/SlimeRanch.cs" "$PSScriptRoot/src/Slime/PopCharge.cs" "$PSScriptRoot/src/Core/Rules.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
+  if ($LASTEXITCODE) {throw 'Lightning test build failed.'}
+  & $lightningTest
+  if ($LASTEXITCODE) {throw 'Lightning tests failed.'}
 }
 $forgeTest=Join-Path $base 'ForgeTests.exe'
 Invoke-OfflineTest 'Forge' {
@@ -223,7 +244,7 @@ if (!(Test-Path -LiteralPath "$inputDir\pudding_blue_slime_baby")) {throw "No an
 $dest=Join-Path $target 'anim\assets'
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
 $artNames=@("pudding_princess_slime","pudding_queen_slime","pudding_family_hug")
-foreach($species in @('blue','lightning','verdant','mud','frost','amber','tidal','mossy','smooth','firefly','resin','blazingsteel','gamma','pudding','starlight','experiment')){
+foreach($species in @('blue','lightning','verdant','mud','frost','amber','tidal','mossy','smooth','firefly','resin','blazingsteel','pop','pop_charged','gamma','pudding','starlight','experiment')){
     foreach ($suffix in @('','_baby','_crystal')) { $artNames += "pudding_${species}_slime$suffix" }
 }
 foreach($item in @('core','jelly','berry','gummy','rainbow','custard','caramel','caramelgel')) { $artNames+="pudding_item_$item" }
@@ -232,14 +253,16 @@ $stations+='pudding_titanium_nitrogen_vent'
 $stations+='pudding_tin_volcano'
 $stations+=@('pudding_dewdrop_telepad','pudding_dewdrop_minipod')
 $artNames+=$stations
-$artNames+=@('pudding_bionic_slime_1','pudding_bionic_slime_2','pudding_bionic_slime_3')
+$artNames+=@('pudding_super_wire','pudding_super_bridge','pudding_super_transformer')
+$artNames+=@('pudding_bionic_slime_1','pudding_bionic_slime_2','pudding_bionic_slime_3','pudding_bionic_slime_4')
 $rockets=@('solid','liquid','gas','orbital','drill','stardust','habitat','solid_oxidizer','battery','nosecone') | ForEach-Object {"pudding_rocket_$_"}
 $artNames+=$rockets
-$materials=@(Get-ChildItem -LiteralPath "$PSScriptRoot/mod/anim/assets" -Directory -Filter 'pudding_item_*' | Where-Object { $_.Name -ne 'pudding_item_gel' } | Select-Object -ExpandProperty Name)
+$materials=@(Get-ChildItem -LiteralPath "$PSScriptRoot/mod/anim/assets" -Directory -Filter 'pudding_item_*' | Where-Object { $_.Name -notin @('pudding_item_gel','pudding_item_nitricacid') } | Select-Object -ExpandProperty Name)
 if($materials.Count -eq 0){throw "No item animation sets found under mod/anim/assets"}
 $artNames+=$materials
 $artNames+='pudding_hungry_face'
 $artNames+='pudding_pod_vapor'
+$artNames+='pudding_tnt_blast'
 $artNames+='pudding_nitrogen'
 $artNames+=@('pudding_frostrock','pudding_fluorite','pudding_gelstone')
 $artNames+=@('pudding_titanium_moon','pudding_dewdrop_moonlet','pudding_dewdrop_classic')
@@ -264,7 +287,7 @@ $valeBanks=Get-Content -LiteralPath "$PSScriptRoot/tools/vale-banks.txt" -Encodi
 foreach($bank in $valeBanks) { if($bank -notin $artNames) { $artNames+=$bank } }
 # Keep retired source art available to the artists. Move only these legacy
 # outputs outside the staged package for incremental builds, never the install.
-foreach($relative in @('SlimeVale.png','anim/assets/pudding_item_gel')) {
+foreach($relative in @('SlimeVale.png','anim/assets/pudding_item_gel','anim/assets/pudding_item_nitricacid','anim/assets/pudding_pop_dish','icons/PuddingPopDish.png')) {
     $old=Join-Path $target $relative
     if(Test-Path -LiteralPath $old) {
         $packageRoot=[IO.Path]::GetFullPath($target).TrimEnd('\','/')+[IO.Path]::DirectorySeparatorChar
@@ -313,7 +336,7 @@ foreach($artName in $artNames) {
 }
 $assetsTest=Join-Path $base 'ArtTests.exe'
 Invoke-OfflineTest 'Art assets' {
-& $dotnet @opts -target:exe "-out:$assetsTest" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Core\Rules.cs" "$PSScriptRoot\src\Royal\RoyalGift.cs" "$PSScriptRoot\tests\Assets\ArtTests.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
+& $dotnet @opts -target:exe "-out:$assetsTest" "/r:$fx\System.Drawing.dll" "/r:$fx\mscorlib.dll" "/r:$fx\System.dll" "/r:$fx\System.Core.dll" "$PSScriptRoot\src\Core\Rules.cs" "$PSScriptRoot\src\Royal\RoyalGift.cs" "$PSScriptRoot\tests\Assets\ArtTests.cs" "$PSScriptRoot/src/Core/SlimeText.cs"
   if ($LASTEXITCODE) {throw 'Art test build failed'}
   & $assetsTest $dest "$PSScriptRoot/tools/vale-banks.txt" | ForEach-Object {
     $line="$($_)"

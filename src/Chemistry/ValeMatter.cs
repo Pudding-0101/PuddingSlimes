@@ -33,7 +33,7 @@ namespace Pudding.Slimes.Chemistry
         }
         static readonly Material[] All=AddWines(AddExtraction(new Material[]{
             new Material(Seawater.Sea,"含硫海水","Sulfurous Seawater","加热至 112 ℃ 可分离出污染水、硫和工业污泥。无法自然沉降，沉降桶每处理 100 kg 海水需要 1 kg 絮凝剂。","Separates into Polluted Water, Sulfur and Industrial Sludge at 112 °C. Does not settle naturally. A Settling Tank requires 1 kg of Flocculant per 100 kg of seawater.","sulfur_seawater",146,146,48),
-            new Material(Seawater.Sludge,"工业污泥","Industrial Sludge","分离含硫海水、处理萃余液或植物混合液时产生的可堆肥物。精华萃取液和原浆过热也会留下污泥。送入堆肥堆可制成泥土。","Compostable waste from Sulfurous Seawater, Raffinate and Plant Blend. Overheating Essence Extract or Slurry also leaves sludge. A Compost can turn it into Dirt.","industrial_sludge",105,96,71),
+            new Material(Seawater.Sludge,"工业污泥","Industrial Sludge","分离含硫海水、处理萃余液或植物混合液时产生的可堆肥物。精华萃取液和原浆过热也会留下污泥。可堆肥制泥土，或送入碎石机回收钾盐和黏土。","Compostable waste from Sulfurous Seawater, Raffinate and Plant Blend. Overheating Essence Extract or Slurry also leaves sludge. Compost it for Dirt or crush it to recover Potash and Clay.","industrial_sludge",105,96,71),
             new Material(Soil,"凝胶土","Gel Soil","夹杂污浊凝胶的湿谷泥土。可在泥浆分离器中分离。","Soil containing Dirty Gel. Process in a Sludge Press.","gelsoil",135,112,78),
             new Material(Dirty,"污浊凝胶","Dirty Gel","从凝胶土分离出的黏稠液体。在基础化学调配台将 40 kg 污浊凝胶与 60 kg 清水混合，可制成 100 kg 稀释凝胶液。","A thick liquid separated from Gel Soil. Mix 40 kg of Dirty Gel with 60 kg of Water at the Basic Chemical Station to make 100 kg of Diluted Gel.","dirtygel",24,107,97),
             new Material(WetIds.Diluted,"稀释凝胶液","Diluted Gel","在沉降桶中静置，可分离成初级营养液与凝胶底泥。","Settles into Basic Nutrient Solution and Gel Sediment.","dilutedgel",83,171,162),

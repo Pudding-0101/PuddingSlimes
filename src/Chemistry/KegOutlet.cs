@@ -37,7 +37,7 @@ namespace Pudding.Slimes.Chemistry
             if(sink!=null && Game.Instance!=null)Game.Instance.liquidConduitSystem.RemoveFromNetworks(outlet,sink,true);
             base.OnCleanUp();
         }
-        PrimaryElement Waiting
+        internal PrimaryElement Waiting
         {
             get{
                 if(batch>=0 || outStorage==null)return null;

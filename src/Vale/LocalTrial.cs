@@ -54,6 +54,7 @@ namespace Pudding.Slimes.Chemistry
             Setup(Bench,200,"Metal");
             Setup(Tank,200,"Metal");
             Setup(Still,400,"RefinedMetal");
+            Reactor.MeltK=1600; // Conventional template field. Native melting follows the primary alloy.
             DissolveSeconds=30; DiluteSeconds=40; FlocSeconds=20;
             SettleSeconds=300; AcceleratedSeconds=20; TankOutputKgS=10; TankOutlet=new CellOffset(1,0);
             Watts=2000; HeatSeconds=20; DistillSeconds=40;

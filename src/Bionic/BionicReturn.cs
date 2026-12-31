@@ -20,7 +20,7 @@ namespace Pudding.Slimes
         // Coordinates relative to the bound charger. Native terrain checks still apply.
         internal static bool ReturnStep(int tier,int x,int y,int nx,int ny,bool ladder)
         {
-            if(tier<1 || tier>3 || BionicRange.Inside(tier,x,y)) return false;
+            if(tier<1 || tier>4 || BionicRange.Inside(tier,x,y)) return false;
             long dx=(long)nx-x,dy=(long)ny-y;
             if(dx < -2 || dx>2 || dy < -1 || dy>1) return false;
             return BionicRange.Step(tier,0,0,(int)dx,(int)dy,ladder);

@@ -78,7 +78,7 @@ namespace Pudding.Slimes.Chemistry
             go.AddOrGet<CrystalBedController>();
             var line=Port(go,0,1,0,WetIds.RichHash,5,5,true);
             go.AddOrGet<ChemPorts>().Bind(line);
-            go.AddOrGet<CrystalHarvest>().Install(Royal,Bin(go,TrialBedRules.GelPerBatch(Royal)),line.tank);
+            go.AddOrGet<CrystalHarvest>().Install(Royal,Bin(go,TrialBedRules.GelPerBatch(Royal)),line);
         }
         public override void DoPostConfigurePreview(BuildingDef def,GameObject go)=>Preview(go);
         public override void DoPostConfigureUnderConstruction(GameObject go)=>Preview(go);
@@ -119,10 +119,27 @@ namespace Pudding.Slimes.Chemistry
         long ticket;
         bool bound;
         static StatusItem status;
-        internal void Install(bool isRoyal,Storage solids,Storage solution)
+        internal void Install(bool isRoyal,Storage solids,ChemLine solution)
         {
-            royal=isRoyal;gel=solids;fluid=solution;
+            royal=isRoyal;gel=solids;fluid=solution.tank;
             delivery=TrialFacilities.Delivery(gameObject,gel,royal?"PuddingRoyalGel":"PuddingSlimeGel");
+            ConfigureSupplies(solution.fetch);
+        }
+
+        // The bed debits both ingredients every 200 ms. Requesting a top-up after
+        // each debit keeps a sweeper busy carrying a few grams between full bins.
+        static void ConfigureRefill(ManualDeliveryKG input,float capacity)
+        {
+            input.capacity=capacity;
+            input.refillMass=capacity*.2f;
+            input.FillToCapacity=false;
+        }
+        void ConfigureSupplies(ManualDeliveryKG bottles)
+        {
+            // Old ordinary beds had a 10 kg bin. Keep the inventory and batch in progress.
+            gel.capacityKg=TrialBedRules.GelPerBatch(royal);
+            ConfigureRefill(delivery,gel.capacityKg);
+            ConfigureRefill(bottles,fluid.capacityKg);
         }
         protected override void OnPrefabInit()
         {
@@ -144,11 +161,11 @@ namespace Pudding.Slimes.Chemistry
             gel=ports.Local(config.gel);
             fluid=ports.Local(config.fluid);
             delivery=ports.Local(config.delivery);
-            if(gel==null || fluid==null || delivery==null || fluid!=ports.Tank(0))
+            var bottles=ports.Delivery(0);
+            if(gel==null || fluid==null || delivery==null || bottles==null || fluid!=ports.Tank(0))
                 return ports.InvalidLayout("crystal bed inputs");
             if(delivery.DebugStorage!=gel)delivery.SetStorage(gel);
-            // Rebind the old 10 kg solid bin and fetch limits on existing ordinary beds.
-            gel.capacityKg=delivery.capacity=delivery.refillMass=TrialBedRules.GelPerBatch(royal);
+            ConfigureSupplies(bottles);
             return true;
         }
         protected override void OnSpawn()

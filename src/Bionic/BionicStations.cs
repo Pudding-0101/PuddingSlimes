@@ -13,15 +13,16 @@ namespace Pudding.Slimes
         internal const string Bench="PuddingSlimeWorkbench", Assembly="PuddingSlimeAssembler",
             Ruin="PuddingDerelictAssembler", Titanium="PuddingTitanium";
         internal static readonly string[] GradeCores={Goods.Core,"PuddingMidCore","PuddingHighCore"};
-        internal static readonly string[] Frames={"PuddingBionicI","PuddingBionicII","PuddingBionicIII"};
-        internal static readonly string[] Stats={"Strength","Digging","Construction","Botany","Machinery"};
-        static readonly string[] Labels={"力量","挖掘","建造","农业","机械"};
+        internal static readonly string[] Frames={"PuddingBionicI","PuddingBionicII","PuddingBionicIII","PuddingBionicIV"};
+        internal const int LegacyModules=5;
+        internal static readonly string[] Stats={"Strength","Digging","Construction","Botany","Machinery","Cooking"};
+        static readonly string[] Labels={"力量","挖掘","建造","农业","机械","烹饪"};
         internal const string Chip="PuddingBiochip", Flux="PuddingFlux";
         internal static string ChipName=>Pick("生物芯片","Biochip");
         internal static string Body(int tier)=>"pudding_bionic_slime_"+tier+"_kanim";
         internal static string Module(int i)=>"PuddingBoost"+Stats[i];
         internal static string Label(int i)=>Pick(Labels[i],Stats[i]);
-        internal static string FrameName(int i)=>Pick(new[]{"初级","中级","高级"}[i]+"仿生史莱姆机体","Bionic Slime Chassis Mk "+(i+1));
+        internal static string FrameName(int i)=>i==3?Pick("皇家仿生史莱姆机体","Royal Bionic Slime Chassis"):Pick(new[]{"初级","中级","高级"}[i]+"仿生史莱姆机体","Bionic Slime Chassis Mk "+(i+1));
         internal static Tag BoostTag=>TagManager.Create("PuddingBoostModule",ChipName);
         internal static int Tier(Tag id)
         {
@@ -32,7 +33,7 @@ namespace Pudding.Slimes
         {
             VentMatter.BindArt();
             // Keep old prefab IDs loadable. Only the canonical ID has a recipe.
-            for(int i=-1;i<Stats.Length;i++){
+            for(int i=-1;i<LegacyModules;i++){
                 var mod=Goods.Loose(i<0?Chip:Module(i),ChipName,
                     Pick("每枚增加 10 点，可在机体面板统一分配。拆下保留配点。","Pool 10 work points per chip on the chassis. Removing it preserves its settings."),
                     Goods.MaterialArt(Chip),1f);
@@ -44,10 +45,10 @@ namespace Pudding.Slimes
                 if(i>=0)mod.AddTag(GameTags.HideFromSpawnTool);
                 items.Add(mod);
             }
-            for(int i=0;i<3;i++){
+            for(int i=0;i<Frames.Length;i++){
                 string name=FrameName(i);
                 var frame=EntityTemplates.CreateLooseEntity(Frames[i],name,
-                    Pick("可跳上或跳下一格台阶。请在充电站配置中勾选机体。芯片槽数量为 ","Can jump up or down one tile. Assign at a charging station. Chip slots: ")+(i+1),
+                    Pick("可跳上或跳下一格台阶。请在充电站配置中勾选机体。芯片槽数量为 ","Can jump up or down one tile. Assign at a charging station. Chip slots: ")+BionicRules.Slots(i+1),
                     Mass(i),true,Assets.GetAnim(Body(i+1)),"object",
                     Grid.SceneLayer.Creatures,EntityTemplates.CollisionShape.RECTANGLE,.8f,.8f,false);
                 // Register the native critter mover exactly once, rather than the loose-item mover.
@@ -63,7 +64,7 @@ namespace Pudding.Slimes
                 var s=frame.AddOrGet<Storage>();
                 s.storageFilters=new List<Tag>{BoostTag};
                 s.fetchCategory=Storage.FetchCategory.GeneralStorage;
-                s.capacityKg=i+1;
+                s.capacityKg=BionicRules.Slots(i+1);
                 s.ShouldSaveItems=true;
                 s.SetDefaultStoredItemModifiers(new List<Storage.StoredItemModifier>{Storage.StoredItemModifier.Hide});
                 s.storageFullMargin=0;
@@ -81,14 +82,18 @@ namespace Pudding.Slimes
                 freight.ShouldSaveItems=true;
                 freight.SetDefaultStoredItemModifiers(new List<Storage.StoredItemModifier>{Storage.StoredItemModifier.Hide});
                 frame.AddOrGet<BionicCargo>();
+                if(i==3){
+                    frame.AddOrGet<RoyalOperator>();
+                    frame.AddOrGet<RoyalPilot>();
+                }
                 items.Add(frame);
             }
         }
-        static float Mass(int i)=>205*(1<<i)+40*(i+1)+10;
+        static float Mass(int i)=>i==3?1310:205*(1<<i)+40*(i+1)+10;
         internal static void Recipes()
         {
             Recipe(Bench,new[]{new Item(Titanium,20),new Item("PuddingLightningCore",10),new Item(Flux,10)},
-                FossilLockerConfig.Battery,20,Pick("用助焊剂焊接钛制接点，将一枚闪电核心制成可充电的生物电池。","Use Soldering Flux to solder the titanium contacts of a rechargeable cell powered by one Lightning Core."),Stats.Length);
+                FossilLockerConfig.Battery,20,Pick("用助焊剂焊接钛制接点，将一枚闪电核心制成可充电的生物电池。","Use Soldering Flux to solder the titanium contacts of a rechargeable cell powered by one Lightning Core."),LegacyModules);
             Recipe(Bench,new[]{new Item(Titanium,.75f),new Item(TungstenSteel.Id,.25f),
                 new Item(VentMatter.Gas,1f),new Item(Flux,.5f)},Chip,15,
                 Pick("用助焊剂清除焊盘上的氧化物，通入瓶装氮气保护焊点。每枚可分配 10 点，不改变移速或工作权限。","Soldering Flux removes oxides from the pads. Bottled nitrogen protects the joints. Assign 10 points without changing speed or job access."),0);
@@ -98,6 +103,11 @@ namespace Pudding.Slimes
                     new Item("Glass",5*(1<<i)),new Item(FossilLockerConfig.Battery,i+1),new Item(GradeCores[i],10)},Frames[i],60*(i+1),
                     Pick("消耗对应等级的核心 1 枚（10 kg）。芯片槽和负载各为 ","Requires one matching core (10 kg). Chip slots and load: ")+(i+1),i);
             }
+            Recipe(Assembly,new[]{new Item(Titanium,600),new Item(RoyalMaterial.Id,200),
+                new Item("Polypropylene",200),new Item("PuddingRoyalGel",100),new Item("Glass",40),
+                new Item(FossilLockerConfig.Battery,4),new Item("PuddingRainbowCore",10)},Frames[3],240,
+                Pick("皇家机体占用 6 点负载，可安装 5 枚芯片，可操作研究、化学设备和驾驶火箭。",
+                    "Uses 6 load and accepts 5 chips. Operates research and chemistry equipment and pilots rockets."),3);
         }
         static void Recipe(string machine,Item[] input,string product,float time,string desc,int index)
         {
@@ -111,7 +121,7 @@ namespace Pudding.Slimes
                 previous[last]=new Item(Goods.Gel,input[last].amount);
                 ComplexRecipeManager.Get().AddObsoleteIDMapping(ComplexRecipeManager.MakeRecipeID(machine,previous,result),id);
             }
-            if(machine==Assembly){
+            if(machine==Assembly && index<3){
                 // Pre-R31 orders used the same list without its last ingredient.
                 var previous=new Item[input.Length-1];
                 System.Array.Copy(input,previous,previous.Length);
@@ -131,9 +141,9 @@ namespace Pudding.Slimes
         {
             var text=new System.Text.StringBuilder(Pick("移动速度固定，生物芯片只影响工作属性。","Fixed movement speed. Biochips affect only work attributes."));
             for(int i=0;i<BionicParts.Stats.Length;i++){
-                int initial=GetComponent<BionicLeash>().Learned(i);
+                int initial=InitialAttribute(i);
                 if(initial<0) continue;
-                int bonus=FixedBonus(i);
+                int bonus=GetComponent<BionicLeash>().Skill(i)-initial;
                 text.Append("\n").Append(BionicParts.Label(i)).Append(" ").Append(initial+bonus);
                 if(bonus>0) text.Append(" (").Append(initial).Append(" + ").Append(bonus).Append(")");
             }
@@ -145,18 +155,20 @@ namespace Pudding.Slimes
         private int tier;
         internal static readonly HashSet<BionicSlots> Active=new HashSet<BionicSlots>();
         public float MinCapacity=>0;
-        public float MaxCapacity=>tier;
+        internal int SlotCount=>BionicRules.Slots(tier);
+        internal int LoadCost=>BionicRules.Load(tier);
+        public float MaxCapacity=>SlotCount;
         // Keep the old target count for R31 save migration.
         [Serialize] private int requestedSlots=-1;
         [Serialize] private int wanted=-1;
-        public float UserMaxCapacity {get=>wanted<0?0:Mathf.Min(wanted,tier);set{}}
-        private readonly BiochipAllocation[] sockets=new BiochipAllocation[3];
+        public float UserMaxCapacity {get=>wanted<0?0:Mathf.Min(wanted,SlotCount);set{}}
+        private readonly BiochipAllocation[] sockets=new BiochipAllocation[BionicRules.MaxSlots];
         internal int Installed {get;private set;}
         internal bool Ordered(int i)=>(requestedSlots & (1<<i))!=0 && At(i)==null;
         internal bool Pending=>wanted>Installed;
         internal void SyncChips(){
-            if(modules==null || tier<1 || tier>3)return;
-            if(requestedSlots<0)requestedSlots=wanted>0?(1<<Mathf.Min(tier,wanted))-1:0;
+            if(modules==null || tier<1 || tier>4)return;
+            if(requestedSlots<0)requestedSlots=wanted>0?(1<<Mathf.Min(SlotCount,wanted))-1:0;
             System.Array.Clear(sockets,0,sockets.Length);
             Installed=0;
             // Respect persisted positions before filling the requested empty slots.
@@ -165,12 +177,12 @@ namespace Pudding.Slimes
                     if(obj==null || !obj.TryGetComponent<BiochipAllocation>(out var chip) ||
                         obj.GetComponent<PrimaryElement>().Mass<1f)continue;
                     int at=chip.Socket;
-                    if(at>=0 && at<tier && sockets[at]==chip)continue;
+                    if(at>=0 && at<SlotCount && sockets[at]==chip)continue;
                     if(pass==0){
-                        if(at<0 || at>=tier || sockets[at]!=null || (requestedSlots&(1<<at))==0)continue;
+                        if(at<0 || at>=SlotCount || sockets[at]!=null || (requestedSlots&(1<<at))==0)continue;
                     }else{
                         at=-1;
-                        for(int i=0;i<tier;i++)if(sockets[i]==null){
+                        for(int i=0;i<SlotCount;i++)if(sockets[i]==null){
                             if(at<0)at=i;
                             if((requestedSlots&(1<<i))!=0){at=i;break;}
                         }
@@ -183,12 +195,12 @@ namespace Pudding.Slimes
                 }
             }
             wanted=0;
-            for(int i=0;i<tier;i++)if((requestedSlots&(1<<i))!=0)wanted++;
+            for(int i=0;i<SlotCount;i++)if((requestedSlots&(1<<i))!=0)wanted++;
         }
         internal int FreePoints {
             get {
                 int total=0;
-                for(int n=0;n<tier;n++)total+=At(n)?.Free??0;
+                for(int n=0;n<SlotCount;n++)total+=At(n)?.Free??0;
                 return total;
             }
         }
@@ -196,17 +208,13 @@ namespace Pudding.Slimes
             SyncChips();
             var chips=new int[Installed][];
             int k=0;
-            for(int n=0;n<tier;n++)if(At(n)!=null)chips[k++]=At(n).Allocation;
+            for(int n=0;n<SlotCount;n++)if(At(n)!=null)chips[k++]=At(n).Allocation;
             return chips;
         }
-        internal void AdjustPool(int stat,int delta){
+        internal bool AdjustPool(int stat,int delta)=>
             Pudding.Design.Biochip.Rules.AdjustPool(ChipAllocations(),stat,delta);
-        }
-        internal void SetChipTotal(int stat,string text){
-            Pudding.Design.Biochip.Rules.SetTotal(ChipAllocations(),stat,text);
-        }
         internal void ToggleSocket(int i){
-            if(i<0 || i>=tier || filter==null || dismantling)return;
+            if(i<0 || i>=SlotCount || filter==null || dismantling)return;
             SyncChips();
             var chip=At(i);
             if(chip!=null){
@@ -224,8 +232,8 @@ namespace Pudding.Slimes
         public void Sim1000ms(float dt){
             if(modules==null || dismantling)return;
             SyncChips();
-            if(modules.MassStored()<2f || Installed>=tier)return;
-            for(int i=0;i<modules.items.Count && i<tier;i++){
+            if(modules.MassStored()<2f || Installed>=SlotCount)return;
+            for(int i=0;i<modules.items.Count && i<SlotCount;i++){
                 var obj=modules.items[i];
                 if(obj==null || !obj.TryGetComponent<BiochipAllocation>(out var original))continue;
                 var stack=obj.GetComponent<Pickupable>();
@@ -262,14 +270,14 @@ namespace Pudding.Slimes
             var tree=GetComponent<TreeFilterable>();
             tree.showUserMenu=false;
             tree.shouldShowNoDiscoveredTags=false;
-            modules.capacityKg=tier;
+            modules.capacityKg=SlotCount;
             modules.ShouldSaveItems=true;
             SyncChips();
             Active.Add(this);
             Subscribe((int)GameHashes.RefreshUserMenu, DismantleMenu);
             if(attributes==null){
                 attributes=new StatusItem("PuddingBionicStats",Pick("机体属性","Chassis Attributes"),
-                    Pick("基础属性与已装生物芯片的加成。","Base attributes and installed biochip bonuses."),"",
+                    Pick("基础属性与已分配的属性点。","Base attributes and allocated points."),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 attributes.resolveStringCallback=(_,data)=>Pick("移动速度 100%（固定）","Movement speed 100% (fixed)");
                 attributes.resolveTooltipCallback=(_,data)=>((BionicSlots)data).Describe();
@@ -287,14 +295,14 @@ namespace Pudding.Slimes
         }
         internal int Assigned(int stat){
             int sum=0;
-            for(int n=0;n<tier;n++){
+            for(int n=0;n<SlotCount;n++){
                 var chip=At(n);
                 if(chip==null)continue;
                 sum+=chip.Value(stat);
             }
             return sum;
         }
-        internal BiochipAllocation At(int index)=>index<0 || index>=tier?null:sockets[index];
+        internal BiochipAllocation At(int index)=>index<0 || index>=SlotCount?null:sockets[index];
         protected override void OnCleanUp()
         {
             Active.Remove(this);
@@ -306,11 +314,12 @@ namespace Pudding.Slimes
     public sealed class SlimeAssemblyMachine : ComplexFabricator
     {
         static readonly HashSet<SlimeAssemblyMachine> machines=new HashSet<SlimeAssemblyMachine>();
-        internal static int Cost(ComplexRecipe recipe)=>recipe==null?0:BionicParts.Tier(recipe.results[0].material);
+        internal static int RecipeTier(ComplexRecipe recipe)=>recipe==null?0:BionicParts.Tier(recipe.results[0].material);
+        internal static int Cost(ComplexRecipe recipe)=>BionicRules.Load(RecipeTier(recipe));
         internal static int Built{
             get{
                 int used=0;
-                foreach(var frame in BionicSlots.Active)if(frame!=null)used+=(int)frame.MaxCapacity;
+                foreach(var frame in BionicSlots.Active)if(frame!=null)used+=frame.LoadCost;
                 return used;
             }
         }
@@ -327,7 +336,7 @@ namespace Pudding.Slimes
             return used;
         }
         internal static int TotalLoad=>Committed(null,null);
-        internal int Limit(ComplexRecipe r,int count)=>BionicRules.LimitOrder(Committed(this,r),Cost(r),count);
+        internal int Limit(ComplexRecipe r,int count)=>BionicRules.LimitOrder(Committed(this,r),RecipeTier(r),count);
         internal void Normalize(Dictionary<string,int> counts){
             int used=Committed(this,null);
             // Keep an already started order first, including when copying settings.
@@ -335,7 +344,7 @@ namespace Pudding.Slimes
             if(current!=null && counts[current.id]>0)used+=Cost(current);
             foreach(var r in GetRecipes()){
                 int active=r==current && counts[r.id]>0?1:0;
-                int allowed=BionicRules.LimitOrder(used,Cost(r),counts[r.id]-active);
+                int allowed=BionicRules.LimitOrder(used,RecipeTier(r),counts[r.id]-active);
                 counts[r.id]=active+allowed;
                 used+=allowed*Cost(r);
             }
@@ -346,10 +355,10 @@ namespace Pudding.Slimes
             SetQueueDirty();
         }
         protected override bool HasIngredients(ComplexRecipe recipe,Storage storage)
-            => BionicRules.Fits(Built,Cost(recipe)) && base.HasIngredients(recipe,storage);
+            => BionicRules.Fits(Built,RecipeTier(recipe)) && base.HasIngredients(recipe,storage);
         protected override void TransferCurrentRecipeIngredientsForBuild(){
             base.TransferCurrentRecipeIngredientsForBuild();
-            GetComponent<StationMotion>().SelectTier(Cost(CurrentWorkingOrder));
+            GetComponent<StationMotion>().SelectTier(RecipeTier(CurrentWorkingOrder));
         }
         private KBatchedAnimController product;
         protected override List<GameObject> SpawnOrderProduct(ComplexRecipe recipe)
@@ -363,7 +372,7 @@ namespace Pudding.Slimes
         }
         public override void CompleteWorkingOrder()
         {
-            if(CurrentWorkingOrder==null || !BionicRules.Fits(Built,Cost(CurrentWorkingOrder)))return;
+            if(CurrentWorkingOrder==null || !BionicRules.Fits(Built,RecipeTier(CurrentWorkingOrder)))return;
             base.CompleteWorkingOrder();
             if(product!=null)GetComponent<StationMotion>().PlayRelease(product);
             product=null;
@@ -388,7 +397,7 @@ namespace Pudding.Slimes
             normalCapacity=machine.inStorage.capacityKg;
             if(status==null){
                 status=new StatusItem("PuddingBionicLoad",Pick("仿生负载","Bionic Load"),
-                    Pick("跨星球统计，包含所有排队及组装中的预留额度。初级占 1 点，中级占 2 点，高级占 3 点。","Includes reservations across all worlds. Each chassis costs 1, 2 or 3 points by grade."),"",
+                    Pick("跨星球统计，包含所有排队及组装中的预留额度。初级占 1 点，中级占 2 点，高级占 3 点，皇家占 6 点。","Includes reservations across all worlds. Each chassis costs 1, 2, 3 or 6 points by grade."),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 status.resolveStringCallback=(_,data)=>Pick("仿生负载 ","Bionic Load ")+SlimeAssemblyMachine.TotalLoad+" / "+BionicRules.MaxLoad;
             }

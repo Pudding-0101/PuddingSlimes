@@ -35,16 +35,20 @@ namespace Pudding.Slimes
                 if (!Produces(stomach.diet, entries[i])) entries.RemoveAt(i);
         }
 
-        internal static void Mature(Stomach young, Stomach adult)
+        internal static void Mature(Stomach young, Stomach adult,bool charging=false)
         {
             if (young?.diet == null || adult?.diet == null || ReferenceEquals(young, adult)) return;
             var pending = young.GetCalorieEntries();
             if (ReferenceEquals(pending, adult.GetCalorieEntries())) return;
             // BabyMonitor transfers Amounts, but not unprocessed material.
             // Consume on Stomach only. Replaying the meal event would award energy twice.
-            foreach (var entry in pending)
-                if (Produces(young.diet, entry) && Produces(adult.diet, entry))
-                    adult.Consume(entry.tag, entry.calories);
+            foreach (var entry in pending){
+                if (!Produces(young.diet, entry)) continue;
+                if (Produces(adult.diet, entry)) adult.Consume(entry.tag, entry.calories);
+                // Equal sand per kcal. Transfer only outstanding sand, never a favorite meal event.
+                else if(charging && entry.tag==PopTrial.Powder && adult.diet.GetDietInfo(PopTrial.Token)!=null)
+                    adult.Consume(PopTrial.Token,entry.calories);
+            }
             pending.Clear();
         }
     }

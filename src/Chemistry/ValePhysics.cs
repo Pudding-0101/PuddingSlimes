@@ -195,6 +195,7 @@ namespace Pudding.Slimes.Chemistry
             e.defaultTemperature=293.15f;
             e.liquidCompression=1.01f;
             switch(e.elementId){
+                // Use the existing liquid transport profile only. Never copy its products, tags or phase thresholds.
                 case PlantBlend.Id:
                     new Properties(1040,23,3.18f,.48f,73,.08f,.46f).ApplySolution(e,BlendFreezeC,BlendBoilC,
                         Seawater.Sludge,(float)BlendSolidsKg/(BlendSolidsKg+PlantBlend.WaterKg));

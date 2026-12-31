@@ -44,6 +44,7 @@ namespace Pudding.Slimes
         internal static TerrainBG renderer;
         static Texture2DArray bank;
         static System.Action restore;
+        static Func<bool> current;
         static int slot=-1,bankLimit=-1;
         internal static Texture2D Load(string file)
         {
@@ -62,9 +63,16 @@ namespace Pudding.Slimes
         static void Postfix(TerrainBG __instance)
         {
             renderer=__instance;
+            ValleyWatch.Reset();
             var zones=World.Instance?.zoneRenderData;
             if(zones!=null && zones.worldZoneTypes!=null && Dewdrop.IsHome(ClusterManager.Instance?.activeWorld?.worldName))
                 zones.OnActiveWorldChanged();
+        }
+
+        internal static bool Intact(Texture2DArray array)
+        {
+            return array!=null && array==bank && bankLimit==ValeAtlas.ActiveLimit(array) &&
+                (current==null || current());
         }
 
         internal static int Layer(int[] mapping)
@@ -72,8 +80,7 @@ namespace Pudding.Slimes
             if(renderer==null || mapping==null)return -1;
             var array=renderer.backgroundMaterial.GetTexture("images") as Texture2DArray;
             if(restore!=null){
-                if(array!=null && bank==array && bankLimit==ValeAtlas.ActiveLimit(array) &&
-                    Array.IndexOf(mapping,slot)<0)return slot;
+                if(Array.IndexOf(mapping,slot)<0 && Intact(array))return slot;
                 ReleaseLayer();
             }
             if(array==null || array.format!=TextureFormat.DXT1 || array.width!=array.height)return -1;
@@ -81,7 +88,7 @@ namespace Pudding.Slimes
             for(int i=19;i<Math.Min(255,array.depth);i++)
                 if(Array.IndexOf(mapping,i)<0){free=i;break;}
             if(free<0)return -1;
-            restore=ValeAtlas.Install(array,free,Path.Combine(Path.GetDirectoryName(PrincessCinema.DirectoryPath),"SlimeVale.bc1"));
+            restore=ValeAtlas.Install(array,free,Path.Combine(Path.GetDirectoryName(PrincessCinema.DirectoryPath),"SlimeVale.bc1"),out current);
             if(restore==null)return -1; // Keep the native background and apply only the zone tint.
             bank=array;
             bankLimit=ValeAtlas.ActiveLimit(array);
@@ -94,7 +101,7 @@ namespace Pudding.Slimes
         {
             try{restore?.Invoke();}
             catch(Exception e){Debug.LogWarning("[PuddingSlimes] Vale restore: "+e.Message);}
-            finally{restore=null;bank=null;slot=bankLimit=-1;}
+            finally{restore=null;current=null;bank=null;slot=bankLimit=-1;}
         }
         internal static void Release()
         {
@@ -105,7 +112,54 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(TerrainBG),"OnCleanUp")]
     internal static class ValleyCleanup
     {
-        static void Prefix(){ValleyArt.Release();}
+        static void Prefix(){ValleyWatch.Reset();ValleyArt.Release();}
+    }
+
+    // Asset eviction does not send an active-world event. Check the bound
+    // layer occasionally; rebuild the zone map only on a lost binding.
+    [HarmonyPatch(typeof(TerrainBG),"LateUpdate")]
+    internal static class ValleyWatch
+    {
+        static WorldContainer bound;
+        static Texture2D index,colour;
+        static bool custom;
+        static int countdown,retries;
+        internal static void Reset()
+        {
+            bound=null;index=colour=null;
+            custom=false;countdown=retries=0;
+        }
+        internal static void Bound(WorldContainer world,Texture2D map,Texture2D tint,bool installed)
+        {
+            if(bound!=world || installed)retries=0;
+            bound=world;index=map;colour=tint;custom=installed;
+        }
+        static void Prefix(TerrainBG __instance)
+        {
+            if(__instance!=ValleyArt.renderer || --countdown>0)return;
+            countdown=60;
+            try{
+                var world=ClusterManager.Instance?.activeWorld;
+                if(world==null || !Dewdrop.IsHome(world.worldName)){bound=null;return;}
+                var zones=World.Instance?.zoneRenderData;
+                if(zones?.worldZoneTypes==null || __instance.backgroundMaterial==null)return;
+                if(bound==world && index!=null && colour!=null){
+                    if(Shader.GetGlobalTexture("_WorldZoneIndexTex")==null)Shader.SetGlobalTexture("_WorldZoneIndexTex",index);
+                    if(Shader.GetGlobalTexture("_WorldZoneTex")==null)Shader.SetGlobalTexture("_WorldZoneTex",colour);
+                    if(custom && ValleyArt.Intact(__instance.backgroundMaterial.GetTexture("images") as Texture2DArray))return;
+                }else if(bound!=world){
+                    bound=world;retries=0;custom=false;
+                }
+                if(retries>=3)return;
+                retries++;
+                // Regenerate native indices first, so even a failed re-upload
+                // cannot leave the biome pointing at a blank array slice.
+                zones.OnActiveWorldChanged();
+            }catch(Exception e){
+                if(retries<3)Debug.LogWarning("[PuddingSlimes] Vale refresh: "+e.Message);
+                retries=3;
+            }
+        }
     }
 
     [HarmonyPatch(typeof(SubworldZoneRenderData),"OnActiveWorldChanged")]
@@ -127,6 +181,7 @@ namespace Pudding.Slimes
                 if(layer>=0){___indexTex.LoadRawTextureData(index);___indexTex.Apply();}
                 ___colourTex.LoadRawTextureData(rgb);
                 ___colourTex.Apply();
+                ValleyWatch.Bound(world,___indexTex,___colourTex,layer>=0);
             }
             catch(Exception e){Debug.LogWarning("[PuddingSlimes] Slime Vale backdrop: "+e.Message);}
         }

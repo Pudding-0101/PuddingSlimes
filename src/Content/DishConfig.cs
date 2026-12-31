@@ -18,8 +18,8 @@ namespace Pudding.Slimes
             string group="Farm",section="ranching",after="EggIncubator";
             if(id==BionicParts.Bench || id==BionicParts.Assembly || id==TradeStationConfig.ID){
                 group="Equipment";section="manufacturing";after="CraftingTable";
-            }else if(id==BigButtonConfig.ID){
-                group="Power";section="generators";after="ManualGenerator";
+            }else if(id==BigButtonConfig.ID || id==LightningRodConfig.ID){
+                group="Power";section="generators";after=id==BigButtonConfig.ID?"ManualGenerator":BigButtonConfig.ID;
             }else if(id==BionicChargerConfig.ID){
                 group="Power";section="batteries";after="BatteryMedium";
             }else if(id==PrepTableConfig.ID){
@@ -39,6 +39,9 @@ namespace Pudding.Slimes
                 SlimeText.Fmt("复制人给柠檬剥皮或给椰子开壳，基础用时均为 {0} 秒。果肉保留新鲜度，果皮和椰壳可分开收集。原料和等重清水备齐后自动榨汁，每批 10 秒，无需复制人操作。右下方液体输入口只收清水，未接管时可送瓶装水。左下绿口输出原汁，未接管时装瓶落地。复制人还能用瓶装原汁和椰壳调制饮品，每批 4 份，成品直接落地。无需电力。",
                     "A Duplicant peels a lemon or cracks a coconut in {0} s at base speed. The flesh retains its freshness. Collect peels and shells separately. Juicing runs automatically in 10 s batches once the ingredient and an equal mass of Water are available. Connect a Water pipe at the lower right or leave it disconnected for bottled deliveries. Juice leaves through the lower left outlet or in bottles if unconnected. Duplicants can mix bottled juices using a Coconut Shell. Four servings drop per batch. No power required.",FruitPrep.PrepSeconds));
             Add(BigButtonConfig.ID,SlimeText.Pick("大按钮","Big Button"),SlimeText.Pick("为闪电史莱姆准备的弹簧踏板。","A spring pad for Lightning Slimes."),SlimeText.Pick("白天空闲的成年闪电史莱姆踩下时发电。","Idle adult Lightning Slimes generate electricity by jumping on it during daytime."));
+            Add(LightningRodConfig.ID,SlimeText.Pick("引雷针","Lightning Rod"),
+                SlimeText.Pick("给攒了一肚子静电的小家伙一个放电的地方。","A place for little critters to let off some static."),
+                SlimeText.Pick("储存闪电史莱姆送来的电荷，最多 10 次。顶部储满时输出绿信号，未满时输出红信号。底部输入每次由红转绿，消耗 1 次储能，使附近的苦力怕史莱姆永久带电，并充满 4 格内最近的一节可用空生物电池。","Stores up to 10 charges from Lightning Slimes. The top output is green only when full. Each red-to-green transition at the bottom input spends one charge to permanently charge nearby Creeper Slimes and fill the nearest available Bio Battery within 4 tiles."));
             string desc=SlimeText.Pick("左侧给归来的小家伙充电，右侧收好它们带回的物品。","Recharge on the left and store collected items on the right.");
             string effect=SlimeText.Pick("在「配置」分配最多 3 只机体，在「储存」勾选要主动清扫的物品。机体按供应优先级收集工作范围内的地面物品。工作范围以左下角充电基座为中心。每次充一只，其余在旁边排队，消耗待机电量。储货上限 10,000 kg。仓满仍可充电，断电仍可卸货。","Assign up to 3 units in Config. In Storage, select loose items for automatic collection at Supply priority. Work range starts at the lower-left charging bay. One unit charges while others wait at idle power. Holds 10,000 kg. Full storage allows charging and power outages allow unloading.");
             Add(BionicChargerConfig.ID,SlimeText.Pick("仿生史莱姆充电站","Bionic Slime Charging Station"),desc,effect);
@@ -46,8 +49,8 @@ namespace Pudding.Slimes
             Strings.Add(old+"NAME",SlimeText.Pick("仿生史莱姆充电站（旧式）","Bionic Slime Charging Station (Legacy)"));
             Strings.Add(old+"DESC",SlimeText.Pick("保留原有占地，支持储存与主动清扫。","Retains its original footprint with storage and automatic collection."));
             Strings.Add(old+"EFFECT",effect);
-            Add(BionicParts.Bench,STRINGS.UI.FormatAsLink(SlimeText.Pick("钛金焊接台","Titanium Welding Station"),CodexCache.FormatLinkID(BionicParts.Bench)),SlimeText.Pick("助焊剂清除金属表面的氧化物，让焊料更容易铺开。瓶装氮气排开空气，减轻焊点受热时的氧化。","Soldering Flux removes surface oxides so solder can spread across the metal. Bottled nitrogen displaces air to limit oxidation during soldering."),SlimeText.Pick("制作生物芯片和生物电池都需要助焊剂。芯片另需瓶装氮气，可由复制人或高级仿生史莱姆配送。","Both biochips and bio-batteries require Soldering Flux. Duplicants or tier III bionic slimes deliver bottled nitrogen for chips."));
-            Add(BionicParts.Assembly,SlimeText.Pick("仿生史莱姆组构仪","Bionic Slime Assembler"),SlimeText.Pick("修复富钛星上的遗迹设备后解锁。","Restore the derelict assembler to recover its plans."),SlimeText.Pick("直接选择机体等级组装。初、中、高级分别有 1、2、3 个芯片槽。","Select the chassis grade directly. Grades provide one, two or three biochip slots."));
+            Add(BionicParts.Bench,STRINGS.UI.FormatAsLink(SlimeText.Pick("钛金焊接台","Titanium Welding Station"),CodexCache.FormatLinkID(BionicParts.Bench)),SlimeText.Pick("助焊剂清除金属表面的氧化物，让焊料更容易铺开。瓶装氮气排开空气，减轻焊点受热时的氧化。","Soldering Flux removes surface oxides so solder can spread across the metal. Bottled nitrogen displaces air to limit oxidation during soldering."),SlimeText.Pick("制作生物芯片和生物电池都需要助焊剂。芯片另需瓶装氮气，可由复制人或中级及以上机体配送。","Both biochips and bio-batteries require Soldering Flux. Duplicants and units of Mk II or higher can deliver bottled Nitrogen for chips."));
+            Add(BionicParts.Assembly,SlimeText.Pick("仿生史莱姆组构仪","Bionic Slime Assembler"),SlimeText.Pick("修复富钛星上的遗迹设备后解锁。","Restore the derelict assembler to recover its plans."),SlimeText.Pick("直接选择机体等级组装。初级、中级、高级和皇家机体分别有 1、2、3 和 5 个芯片槽。","Select the chassis grade directly. Mk I, Mk II, Mk III and Royal units have 1, 2, 3 and 5 chip slots, respectively."));
             string ruin="STRINGS.BUILDINGS.PREFABS."+BionicParts.Ruin.ToUpperInvariant()+".";
             Strings.Add(ruin+"NAME",SlimeText.Pick("遗迹组构仪","Derelict Assembler"));
             Strings.Add(ruin+"DESC",SlimeText.Pick("舱内的钛制支架依然完好。","The titanium supports are still intact."));
@@ -65,14 +68,18 @@ namespace Pudding.Slimes
         {
             MossWater.Register(__instance);
             SlimeJoy.RegisterHug(__instance);
+            DessertBonus.Register(__instance);
             PreferredMeal.Register(__instance);
             // Keep the POI unlock record on AnimalControl for colonies that already repaired the ruin.
             Add(__instance,"Smelting",BionicParts.Bench);
+            foreach(var id in new[]{SuperGrid.WireId,SuperGrid.BridgeId,SuperGrid.TransformerId})
+                Add(__instance,"PrettyGoodConductors",id);
             Add(__instance,"FineDining",PrepTableConfig.ID);
             Chemistry.CellarBuildings.Effects(__instance);
             Add(__instance,"Acoustics",BionicChargerConfig.ID);
             Add(__instance,"Acoustics",TradeStationConfig.ID);
             Add(__instance,"Ranching",BigButtonConfig.ID);
+            Add(__instance,"Ranching",LightningRodConfig.ID);
             Add(__instance,"AnimalControl",BionicParts.Assembly);
             Add(__instance,"AnimalControl","PuddingDish");
         }

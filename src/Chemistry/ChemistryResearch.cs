@@ -15,6 +15,7 @@ namespace Pudding.Slimes.Chemistry
         internal const string Category = "_PuddingChemistry";
         internal const string Basic = "PuddingBasicChemistry";
         internal const string Brewing = "PuddingBrewing";
+        internal const string GasSynthesis = "PuddingGasSynthesis";
 
         [HarmonyPriority(Priority.Last)]
         static void Postfix(Techs __instance, List<List<global::Tuple<string,float>>> ___TECH_TIERS)
@@ -23,10 +24,11 @@ namespace Pudding.Slimes.Chemistry
             if (!WetChemSettings.Ready(WetChemSettings.Bench) ||
                 !WetChemSettings.Ready(WetChemSettings.Tank) ||
                 !WetChemSettings.Ready(WetChemSettings.Still)) return;
-            Install(__instance, Db.Get().TechTreeTitles, ___TECH_TIERS);
+            // Techs.Load precedes building prefab creation. Use the same configuration gate as the building.
+            Install(__instance, Db.Get().TechTreeTitles, ___TECH_TIERS, WetChemSettings.Ready(WetChemSettings.Reactor));
         }
 
-        internal static void Install(Techs techs, TechTreeTitles titles, List<List<global::Tuple<string,float>>> tiers)
+        internal static void Install(Techs techs, TechTreeTitles titles, List<List<global::Tuple<string,float>>> tiers, bool includeReactor)
         {
             if (techs.TryGet(Basic) != null) return;
             // Leave the hidden royal extension in its own space on the right.
@@ -90,9 +92,18 @@ namespace Pudding.Slimes.Chemistry
 
             // The native research screen draws the branch and derives its tier from Basic.
             // Reserve space for the selection frame and up to three building icons.
-            Add(basic, Mathf.Max(420f, anchor.height + 100f), Brewing, Pick("酿酒技术","Brewing"),
+            float branchDrop = Mathf.Max(420f, anchor.height + 100f);
+            Add(basic, branchDrop, Brewing, Pick("酿酒技术","Brewing"),
                 Pick("酿造和陈化酒液。\n供复制人在吧台享用。","Ferment and age drinks.\nServe them at the Bar Counter."),
                 KegConfig.ID, CaskConfig.ID, TavernConfig.ID);
+
+            if (includeReactor)
+                Add(advanced, branchDrop, GasSynthesis, Pick("气体合成","Gas Synthesis"),
+                    Pick("解锁气体反应釜，合成氨。","Unlocks the Gas Reactor for ammonia."),
+                    WetIds.Reactor);
+            Add(advanced, branchDrop*2f, BlastMenu.Tech, Pick("爆震发电","Blast Power"),
+                Pick("投放 TNT，收集爆震能发电。\n解锁脉冲反应釜。","Launch TNT and collect blast energy.\nUnlock the Pulse Reactor."),
+                TntDispenserConfig.ID, BlastGeneratorConfig.ID, PulseReactorConfig.ID);
         }
     }
 }

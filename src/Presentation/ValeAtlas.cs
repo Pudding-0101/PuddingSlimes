@@ -33,8 +33,30 @@ namespace Pudding.Slimes
             return backup;
         }
 
-        internal static System.Action Install(Texture2DArray array,int slot,string path)
+        // Moono can reload a persistent texture in place. Never retain the old
+        // native span or PixelMemory across frames. get_Texels is read-only,
+        // whereas get_Memory marks the texture dirty even for a read.
+        static Func<bool> Monitor(Texture2DArray array,object data,int slot,byte[] packed)
         {
+            var type=data.GetType();
+            var unloaded=AccessTools.Method(type,"get_Unloaded");
+            var read=AccessTools.Method(type,"get_Texels") ?? AccessTools.Method(type,"get_Memory");
+            var span=AccessTools.Method(read.ReturnType,"get_Span");
+            int start=checked(slot*packed.Length),length=checked(array.depth*packed.Length);
+            return ()=>{
+                if(array==null || (unloaded!=null && (bool)unloaded.Invoke(data,null)))return false;
+                var memory=read.Invoke(data,null);
+                if(memory==null)return false;
+                try{
+                    var bytes=((Pixels)Delegate.CreateDelegate(typeof(Pixels),memory,span))();
+                    return bytes.Length==length && bytes.Slice(start,packed.Length).SequenceEqual(packed);
+                }finally{GC.KeepAlive(memory);}
+            };
+        }
+
+        internal static System.Action Install(Texture2DArray array,int slot,string path,out Func<bool> current)
+        {
+            current=null;
             var bytes=File.ReadAllBytes(path);
             if(bytes.Length!=699064 || array.width!=1024 || array.height!=1024 || array.mipmapCount!=11 ||
                array.format!=TextureFormat.DXT1 || slot<0 || slot>=array.depth)
@@ -44,8 +66,12 @@ namespace Pudding.Slimes
             {
                 var data=getter.Invoke(array,null);
                 int depth=array.depth;
+                var intact=Monitor(array,data,slot,bytes);
                 var old=Swap(data,depth,slot,bytes);
-                return ()=>{if(array!=null)Swap(data,depth,slot,old);};
+                if(!intact())throw new InvalidDataException("Vale layer readback");
+                current=intact;
+                // Don't restore an old snapshot over a newly loaded array.
+                return ()=>{if(intact())Swap(data,depth,slot,old);};
             }
             return InstallUnity(array,slot,bytes);
         }

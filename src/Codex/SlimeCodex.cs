@@ -15,7 +15,9 @@ namespace Pudding.Slimes
         {
             if(label==SlimeGelMaterial.HashId.ToString() || string.Equals(label,Goods.Gel,StringComparison.OrdinalIgnoreCase))
                 return Goods.Gel;
-            foreach(var s in Species.All)
+            if(label==NeutronAlloy.HashId.ToString() || string.Equals(label,NeutronAlloy.Id,StringComparison.OrdinalIgnoreCase))
+                return NeutronAlloy.Id;
+            foreach(var s in Species.Creatures)
                 if(string.Equals(label,s.Name,StringComparison.OrdinalIgnoreCase))return s.Id;
             foreach(var m in SlimeGuide.Materials)
                 if(string.Equals(label,m.Name,StringComparison.OrdinalIgnoreCase))return m.Id;
@@ -31,18 +33,23 @@ namespace Pudding.Slimes
                 return;
             }
             string label=STRINGS.UI.StripLinkFormatting(id).Trim();
+            if(label.StartsWith("Pudding",StringComparison.OrdinalIgnoreCase)){
+                string direct=CodexCache.FormatLinkID(label);
+                if(cache.TryGetValue(direct,out var original) && original!=null && !original.disabled){id=direct;return;}
+            }
+            if(SlimeElementLinks.Resolve(label,out var resolved)){id=resolved;return;}
             if(ValeChemBook.Resolve(label,out var chemistry)){id=chemistry;return;}
             string target=NamedId(label);
             if(target!=null){
                 string key=CodexCache.FormatLinkID(target);
-                if(cache.ContainsKey(key)){id=key;return;}
+                if(cache.TryGetValue(key,out var match) && match!=null && !match.disabled){id=key;return;}
                 var sub=CodexCache.FindSubEntry(key);
                 if(sub!=null && !sub.disabled){id=sub.id;return;}
             }
             // Production diagrams sometimes send a station's translated name.
             foreach(string facility in SlimeFacilityPages.AllIds()){
                 string key=CodexCache.FormatLinkID(facility);
-                if(!cache.TryGetValue(key,out var article) || string.IsNullOrEmpty(article.name))continue;
+                if(!cache.TryGetValue(key,out var article) || article==null || article.disabled || string.IsNullOrEmpty(article.name))continue;
                 if(string.Equals(STRINGS.UI.StripLinkFormatting(article.name).Trim(),label,StringComparison.OrdinalIgnoreCase)){
                     id=key;
                     return;
@@ -51,11 +58,31 @@ namespace Pudding.Slimes
             // Element pages use the runtime SimHash, not the prefab name.
             foreach(string element in SlimeElementGuide.Ids){
                 string key=SlimeElementGuide.Page(element);
-                if(!cache.TryGetValue(key,out var page) || string.IsNullOrEmpty(page.name))continue;
+                if(!cache.TryGetValue(key,out var page) || page==null || page.disabled || string.IsNullOrEmpty(page.name))continue;
                 if(!string.Equals(STRINGS.UI.StripLinkFormatting(page.name),label,StringComparison.OrdinalIgnoreCase))continue;
                 id=key;
                 return;
             }
+            // Some recipe callbacks send only the localized label (seeds,
+            // crystals and stations outside the dedicated facility group).
+            string candidate=null;
+            foreach(var pair in cache){
+                var entry=pair.Value;
+                if(entry==null || entry.disabled)continue;
+                bool Matches(string key,string name)=>key?.StartsWith("Pudding",StringComparison.OrdinalIgnoreCase)==true &&
+                    !string.IsNullOrEmpty(name) && string.Equals(STRINGS.UI.StripLinkFormatting(name).Trim(),label,StringComparison.OrdinalIgnoreCase);
+                if(Matches(pair.Key,entry.name)){
+                    if(candidate!=null && candidate!=pair.Key)return;
+                    candidate=pair.Key;
+                }
+                if(entry.subEntries==null)continue;
+                foreach(var sub in entry.subEntries){
+                    if(sub==null || sub.disabled || !Matches(sub.id,sub.name))continue;
+                    if(candidate!=null && candidate!=sub.id)return;
+                    candidate=sub.id;
+                }
+            }
+            if(candidate!=null)id=candidate;
         }
     }
 
@@ -144,6 +171,8 @@ namespace Pudding.Slimes
                 case "Mossy": return SlimeText.Pick("毛发旺盛的家伙，只要吃饱喝足，绒苔史莱姆背上就会长出一层纤维。","What a shaggy little thing! Give a Mossy Slime plenty to eat and drink and a coat of fiber will sprout on its back.");
                 case "Smooth": return SlimeText.Pick("它有着金属一样的光泽，闪闪发光。","Its glossy coat gleams like polished metal.");
                 case "Firefly": return SlimeText.Pick("虽然长着翅膀，却因为太胖飞不起来。\n夜晚，它会成为幽暗洞穴的小小太阳。","It has wings, but it’s too plump to fly.\nAt night, it becomes a tiny sun in the dark caverns.");
+                case "ChargedPop": return SlimeText.Pick("由引雷针放电使苦力怕史莱姆转化而来。只吃最喜爱的 TNT，排出等质量的沙子。幼体长大后仍是闪电苦力怕史莱姆，产出的晶体孵出普通苦力怕史莱姆。","A Lightning Rod turns a Creeper Slime into a Lightning Creeper Slime. It eats only its favorite food, TNT, and excretes an equal mass of Sand. Its hatchlings stay charged as they grow. Its crystals hatch ordinary Creeper Slimes.");
+                case "Pop": return SlimeText.Pick("由苦力怕史莱姆晶体孵出。吃封装火药或 TNT，最爱 TNT。进食后排出等质量的沙子。\n引雷针收到放电信号时，附近的个体会转化为闪电苦力怕史莱姆。","Hatches from a Creeper Slime Crystal. Eats Packaged Gunpowder or TNT and excretes an equal mass of Sand. Its favorite food is TNT.\nA Lightning Rod discharge turns it into a Lightning Creeper Slime.");
                 case "BlazingSteel": return SlimeText.Pick("他的体内滚烫无比，简直像一个微缩高炉！\n有人说他吞下了一整个太阳。","He’s as hot inside as a miniature blast furnace!\nSome say he swallowed an entire sun.");
                 case "Gamma": return SlimeText.Pick("伽马史莱姆很喜欢那些有放射性的东西，不过它总是很懒，偶尔给自己放假。","Gamma Slimes love all things radioactive. They’re also rather lazy and occasionally give themselves the day off.");
                 case "Pudding": return SlimeText.Pick("谁能拒绝一只软糯可口的小布丁呢？","Who could resist such a soft, scrumptious little pudding?");
@@ -178,7 +207,7 @@ namespace Pudding.Slimes
                 new CodexDividerLine()
             },ContentContainer.ContentLayout.Vertical));
             rows.Insert(1,new ContentContainer(new List<ICodexWidget>{
-                new CodexText(SlimeText.Pick("来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！\n喂食它们偏爱的食物，或为它们营造舒适的环境，都能进一步提升幸福度。\n幸福度足够高时，驯服的成年史莱姆有机会变得雀跃，主动拥抱路过的复制人，留下一份神秘礼物。","These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!\nFavorite foods and comfortable surroundings can make them even happier.\nA happy, tame adult may become Overjoyed, hug a passing Duplicant and leave a mystery gift."))
+                new CodexText(SlimeText.Pick("来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！\n喂食它们偏爱的食物，或为它们营造舒适的环境，都能进一步提升幸福度。\n幸福度足够高时，部分驯服的成年史莱姆会变得雀跃，主动拥抱路过的复制人，留下一份神秘礼物。","These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!\nFavorite foods and comfortable surroundings can make them even happier.\nSome happy, tame adults become Overjoyed, hug a passing Duplicant and leave a mystery gift."))
             },ContentContainer.ContentLayout.Vertical));
         }
 
@@ -242,6 +271,12 @@ namespace Pudding.Slimes
                 var drops=Rules.Drops(false,s.IsPudding,true,Rules.Phase.Splitting,count);
                 string gel=Token(Goods.DeathGel(s));
                 float kg=drops.Eggs*Rules.EggMass;
+                if(s.Lightning){
+                    lines.Add(SlimeText.Fmt("{0} 枚闪电史莱姆蛋（{1} kg）＋ {2} kg {3}",
+                        "{0} x Lightning Slime Egg ({1} kg) + {2} kg of {3}",
+                        count,kg,drops.Gel,gel));
+                    continue;
+                }
                 lines.Add(count==1
                     ?SlimeText.Fmt("1 枚晶体（{0} kg）＋ {1} kg {2}","1 Crystal ({0} kg) + {1} kg of {2}",kg,drops.Gel,gel)
                     :SlimeText.Fmt("{0} 枚晶体（{1} kg）＋ {2} kg {3}","{0} Crystals ({1} kg) + {2} kg of {3}",drops.Eggs,kg,drops.Gel,gel));
@@ -255,7 +290,10 @@ namespace Pudding.Slimes
             rows.Add(Section(STRINGS.CODEX.HEADERS.CRITTERDROPS,DeathProducts(id)));
             if(s==null || !s.SplitsAtOldAge)return;
             var heading=SlimeText.Pick("寿终分裂","End-of-Life Splitting");
-            var note=s.Ultimate
+            var note=s.Lightning
+                ?SlimeText.Pick("野生个体成功分裂会留下 1 枚闪电史莱姆蛋。驯养个体在进入最后 1 周期时必须快乐，寿终前储能须超过 90%。成年快乐率不足 50%、达到 50%、达到 90% 时分别留下 2、3、4 枚蛋。\n捆绑、封闭或痛苦时无法开始分裂。分裂开始后停止充放电，提前死亡不留蛋。成体另留 1 枚闪电核心（10 kg）。",
+                    "A successful wild split leaves 1 Lightning Slime Egg. Tame adults must be happy when the last cycle begins and exceed 90% charge before death. They leave 2 eggs below 50% adult happiness time, 3 at 50% and 4 at 90%.\nTrussed, confined or miserable Slimes cannot start splitting. Splitting stops electrical work. Early death leaves no eggs. Adults also leave 1 Lightning Core (10 kg).")
+                :s.Ultimate
                 ?SlimeText.Pick("成功分裂时留下 1 枚同种晶体。","A successful split leaves 1 Crystal of the same species.")
                 :SlimeText.Pick("野生个体留下 1 枚同种晶体。驯养个体根据成年后的快乐时长留下 2～4 枚。","Wild adults leave 1 Crystal of their species. Tame adults leave 2–4, depending on time spent happy as adults.");
             var egg=Assets.TryGetPrefab(s.Egg);
@@ -281,7 +319,35 @@ namespace Pudding.Slimes
             },ContentContainer.ContentLayout.Vertical));
             var s=Species.Lookup(id);
             if(s!=null && s.Lightning)
+            {
                 rows.Add(Section(SlimeText.Pick("夜间充电","Nighttime Charging"),Special(s)));
+                rows.Add(Section(SlimeText.Pick("活动优先级","Activity Priorities"),SlimeText.Pick(
+                    "• 白天依次优先照料、产蛋、直饮器、小动物公寓和雀跃拥抱。\n• 空闲时才会给引雷针充能或踩按钮，最后才是闲逛。\n• 夜间优先吸电。充满或找不到可用电线时，才安排其他日常活动。",
+                    "• During the day, grooming comes first, then laying eggs, drinking milk, visiting a Critter Condo and seeking hugs.\n• Charging a rod or pressing a button takes precedence only over idling.\n• At night, charging comes first. Other activities resume when full or when no live wire is reachable.")));
+                rows.Add(Section(SlimeText.Pick("踩踏与充能","Static Charge"),SlimeText.Pick(
+                    "• 每次成功踩下[BigButton]积攒 1 次电荷，跨周期保留。\n• 攒满 100 次后会气鼓鼓，停止踩踏。照料和夜间充电照常。\n• 白天前往最近能到达且未满的[LightningRod]。充能 2 秒后，踩踏计数归零，无需等待引雷针放电。夜间储能不受影响。",
+                    "• Each successful press of a [BigButton] adds one static charge. It carries over between cycles.\n• After 100 presses the Slime sulks and stops pressing. It can still be groomed and recharge at night.\n• By day it seeks the nearest reachable [LightningRod] with room. The 2 s transfer resets its counter without draining food energy. It can leave before the rod fires.")));
+            }
+            if(s?.Creeper==true || s?.Key=="Lightning")
+                rows.Add(Section(SlimeText.Pick("爆炸免疫","Blast Immunity"),BlastGuide.Immunity));
+            if(s?.Creeper==true)
+            {
+                string diet=s==Species.ChargedPop
+                    ? SlimeText.Pick("• 只吃[TNT]，不再吃封装火药。","• Eats only [TNT]. It no longer accepts Packaged Gunpowder.")
+                    : SlimeText.Pick("• 吃封装火药或[TNT]。带电后只吃 TNT。","• Eats Packaged Gunpowder or [TNT]. Once charged, it eats only TNT.");
+                rows.Add(Section(SlimeText.Pick("食谱与偏好","Diet and Preference"),diet+SlimeText.Pick(
+                    "\n• 每千克提供 50 千卡，产出 1 kg 沙子。正常代谢下，成体每周期吃 10 kg，幼体吃 1 kg。\n• 最爱 TNT。消耗完这部分热量前，幸福度 +2。再次进食 TNT 只延长效果。",
+                    "\n• Each kilogram supplies 50 kcal and yields 1 kg of Sand. At normal metabolism, adults eat 10 kg per cycle and young eat 1 kg.\n• TNT is a favorite. It grants +2 Happiness until its calories are spent. More TNT extends the effect.")));
+                rows.Add(Section(SlimeText.Pick("永久带电","Permanent Charge"),SlimeText.Pick(
+                    "• 先让[LightningSlime]给[LightningRod]充能。等它进入半径 4 格内，再把自动化信号由红变绿。放电无伤害，无法穿墙。\n• 幼体长大后仍然带电，繁殖和分裂产生的晶体不会带电。",
+                    "• Let a [LightningSlime] charge the [LightningRod]. Switch from red to green when this critter is within 4 tiles. Walls block the harmless discharge.\n• Charged hatchlings stay charged as adults. The crystals they produce or leave behind are uncharged.")));
+                rows.Add(Section(SlimeText.Pick("喜悦爆炸","Joyful Bursts"),SlimeText.Pick(
+                    "• 成体幸福度为正时，每秒判定一次。每点幸福度提供 0.2% 的触发概率，最高 4%。触发后冷却 10 秒。\n• 普通形态释放 300 kJ 爆震能，对周围 1 格内的生物造成 5 点伤害。\n• 带电形态释放 600 kJ 爆震能，对周围 2 格内的生物造成 10 点伤害。\n• 喜悦爆炸不会伤及自身，也不会破坏地形。",
+                    "• Happy adults roll once per second. Each point of Happiness gives a 0.2% chance, up to 4%. A burst starts a 10 s cooldown.\n• An ordinary burst releases 300 kJ and deals 5 damage to creatures within 1 tile.\n• A charged burst releases 600 kJ and deals 10 damage to creatures within 2 tiles.\n• The Slime and surrounding terrain are unharmed.")));
+                rows.Add(Section(SlimeText.Pick("暴躁","Agitation"),SlimeText.Pick(
+                    "• 成体的幸福度连续低于 −10 超过 30 秒就会自爆。\n• 及时将幸福度恢复到 −10 或以上即可重置计时。\n• 普通型对半径 3 格内的复制人和小动物造成 10 点伤害，带电型对半径 5 格内的目标造成 50 点伤害。",
+                    "• An adult self-destructs if its Happiness stays below −10 for more than 30 s.\n• Raising Happiness to −10 or higher resets the timer.\n• An ordinary blast deals 10 damage to Duplicants and critters within 3 tiles. A charged blast deals 50 damage within 5 tiles.")+"\n• "+BlastGuide.Destruction+"\n• "+BlastGuide.AlloyProtection));
+            }
             AddProducts(id,s,rows);
             if(s!=null && !s.SplitsAtOldAge && Assets.TryGetPrefab(s.Egg)!=null)
                 rows.Add(Section(SlimeText.Pick("孵化指南","Hatching Guide"),
@@ -304,10 +370,19 @@ namespace Pudding.Slimes
     {
         static void Postfix(ref Dictionary<string,CodexEntry> __result)
         {
-            int count=0;
+            int count=0,seeds=0;
             foreach(var item in SlimeGuide.Foods)
             {
-                if(!__result.TryGetValue(item.Key,out var page) && !__result.TryGetValue(CodexCache.FormatLinkID(item.Key),out page)) continue;
+                // Whole coconuts are CropSeed. The plant pass has already created
+                // the seed subentry and vanilla deliberately skips it as food.
+                List<ContentContainer> rows;
+                if(__result.TryGetValue(item.Key,out var page) || __result.TryGetValue(CodexCache.FormatLinkID(item.Key),out page))
+                    rows=page.contentContainers;
+                else if(item.Key==Goods.Coconut && CodexCache.FindSubEntry(item.Key) is SubEntry seed && !seed.disabled){
+                    rows=seed.contentContainers;
+                    seeds++;
+                }
+                else {Debug.LogWarning("[PuddingSlimes] Missing food article "+item.Key);continue;}
                 string source=item.Value;
                 if(DewBook.HasFrost && (item.Key==Goods.Gummy || item.Key==Goods.Plain || item.Key==Goods.RoyalFood))source+=SlimeText.Pick("在[RockCrusher]中粉碎 100 kg [FrostRock]可获得 5 kg 蔗糖和 95 kg 沙子。"," A [RockCrusher] turns 100 kg of [FrostRock] into 5 kg of Sucrose and 95 kg of Sand.");
                 bool harvest=item.Key==Goods.Cap || item.Key==Goods.Bubbleberry;
@@ -316,11 +391,40 @@ namespace Pudding.Slimes
                     source+=SlimeText.Pick("\n[PuddingSlime]也可以食用。","\nA [PuddingSlime] can also eat this food.");
                 string title=harvest ? SlimeText.Pick("收获与烹饪","Harvesting and Cooking") :
                     feed ? SlimeText.Pick("制作与喂养","Cooking and Feeding") : SlimeText.Pick("制作与保存","Preparation and Storage");
-                page.contentContainers.Add(SlimeBook.Section(title,source));
+                rows.Add(SlimeBook.Section(title,source));
                 count++;
             }
-            Debug.Log("[PuddingSlimes] Codex foods "+count+"/"+SlimeGuide.Foods.Count);
+            Debug.Log("[PuddingSlimes] Codex foods "+count+"/"+SlimeGuide.Foods.Count+" seed subentries="+seeds);
         }
+    }
+
+    [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.GenerateConstructionMaterialEntries))]
+    internal static class SlimeConstructionPages
+    {
+        // The native construction-material grid renders Tag.ProperName directly.
+        // Supply a link only for registered members, not for the category itself.
+        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var native=AccessTools.Method(typeof(GameTagExtensions),"ProperName",new[]{typeof(Tag)});
+            var linked=AccessTools.Method(typeof(SlimeConstructionPages),nameof(MemberName));
+            foreach(var op in instructions){
+                if(op.Calls(native))op.operand=linked;
+                yield return op;
+            }
+        }
+
+        static string MemberName(Tag tag)
+        {
+            string name=tag.ProperName();
+            if(tag.Name?.StartsWith("Pudding",StringComparison.Ordinal)!=true ||
+                string.IsNullOrEmpty(name) || name.Contains("<link="))return name;
+            var e=ElementLoader.FindElementByTag(tag);
+            string key=e==null?CodexCache.FormatLinkID(tag.Name):SlimeElementGuide.TargetKey(e);
+            return CodexCache.entries.TryGetValue(key,out var page) && !page.disabled
+                ? STRINGS.UI.FormatAsLink(name,key) : name;
+        }
+
+        static void Postfix() => SlimeElementGuide.AttachAlloys();
     }
 
     [HarmonyPatch(typeof(CodexEntryGenerator_Elements),nameof(CodexEntryGenerator_Elements.GenerateEntries))]
@@ -355,6 +459,7 @@ namespace Pudding.Slimes
                 // Custom elements otherwise get a second entry keyed by the numeric SimHash.
                 var element=m.Id==RoyalMaterial.Id ? ElementLoader.FindElementByHash(RoyalMaterial.HashId) :
                     m.Id==TungstenSteel.Id ? ElementLoader.FindElementByHash(TungstenSteel.HashId) :
+                    m.Id==NeutronAlloy.Id ? ElementLoader.FindElementByHash(NeutronAlloy.HashId) :
                     m.Id==MemorySteel.Id ? ElementLoader.FindElementByHash(MemorySteel.HashId) :
                     m.Id==Goods.Gel ? ElementLoader.FindElementByHash(SlimeGelMaterial.HashId) :
                     m.Id==Goods.GelCeramic ? ElementLoader.FindElementByHash(GelCeramicMaterial.HashId) :
@@ -380,7 +485,8 @@ namespace Pudding.Slimes
             category.parentId=category.category=CodexEntryGenerator_Elements.ELEMENTS_ID;
             __result.Add(key,category);
             CodexEntryGenerator.PopulateCategoryEntries(new List<CategoryEntry>{category});
-            Debug.Log("[PuddingSlimes] Codex materials "+custom+"/"+SlimeGuide.Materials.Length+" native="+(original-custom)+"/"+SlimeElementGuide.Ids.Length);
+            int frames=Array.FindAll(BionicParts.Frames,id=>CodexCache.FindSubEntry(id) is SubEntry sub && !sub.disabled).Length;
+            Debug.Log("[PuddingSlimes] Codex materials "+custom+"/"+(SlimeGuide.Materials.Length-BionicParts.Frames.Length)+" chassis="+frames+"/"+BionicParts.Frames.Length+" native="+(original-custom)+"/"+SlimeElementGuide.Ids.Length);
         }
     }
 }

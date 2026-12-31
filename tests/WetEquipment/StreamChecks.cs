@@ -40,6 +40,9 @@ namespace Pudding.Slimes.Chemistry
                 a.Spawn();a.ChooseRecipe(o);
                 var power=go.GetComponent<Operational>();
                 Check(a.Order.Same(o) && p.Material(2)==o.RichId,"current order and port");
+                Check(p.Delivery(0).refillMass==50 && p.Delivery(1).refillMass==25 &&
+                    !p.Delivery(0).FillToCapacity && !p.Delivery(1).FillToCapacity,
+                    "bottle thresholds follow both feeds for every extraction recipe");
                 p.Tank(0).AddLiquid(o.FeedId,100,300,1,300);
                 a.Sim200ms(.2f);
                 Check(!power.IsActive && p.Stored(0)==100,"requires both inputs");

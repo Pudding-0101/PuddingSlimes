@@ -16,11 +16,16 @@ namespace Pudding.Slimes
         private static Material Frame(int i)
         {
             var text=SlimeText.Pick("咕噜咕噜——喜欢——主人，\n记得——充电——哔哔——","Whirr whirr — Love — my human,\nRemember — to recharge — Beep beep —");
+            if(i==3)return new Material("BionicIV",BionicParts.FrameName(i),
+                SlimeText.Pick("请确认航线。实验记录已经备份，准备出发！","Course confirmed. Lab notes backed up. Ready for launch!"),
+                SlimeText.Pick("在[SlimeAssembler]或修好的[DerelictAssembler]组装 240 秒。消耗 600 kg [Titanium]、200 kg [RoyalAlloy]、200 kg 塑料、100 kg [RoyalGel]、40 kg 玻璃、4 节[BioBattery]和 1 枚[RainbowCore]（10 kg）。",
+                    "Assemble in 240 s at a [SlimeAssembler] or repaired [DerelictAssembler] using 600 kg [Titanium], 200 kg [RoyalAlloy], 200 kg Plastic, 100 kg [RoyalGel], 40 kg Glass, 4 [BioBattery] and one [RainbowCore] (10 kg)."),
+                SlimeText.Pick("继承高级机体的工种，还能调配化学品、开展研究和驾驶火箭。","Handles advanced chassis tasks, chemistry, research and rocket piloting."));
             string tasks=i==0
                 ? SlimeText.Pick("能搬运物品，也能挖开松软的地层。","Hauls supplies and digs through soft terrain.")
                 : i==1
-                    ? SlimeText.Pick("能搬运、挖开较硬的岩石，还会运送建材和施工。","Hauls supplies, digs through harder rock, delivers building materials and builds.")
-                    : SlimeText.Pick("能搬运、挖掘硬岩和施工，还会爬梯子、照料作物和操作设备。","Hauls supplies, digs through harder rock and builds. It can also climb ladders, tend crops and operate machinery.");
+                    ? SlimeText.Pick("能搬运、挖开较硬的岩石，还会运送建材、施工和烹饪。","Hauls supplies, digs through harder rock, delivers building materials, builds and cooks.")
+                    : SlimeText.Pick("能搬运、挖掘硬岩和施工，还会烹饪、爬梯子、照料作物和操作设备。","Hauls supplies, digs through harder rock and builds. It can also cook, climb ladders, tend crops and operate machinery.");
             int scale=1<<i;
             string core=BionicParts.GradeCores[i].Substring("Pudding".Length);
             return new Material(BionicParts.Frames[i].Substring("Pudding".Length),BionicParts.FrameName(i),text,
@@ -31,12 +36,12 @@ namespace Pudding.Slimes
 
         internal static readonly Material[] Materials={
             new Material("Biochip",BionicParts.ChipName,
-                SlimeText.Pick("每枚提供 10 点属性，装入同一机体的芯片可合并配点。","Each chip adds 10 points to a shared pool on the chassis."),
+                SlimeText.Pick("每枚增加 10 点，与升级获得的属性点统一分配。","Each chip adds 10 points to the same pool as level rewards."),
                 SlimeText.Pick("[SlimeWorkbench]每 15 秒焊接 1 枚。\n• 0.75 kg [Titanium]、0.25 kg [TungstenSteel]和 0.5 kg [Flux]。\n• 1 kg 瓶装[Nitrogen]，不能用气管供气。",
                     "A [SlimeWorkbench] makes one chip in 15 s.\n• 0.75 kg of [Titanium], 0.25 kg of [TungstenSteel] and 0.5 kg of [Flux].\n• 1 kg of bottled [Nitrogen]. Gas pipes cannot supply it."),
-                SlimeText.Pick("• 在机体面板分配力量、挖掘、建造、农业和机械属性。\n• 芯片不会改变移速或解锁工种。拆下后保留配点。",
-                    "• Assign points to Strength, Digging, Construction, Botany and Machinery on the chassis panel.\n• Chips cannot change movement speed or unlock jobs. Removed chips retain their settings.")),
-            Frame(0),Frame(1),Frame(2),
+                SlimeText.Pick("• 在机体面板分配力量、挖掘、建造、农业、机械和烹饪属性。\n• 芯片不会改变移速或解锁工种。拆下后保留配点。",
+                    "• Assign points to Strength, Digging, Construction, Botany, Machinery and Cooking on the chassis panel.\n• Chips cannot change movement speed or unlock jobs. Removed chips retain their settings.")),
+            Frame(0),Frame(1),Frame(2),Frame(3),
             new Material("TenderGel",SlimeText.Pick("鲜嫩凝胶","Tender Gel"),
                 SlimeText.Pick("一团带着浅色纹理的柔嫩凝胶。","Delicate gel with pale marbling."),
                 SlimeText.Pick("• [CatSlime]死亡时留下。\n• 幼体掉落 10 kg。成体饿死留下 90 kg 鲜嫩凝胶和 1 枚[MidCore]（10 kg）。\n• 寿终每分裂一枚晶体减少 10 kg 凝胶。","• Left by [CatSlime] on death. Hatchlings yield 10 kg.\n• Starved adults leave 90 kg of gel and 1 [MidCore] (10 kg).\n• Each Crystal produced at old age reduces the gel by 10 kg."),
@@ -45,7 +50,7 @@ namespace Pudding.Slimes
                 SlimeText.Pick("一团柔软的凝胶，轻轻一碰就会颤个不停。史莱姆果冻的弹性就来自它。","This soft gel jiggles at the slightest touch. It gives Slime Jelly its bounce."),
                 SlimeText.Fmt("• 初阶史莱姆每摄入 500 千卡食物可产出 10 kg。\n• 部分史莱姆死亡时会留下凝胶。史莱姆蛋或晶体失活或经打蛋器处理（5 秒）后，每枚产出 {0} kg 生蛋和 {1} kg 史莱姆凝胶。\n• 布丁晶体产出的凝胶为焦糖凝胶。",
                     "• Basic Slimes produce 10 kg per 500 kcal eaten.\n• Some Slimes also drop Gel on death.\n• A Slime Egg or Crystal yields {0} kg of Raw Egg and {1} kg of Slime Gel when it loses viability or is processed in an Egg Cracker (5 s).\n• Pudding Slime Crystals yield Caramel Gel instead.",Rules.RawEggKg,Rules.EggGelKg),
-                SlimeText.Pick("• 烹饪　加水，在食物压制器中制成[SlimeJelly]。加蔗糖，在电烤炉中制成[SlimeGummy]。\n• 营养液　在任一化学调配台混合 40 kg 凝胶和 60 kg 清水。100 kg 稀释凝胶液沉降后可得 80 kg 初级营养液。\n• 工业　可烧制[GelCeramic]。在高级化学调配台用 1 kg 凝胶和 1 kg 精炼锡制作 2 kg [Flux]。\n• 组装　初、中、高级仿生机体分别需要 50、100、200 kg。\n• 复苏　每枚[FossilEgg]需要 50 kg。\n• 加热　地面上的凝胶升至 70 °C 时等质量转化为粘蛋白。","• Cooking    Mix with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy].\n• Nutrients    Mix 40 kg of Slime Gel with 60 kg of Water at either Chemical Station. Settling the 100 kg of Diluted Gel yields 80 kg of Basic Nutrient Solution.\n• Industry    Fire [GelCeramic] or mix 1 kg of Gel with 1 kg of Tin at the Advanced Chemical Station to make 2 kg of [Flux].\n• Assembly    The three bionic frames require 50, 100 and 200 kg respectively.\n• Revival    Each [FossilEgg] takes 50 kg.\n• Heating    Loose Gel on the ground converts to an equal mass of Mucin at 70 °C.")),
+                SlimeText.Pick("• 烹饪　加水，在食物压制器中制成[SlimeJelly]。加蔗糖，在电烤炉中制成[SlimeGummy]。\n• 营养液　在任一化学调配台混合 40 kg 凝胶和 60 kg 清水。100 kg 稀释凝胶液沉降后可得 80 kg 初级营养液。\n• 工业　可烧制[GelCeramic]。在高级化学调配台用 1 kg 凝胶和 1 kg 精炼锡制作 2 kg [Flux]。\n• 组装　[BionicI]、[BionicII]和[BionicIII]分别需要 50、100、200 kg。[BionicIV]改用 100 kg [RoyalGel]。\n• 复苏　每枚[FossilEgg]需要 50 kg。\n• 加热　地面上的凝胶升至 70 °C 时等质量转化为粘蛋白。","• Cooking    Mix with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy].\n• Nutrients    Mix 40 kg of Slime Gel with 60 kg of Water at either Chemical Station. Settling the 100 kg of Diluted Gel yields 80 kg of Basic Nutrient Solution.\n• Industry    Fire [GelCeramic] or mix 1 kg of Gel with 1 kg of Tin at the Advanced Chemical Station to make 2 kg of [Flux].\n• Assembly    [BionicI], [BionicII] and [BionicIII] require 50, 100 and 200 kg, respectively. [BionicIV] uses 100 kg of [RoyalGel] instead.\n• Revival    Each [FossilEgg] takes 50 kg.\n• Heating    Loose Gel on the ground converts to an equal mass of Mucin at 70 °C.")),
             new Material("GelCeramic",SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"),
                 SlimeText.Pick("掺入史莱姆凝胶烧制的隔热陶瓷。表面覆盖着一层光滑的釉。","An insulating ceramic fired with Slime Gel. A smooth glaze seals its surface."),
                 SlimeText.Pick("• 用窑炉将 100 kg 陶瓷、50 kg [SlimeGel]与 25 kg 燃料烧制 40 秒，得到 100 kg 凝釉瓷。\n• 可选原版陶瓷配方中的任一种燃料。","• Fire 100 kg of Ceramic, 50 kg of [SlimeGel] and 25 kg of fuel in a Kiln for 40 seconds to produce 100 kg.\n• Any fuel accepted by the standard Ceramic recipe will work."),
@@ -70,11 +75,18 @@ namespace Pudding.Slimes
             new Material("RoyalGel",SlimeText.Pick("皇家凝胶","Royal Gel"),
                 SlimeText.Pick("一罐泛着金光的紫色凝胶。研究员能从中找到史莱姆文明的技术线索。","A jar of violet gel with a golden shimmer. Researchers study it for clues to Slime technology."),
                 SlimeText.Pick("• [PrincessSlime]和[QueenSlime]进食[RainbowJelly]后产出。\n• 每 1,000 千卡分别对应 5 kg 和 12.5 kg。","The [PrincessSlime] and [QueenSlime] produce Royal Gel after eating [RainbowJelly]. Each 1,000 kcal yields 5 kg from the Princess or 12.5 kg from the Queen."),
-                SlimeText.Pick("• [RoyalLab]每消耗 5 kg 产生 1 点皇族研究。\n• [Nursery]首次启动需注入 100 kg，培育究极阶个体每批也需要 100 kg。","A [RoyalLab] consumes 5 kg per Royal Research point. The [Nursery] needs a one-time charge of 100 kg. Growing an Ultimate Slime also costs 100 kg per batch.")),
+                SlimeText.Pick("• 组装一台[BionicIV]需要 100 kg。\n• [RoyalLab]每消耗 5 kg 产生 1 点皇族研究。\n• [Nursery]首次启动需注入 100 kg，培育究极阶个体每批也需要 100 kg。","• Each [BionicIV] requires 100 kg.\n• A [RoyalLab] consumes 5 kg per Royal Research point. The [Nursery] needs a one-time charge of 100 kg. Growing an Ultimate Slime also costs 100 kg per batch.")),
             new Material("TungstenSteel",TungstenSteel.Title,
                 SlimeText.Pick("银灰色的金属锭在切面上透出冰蓝色的光泽。","An icy blue sheen runs across the facets of this silver-gray ingot."),
                 SlimeText.Pick("• 在金属精炼器中用 50 kg 铁矿、50 kg 黑钨矿和 10 kg [MetalAdhesive]炼制 100 kg 钨钢合金。\n• 每批用时 40 秒，加工损耗 10 kg。","• Refine 50 kg of Iron Ore, 50 kg of Wolframite and 10 kg of [MetalAdhesive] into 100 kg of Tungsten Steel at a Metal Refinery.\n• Each batch takes 40 seconds and consumes 10 kg in processing losses."),
-                TungstenSteel.Description+SlimeText.Pick("可用于接受金属或精炼金属的建筑。在[SlimeWorkbench]焊接一枚[Biochip]需要 0.25 kg。","Used in buildings that accept Metal or Refined Metal. Welding one [Biochip] at a [SlimeWorkbench] takes 0.25 kg.")),
+                TungstenSteel.Description+SlimeText.Pick("可用于接受金属或精炼金属的建筑。在[SlimeWorkbench]焊接一枚[Biochip]需要 0.25 kg。\n• [PulseReactor]每冶炼 100 kg [NeutronAlloy]消耗 70 kg 钨钢合金。","Used in buildings that accept Metal or Refined Metal. Welding one [Biochip] at a [SlimeWorkbench] takes 0.25 kg.\n• A [PulseReactor] uses 70 kg of Tungsten Steel per 100 kg of [NeutronAlloy].")),
+            new Material("NeutronAlloy",NeutronAlloy.Title,
+                SlimeText.Pick("这种合金能承受极高的温度，热量却很难从一端传到另一端。","This alloy withstands extreme temperatures, but heat travels slowly through it."),
+                SlimeText.Pick("• 在[PulseReactor]中投入 70 kg [TungstenSteel]、20 kg [Katairite]和 10 kg [Diamond]。\n• 装入 3 节满生物电池（3 BE）。60 秒后产出 100 kg 中子合金，返还 3 节空[BioBattery]。",
+                    "• Load a [PulseReactor] with 70 kg of [TungstenSteel], 20 kg of [Katairite] and 10 kg of [Diamond].\n• Supply 3 charged Bio Batteries (3 BE). After 60 s, collect 100 kg of Neutron Alloy and 3 empty [BioBattery] units."),
+                SlimeText.Fmt("• 可用于需要金属、精炼金属或高强度合金的建筑。\n• 用作主材时，建筑过热温度提高 {0} ℃。基础过热温度为 75 ℃ 的设备可提高到 {1} ℃。\n• 导热率仅为 {2}。持续发热的设备仍需冷却。",
+                    "• Use in buildings that accept Metal, Refined Metal or High-Strength Alloy.\n• As a primary material, it raises the overheat temperature by {0} °C. A building that normally overheats at 75 °C can reach {1} °C.\n• Thermal conductivity is only {2}. Machinery that generates heat still needs cooling.",
+                    NeutronAlloy.Overheat,75f+NeutronAlloy.Overheat,NeutronAlloy.Conductivity)),
             new Material("MemorySteel",SlimeText.Pick("记忆钢","Memory Steel"),
                 SlimeText.Pick("这种银蓝色合金似乎记得自己原来的形状。只要建筑还没彻底损坏，细小的裂痕就会慢慢合拢。","This silvery blue alloy seems to remember its original shape. Small cracks slowly close as long as the building has not broken down."),
                 SlimeText.Pick("• 在金属精炼器中加入 50 kg 钢、40 kg [RefinedGel]和 10 kg [MetalAdhesive]。\n• 每批用时 40 秒，产出 60 kg 记忆钢，加工损耗 40 kg。","• Combine 50 kg of Steel, 40 kg of [RefinedGel] and 10 kg of [MetalAdhesive] at a Metal Refinery.\n• Each 40-second batch yields 60 kg.\n• Processing consumes the remaining 40 kg."),
@@ -82,7 +94,7 @@ namespace Pudding.Slimes
             new Material("RoyalAlloy",SlimeText.Pick("皇家合金","Royal Alloy"),
                 SlimeText.Pick("一种耐高温、导热快的特制合金。淡紫色的表面镶着醒目的金边。","A special alloy that withstands high temperatures and conducts heat quickly. A golden rim frames its pale violet surface."),
                 SlimeText.Pick("研究皇家冶金后，在分子熔炉中冶炼。每批 120 秒，产出 3,000 kg。\n• 导热质 2,000 kg、异构树脂 100 kg、钻石 500 kg。\n• [MetalAdhesive] 300 kg。\n• 1 枚[RainbowCore]（10 kg）和 10 枚[SteelCore]（共 100 kg）。","After Royal Metallurgy, use a Molecular Forge. Each 120 s batch yields 3,000 kg.\n• 2,000 kg of Thermium, 100 kg of Isoresin and 500 kg of Diamond.\n• 300 kg of [MetalAdhesive].\n• 1 [RainbowCore] (10 kg) and 10 [SteelCore] units (100 kg total)."),
-                SlimeText.Pick("• 养殖　建造[AdvancedDish]和[Nursery]。\n• 皇家航天技术解锁后，可建造以下火箭舱件。\n• 皇家太空员舱　1,500 kg 合金和 200 kg 玻璃。\n• 固态氧化剂舱　500 kg 合金，另选 100 kg [GelCeramic]或隔热质。\n• 强化大型货舱　1,000 kg 合金。\n• 环轨货舱、皇家基础前锥、钻头前锥　各 400 kg 合金。\n• 星尘引擎　3,000 kg 合金。","• Ranching    Build an [AdvancedDish] or [Nursery].\n• Royal Spaceflight unlocks these rocket modules.\n• Royal Spacefarer Module    1,500 kg of alloy and 200 kg of Glass.\n• Solid Oxidizer Tank    500 kg of alloy plus 100 kg of [GelCeramic] or Insulation.\n• Reinforced Large Cargo Bay    1,000 kg of alloy.\n• Orbital Cargo Bay, Royal Basic Nosecone and Drillcone    400 kg of alloy each.\n• Stardust Engine    3,000 kg of alloy.")),
+                SlimeText.Pick("• 可用于需要金属矿石或精炼金属的建筑。\n• 组装一台[BionicIV]需要 200 kg。\n• 养殖　建造[AdvancedDish]和[Nursery]。\n• 皇家航天技术解锁后，可建造以下火箭舱件。\n• 皇家太空员舱　1,500 kg 合金和 200 kg 玻璃。\n• 固态氧化剂舱　500 kg 合金，另选 100 kg [GelCeramic]或隔热质。\n• 强化大型货舱　1,000 kg 合金。\n• 环轨货舱、皇家基础前锥、钻头前锥　各 400 kg 合金。\n• 星尘引擎　3,000 kg 合金。","• Suitable for buildings that accept Metal Ore or Refined Metal.\n• Each [BionicIV] requires 200 kg.\n• Ranching    Build an [AdvancedDish] or [Nursery].\n• Royal Spaceflight unlocks these rocket modules.\n• Royal Spacefarer Module    1,500 kg of alloy and 200 kg of Glass.\n• Solid Oxidizer Tank    500 kg of alloy plus 100 kg of [GelCeramic] or Insulation.\n• Reinforced Large Cargo Bay    1,000 kg of alloy.\n• Orbital Cargo Bay, Royal Basic Nosecone and Drillcone    400 kg of alloy each.\n• Stardust Engine    3,000 kg of alloy.")),
             new Material("StarDust",SlimeText.Pick("星尘","Stardust"),
                 SlimeText.Pick("流星带来的细小微粒，落地后仍泛着微光。星尘引擎靠它在星际间航行。","Tiny grains carried by meteors still glimmer after landing. They fuel the Stardust Engine on interplanetary journeys."),
                 SlimeText.Pick("[StarlightSlime]在夜间召唤的流星有 5% 的概率带来 5 kg 星尘。","Each meteor summoned at night by a [StarlightSlime] has a 5% chance to bring 5 kg of Stardust."),
@@ -118,7 +130,7 @@ namespace Pudding.Slimes
             new Material("RainbowCore",SlimeText.Pick("彩虹核心","Rainbow Core"),
                 SlimeText.Pick("柔和的彩光在这颗心形核心里流动。不同的转化条件会让它变成两种截然不同的核心。","Soft colors flow through this heart-shaped core. It can transform into two very different kinds of core."),
                 SlimeText.Pick("• [QueenSlime]能自由活动、储能超过 85% 且幸福度至少为 10 时，每累计 5 周期产出 1 枚（10 kg）。\n• 皇族成员死亡时也会留下 1 枚（10 kg）。","• The [QueenSlime] produces 1 Core (10 kg) every 5 active cycles while free to move, with over 85% energy and at least 10 Happiness.\n• Members of the royal family also leave 1 Rainbow Core (10 kg) each on death."),
-                SlimeText.Pick("• 建造星尘引擎需 2 枚（20 kg）。\n• 冶炼一批[RoyalAlloy]需 1 枚（10 kg），用[PlainCustard]培育[PuddingSlime]也需 1 枚（10 kg）。\n• 可用量达到 1 kg 即可转化，无需凑齐整枚。\n• 交给实验体 52B 可等量换取[ExperimentCore]，强光照射则可等量获得[StarlightCore]。","• A Stardust Engine takes 2 Cores (20 kg).\n• Each batch of [RoyalAlloy] takes 1 Core (10 kg).\n• Culturing a [PuddingSlime] with [PlainCustard] also takes 1 Core (10 kg).\n• A portion of at least 1 kg converts by mass into [ExperimentCore] when fed to Experiment 52B or [StarlightCore] under intense light.")),
+                SlimeText.Pick("• 组装一台[BionicIV]需要 1 枚（10 kg）。\n• 建造星尘引擎需 2 枚（20 kg）。\n• 冶炼一批[RoyalAlloy]需 1 枚（10 kg），用[PlainCustard]培育[PuddingSlime]也需 1 枚（10 kg）。\n• 可用量达到 1 kg 即可转化，无需凑齐整枚。\n• 交给实验体 52B 可等量换取[ExperimentCore]，强光照射则可等量获得[StarlightCore]。","• Each [BionicIV] requires one core (10 kg).\n• A Stardust Engine takes 2 Cores (20 kg).\n• Each batch of [RoyalAlloy] takes 1 Core (10 kg).\n• Culturing a [PuddingSlime] with [PlainCustard] also takes 1 Core (10 kg).\n• A portion of at least 1 kg converts by mass into [ExperimentCore] when fed to Experiment 52B or [StarlightCore] under intense light.")),
             new Material("ExperimentCore",SlimeText.Pick("实验体核心","Experiment Core"),
                 SlimeText.Pick("这颗核心与实验体 52B 有着奇妙的联系。用它培育出的史莱姆也能分泌树液。","This core has a curious connection to Experiment 52B. Slimes grown from it can also produce Resin."),
                 SlimeText.Pick("• 把至少 1 kg 可取用的[RainbowCore]放在实验体 52B 的进食范围内，等它进食后交换。\n• 成年[ExperimentSlime]死亡后也会留下 1 枚（10 kg）。","Leave at least 1 kg of available [RainbowCore] in reach of Experiment 52B. An adult [ExperimentSlime] also drops 1 Core (10 kg) on death."),
@@ -160,8 +172,8 @@ namespace Pudding.Slimes
                 SlimeText.Pick("这节可充电电池为仿生史莱姆供能。","A rechargeable cell that powers bionic slimes."),
                 SlimeText.Pick("[SlimeWorkbench]每 20 秒制作 1 节。\n• 1 枚[LightningCore]（10 kg）、20 kg [Titanium]和 10 kg [Flux]。\n• 无需氮气。",
                     "A [SlimeWorkbench] makes one cell in 20 s.\n• 1 [LightningCore] (10 kg), 20 kg of [Titanium] and 10 kg of [Flux].\n• No nitrogen required."),
-                SlimeText.Pick("• [BionicI]用 1 节，[BionicII]用 2 节，[BionicIII]用 3 节。\n• 装机后，机体会在[BionicStation]充电。",
-                    "• [BionicI] uses 1 cell, [BionicII] uses 2 and [BionicIII] uses 3.\n• Installed cells recharge at a [BionicStation]."))
+                SlimeText.Pick("• [BionicI]用 1 节，[BionicII]用 2 节，[BionicIII]用 3 节，[BionicIV]用 4 节。\n• 装机后，机体会在[BionicStation]充电。\n• [LightningRod]每次放电会充满 4 格内最近的一节可用空电池。可放在地面或储物箱中。[PulseReactor]冶炼一批[NeutronAlloy]需要 3 节满电池。",
+                    "• [BionicI] uses 1 cell, [BionicII] uses 2, [BionicIII] uses 3, and [BionicIV] uses 4.\n• Installed cells recharge at a [BionicStation].\n• Each discharge from a [LightningRod] fills the nearest available empty cell within 4 tiles, on the ground or in storage. Each batch of [NeutronAlloy] at a [PulseReactor] needs 3 charged cells."))
         };
 
         internal static readonly Dictionary<string,string> Foods=new Dictionary<string,string>{
@@ -187,8 +199,8 @@ namespace Pudding.Slimes
                 "每罐 3,000 千卡，品质 +3，基础保质期 30 周期。复制人吃下的热量计入「肉食主义者」成就。\n在食物压制器中用 40 kg [TenderGel]、5 kg 水和 1 kg [Tin]制成 1 罐。",
                 "3,000 kcal per can, quality +3, base shelf life of 30 cycles. Calories eaten by Duplicants count toward Carnivore.\nUse 40 kg of [TenderGel], 5 kg of Water and 1 kg of [Tin] in a Microbe Musher to make one can.")},
             {Goods.Jelly,SlimeText.Pick(
-                "• 每份 1,200 千卡，品质 0，基础保质期 8 周期。\n• 在食物压制器中用 40 kg [SlimeGel]和 5 kg 水制成 1 份。\n• 加 1 串[Bubbleberry]，可在电动烤炉上制成[BerryJelly]。",
-                "1,200 kcal per serving, quality 0, base shelf life of 8 cycles.\nPress 40 kg of [SlimeGel] and 5 kg of Water in a Microbe Musher. Cook one serving with one [Bubbleberry] cluster on an Electric Grill to make [BerryJelly].")},
+                "• 每份 1,200 千卡，品质 0，基础保质期 8 周期。\n• 在食物压制器中用 40 kg [SlimeGel]和 5 kg [Water]制成 1 份，基础工时 15 秒。\n• 加 1 串[Bubbleberry]，可在电动烤炉上制成[BerryJelly]。",
+                "1,200 kcal per serving, quality 0, base shelf life of 8 cycles.\nPress 40 kg of [SlimeGel] and 5 kg of [Water] in a Microbe Musher for 15 s. Cook one serving with one [Bubbleberry] cluster on an Electric Grill to make [BerryJelly].")},
             {Goods.Berry,SlimeText.Pick(
                 "• 每份 3,000 千卡，品质 +2，基础保质期 12 周期。\n• 在电动烤炉上用 1 份[SlimeJelly]和 1 串[Bubbleberry]制成。\n• 可在燃气灶上进一步制成[RainbowJelly]。",
                 "3,000 kcal per serving, quality +2, base shelf life of 12 cycles.\nCook one [SlimeJelly] with one [Bubbleberry] cluster on an Electric Grill. Use the result in [RainbowJelly] at a Gas Range.")},
@@ -196,14 +208,14 @@ namespace Pudding.Slimes
                 "每份 1,600 千卡，品质 +1，基础保质期 30 周期。\n在电动烤炉上用 40 kg [SlimeGel]和 2 kg 蔗糖熬制。保质期长，适合长途运输。",
                 "1,600 kcal per serving, quality +1, base shelf life of 30 cycles.\nCook 40 kg of [SlimeGel] with 2 kg of Sucrose on an Electric Grill. The gummies keep well on long trips.")},
             {Goods.RoyalFood,SlimeText.Pick(
-                "• 每份 8,000 千卡，品质 +6，基础保质期 20 周期。\n• 在燃气灶上用 1 份[BerryJelly]、3 粒冰霜麦粒、1 粒火椒粒、1 串[Bubbleberry]、2 颗[PeeledLemon]、1 颗虫果和 2 kg 蔗糖制成。\n• [PrincessSlime]和[QueenSlime]只吃这种果冻。\n• 每消化完整一份，公主产出 40 kg [RoyalGel]，女王产出 100 kg。\n• 偏好热量可以累积，耗尽前幸福度 +2。",
-                "• 8,000 kcal per serving, quality +6, base shelf life of 20 cycles.\n• At a Gas Range, combine 1 [BerryJelly], 3 Sleet Wheat Grains, 1 Pincha Peppernut, 1 [Bubbleberry] cluster, 2 [PeeledLemon]s, 1 Grubfruit and 2 kg of Sucrose.\n• The [PrincessSlime] and [QueenSlime] eat only this jelly.\n• Digesting a full serving yields 40 kg of [RoyalGel] from the Princess or 100 kg from the Queen.\n• Calories from favorite foods accumulate and grant +2 Happiness until depleted.")},
+                "• 每份 8,000 千卡，品质 +6，基础保质期 20 周期。\n• 复制人食用后获得「甜蜜动力」，全属性 +3。每吃下 1,000 千卡增加 1 周期，与[CaramelCustard]共用计时，属性加成不叠加。\n• 在燃气灶上用 1 份[BerryJelly]、3 粒冰霜麦粒、1 粒火椒粒、1 串[Bubbleberry]、2 颗[PeeledLemon]、1 颗虫果和 2 kg 蔗糖制成。\n• [PrincessSlime]和[QueenSlime]只吃这种果冻。\n• 每消化完整一份，公主产出 40 kg [RoyalGel]，女王产出 100 kg。\n• 偏好热量可以累积，耗尽前幸福度 +2。",
+                "• 8,000 kcal per serving, quality +6, base shelf life of 20 cycles.\n• Grants Duplicants Sweet Motivation (+3 to all attributes). Every 1,000 kcal eaten adds one cycle to the timer shared with [CaramelCustard]. The bonus does not stack.\n• At a Gas Range, combine 1 [BerryJelly], 3 Sleet Wheat Grains, 1 Pincha Peppernut, 1 [Bubbleberry] cluster, 2 [PeeledLemon]s, 1 Grubfruit and 2 kg of Sucrose.\n• The [PrincessSlime] and [QueenSlime] eat only this jelly.\n• Digesting a full serving yields 40 kg of [RoyalGel] from the Princess or 100 kg from the Queen.\n• Calories from favorite foods accumulate and grant +2 Happiness until depleted.")},
             {Goods.Plain,SlimeText.Pick(
                 "• 每份 4,000 千卡，品质 +3，基础保质期 8 周期。\n• 在电动烤炉上用 10 kg 咸乳、2 kg 蔗糖、1 kg 生蛋和 1 粒冰霜麦粒制成。\n• 可继续制作[CaramelCustard]，也可在[AdvancedDish]中用 1 份普通布丁和 1 枚[RainbowCore]（10 kg）培育 1 枚[PuddingSlimeCrystal]。",
                 "• 4,000 kcal per serving, quality +3, base shelf life of 8 cycles.\n• Cook 10 kg of Brackene, 2 kg of Sucrose, 1 kg of Raw Egg and 1 Sleet Wheat Grain on an Electric Grill.\n• Use the pudding for [CaramelCustard] or combine one serving with 1 [RainbowCore] (10 kg) in an [AdvancedDish] to grow one [PuddingSlimeCrystal].")},
             {Goods.Caramel,SlimeText.Pick(
-                "• 每份 6,000 千卡，品质 +6，基础保质期 16 周期。\n• 在燃气灶上用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制成。\n• 这是[PuddingSlime]最喜欢的甜点，偏好热量耗尽前幸福度 +2。\n• 也可在无限贸易站的「食物」中出售，每份 60 贸易点。",
-                "• 6,000 kcal per serving, quality +6, base shelf life of 16 cycles.\n• Combine 1 [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt at a Gas Range.\n• This favorite dessert grants a [PuddingSlime] +2 Happiness until its calories from favorite foods run out.\n• Each serving sells for 60 credits under Food at an Infinite Trading Post.")}
+                "• 每份 6,000 千卡，品质 +6，基础保质期 16 周期。\n• 复制人食用后获得「甜蜜动力」，全属性 +3。每吃下 1,000 千卡增加 1 周期，与[RainbowJelly]共用计时，属性加成不叠加。\n• 在燃气灶上用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制成。\n• 这是[PuddingSlime]最喜欢的甜点，偏好热量耗尽前幸福度 +2。\n• 也可在无限贸易站的「食物」中出售，每份 60 贸易点。",
+                "• 6,000 kcal per serving, quality +6, base shelf life of 16 cycles.\n• Grants Duplicants Sweet Motivation (+3 to all attributes). Every 1,000 kcal eaten adds one cycle to the timer shared with [RainbowJelly]. The bonus does not stack.\n• Combine 1 [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt at a Gas Range.\n• This favorite dessert grants a [PuddingSlime] +2 Happiness until its calories from favorite foods run out.\n• Each serving sells for 60 credits under Food at an Infinite Trading Post.")}
         };
 
         internal static string GiftText(Material m)

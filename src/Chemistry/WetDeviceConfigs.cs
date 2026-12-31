@@ -19,11 +19,19 @@ namespace Pudding.Slimes.Chemistry
             internal int HP {get;set;}
             internal float Seconds {get;set;}
             internal float MeltK {get;set;}
+            internal float? BaseOverheatK {get;set;}
             internal bool Ready => HP>0 && Positive(Seconds,MeltK) &&
                 Mass!=null && Mass.Length>0 && Materials!=null && Mass.Length==Materials.Length &&
                 Array.TrueForAll(Materials,s=>!string.IsNullOrWhiteSpace(s)) && Positive(Mass);
         }
         internal static readonly Build Bench=new Build(), Tank=new Build(), Still=new Build();
+        // The primary alloy determines the building material. The liner is one separate choice.
+        internal static readonly Build Reactor=new Build {
+            HP=100, Seconds=60f,
+            Materials=new[]{Construction.HighStrengthAlloy,"Ceramic&"+RocketSpecs.CeramicMaterial+"&SuperInsulator"},
+            Mass=new[]{800f,200f},
+            BaseOverheatK=348.15f // 75 C shell. The game adds both construction materials separately.
+        };
         internal static float? DissolveSeconds {get;set;}
         internal static float DiluteSeconds {get;set;}
         internal static float FlocSeconds {get;set;}
@@ -45,6 +53,7 @@ namespace Pudding.Slimes.Chemistry
         internal static bool Ready(Build b)
         {
             if(!b.Ready)return false;
+            if(b==Reactor)return b.BaseOverheatK.HasValue && Positive(b.BaseOverheatK.Value);
             if(b==Bench)return Positive(DiluteSeconds,FlocSeconds);
             if(b==Tank)return Positive(SettleSeconds,AcceleratedSeconds,TankOutputKgS) &&
                 AcceleratedSeconds<SettleSeconds && TankOutlet.HasValue &&
@@ -56,6 +65,8 @@ namespace Pudding.Slimes.Chemistry
 
     internal static class WetIds
     {
+        internal const string Reactor="PuddingGasReactor";
+
         internal const string Mix="PuddingBasicChemicalStation", Settle="PuddingSettlingTank", Distill="PuddingDistiller";
         internal const string Dust="PuddingDirtyGelDust", Diluted="PuddingDilutedGel", Floc="PuddingFlocculant",
             Mud="PuddingGelSediment", Nutrient="PuddingBasicNutrient", Rich="PuddingConcentratedNutrient";
@@ -79,12 +90,16 @@ namespace Pudding.Slimes.Chemistry
             Register(typeof(SettlingTankConfig),WetChemSettings.Tank,WetIds.Settle,
                 Pick("沉降桶","Settling Tank"),
                 Pick("左上白口进料，右下绿口排出主液，左下蓝口排出植物混合液分离出的污染水。瓶装和管道可单独切换。无须供电。","Feed at the top-left white inlet. Primary liquid exits at bottom right (green). Plant Blend also yields Polluted Water at bottom left (blue). Choose bottles or pipes separately. Requires no power."),
-                SlimeText.Fmt("每批处理 100 kg 原料。所有配方共用滤网，每张可处理 50 批（5,000 kg），耗尽后自动请求配送。\n\n• 稀释凝胶液（水基或醇基）　静置 {0} 秒，得到 80 kg 营养液和 20 kg 底泥。\n• 加速沉降　另加 1 kg 絮凝剂，用时 {1} 秒，底泥增至 21 kg。\n• 含硫海水　必须加入 1 kg 絮凝剂。产出 85 kg 污染水、10 kg 硫和 6 kg 工业污泥。\n• 植物混合液　静置 300 秒，无需絮凝剂。产出 25 kg 植物精油、60 kg 污染水和 15 kg 凝胶底泥。",
-                    "Processes 100 kg per batch. All recipes share a Filter Mesh. After 50 batches (5,000 kg), a replacement is requested automatically.\n\n• Water- or ethanol-based Diluted Gel    Settles in {0} s into 80 kg of nutrient solution and 20 kg of sediment.\n• Faster settling    Add 1 kg of Flocculant to cut the time to {1} s and increase sediment to 21 kg.\n• Sulfurous Seawater    Requires 1 kg of Flocculant. Yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge.\n• Plant Blend    Settles in 300 s without Flocculant. Yields 25 kg of Plant Oil, 60 kg of Polluted Water and 15 kg of Gel Sediment.",WetChemSettings.SettleSeconds,WetChemSettings.AcceleratedSeconds));
+                SlimeText.Fmt("每批处理 100 kg 原料。所有配方共用滤网，每张可处理 50 批（5,000 kg），耗尽后自动请求配送。\n勾选使用絮凝剂后每批需要 1 kg，不足时暂停。库存低于 {2} kg 时请求补至 {3} kg，加工期间也可配送。切换设置从下一批生效。\n\n• 稀释凝胶液（水基或醇基）　静置 {0} 秒，得到 80 kg 营养液和 20 kg 底泥。\n• 加速沉降　另加 1 kg 絮凝剂，用时 {1} 秒，底泥增至 21 kg。\n• 含硫海水　必须加入 1 kg 絮凝剂。产出 85 kg 污染水、10 kg 硫和 6 kg 工业污泥。\n• 植物混合液　静置 300 秒，无需絮凝剂。产出 25 kg 植物精油、60 kg 污染水和 15 kg 凝胶底泥。",
+                    "Processes 100 kg per batch. All recipes share a Filter Mesh. After 50 batches (5,000 kg), a replacement is requested automatically.\nWhen enabled, each batch requires 1 kg of Flocculant and waits if short. Below {2} kg, delivery is requested up to {3} kg, even during processing. Changes apply to the next batch.\n\n• Water- or ethanol-based Diluted Gel    Settles in {0} s into 80 kg of nutrient solution and 20 kg of sediment.\n• Faster settling    Add 1 kg of Flocculant to cut the time to {1} s and increase sediment to 21 kg.\n• Sulfurous Seawater    Requires 1 kg of Flocculant. Yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge.\n• Plant Blend    Settles in 300 s without Flocculant. Yields 25 kg of Plant Oil, 60 kg of Polluted Water and 15 kg of Gel Sediment.",WetChemSettings.SettleSeconds,WetChemSettings.AcceleratedSeconds,WetSeparation.FlocRefillKg,WetSeparation.FlocCapacityKg));
             Register(typeof(NutrientDistillerConfig),WetChemSettings.Still,WetIds.Distill,
                 Pick("蒸馏器","Distiller"),
                 Pick("持续蒸馏营养液或精华萃取液。仓内物料与机身及环境绝热。\n• 产量　合计上限 5 kg/s，不含冷却液。管道连续排出，瓶装按批落地。\n• 功耗　按加热量耗电，最高 2,000 W。每瓦供热 1.2 kDTU/s，运行时机身自热 24 kDTU/s。\n• 冷却　通电启用后持续循环，待机时不升温。冷却不足会减速，回流堵塞则暂停。","Distills nutrient solutions or essence extract continuously. Stored materials are insulated from the machine and its surroundings.\n• Output    Up to 5 kg/s excluding coolant. Pipes drain continuously. Bottles drop in full batches.\n• Power    Draws up to 2,000 W as needed, supplying 1.2 kDTU/s per watt. The machine generates 24 kDTU/s while running.\n• Cooling    Coolant circulates while enabled and powered. It passes through unheated when idle. Limited cooling slows production. A blocked return stops it."),
                 Pick("每 100 kg 进料\n• 营养液　5 kg 浓缩营养液（水基 105 ℃，醇基 84 ℃）＋ 95 kg 清水或乙醇。\n• 精华萃取液　10 kg 原浆 ＋ 45 kg 对应溶剂 ＋ 45 kg 瓶装废液。\n\n管道连接\n• 左上进料，右中通入冷却液。\n• 绿色 1 号口（左下）　浓缩营养液或精华原浆。\n• 蓝色 2 号口（右下）　清水或回收溶剂。\n• 紫色 3 号口（右上）　冷却液回流。\n\n蒸气与冷却液换热。两路出液温度取决于流量、比热和进液温度。","Per 100 kg of feed\n• Nutrient solution    5 kg of concentrate at 105 °C for water or 84 °C for ethanol, plus 95 kg of Water or Ethanol.\n• Essence Extract    10 kg of Essence Slurry, 45 kg of matching solvent and 45 kg of bottled waste.\n\nPlumbing\n• Feed at top left. Supply coolant at middle right.\n• Green 1 (bottom left)    Concentrate or Essence Slurry.\n• Blue 2 (bottom right)    Water or recovered solvent.\n• Purple 3 (top right)    Returning coolant.\n\nVapor transfers heat to the coolant. Flow, specific heat and inlet temperatures determine both outlet temperatures."));
+            Register(typeof(GasReactorConfig),WetChemSettings.Reactor,WetIds.Reactor,
+                Pick("气体反应釜","Gas Reactor"),
+                Pick("用氮气和氢气合成氨气或液氨，需要独立的冷却回路。","Produces gaseous or liquid ammonia from Nitrogen and Hydrogen. Requires a separate coolant loop."),
+                Pick("• 合成氨　上口接氮气，下口接氢气。每 100 kg 氨消耗 500 g 精炼铁，生成等量铁锈。\n• 额定产量 250 g/s。冷却不足时减速或暂停，保留所选输出形态。\n• 白口进料，绿口出料，蓝口回流。红色信号暂停合成，通电时冷却液仍可循环。","• Ammonia　Nitrogen above, Hydrogen below. Each 100 kg uses 500 g of Iron and yields the same mass of Rust.\n• Rated output is 250 g/s. Insufficient cooling slows or stops production without changing the selected phase.\n• White ports take inputs, green ports deliver product and blue returns coolant. A red signal stops synthesis but permits powered circulation."));
             types=list;
             void Register(Type type,WetChemSettings.Build spec,string id,string title,string desc,string effect)
             {
@@ -97,6 +112,28 @@ namespace Pudding.Slimes.Chemistry
         }
     }
 
+    internal static class ReactorAutomation
+    {
+        internal enum Mode { Stopped, CoolantOnly, Enabled }
+
+        internal static void Configure(BuildingDef def)
+        {
+            def.LogicInputPorts=LogicOperationalController.CreateSingleInputPortList(new CellOffset(0,0));
+        }
+
+        // A red input is the only stop reason that may be bypassed by the coolant loop.
+        // The process still requires IsOperational. Never toggle the native flag to force flow.
+        internal static Mode Read(Operational power)
+        {
+            if(power.IsOperational)return Mode.Enabled;
+            var logic=LogicOperationalController.LogicOperationalFlag;
+            if(!power.Flags.TryGetValue(logic,out bool enabled) || enabled)return Mode.Stopped;
+            foreach(var flag in power.Flags)
+                if(flag.Key!=logic && !flag.Value)return Mode.Stopped;
+            return Mode.CoolantOnly;
+        }
+    }
+
     public abstract class WetDeviceConfig:IBuildingConfig
     {
         internal abstract WetChemSettings.Build Spec {get;}
@@ -105,9 +142,13 @@ namespace Pudding.Slimes.Chemistry
         public override BuildingDef CreateBuildingDef()
         {
             var s=Spec;
-            var b=BuildingTemplates.CreateBuildingDef(Id,Id==WetIds.Settle?2:3,3,Art,s.HP,s.Seconds,s.Mass,s.Materials,
+            bool reactor=Id==WetIds.Reactor;
+            int width=reactor?ReactorLayout.Size:Id==WetIds.Settle?2:3;
+            var b=BuildingTemplates.CreateBuildingDef(Id,width,reactor?ReactorLayout.Size:3,Art,s.HP,s.Seconds,s.Mass,s.Materials,
                 s.MeltK,BuildLocationRule.OnFloor,BUILDINGS.DECOR.NONE,NOISE_POLLUTION.NONE);
             b.AudioCategory="Metal";
+            if(s.BaseOverheatK.HasValue)b.OverheatTemperature=s.BaseOverheatK.Value;
+            if(reactor)ReactorLayout.Configure(b);
             if(Id==WetIds.Distill){
                 b.RequiresPowerInput=true;
                 b.PowerInputOffset=new CellOffset(0,1);
@@ -116,7 +157,18 @@ namespace Pudding.Slimes.Chemistry
             }
             return b;
         }
-        public override void ConfigureBuildingTemplate(GameObject go,Tag prefab_tag){Prioritizable.AddRef(go);}
+        public override void ConfigureBuildingTemplate(GameObject go,Tag prefab_tag)
+        {
+            Prioritizable.AddRef(go);
+            if(Id==WetIds.Reactor)ReactorLayout.Install(go);
+        }
+        public override void DoPostConfigureComplete(GameObject go)
+        {
+            if(Id==WetIds.Reactor){
+                go.AddOrGet<LogicOperationalController>();
+                go.AddOrGet<ReactorMotion>();
+            }
+        }
         // The game's preview visualizer reads ports from BuildingComplete.
         public override void DoPostConfigurePreview(BuildingDef def,GameObject go)
         {
@@ -159,7 +211,6 @@ namespace Pudding.Slimes.Chemistry
                         CoreProcessing.Solution(i),CoreProcessing.SolutionKg,seconds,
                         Pick("将同级核心粉末溶于瓶装清水，得到同级核心溶液。","Dissolve a single grade of Core Powder in bottled Water. The solution retains its grade."));
             RegisterDilutions(WetChemSettings.DiluteSeconds);
-            Recipe(new[]{new Item("PuddingRoyalGel",1),new Item(Solvents.PlantOil,1)},Solvents.Royal,2,30,Pick("调配皇家溶剂，基础萃取率 80%。","Blend Royal Solvent. Base extraction rate 80%."));
             Recipe(new[]{new Item("PuddingSlimeGel",1),new Item(SimHashes.Sand.CreateTag(),4)},
                 WetIds.Floc,5,WetChemSettings.FlocSeconds,Pick("固体落地，可加速 5 批沉降。","Drops solid Flocculant for five batches."));
         }

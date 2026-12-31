@@ -53,9 +53,11 @@ namespace Pudding.Slimes.Chemistry
         readonly Image[] solventButtons=new Image[4];
         readonly TextMeshProUGUI[] solventLabels=new TextMeshProUGUI[4];
         int shownBase,shownLife;
+        float shownFloc;
+        bool shownFlocWait;
         bool shownBaseEditable;
         Image mark;
-        TextMeshProUGUI flocTitle,flocHint,meshLabel;
+        TextMeshProUGUI flocTitle,flocHint,flocStock,meshLabel;
         const int Pitch=37;
         static readonly Color Ink=new Color32(54,53,66,255);
         static readonly Color Accent=new Color32(140,59,95,255);
@@ -113,26 +115,24 @@ namespace Pudding.Slimes.Chemistry
             if(settling){
                 if(floc==null)MakeFloc();
                 float top=offset+5+count*Pitch;
-                floc.offsetMin=new Vector2(5,-top-57);
+                floc.offsetMin=new Vector2(5,-top-78);
                 floc.offsetMax=new Vector2(-5,-top);
-                if(meshLabel==null)meshLabel=Label((RectTransform)transform,"FilterLife","",9,-9,0,24,13,true);
-                meshLabel.rectTransform.offsetMin=new Vector2(9,-top-82);
-                meshLabel.rectTransform.offsetMax=new Vector2(-9,-top-58);
+                if(meshLabel==null){
+                    meshLabel=Label((RectTransform)transform,"FilterLife","",9,-9,0,24,13,true);
+                    meshLabel.fontStyle|=FontStyles.Underline;
+                    FiberArticle.Bind(meshLabel,FiberFilter.Id);
+                }
+                meshLabel.rectTransform.offsetMin=new Vector2(9,-top-103);
+                meshLabel.rectTransform.offsetMax=new Vector2(-9,-top-79);
                 shownLife=separator.Mesh?.Remaining??0;
                 meshLabel.text=separator.FilterStatus;
                 bool required=separator.SeaMode;
                 floc.GetComponent<Button>().interactable=!required && !separator.PlantMode;
-                mark.gameObject.SetActive(separator.PreferFloc);
-                flocTitle.text=separator.PlantMode?Pick("静置分层","Gravity separation"):required?Pick("必须使用絮凝剂","Flocculant required"):
-                    Pick("下批优先使用絮凝剂","Prefer flocculant next batch");
-                flocHint.text=separator.PlantMode?Pick("静置 300 秒，不使用絮凝剂。","Settles in 300 s without Flocculant."):required?
-                    Pick("每批需 1 kg，缺料时等待配送。","Requires 1 kg per batch. Waits for delivery."):
-                    SlimeText.Fmt("自然沉降 {0} 秒，加 1 kg 后 {1} 秒。",
-                        "Natural {0} s · With 1 kg {1} s",WetChemSettings.SettleSeconds,WetChemSettings.AcceleratedSeconds);
+                RefreshFloc();
             }
             if(floc!=null)floc.gameObject.SetActive(settling);
             if(meshLabel!=null)meshLabel.gameObject.SetActive(settling);
-            layout.minHeight=layout.preferredHeight=offset+7+count*Pitch+(settling?84:0);
+            layout.minHeight=layout.preferredHeight=offset+7+count*Pitch+(settling?105:0);
             RefreshCaptions();
         }
 
@@ -166,6 +166,8 @@ namespace Pudding.Slimes.Chemistry
         {
             if(ports==null || !ports.CanConfigure)return;
             if(meshLabel!=null && separator!=null && separator.IsSettler){
+                if(!separator.PlantMode && (shownFloc!=separator.FlocStock || shownFlocWait!=separator.WaitingForFloc))
+                    RefreshFloc();
                 int life=separator.Mesh?.Remaining??0;
                 if(shownLife!=life){meshLabel.text=separator.FilterStatus;shownLife=life;}
             }
@@ -197,7 +199,28 @@ namespace Pudding.Slimes.Chemistry
         {
             if(!isActiveAndEnabled || ports==null || !ports.CanConfigure || separator==null || !separator.IsSettler || separator.SeaMode || separator.PlantMode)return;
             separator.PreferFloc=!separator.PreferFloc;
-            mark.gameObject.SetActive(separator.PreferFloc);
+            RefreshFloc();
+        }
+
+        void RefreshFloc()
+        {
+            bool use=separator.PreferFloc;
+            mark.gameObject.SetActive(use);
+            flocTitle.text=separator.PlantMode?Pick("静置分层","Gravity separation"):separator.SeaMode?
+                Pick("必须使用絮凝剂","Flocculant required"):Pick("使用絮凝剂","Use Flocculant");
+            flocStock.gameObject.SetActive(!separator.PlantMode);
+            if(separator.PlantMode){
+                flocHint.text=Pick("静置 300 秒，不使用絮凝剂。","Settles in 300 s without Flocculant.");
+                return;
+            }
+            shownFloc=separator.FlocStock;
+            shownFlocWait=separator.WaitingForFloc;
+            flocHint.text=shownFlocWait?Pick("等待配送 · 每批需 1 kg，缺料停机","Waiting for delivery · 1 kg required"):
+                use?Fmt("每批 1 kg · 沉降 {0} 秒 · 缺料停机","1 kg per batch · {0} s · Stops if short",WetChemSettings.AcceleratedSeconds):
+                Fmt("自然沉降 {0} 秒 · 停止补货","Natural settling · {0} s · Refill off",WetChemSettings.SettleSeconds);
+            flocStock.text=use?Fmt("库存 {0:0.###}/{1} kg · 低于 {2} kg 补满",
+                "{0:0.###}/{1} kg · Refill below {2} kg",shownFloc,WetSeparation.FlocCapacityKg,WetSeparation.FlocRefillKg):
+                Fmt("库存 {0:0.###}/{1} kg · 保留余量","Stored {0:0.###}/{1} kg · Stock kept",shownFloc,WetSeparation.FlocCapacityKg);
         }
 
         Row MakeRow(int n)
@@ -278,6 +301,8 @@ namespace Pudding.Slimes.Chemistry
             mark.raycastTarget=false;
             flocTitle=Label(floc,"Use","",38,-4,1,29,14);
             flocHint=Label(floc,"Hint","",10,-3,29,23,12);
+            flocStock=Label(floc,"Stock","",10,-3,51,23,12);
+            flocStock.enableAutoSizing=true;flocStock.fontSizeMin=10;flocStock.fontSizeMax=12;
             flocHint.enableAutoSizing=true;flocHint.fontSizeMin=10;flocHint.fontSizeMax=12;
         }
 

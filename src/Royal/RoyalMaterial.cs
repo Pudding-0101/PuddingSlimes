@@ -12,7 +12,7 @@ namespace Pudding.Slimes
     {
         internal const string Id="PuddingRoyalAlloy";
         internal static string Title=>SlimeText.Pick("皇家合金","Royal Alloy");
-        internal static string Description=>SlimeText.Pick("皇家建筑和航天舱块的主材。导热率 250，比热容 0.8，熔点 4,000 ℃。","Used in royal buildings and rocket modules. Conductivity 250, specific heat capacity 0.8, melting point 4,000 °C.");
+        internal static string Description=>SlimeText.Pick("皇家建筑和航天舱块的主材。硬度 240，导热率 250，比热容 0.8，熔点 4,000 ℃。","Used in royal buildings and rocket modules. Hardness 240, conductivity 250, specific heat capacity 0.8, melting point 4,000 °C.");
         internal const string Key="STRINGS.ELEMENTS.PUDDINGROYALALLOY.";
         internal static readonly SimHashes HashId=(SimHashes)Hash.SDBMLower(Id);
 
@@ -27,12 +27,14 @@ namespace Pudding.Slimes
         }
         internal static ElementEntry Entry() => new ElementEntry {
             elementId=Id, localizationID=Key+"NAME", description=Key+"DESC", dlcId="",
-            state=Element.State.Solid, materialCategory="ManufacturedMaterial", tags=new[]{RocketSpecs.Alloy,"HideFromCodex"},
+            state=Element.State.Solid, materialCategory="ManufacturedMaterial",
+            // A Metal that melts to MoltenSteel would otherwise get a refinery recipe back to Steel.
+            tags=new[]{RocketSpecs.Alloy,"Metal","RefinedMetal","Noncrushable","HideFromCodex",Construction.HighStrengthAlloy},
             specificHeatCapacity=.8f, thermalConductivity=250f,
             solidSurfaceAreaMultiplier=1f, liquidSurfaceAreaMultiplier=1f, gasSurfaceAreaMultiplier=1f,
             highTemp=4273.15f, highTempTransitionTarget="MoltenSteel",
             defaultTemperature=300f, defaultMass=400f, maxMass=10000f,
-            strength=2f, hardness=50, molarMass=54.97f, lightAbsorptionFactor=1f,
+            strength=2f, hardness=240, molarMass=54.97f, lightAbsorptionFactor=1f,
             radiationAbsorptionFactor=.74f, buildMenuSort=10
         };
     }
@@ -58,6 +60,7 @@ namespace Pudding.Slimes
                 table.GetList().Add(ModUtil.CreateSubstance(Goods.GelCeramic,Element.State.Solid,
                     ceramic.anim,ceramic.material,glaze,glaze,glaze));
             }
+            NitrideMaterial.Register(table,map);
             SlimeGelMaterial.Register(table,map);
             Gelstone.Register(table,map);
             Chemistry.ValeMatter.Register(table,map);
@@ -87,6 +90,8 @@ namespace Pudding.Slimes
     {
         static void Postfix(ref List<ElementEntry> __result)
         {
+            Construction.TagNativeAlloys(__result);
+            if(!__result.Exists(e=>e.elementId==NitrideMaterial.Id)) __result.Add(NitrideMaterial.Entry());
             if(!__result.Exists(e=>e.elementId==Dewdrop.Rock)) __result.Add(Gelstone.Entry());
             if(!__result.Exists(e=>e.elementId==Goods.GelCeramic)) __result.Add(GelCeramicMaterial.Entry());
             if(!__result.Exists(e=>e.elementId==Goods.Gel)) __result.Add(SlimeGelMaterial.Entry());
@@ -108,7 +113,7 @@ namespace Pudding.Slimes
         {
             var item=Goods.Loose(RoyalMaterial.Id,RoyalMaterial.Title,RoyalMaterial.Description,
                 Goods.MaterialArt(RoyalMaterial.Id),1f,ElementID);
-            item.AddTag(RocketSpecs.Alloy);
+            item.GetComponent<PrimaryElement>().UpdateTags();
             return item;
         }
     }

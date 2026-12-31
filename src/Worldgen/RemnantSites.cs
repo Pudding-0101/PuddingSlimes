@@ -113,7 +113,8 @@ namespace Pudding.Slimes
     internal static class RemnantSurvivor
     {
         static void Postfix(Prefab prefab,ref GameObject __result){
-            if(prefab.id==BionicParts.Frames[0] && Remnant.IsDrone(__result))
+            if(prefab.id==BionicParts.Frames[0] && __result &&
+               (Remnant.IsDrone(__result) || SlimeDebugTemplates.IsRemnantEquipment(prefab)))
                 __result.GetComponent<BionicCharge>()?.RescueState();
         }
     }
@@ -126,7 +127,8 @@ namespace Pudding.Slimes
     internal static class RemnantMiningArm
     {
         static void Postfix(Prefab prefab,ref GameObject __result){
-            if(prefab.id=="SolidTransferArm" && Remnant.IsArm(__result))
+            if(prefab.id=="SolidTransferArm" && __result &&
+               (Remnant.IsArm(__result) || SlimeDebugTemplates.IsRemnantEquipment(prefab)))
                 __result.GetComponent<BuildingHP>()?.DoDamage(10);
         }
     }

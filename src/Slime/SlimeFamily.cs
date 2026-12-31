@@ -41,8 +41,8 @@ namespace Pudding.Slimes
             foreach (var entry in __result.subEntries)
             {
                 // Native sorting is unstable for equal layout priorities.
-                int rank=Array.FindIndex(Species.All,s=>string.Equals(s.Id,entry.id,StringComparison.OrdinalIgnoreCase));
-                if(rank>=0)entry.layoutPriority=rank-Species.All.Length;
+                int rank=Array.FindIndex(Species.Creatures,s=>string.Equals(s.Id,entry.id,StringComparison.OrdinalIgnoreCase));
+                if(rank>=0)entry.layoutPriority=rank-Species.Creatures.Length;
                 if (entry.contentContainers.Count == 0) continue;
                 var row = entry.contentContainers[0].content;
                 if (row.Count == 2 && row[0] is CodexImage && row[1] is CodexImage baby)
@@ -55,7 +55,7 @@ namespace Pudding.Slimes
             if (blue == null) return;
             __result.icon = blue.icon;
             __result.iconColor = blue.iconColor;
-            blue.layoutPriority = -Species.All.Length;
+            blue.layoutPriority = -Species.Creatures.Length;
         }
     }
 }

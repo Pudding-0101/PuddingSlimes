@@ -46,6 +46,8 @@ namespace Pudding.Slimes.Chemistry
             if(waitMaterials)return Pick("暂停 · 检查批次物料及温度","Paused · Check contents and temperature");
             if(PlantMode)return PlantStatus();
             if(SeaMode)return SeaStatus();
+            if(WaitingForFloc)return Fmt("等待絮凝剂 · 库存 {0:0.###} kg，每批需 1 kg",
+                "Waiting for Flocculant · {0:0.###} kg stored, 1 kg required",FlocStock);
             string speed=distiller && coolingRate>0 && coolingRate<.999f ?
                 Pick("冷却限速 ","Cooling limited ")+coolingRate.ToString("P1")+" · ":"";
             if(FlowMode){

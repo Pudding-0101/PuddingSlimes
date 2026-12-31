@@ -13,7 +13,7 @@ namespace Pudding.Slimes.Chemistry
         [SerializeField] private bool distiller;
         [SerializeField] private Storage solution,additive,sediment,vapor;
         [SerializeField] private ManualDeliveryKG liquidFetch,solidFetch;
-        [Serialize] private bool preferFloc;
+        [Serialize] private bool preferFloc; // Keep the save key. Enabled now requires a full dose.
         // Saved separately per machine. Old units default to the original water route.
         [Serialize] private bool ethanolBase;
         internal bool EthanolBase=>ethanolBase && !PlantMode && !SeaMode && !EssenceMode;
@@ -67,9 +67,15 @@ namespace Pudding.Slimes.Chemistry
         internal const int SettlingBatchKg=100, GelKg=40, DustKg=20;
         const int SedimentKg=SettlingBatchKg-80;
         internal bool IsSettler=>!distiller;
+        internal const int FlocCapacityKg=20, FlocRefillKg=10;
+        internal float FlocStock=>additive.GetMassAvailable((Tag)WetIds.Floc);
+        internal bool WaitingForFloc=>!distiller && !PlantMode &&
+            (Batch.Stage==Phase.Empty ? PreferFloc :
+             (Batch.Stage==Phase.Fill || Batch.Stage==Phase.Process) && (SeaMode || Batch.Accelerated)) &&
+            FlocStock<Seawater.FlocKg;
         internal bool PreferFloc
         {
-            get=>!PlantMode && (SeaMode || preferFloc);
+            get=>!distiller && !PlantMode && (SeaMode || preferFloc);
             set{
                 if(distiller || PlantMode || SeaMode || power==null || machine==null || solidFetch==null || value==preferFloc)return;
                 preferFloc=value;
@@ -88,13 +94,20 @@ namespace Pudding.Slimes.Chemistry
         {
             solution=inlet.tank;
             liquidFetch=inlet.fetch;
-            additive=Bin(gameObject,1);
+            additive=Bin(gameObject,FlocCapacityKg);
             sediment=Bin(gameObject,SedimentKg+1);
             solidFetch=Delivery(additive,WetIds.Floc);
+            ConfigureFlocStorage();
             sulfurBin=Bin(gameObject,Seawater.SulfurKg);
             meshSlot=Bin(gameObject,FiberFilter.FiberKg);
             meshFetch=Delivery(meshSlot,FiberFilter.Id);
             meshFetch.MinimumMass=FiberFilter.FiberKg;
+        }
+        void ConfigureFlocStorage()
+        {
+            // Reapply on load so existing one-kilogram bins keep their contents and slot.
+            additive.capacityKg=solidFetch.capacity=FlocCapacityKg;
+            solidFetch.refillMass=FlocRefillKg;
         }
         ManualDeliveryKG Delivery(Storage bin,Tag tag)
         {
@@ -126,6 +139,7 @@ namespace Pudding.Slimes.Chemistry
                     return ports.InvalidLayout("settler inputs or sediment");
                 if(liquidFetch.DebugStorage!=solution)liquidFetch.SetStorage(solution);
                 if(solidFetch.DebugStorage!=additive)solidFetch.SetStorage(additive);
+                ConfigureFlocStorage();
                 sulfurBin=ports.Local(config.sulfurBin);
                 if(sulfurBin==null)return ports.InvalidLayout("sulfur bin");
                 meshSlot=ports.Local(config.meshSlot);
@@ -158,7 +172,9 @@ namespace Pudding.Slimes.Chemistry
             if(!distiller){
                 ports.Gate(SettlerFeed,fill);
                 meshFetch.Pause(!run || Mesh!=null,"Settling filter");
-                bool needFloc=SeaMode?run && SeaNeedsFloc:fill && PreferFloc;
+                // ManualDeliveryKG checks stock < refillMass and orders the capacity deficit.
+                // Keep outstanding deliveries alive across processing and blocked outlets.
+                bool needFloc=run && (PreferFloc || WaitingForFloc);
                 solidFetch.Pause(!needFloc,"Settling mode");
                 ports.Gate(SettledLiquid,drain);
                 ports.Gate(SettledWaste,PlantMode && drain);
@@ -208,17 +224,16 @@ namespace Pudding.Slimes.Chemistry
         {
             var b=Batch;long ticket=b.Sequence;
             var mesh=NeedsFilter?Mesh:null;
-            if(NeedsFilter && mesh==null)return;
+            if((NeedsFilter && mesh==null) || WaitingForFloc)return;
             if(b.Stage==Phase.Empty){
                 if(SeaMode){StartSea();return;}
                 if(solution.GetMassAvailable(DilutionId)<SettlingBatchKg || !SeaEmpty)return;
-                bool fast=PreferFloc && additive.GetMassAvailable((Tag)WetIds.Floc)>=1;
+                bool fast=PreferFloc;
                 // Inputs remain sealed in their dedicated bins until the one
                 // material transaction. Dismantling earlier returns those inputs.
                 b.Begin(PlantMode?PlantBlend.Id:WetIds.Settle,fast,24d/24,()=>true);
                 return;
             }
-            if(SeaMode && SeaNeedsFloc)return;
             if(!b.Tick(dt,true))return;
             switch(b.Stage){
                 case Phase.Fill:

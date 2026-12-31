@@ -19,7 +19,7 @@ namespace Pudding.Slimes
             if(symbols==null || tier==shownTier || hidden!=null) return;
             if(shownTier!=0) symbols.RemoveSymbolOverride("unit",UnitPriority);
             shownTier=0;
-            if(tier<1 || tier>3) return;
+            if(tier<1 || tier>4) return;
             var art=Assets.GetAnim(BionicParts.Body(tier));
             if(art==null) return;
             var unit=art.GetData().build.GetSymbol("unit");

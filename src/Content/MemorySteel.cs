@@ -19,7 +19,7 @@ namespace Pudding.Slimes
             state=Element.State.Solid, materialCategory="ManufacturedMaterial",
             // MetalRefineryConfig would otherwise register a second, automatic
             // 100 kg memory steel -> steel order through MoltenSteel's cooling product.
-            tags=new[]{"Metal","RefinedMetal","BuildableAny","Noncrushable","HideFromCodex"},
+            tags=new[]{"Metal","RefinedMetal","BuildableAny","Noncrushable","HideFromCodex",Construction.HighStrengthAlloy},
             specificHeatCapacity=.52f, thermalConductivity=40f,
             solidSurfaceAreaMultiplier=1f, liquidSurfaceAreaMultiplier=1f, gasSurfaceAreaMultiplier=1f,
             highTemp=2073.15f, highTempTransitionTarget="MoltenSteel",

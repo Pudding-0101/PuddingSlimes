@@ -61,7 +61,9 @@ namespace Pudding.Slimes.Chemistry
             },ContentContainer.ContentLayout.Vertical));
             var page=new CodexEntry(parent,rows,Title){parentId=parent,icon=sprite,iconColor=Color.white};
             CodexCache.AddEntry(Page,page);
-            group.entriesInCategory.Add(page);
+            // AddEntry already appends to a cached parent. A generator may also
+            // supply a category that has not yet been published to the cache.
+            if(!group.entriesInCategory.Contains(page))group.entriesInCategory.Add(page);
             foreach(string id in new[]{"Water",Solvents.Ethanol,Solvents.PlantOil,Solvents.Royal})
             {
                 string key=CodexCache.FormatLinkID(WetIds.HashOf(id).ToString());

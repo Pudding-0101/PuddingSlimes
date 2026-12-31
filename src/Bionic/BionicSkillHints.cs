@@ -9,7 +9,7 @@ namespace Pudding.Slimes
             var rates=Db.Get().AttributeConverters;
             float rate=stat==1?rates.DiggingSpeed.multiplier:
                 stat==2?rates.ConstructionSpeed.multiplier:stat==3?rates.HarvestSpeed.multiplier:
-                stat==4?rates.MachinerySpeed.multiplier:0f;
+                stat==4?rates.MachinerySpeed.multiplier:stat==BionicRules.Cooking?rates.CookingSpeed.multiplier:0f;
             return Format(tier,stat,learned,assigned,free,rate,rates.PlantTendSpeed.multiplier);
         }
 
@@ -23,8 +23,8 @@ namespace Pudding.Slimes
             int level=locked?0:learned+assigned;
             string name=BionicParts.Label(stat);
             string title=locked?name+Pick("  ·  已锁定","  ·  Locked"):
-                name+"  "+level+"\n"+SlimeText.Fmt("基础 {0}  +  成长 {1}  +  芯片 {2}",
-                                         "Base {0}  +  Growth {1}  +  Chips {2}",initial,learned-initial,assigned);
+                name+"  "+level+"\n"+SlimeText.Fmt("基础 {0}  +  已分配 {1}",
+                                         "Base {0}  +  Allocated {1}",initial,level-initial);
             string effect;
             string each=Percent(rate);
             switch(stat){
@@ -47,17 +47,23 @@ namespace Pudding.Slimes
                     effect=SlimeText.Fmt("每点提高收割、拔除和制作微肥的速度 {0}，提高播种、施肥和作物照料速度 {1}，并延长照料效果 10%。",
                                "Each point speeds up harvesting, uprooting and making micronutrient fertilizer by {0}, and planting, fertilizing and tending by {1}. Tending effects last 10% longer per point.",each,Percent(tending));
                     break;
+                case BionicRules.Cooking:
+                    effect=SlimeText.Fmt("每点提高烹饪速度 {0}。可烹制食物、研磨香料、取出熏制品和操作酿酒桶。发酵时间不变。",
+                        "Each point increases cooking speed by {0}. Cooks meals, grinds spices, empties smokers and operates fermentation kegs. Fermentation time is unchanged.",each);
+                    break;
                 default:
                     int weld=BionicRules.SolderingSkill,blast=BionicRules.BlastshotSkill,power=BionicRules.PowerSkill;
-                    effect=SlimeText.Fmt("每点提高操作速度 {0}，延长发电机调校效果 2.5%。\n原版焊接台需 {1} 点，爆破弹组装机需 {2} 点，电控站与发电机调校需 {3} 点。钛金焊接台和史莱姆组构仪仅由复制人操作。",
-                               "Each point increases operating speed by {0} and extends generator tune-ups by 2.5%.\nSoldering Station {1} · Blastshot Maker {2} · Power Control Station and tune-ups {3}. Only Duplicants can operate the Titanium Welder and Slime Assemblers.",each,weld,blast,power);
+                    effect=SlimeText.Fmt("每点提高操作速度 {0}，延长发电机调校效果 2.5%。\n原版焊接台需 {1} 点，爆破弹组装机需 {2} 点，电控站与发电机调校需 {3} 点。钛金焊接台、仿生史莱姆组构仪和修复后的遗迹组构仪可由复制人或皇家机体操作。",
+                               "Each point increases operating speed by {0} and extends generator tune-ups by 2.5%.\nSoldering Station {1} · Blastshot Maker {2} · Power Control Station and tune-ups {3}. Duplicants and Royal units can operate the Titanium Welding Station, Bionic Slime Assembler and repaired Derelict Assembler.",each,weld,blast,power);
                     break;
             }
             if(locked){
-                title+="\n"+(stat==2?Pick("中级及以上机体可用。","Requires a Mk II or III chassis."):
-                                     Pick("仅高级机体可用。","Requires a Mk III chassis."))+
-                    Pick("芯片配点在本机不生效。"," Chip points have no effect on this chassis.");
+                title+="\n"+(stat==2 || stat==BionicRules.Cooking?Pick("中级及以上机体可用。","Requires a Mk II or higher chassis."):
+                                     Pick("高级和皇家机体可用。","Requires a Mk III or Royal chassis."))+
+                    Pick("可退回已有配点。"," Existing points can be refunded.");
             }
+            if(free>=0 && locked)free=0;
+            if(free>=0 && !locked)assigned+=learned-initial;
             if(free>=0)effect+="\n"+(free+assigned==0?
                 Pick("没有可分配的点数。","No points available for this attribute."):
                 SlimeText.Fmt("点击数字输入 0～{0}，回车确认，Esc 取消。",

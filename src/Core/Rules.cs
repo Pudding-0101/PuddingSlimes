@@ -267,7 +267,7 @@ namespace Pudding.Slimes
                 case "Resin": return new[]{new Gift("Polypropylene",100,1)};
                 case "BlazingSteel": return new[]{new Gift("RefinedCarbon",100,5)};
                 case "Gamma": return new[]{new Gift("SolidNuclearWaste",100,1)};
-                case "Cat": case "Lightning": case "Starlight": case "Experiment": case "Pudding": return Array.Empty<Gift>();
+                case "ChargedPop": case "Pop": case "Cat": case "Lightning": case "Starlight": case "Experiment": case "Pudding": return Array.Empty<Gift>();
                 default: throw new ArgumentOutOfRangeException(nameof(species));
             }
         }
@@ -389,7 +389,8 @@ namespace Pudding.Slimes
         public string Id { get; }
         public string Baby { get; }
         public string Egg { get; }
-        public string Anim => "pudding_" + Key.ToLowerInvariant() + "_slime";
+        public bool Creeper => Key=="Pop" || Key=="ChargedPop";
+        public string Anim => Key=="ChargedPop" ? "pudding_pop_charged_slime" : "pudding_" + Key.ToLowerInvariant() + "_slime";
         public bool SeeksMoisture => Key=="Blue" || Key=="Verdant" || Key=="Mud" || Key=="Tidal" || Key=="Amber" || Key=="Resin";
         public bool IsCat => Key=="Cat";
         public bool Cold => Key == "Frost" || IsCat;
@@ -398,10 +399,11 @@ namespace Pudding.Slimes
             Key = key; Name = key=="Cat" ? SlimeText.Pick("圣诞猫猫","Jinglepaws") : name; Favourite = favourite; Crops = crops;
             Id = "Pudding" + key + "Slime";
             Baby = Id + "Baby";
-            Egg = Id + "Crystal";
+            Egg = key=="ChargedPop" ? "PuddingPopSlimeCrystal" : Id + "Crystal";
         }
         public static readonly string[] Forage = { "BasicForagePlant", "ForestForagePlant",
             "SwampForagePlant", "IceCavesForagePlant", "GardenForagePlant", "MusselTongue", "PuddingStickyTuber" };
+        const string CreeperFavourite="PuddingTNT";
         public static readonly Species[] All = {
             new Species("Blue",SlimeText.Pick("蓝史莱姆","Blue Slime"),"PickledMeal","BasicPlantFood","PrickleFruit","PuddingBubbleberry"),
             new Species("Verdant",SlimeText.Pick("翠绿史莱姆","Verdant Slime"),"PickledMeal","BasicPlantFood"),
@@ -421,8 +423,12 @@ namespace Pudding.Slimes
             new Species("Starlight",SlimeText.Pick("星辉史莱姆","Starlight Slime"),""),
             new Species("Experiment",SlimeText.Pick("实验体史莱姆","Experiment Slime"),""),
             new Species("Cat",SlimeText.Pick("圣诞猫猫","Jinglepaws"),"FishMeat","Meat","FishMeat","RawEgg","ShellfishMeat","DinosaurMeat"),
-            new Species("Lightning",SlimeText.Pick("闪电史莱姆","Lightning Slime"),"")
+            new Species("Lightning",SlimeText.Pick("闪电史莱姆","Lightning Slime"),""),
+            new Species("Pop",SlimeText.Pick("苦力怕史莱姆","Creeper Slime"),CreeperFavourite,"PuddingGunpowder",CreeperFavourite)
         };
+        // All enumerates hatchable lines. The rod-only creature shares Pop's crystal.
+        public static readonly Species ChargedPop = new Species("ChargedPop",SlimeText.Pick("闪电苦力怕史莱姆","Lightning Creeper Slime"),CreeperFavourite,CreeperFavourite);
+        public static readonly Species[] Creatures = new System.Collections.Generic.List<Species>(All){ChargedPop}.ToArray();
         private static readonly System.Collections.Generic.Dictionary<string, Species> ById = IndexSpecies();
         private static System.Collections.Generic.Dictionary<string, Species> IndexSpecies()
         {
@@ -433,6 +439,8 @@ namespace Pudding.Slimes
                 index.Add(spec.Baby, spec);
                 index.Add(spec.Egg, spec);
             }
+            index.Add(ChargedPop.Id,ChargedPop);
+            index.Add(ChargedPop.Baby,ChargedPop);
             return index;
         }
         public static Species Lookup(string id) =>
@@ -440,7 +448,7 @@ namespace Pudding.Slimes
         // Liquid mass for 500 kcal. Only phyto oil has reduced energy density.
         public static float PlasticMealKg(bool phytoOil) => phytoOil ? 120f : 60f;
         public bool Lightning=>Key=="Lightning";
-        public bool SplitsAtOldAge=>!Lightning;
+        public bool SplitsAtOldAge=>true;
         public bool Star => Key=="Starlight";
         internal string NightInfo()
         {
@@ -457,6 +465,7 @@ namespace Pudding.Slimes
         }
         public bool Experiment => Key=="Experiment";
         public bool Ultimate => Star || Experiment;
+        public bool CanHug => !Ultimate && !Creeper;
         public string UltimateSummary(bool wild,bool baby)
         {
             string state=wild ? SlimeText.Pick("野生","Wild") : SlimeText.Pick("温顺","Tame");
@@ -467,12 +476,13 @@ namespace Pudding.Slimes
         public int Space => Ultimate ? 24 : Life==100 ? 16 : 12;
         public int Size(bool baby) => Experiment && !baby ? 2 : 1;
         public int Life => Ultimate ? 150 : Key=="Mossy" || Key=="Smooth" || Key=="Firefly" || IsCat ? 75 :
-            Key=="Gamma" || Key=="Resin" || Key=="BlazingSteel" || Lightning || IsPudding ? 100 : 50;
+            Key=="Gamma" || Key=="Resin" || Key=="BlazingSteel" || Creeper || Lightning || IsPudding ? 100 : 50;
         public bool IsPudding => Key=="Pudding";
         public float Capacity => Star ? UltimateRules.StarCapacity : IsPudding ? 10000 : Rules.Capacity;
         public float FirstMeal => Capacity*.9f;
         public float EggCost => Capacity*.5f;
         public float DailyKcal(bool baby) => Star ? 0 : Rules.DailyKcal(baby)*(IsPudding ? 2 : 1);
+        public const float CreeperKcalPerKg = 50f;
         public float GelForFood(float kcal) => IsPudding ? kcal/200f : Basic ? Rules.GelKg(kcal) : 0;
         public static bool CoolDessert(float kelvin) => kelvin>=273.15f && kelvin<=278.15f;
         public bool Basic => Life==50;

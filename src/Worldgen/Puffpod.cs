@@ -69,7 +69,7 @@ namespace Pudding.Slimes
         private static GameObject CreateFiber(KAnimFile art)
         {
             string name = STRINGS.UI.FormatAsLink(Pick("植物纤维", "Plant Fiber"), CodexCache.FormatLinkID(FiberId));
-            string desc = Pick("绒囊蒲果囊里细长柔软的纤维。", "Long, soft fibers from the pods of a Puffpod.");
+            string desc = Pick("绒囊蒲的柔软纤维，可编织滤网、制备植物混合液或包装火药。不能替代芦苇纤维。", "Soft Puffpod fibers used to weave Filter Mesh, make Plant Blend and package gunpowder. Cannot replace Reed Fiber.");
             const string key = "STRINGS.ITEMS.INDUSTRIAL_PRODUCTS.PUDDINGPLANTFIBER.";
             Strings.Add(key + "NAME", name);
             Strings.Add(key + "DESC", desc);

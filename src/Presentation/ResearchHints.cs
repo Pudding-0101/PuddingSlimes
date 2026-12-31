@@ -20,6 +20,10 @@ namespace Pudding.Slimes
                     "Separates Diluted Gel into Basic Nutrient Solution and sediment.\n\nAlso processes Sulfurous Seawater and Plant Blend.");
                 case WetIds.Distill: return Pick("浓缩营养液，或从精华萃取液中提取原浆。\n\n冷凝并回收溶剂。",
                     "Concentrates Nutrient Solution or refines Essence Extract into Essence Slurry.\n\nCondenses and recovers the solvent.");
+                case PulseReactorConfig.ID: return Pick("用 TNT 培养苦力怕晶体，\n或用满生物电池冶炼中子合金。",
+                    "Use TNT to culture Creeper Crystals or\ncharged Bio Batteries to forge Neutron Alloy.");
+                case WetIds.Reactor: return Pick("合成氨。\n\n需要冷却液。",
+                    "Produces ammonia.\n\nRequires coolant.");
                 case TrialFacilities.Extractor: return Pick("用溶剂从核心溶液中萃取精华。\n\n加入结晶可提高萃取率。",
                     "Extracts essence from Core Solution using a solvent.\n\nCrystals increase the yield.");
                 case AdvancedMix.Id: return Pick("加快基础化学调配。\n\n还可制作肥料和助焊剂。",
@@ -35,7 +39,14 @@ namespace Pudding.Slimes
                 case BionicParts.Bench: return Pick("制作生物芯片和生物电池。","Makes Biochips and Bio-Batteries.");
                 case BionicParts.Assembly: return Pick("组装不同等级的仿生史莱姆。","Assembles Bionic Slimes of different tiers.");
                 case BionicChargerConfig.ID: return Pick("为仿生史莱姆充电。\n\n收纳它们带回的物品。","Recharges Bionic Slimes.\n\nStores the items they bring back.");
+                case BlastGeneratorConfig.ID: return Pick("从 3×3 区域收集爆震能，以 2 kW 发电。","Collects energy in a 3×3 area and generates 2 kW.");
+                case RoyalBlastGeneratorConfig.ID: return Pick("从 5×5 区域双倍收集，以 8 kW 发电。","Collects double energy in a 5×5 area and generates 8 kW.");
+                case SuperGrid.WireId: return Pick("可穿墙，额定负载 100 kW。\n无装饰度惩罚。","Carries 100 kW through walls.\nNo Decor penalty.");
+                case SuperGrid.BridgeId: return Pick("跨越另一条电线，额定负载 100 kW。","Crosses another wire without connecting. Rated for 100 kW.");
+                case SuperGrid.TransformerId: return Pick("输出上限可调，最高 100 kW。","Adjust the output limit up to 100 kW.");
+                case TntDispenserConfig.ID: return Pick("接收绿色信号，水平发射 TNT。","Launches TNT horizontally on a rising signal.");
                 case BigButtonConfig.ID: return Pick("成年闪电史莱姆在白天踩踏发电。","Adult Lightning Slimes step on it to generate Power during the day.");
+                case LightningRodConfig.ID: return Pick("储存闪电史莱姆的电荷。\n顶部储满输出绿色，底部红转绿放电。","Stores charges from Lightning Slimes.\nTop output turns green when full. Bottom input discharges on a rising edge.");
                 case "PuddingDish": return Pick("将史莱姆核心制成诱变饲料。","Turns Slime Cores into feed that encourages mutations.");
                 case "PuddingAdvancedDish": return Pick("更快地制作诱变饲料。\n\n还能复苏化石蛋。","Makes mutation feed faster.\n\nAlso revives fossil eggs.");
                 case "PuddingNursery": return Pick("暂停动物蛋和晶体的孵化，保持活性。","Pauses incubation and preserves the viability of eggs and crystals.");
@@ -105,7 +116,7 @@ namespace Pudding.Slimes
         {
             if(__0==null || ___researchName==null)return;
             Wrap(___researchName.GetComponent<ToolTip>(),Array.IndexOf(RoyalKnowledge.Ids,__0.Id)>=0 ||
-                __0.Id==ChemistryResearch.Basic || __0.Id==ChemistryResearch.Brewing ||
+                __0.Id==ChemistryResearch.Basic || __0.Id==ChemistryResearch.Brewing || __0.Id==ChemistryResearch.GasSynthesis ||
                 __0.Id=="PuddingDistillation" || __0.Id=="PuddingSolventExtraction" ||
                 __0.Id=="PuddingAdvancedChemistry" || __0.Id=="PuddingRoyalCrystallization");
         }

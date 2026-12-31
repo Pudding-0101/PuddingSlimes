@@ -16,7 +16,7 @@ static class RulesTests
         foreach(var s in Species.All)
         {
             Assert(!s.Prefers("") && !s.Prefers("PuddingRainbowCore"),"no empty or gift bonus "+s.Key);
-            if(s.Favourite!="") Assert(s.Prefers(s.Favourite) && s.Edible(s.Favourite),"preferred diet "+s.Key);
+            if(s.Favourite!="") Assert(s.Prefers(s.Favourite) && (s.Creeper ? s.Eats(s.Favourite) : s.Edible(s.Favourite)),"preferred diet "+s.Key);
         }
         var firefly=Species.Lookup("PuddingFireflySlime");
         Assert(firefly.Prefers("FruitCake") && firefly.Prefers("WormSuperFood"),"firefly favourites");
@@ -221,6 +221,18 @@ static class RulesTests
         Assert(jingle.IsCat && jingle.GelForFood(500)==0 && jingle.Core=="PuddingMidCore","cat no excretion, retains core");
         Assert(!jingle.Eats("PuddingTenderCan") && !Species.Lookup("PuddingPuddingSlime").Eats("PuddingTenderCan"),"can is not a dessert or raw meat");
         var spark=Species.Lookup("PuddingLightningSlime");
+        Assert(spark.SplitsAtOldAge && spark.Egg=="PuddingLightningSlimeCrystal","lightning uses existing hatchable egg");
+        foreach(int sparkPercent in new[]{0,49,50,89,90,100}){
+            int sparkEggs=0;
+            var sparkPhase=Rules.Advance(Phase.Growing,99,100,false,1,94*600*sparkPercent/100,4500,false,ref sparkEggs,spark.FirstMeal);
+            Assert(sparkPhase==Phase.Waiting && sparkEggs==(sparkPercent>=90?4:sparkPercent>=50?3:2),"charge boundary and happiness "+sparkPercent);
+            sparkPhase=Rules.Advance(sparkPhase,99.9,100,false,1,0,4501,false,ref sparkEggs,spark.FirstMeal);
+            var sparkLoot=Rules.Drops(false,false,true,sparkPhase,sparkEggs);
+            Assert(sparkPhase==Phase.Splitting && sparkLoot.Eggs==sparkEggs && sparkLoot.Gel+10*sparkEggs==90 && sparkLoot.Core==10,"lightning mass "+sparkPercent);
+            Assert(Rules.Drops(false,false,false,sparkPhase,sparkEggs).Eggs==0,"early death leaves no lightning sparkEggs");
+        }
+        int wildSpark=0;
+        Assert(Rules.Advance(Phase.Growing,99,100,true,0,0,0,false,ref wildSpark)==Phase.Splitting && wildSpark==1,"wild lightning split");
         Assert(spark.Lightning && spark.Life==100 && spark.Space==16 && !spark.Prefers("") && !spark.Eats("Dirt") && !spark.SeeksMoisture && spark.Core=="PuddingLightningCore","lightning type");
         int dawn=-1;bool sulking=false;
         Assert(LightningDay.Update(false,1,4249999,5000000,ref dawn,ref sulking),"below 85");
@@ -228,7 +240,33 @@ static class RulesTests
         Assert(!LightningDay.Update(true,1,0,5000000,ref dawn,ref sulking),"night");
         Assert(!LightningDay.Update(false,2,4250000,5000000,ref dawn,ref sulking),"exact 85");
         Assert(!LightningDay.Update(false,2,1000,5000000,ref dawn,ref sulking),"day drain");
-        Assert(Species.All.Length==17, "ranch species including both ultimates");
+        {
+            double left=1,expected=0;
+            for(int attempt=1;attempt<=50;attempt++){
+                expected+=left;
+                int wins=0;
+                for(int roll=0;roll<100;roll++)
+                    if(PopTrial.Success(attempt-1,roll))wins++;
+                Assert(wins==attempt*2,"per-egg chance on attempt "+attempt);
+                left*=1-wins/100d;
+                if(attempt==9)Assert(Math.Abs(1-left-.6182933)<.00001,"nine independent events");
+            }
+            Assert(left==0 && Math.Abs(expected-8.54312703934395)<1e-10,"mean and guarantee");
+            Assert(PopTrial.Token=="PuddingTNT" && PopTrial.BatchKg==90,"TNT mass per batch");
+            Assert(PopTrial.Chance(-10)==2 && PopTrial.Chance(int.MaxValue)==100,"counter bounds");
+            Assert(Species.Lookup(PopTrial.Input)?.Key=="BlazingSteel","source crystal identity");
+            var pop=Species.Lookup(PopTrial.Output);
+            Assert(pop.GelForFood(500)==0 && pop.Crops.Length==2 && pop.Eats(PopTrial.Powder) && !pop.Prefers(PopTrial.Powder) &&
+                pop.Eats(PopTrial.Token) && pop.Prefers(PopTrial.Token),"Creeper eats both, prefers TNT");
+            Assert(pop!=null && !pop.Basic && !pop.Ultimate && pop.Targets.Length==0,"no starter or alternate recipe");
+        }
+        var chargedPop=Species.Lookup("PuddingChargedPopSlime");
+        Assert(chargedPop==Species.ChargedPop && chargedPop==Species.Lookup(chargedPop.Baby) &&
+            Species.Lookup(chargedPop.Egg).Key=="Pop" && chargedPop.Creeper && !chargedPop.CanHug &&
+            chargedPop.Crops.Length==1 && chargedPop.Eats(PopTrial.Token) && chargedPop.Prefers(PopTrial.Token) &&
+            !chargedPop.Eats(PopTrial.Powder) && !chargedPop.Eats("Sulfur") && !chargedPop.Eats("RefinedCarbon") && !chargedPop.Eats("PuddingPotash") &&
+            chargedPop.GelForFood(500)==0 && Species.CreeperKcalPerKg==50f && chargedPop.Life==100,"independent charged creeper with ordinary offspring");
+        Assert(Species.All.Length==18 && Species.Lookup("PuddingPopSlimeCrystal")?.Key=="Pop", "ranch species including both ultimates");
         UltimateTests();
         Assert(Math.Abs(SmoothTemperature.Birth-323.15f)<.001f,"smooth 50 C spawn");
         Assert(Math.Abs((SmoothTemperature.ComfortLow+SmoothTemperature.ComfortHigh)/2f-SmoothTemperature.Birth)<.001f,"smooth native midpoint");
@@ -317,7 +355,7 @@ static class RulesTests
                     "sticky tuber is ordinary starter food "+id);
                 if(starter)Assert(eater.GelForFood(800)==16,"normal tuber conversion "+id);
             }
-            Assert(s.SplitsAtOldAge==(s.Key!="Lightning"),"natural split eligibility "+s.Key);
+            Assert(s.SplitsAtOldAge,"natural split eligibility "+s.Key);
             var pool=Gift.Pool(s.Key);
             int offset=0;
             foreach(var item in pool)
@@ -326,7 +364,8 @@ static class RulesTests
                 for(int i=0;i<item.Weight;i++)
                     Assert(Gift.Pick(pool,offset++).Material==item.Material,"gift interval");
             }
-            Assert(offset==(s.IsPudding||s.Ultimate||s.Lightning||s.IsCat?0:100),"gift pool total");
+            Assert(s.CanHug==(s.Key!="Pop" && !s.Ultimate),"hug eligibility "+s.Key);
+            Assert(offset==(s.IsPudding||!s.CanHug||s.Lightning||s.IsCat?0:100),"gift pool total");
         }
         Assert(Species.All[0].Eats("PrickleFruit") && !Species.All[1].Eats("PrickleFruit"), "crop restriction");
         Assert(!Rules.WantsFood(4500,false,false) && Rules.WantsFood(4500,true,false),"90% boundary");

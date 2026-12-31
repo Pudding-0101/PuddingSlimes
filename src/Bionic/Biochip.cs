@@ -17,14 +17,14 @@ namespace Pudding.Slimes
             var pickup=GetComponent<Pickupable>();
             pickup.absorbable=false;
             pickup.CanAbsorb=other=>false;
-            if(Ruleset.TryRemaining(allocation,out _))return;
-            allocation=new int[5];
+            if(Ruleset.Restore(ref allocation))return;
+            allocation=new int[BionicRules.StatCount];
             // A legacy module keeps its former bonus, with the rest available to assign.
-            for(int i=0;i<5;i++)
+            for(int i=0;i<BionicParts.LegacyModules;i++)
                 if(gameObject.PrefabID()==BionicParts.Module(i))allocation[i]=BionicRules.Bonus(i);
         }
-        internal void ResetSplitPoints()=>allocation=new int[5];
-        internal int Value(int i)=>allocation==null?0:allocation[i];
+        internal void ResetSplitPoints()=>allocation=new int[BionicRules.StatCount];
+        internal int Value(int i)=>allocation==null || i>=allocation.Length?0:allocation[i];
         internal int Free=>Ruleset.TryRemaining(allocation,out int n)?n:0;
         internal int[] Allocation=>allocation;
     }

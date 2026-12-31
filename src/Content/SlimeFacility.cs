@@ -6,6 +6,22 @@ namespace Pudding.Slimes
     // Only the two wide adults need a local visual correction. Navigation remains on the native 2x2 grid.
     public sealed class SlimeFacility : KMonoBehaviour, ISim33ms
     {
+        // A stale native target can survive a blocked path or a room edit. Never
+        // reserve the condo here. Let CritterCondoStates handle that on entry.
+        internal static bool ReadyForCondo(GameObject actor,ChoreConsumer consumer)
+        {
+            if(!consumer.RunBehaviourPrecondition(GameTags.Creatures.Behaviour_InteractWithCritterCondo))return false;
+            var monitor=actor.GetSMI<CritterCondoInteractMontior.Instance>();
+            var condo=monitor?.targetCondo;
+            if(condo==null || !condo.gameObject || !condo.CanBeReserved())return false;
+            int origin=Grid.PosToCell(actor), target=condo.GetInteractStartCell();
+            if(!Grid.IsWorldValidCell(origin) || !Grid.IsValidCellInWorld(target,Grid.WorldIdx[origin]))return false;
+            var rooms=Game.Instance.roomProber;
+            var cavity=rooms.GetCavityForCell(origin);
+            if(cavity?.room==null || rooms.GetCavityForCell(target)!=cavity)return false;
+            return actor.GetComponent<Navigator>().GetNavigationCost(target)>=0;
+        }
+
         // The native drink behaviour is registered only while looking for milk.
         // Its cooldown state unregisters it. Never reserve or choose a target here.
         internal static bool ReadyToDrink(GameObject actor)

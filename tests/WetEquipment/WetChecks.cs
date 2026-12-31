@@ -63,6 +63,30 @@ namespace Pudding.Slimes.Chemistry {
   }
   void Tick(int count=1){for(int i=0;i<count;i++)Sim200ms(.2f);}
   void Until(Phase target){for(int i=0;i<1600 && Batch.Stage!=target;i++)Tick();Check(Batch.Stage==target,"wanted "+target+" got "+Batch.Stage);}
+  void StrictSettling(bool alcohol){
+   if(alcohol)ChooseBase(1);
+   PreferFloc=true;
+   Check(additive.capacityKg==20 && solidFetch.capacity==20 && solidFetch.refillMass==10,"20 kg stock, refill below 10");
+   solution.AddLiquid(alcohol?SimHashes.AlcoholGel:SimHashes.Diluted,100,300);
+   Tick(1600);
+   Check(WaitingForFloc && Batch.Stage==Phase.Empty && Mesh.Remaining==50 && !solidFetch.paused,"no natural fallback");
+   additive.AddLiquid(SimHashes.Floc,.5f,300);Tick(10);
+   Check(WaitingForFloc && Batch.Stage==Phase.Empty && solution.ExactMassStored()==100,"partial charge waits");
+   additive.capacityKg=solidFetch.capacity=solidFetch.refillMass=1;
+   ConfigureFlocStorage();
+   Check(FlocStock==.5f && additive.capacityKg==20 && solidFetch.refillMass==10,"restore old bin without losing stock");
+   additive.AddLiquid(SimHashes.Floc,.5f,300);Until(Phase.Process);Tick(20);
+   Check(!solidFetch.paused && Batch.Accelerated,"deliver while processing");
+   double progress=Batch.Progress;
+   additive.items.Clear();Tick(120);
+   Check(WaitingForFloc && Batch.Progress==progress && Mesh.Remaining==50,"missing dose freezes progress");
+   additive.AddLiquid(SimHashes.Floc,11,300);
+   Until(Phase.Drain);
+   Check(FlocStock==10 && Mesh.Remaining==49 && !solidFetch.paused,"consume once and keep delivery active in drain");
+   Until(Phase.Empty);
+   solution.AddLiquid(alcohol?SimHashes.AlcoholGel:SimHashes.Diluted,100,300);Tick();Until(Phase.Ready);
+   Check(FlocStock==9 && FlocStock<solidFetch.refillMass && !solidFetch.paused,"second lot starts replenishment before empty");
+  }
   void Settling(bool fast){
    Check(IsSettler && !PreferFloc && solidFetch.paused,"settler default is natural");
    PreferFloc=true;Check(!solidFetch.paused && PreferFloc,"enable floc delivery immediately");
@@ -71,7 +95,7 @@ namespace Pudding.Slimes.Chemistry {
    if(fast)additive.AddLiquid(SimHashes.Floc,1,300);
    solution.AddLiquid(SimHashes.Diluted,20,300);Tick();
    Check(Batch.Accelerated==fast && liquidFetch.paused,"lock inputs");PreferFloc=!fast;
-   Check(PreferFloc!=fast && Batch.Accelerated==fast && solidFetch.paused,"changes only affect next batch");
+   Check(PreferFloc!=fast && Batch.Accelerated==fast && solidFetch.paused==fast,"changes only affect next batch");
    Until(Phase.Process);Check(Batch.Remaining==(fast?20:300),"locked mode");
    power.IsOperational=false;Tick(15);Check(Batch.Progress==0,"disabled");power.IsOperational=true;
    ports.Select(0,Route.Pipe);Until(Phase.Drain);
@@ -95,7 +119,7 @@ namespace Pudding.Slimes.Chemistry {
    Check(Batch.Stage==Phase.Empty && !solidFetch.paused && additive.ExactMassStored()==.5f,"partial reagent waits");
    additive.AddLiquid(SimHashes.Floc,.5f,300,1,1);
    Tick();Until(Phase.Process);ChooseBase(1);
-   Check(SeaMode && Batch.Accelerated && Batch.Remaining==20 && solidFetch.paused && liquidFetch.paused,"locked sea batch");
+   Check(SeaMode && Batch.Accelerated && Batch.Remaining==20 && !solidFetch.paused && liquidFetch.paused,"locked sea batch");
    Tick(40);double saved=Batch.Progress;
    additive.items.Clear();Tick(110);
    Check(Batch.Progress==saved && !solidFetch.paused && SeaMass==100,"missing in-flight reagent pauses and reorders");
@@ -104,7 +128,7 @@ namespace Pudding.Slimes.Chemistry {
    sulfurBin.capacityKg=9;Tick(110);
    Check(Batch.Stage==Phase.Process && SeaMass==100 && additive.ExactMassStored()==1 && ports.Stored(0)==0,"blocked product storage preserves both inputs");
    sulfurBin.capacityKg=10;ports.Select(0,Route.Pipe);Until(Phase.Ready);
-   Check(SeaMass==0 && additive.ExactMassStored()==0 && solidFetch.paused,"single charge on completed lot");
+   Check(SeaMass==0 && additive.ExactMassStored()==0 && !solidFetch.paused,"single charge on completed lot");
    var bin=ports.Tank(0);
    Check(bin.GetMassAvailable(SimHashes.DirtyWater)==85 && sulfurBin.GetMassAvailable(SimHashes.Sulfur)==10 &&
      sediment.GetMassAvailable(MudHash)==6,"85 + 10 + 6 = 100 + 1");
@@ -113,7 +137,7 @@ namespace Pudding.Slimes.Chemistry {
    Check(water.DiseaseCount+sediment.items[0].GetComponent<PrimaryElement>().DiseaseCount+
      sulfurBin.items[0].GetComponent<PrimaryElement>().DiseaseCount==101,"conserve both germ loads");
    Until(Phase.Drain);Tick(150);
-   Check(ports.Stored(0)==85 && sulfurBin.dropped==0 && sediment.dropped==0 && solidFetch.paused,"blocked pipe no double consumption");
+   Check(ports.Stored(0)==85 && sulfurBin.dropped==0 && sediment.dropped==0 && !solidFetch.paused,"blocked pipe no double consumption");
    var flow=Game.Instance.liquidConduitFlow;
    flow.Tick();Tick();Check(ports.Stored(0)==75,"pipe takes first 10 kg");
    ports.Select(0,Route.Bottle);Until(Phase.Empty);
@@ -340,8 +364,11 @@ namespace Pudding.Slimes.Chemistry {
    Setup(false).Settling(false);Setup(false).Settling(true);
    var still=Setup(true);still.PreferFloc=true;
    Check(!still.IsSettler && !still.PreferFloc,"no floc on distillers");
-   var fallback=Setup(false);fallback.PreferFloc=true;fallback.solution.AddLiquid(SimHashes.Diluted,100,300);fallback.Tick();
-   Check(!fallback.Batch.Accelerated,"no floc fallback");
+   var release=Setup(false);release.PreferFloc=true;
+   release.solution.AddLiquid(SimHashes.Diluted,100,300);release.Tick();
+   release.PreferFloc=false;release.Until(Phase.Process);
+   Check(!release.Batch.Accelerated && release.solidFetch.paused && release.Batch.Remaining==300,"deselect while waiting permits natural settling");
+   Setup(false).StrictSettling(false);Setup(false).StrictSettling(true);
    Setup(true).Distilling();
    WetChemSettings.HeatSeconds=2.2f;WetChemSettings.DistillSeconds=4.2f;
    Setup(true).Distilling();Console.WriteLine("PASS "+n+" controller assertions");

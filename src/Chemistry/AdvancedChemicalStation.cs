@@ -18,8 +18,9 @@ namespace Pudding.Slimes.Chemistry
                 return (product==WetIds.Diluted?1:3)+(first==(Tag)WetIds.Dust?0:1);
             if(product==WetIds.Floc)return 5;
             for(int i=1;i<=3;i++)if(product==CoreProcessing.Solution(i))return 5+i;
-            if(product==Solvents.Royal)return 11;
             if(product=="Fertilizer")return 12;
+            if(product==PopTrial.Powder)return 14;
+            if(product==PopTrial.Token)return 15;
             return product==BionicParts.Flux?13:100;
         }
     }
@@ -48,7 +49,7 @@ namespace Pudding.Slimes.Chemistry
                 if(ComplexRecipeManager.Get().GetRecipe(id)!=null)return;
                 SlimeRecipeRibbon.Mark(new ComplexRecipe(id,inputs,products){
                     time=seconds,description=text,sortOrder=MixOrder.Rank(inputs[0].material,product),
-                    nameDisplay=(product==WetIds.Diluted || product==WetIds.AlcoholGel)?ComplexRecipe.RecipeNameDisplay.IngredientToResult:
+                    nameDisplay=(product==WetIds.Diluted || product==WetIds.AlcoholGel || product=="Fertilizer")?ComplexRecipe.RecipeNameDisplay.IngredientToResult:
                         ComplexRecipe.RecipeNameDisplay.Result,fabricators=new List<Tag>{Id}});
             }
             Add(BasicChemicalStationConfig.SlimeDilution(water),WetIds.Diluted,kg,mix,
@@ -68,9 +69,18 @@ namespace Pudding.Slimes.Chemistry
                 Add(new[]{new Item(CoreProcessing.Powder(i),CoreProcessing.PowderKg),new Item(water,CoreProcessing.WaterKg)},
                     CoreProcessing.Solution(i),CoreProcessing.SolutionKg,sol,
                     Pick("将核心粉末溶于清水。所得溶液与粉末同级。","Dissolve Core Powder in Water. The solution retains its grade."));
-            // These two solid recipes are exclusive to this station and keep their original work times.
+            // Preserve the previous recipe IDs and their sort keys. Leave the retired sort key unused.
             Add(new[]{new Item(WetIds.Mud,4),new Item(SimHashes.Dirt.CreateTag(),1)},"Fertilizer",5,20,
                 Pick("将底泥与泥土混合制成肥料。","Mix Gel Sediment and Dirt to make Fertilizer."),solid:true);
+            // The Plant Fiber is packaging, separate from the 50 kg product.
+            Add(new[]{new Item(ValeGoods.Potash,30),new Item(SimHashes.Sulfur.CreateTag(),10),
+                    new Item(SimHashes.RefinedCarbon.CreateTag(),10),new Item(PuddingPuffpodConfig.FiberId,1)},
+                PopTrial.Powder,PopTrial.PowderKg,20,
+                Pick("每批用 1 kg 植物纤维作包装，产出 50 kg 封装火药。成品直接落地。",
+                    "Each batch uses 1 kg of Plant Fiber for packaging and drops 50 kg of Packaged Gunpowder on the floor."),solid:true);
+            Add(new[]{new Item(PopTrial.Powder,PopTrial.PowderKg),new Item(sand,PopTrial.SandKg)},
+                PopTrial.Token,PopTrial.BatchKg,PopTrial.MixSeconds,
+                SlimeText.Fmt("每批制成 {0} kg TNT，直接落地。","Produces {0} kg of TNT per batch and drops it on the floor.",PopTrial.BatchKg),solid:true);
             Add(new[]{new Item(FieldMinerals.Tin,1),new Item(Goods.Gel,1)},BionicParts.Flux,2,20,
                 Pick("将精炼锡和史莱姆凝胶调配成助焊剂。","Mix refined Tin with Slime Gel to make Soldering Flux."),solid:true);
         }
@@ -85,8 +95,8 @@ namespace Pudding.Slimes.Chemistry
             Strings.Add(k+"NAME",Pick("高级化学调配台","Advanced Chemical Station"));
             Strings.Add(k+"DESC",Pick("两根搅拌轴反向旋转，能同时处理粉料和液料。",
                 "Counter-rotating paddles mix powders and liquids together."));
-            Strings.Add(k+"EFFECT",Pick("左上接清水或乙醇，左中接污浊凝胶，右上用轨道接收史莱姆凝胶等固体。未接管的原料可人工配送。右下绿口排出稀释凝胶液或核心溶液，在「配置」中选择管道或瓶装。絮凝剂、肥料和助焊剂直接落地。",
-                "Connect Water or Ethanol at top left, Dirty Gel at middle left and a conveyor rail for Slime Gel and other solids at top right. Unconnected inputs accept deliveries. Choose pipes or bottles in Config for Diluted Gel and Core Solutions. The green outlet is at bottom right. Flocculant, Fertilizer and Soldering Flux drop as solids."));
+            Strings.Add(k+"EFFECT",Pick("• 左上白口接清水或乙醇，左侧中间白口接污浊凝胶。\n• 固体原料通过搬运配送。液体原料未接管时可人工配送。\n• 右下绿口排出液体，也可在「配置」中选择瓶装。\n• 絮凝剂、肥料、助焊剂、封装火药和 TNT 直接落地。",
+                "• The upper left inlet takes Water or Ethanol. The middle left inlet takes Dirty Gel.\n• Solids require delivery. Liquids can be delivered when their inlet is disconnected.\n• Send liquids through the lower right outlet or select bottles in Config.\n• Flocculant, Fertilizer, Soldering Flux, Packaged Gunpowder and TNT drop as solids."));
             SlimeBuildMenu.AddChemical(AdvancedMix.Id);
         }
     }

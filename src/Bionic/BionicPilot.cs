@@ -6,26 +6,26 @@ namespace Pudding.Slimes
 {
     public sealed partial class BionicLeash
     {
-        [Serialize] private int[] ranks={3,3,3,3,3};
+        [Serialize] private int[] ranks={3,3,3,3,3,3};
         // New save keys deliberately ignore the prototype's 60-second awards.
-        // Keep base attributes, job priorities and the separate biochip pool.
-        [Serialize] private int[] spentLevelPoints=new int[5];
+        // Keep saved point ownership so removed chips retain their settings.
+        [Serialize] private int[] spentLevelPoints=new int[BionicRules.StatCount];
         [Serialize] private double totalWorkSeconds;
         [Serialize] private bool returning;
         internal const int MaxLevel=10;
         // Preserve every available slot. Only missing priorities start at 3.
         private void NormalizeSave(){
             int known=ranks?.Length??0;
-            System.Array.Resize(ref ranks,5);
-            System.Array.Resize(ref spentLevelPoints,5);
+            System.Array.Resize(ref ranks,BionicRules.StatCount);
+            System.Array.Resize(ref spentLevelPoints,BionicRules.StatCount);
             if(double.IsNaN(totalWorkSeconds) || double.IsInfinity(totalWorkSeconds) || totalWorkSeconds<0)
                 totalWorkSeconds=0;
-            int budget=Level;
-            for(int i=0;i<5;i++){
+            int budget=GrowthPoints;
+            for(int i=0;i<BionicRules.StatCount;i++){
                 ranks[i]=i<known?BionicSchedule.Shift(ranks[i],0):3;
                 int amount=spentLevelPoints[i];
                 // A corrupt slot must not consume points from later valid slots.
-                if(amount<0 || amount>Level || BionicRules.Initial(tier,i)<0)amount=0;
+                if(amount<0 || amount>GrowthPoints || BionicRules.Initial(tier,i)<0)amount=0;
                 spentLevelPoints[i]=System.Math.Min(budget,amount);
                 budget-=spentLevelPoints[i];
             }
@@ -42,22 +42,40 @@ namespace Pudding.Slimes
         internal int NextCost=>Level==MaxLevel?0:600+300*Level;
         internal double LevelFraction=>Level==MaxLevel?1d:LevelSeconds/NextCost;
         internal int LevelPercent=>Level==MaxLevel?100:System.Math.Min(99,(int)(100*LevelSeconds/NextCost));
-        internal int Points{
+        private int FreeGrowth{
             get{
-                int remaining=Level;
+                int remaining=GrowthPoints;
                 foreach(int amount in spentLevelPoints)remaining-=amount;
                 return System.Math.Max(0,remaining);
             }
         }
+        internal int GrowthPoints=>BionicRules.Growth(tier,Level);
         internal int Learned(int i){
             int initial=BionicRules.Initial(tier,i);
             return initial<0?-1:initial+spentLevelPoints[i];
         }
         internal int Skill(int i)=>Learned(i)<0?-1:Learned(i)+GetComponent<BionicSlots>().FixedBonus(i);
-        internal bool CanSpend(int i)=>Learned(i)>=0 && Points>0;
+        internal int Points=>FreeGrowth+GetComponent<BionicSlots>().FreePoints;
+        internal int Allocation(int i)=>spentLevelPoints[i]+GetComponent<BionicSlots>().Assigned(i);
+        // One visible balance. Spend permanent points first and refund removable
+        // points first, without rewriting allocations on unrelated chips.
         internal bool AddPoint(int i){
-            if(!CanSpend(i))return false;
+            if(Learned(i)<0)return false;
+            if(FreeGrowth==0)return GetComponent<BionicSlots>().AdjustPool(i,1);
             spentLevelPoints[i]++;return true;
+        }
+        internal bool Refund(int i){
+            if(i<0 || i>=spentLevelPoints.Length)return false;
+            if(GetComponent<BionicSlots>().AdjustPool(i,-1))return true;
+            if(spentLevelPoints[i]<=0)return false;
+            spentLevelPoints[i]--;return true;
+        }
+        internal void SetAllocation(int i,string text){
+            if(i<0 || i>=spentLevelPoints.Length || !int.TryParse(text,out int value))return;
+            int current=Allocation(i);
+            int target=System.Math.Max(0,System.Math.Min(value,current+Points));
+            while(current<target && AddPoint(i))current++;
+            while(current>target && Refund(i))current--;
         }
         internal int Priority(int i)=>Learned(i)<0?0:BionicSchedule.Rank(tier,i,ranks[i]);
         internal void ShiftPriority(int i,int delta){
@@ -125,6 +143,9 @@ namespace Pudding.Slimes
                 " → "+STRINGS.UI.StripLinkFormatting(job.gameObject.GetProperName())+TripLabel();
         }
         internal string Activity(){
+            if(piloting)return Pick("火箭驾驶任务","Rocket pilot duty");
+            if(royalTask!=null && ResearchJob(job))return Pick("研究与调查","Research and analysis");
+            if(pump!=null)return Pick("手压泵取液","Drawing liquid");
             if(assignedPost?.Get()==null)return Pick("未分配 · 请在充电站勾选","Unassigned · Select at a charging station");
             bool home=Grid.PosToCell(gameObject)==anchor;
             if(returning || (home && idleAtPost && battery.TopUp))return home?Pick("等待充电","Waiting for power"):Pick("返站充电","Returning to recharge");
@@ -136,6 +157,7 @@ namespace Pudding.Slimes
             if(supplyList!=null)return kind==2 ?
                 DeliveryLabel(carryingInput?Pick("运送建材","Delivering building materials"):Pick("前往取建材","Fetching building materials")) :
                 (DeliveryLabel(carryingInput?Pick("送料","Delivering"):Pick("取料","Fetching")));
+            if(kind==BionicRules.Cooking)return working?Pick("烹饪中","Cooking"):Pick("前往烹饪台","Heading to kitchen");
             if(kind==4 && job is TinkerStation)return working?Pick("制作微芯片","Making a Microchip"):Pick("前往电控站","Heading to Power Control Station");
             if(kind==4 && job is Tinkerable)return seed==null?Pick("调校发电机","Tuning generator"):
                 carryingFertilizer?Pick("运送微芯片","Delivering Microchip"):Pick("前往取微芯片","Fetching Microchip");

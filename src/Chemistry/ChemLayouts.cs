@@ -61,7 +61,7 @@ namespace Pudding.Slimes.Chemistry
             go.AddOrGet<ChemProcess>();
             var bridge=go.AddOrGet<ChemPorts>();
             bridge.Bind(
-                Port(go,Feed,-1,2,input,inputKg,productRate,true),
+                Port(go,Feed,-1,2,input,inputKg,productRate,true).WithContinuousFeed(),
                 Port(go,Concentrate,-1,0,left,leftKg,productRate).WithOutlet(LiquidOutlet.Concentrate),
                 Port(go,Water,1,0,right,rightKg,productRate).WithOutlet(LiquidOutlet.Condensate),
                 Port(go,CoolIn,1,1,SimHashes.Vacuum,bufferKg,coolantRate,true,true),

@@ -192,11 +192,25 @@ namespace Pudding.Slimes.Chemistry
         public void Sim200ms(float dt)
         {
             if(keg==null)return;
-            if(chore!=null && keg.Job!=job)chore.Cancel("Keg changed state");
+            if(chore!=null && keg.Job!=job){
+                var old=chore;chore=null;
+                old.Cancel("Keg changed state");
+            }
             if(chore!=null || worker!=null || keg.Job==0)return;
             job=keg.Job;SelectMotion();SetWorkTime(job==3?8f:5f);
             chore=new WorkChore<KegFinish>(Db.Get().ChoreTypes.Cook,this,on_end:c=>{if(chore==c)chore=null;},
                 schedule_block:Db.Get().ScheduleBlockTypes.Work,allow_prioritization:true);
+            BionicKitchen.Register(chore);
+        }
+        internal bool ReadyForSlime(Chore task)=>chore==task && keg!=null && job!=0 && keg.Job==job;
+        internal void StartSlimeVent(){
+            if(ventMotion && job==2 && cloud==null)cloud=KegVenting.StartCloud(Grid.PosToCell(this));
+        }
+        internal void StopSlimeVent()=>ClearCloud();
+        internal void FinishForSlime(Chore task){
+            if(!ReadyForSlime(task))return;
+            chore=null;
+            keg.Finish(job);
         }
         protected override void OnCompleteWork(WorkerBase w){keg.Finish(job);base.OnCompleteWork(w);}
         protected override void OnCleanUp(){ClearCloud();chore?.Cancel("Keg removed");base.OnCleanUp();}

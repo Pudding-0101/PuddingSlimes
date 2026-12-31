@@ -17,6 +17,8 @@ namespace Pudding.Slimes
             PrincessCinema.DirectoryPath=System.IO.Path.Combine(mod.ContentPath,"movies");
             base.OnLoad(harmony);
             TinVolcano.Install(harmony);
+            Construction.Register(NitrideMaterial.Conductor,NitrideMaterial.Title,NitrideMaterial.Description);
+            Construction.Register(Construction.HighStrengthAlloy,Construction.AlloyTitle,BlastGuide.AlloyProtection);
             Construction.Register("PuddingAlloyMaterial",SlimeText.Pick("皇家合金","Royal Alloy"));
             Construction.Register("PuddingGelMaterial",SlimeText.Pick("精炼合金凝胶","Refined Alloy Gel"));
             Construction.Register(RocketSpecs.DustMaterial,SlimeText.Pick("星尘","Stardust"));
@@ -58,9 +60,10 @@ namespace Pudding.Slimes
                 Debug.LogError("[PuddingSlimes] Missing slime KAnim. Creature registration skipped.");
                 return result;
             }
-            foreach (var s in Species.All)
+            foreach (var s in Species.Creatures)
             {
                 if (baby && Assets.TryGetPrefab(s.Id) == null) continue;
+                if(s.Creeper && !Art.HasSpecies(s))continue;
                 result.Add(MakeOne(s, baby, result.Count));
             }
             Debug.Log("[PuddingSlimes] registered " + result.Count + (baby ? " babies" : " adults"));
@@ -75,6 +78,7 @@ namespace Pudding.Slimes
                 SlimeText.Pick("友善的凝胶生物，吃下食物后排出凝胶。成年后保持快乐，并在寿终前备足食物，有助于分裂出更多晶体。","A friendly blob that turns food into Gel. Keep it happy throughout adulthood and well fed in its final days to help it split into more Crystals.");
             if(!baby && (s.Key=="Firefly" || s.Key=="Gamma"))
                 desc+="\n"+s.NightInfo();
+            if(s.Creeper)desc=SlimeBook.Special(s);
             if(s.IsPudding) desc=SlimeText.Pick("披着焦糖的甜品爱好者。偏爱焦糖布丁，喜欢 0 至 5 °C 的凉爽环境。进食后产出焦糖凝胶。","A dessert lover in a caramel coat. It prefers Caramel Pudding, thrives at 0 to 5 °C and produces Caramel Gel after eating.");
             if(s.IsCat) desc=SlimeText.Pick("爱吃鱼片的耐寒史莱姆。成年后会在雀跃拥抱时送出圣诞帽。","A cold-loving Slime that loves Fish Fillets. Overjoyed adults give Santa Hats after hugs.");
             if(s.Lightning) desc=SlimeBook.Special(s);
@@ -110,7 +114,8 @@ namespace Pudding.Slimes
             k.AddTag(Marker);
             k.AddTag(GameTags.Creatures.Walker);
             if (!baby && s.Key == "Blue") k.AddTag(GameTags.OriginalCreature);
-            if (!baby) k.prefabSpawnFn += SlimeHop.Attach;
+            if (s.Creeper) k.prefabSpawnFn += PopTurn.Attach;
+            k.prefabSpawnFn += SlimeHop.Attach;
             k.prefabInitFn += inst => inst.GetAttributes().Add(Db.Get().Attributes.MaxUnderwaterTravelCost);
             go.AddOrGet<Pickupable>().sortOrder = TUNING.CREATURES.SORTING.CRITTER_ORDER["Hatch"] + 2 + index*2;
             go.AddOrGet<Trappable>();
@@ -122,9 +127,12 @@ namespace Pudding.Slimes
             if(s.Experiment && go.GetComponent<SymbolOverrideController>()==null)
                 SymbolOverrideControllerUtil.AddToPrefab(go);
             go.AddOrGet<SlimeLife>();
-            if(s.Lightning)go.AddOrGet<LightningPort>();
+            if(s.Lightning){
+                go.AddOrGet<LightningPort>();
+                go.AddOrGet<LightningJack>();
+            }
             go.AddOrGet<Delight>();
-            if(!baby && !s.Ultimate) go.AddOrGet<SlimeJoy>();
+            if(!baby && s.CanHug) go.AddOrGet<SlimeJoy>();
             if(s.Star && !baby) {
                 Variants.Light(go,0);
                 go.GetComponent<Light2D>().Color=new Color(.71f,.45f,1f);
@@ -171,26 +179,24 @@ namespace Pudding.Slimes
                 .Add(new GrowUpStates.Def(),baby).Add(new TrappedStates.Def())
                 .Add(new IncubatingStates.Def(),baby).Add(new BaggedStates.Def())
                 .Add(new FallStates.Def()).Add(new StunnedStates.Def()).Add(new DrowningStates.Def())
-                .Add(new PlayAnimsStates.Def(Split,true,"split_loop",SlimeText.Pick("分裂中","Splitting"),SlimeText.Pick("等待自然寿终。若提前死亡，无法产出晶体。","Waiting for the end of its natural lifespan. An early death will prevent it from leaving Crystals.")),!baby)
-                .Add(new DebugGoToStates.Def()).Add(new FleeStates.Def()).PushInterruptGroup()
-                .Add(new CreatureSleepStates.Def(),(baby && !s.Ultimate && !s.Lightning) || nocturnal).Add(new FixedCaptureStates.Def())
-                .Add(new UltimateActivity.Def(),s.Ultimate)
-                .Add(new RanchedStates.Def(),!baby).Add(new LayEggStates.Def(),!baby && !s.Ultimate)
-                .Add(new SlimeSmelt.Def(),!baby && s.Key=="BlazingSteel")
-                .Add(new EatStates.Def(),!s.Ultimate && !s.Lightning && s.Key!="Resin")
-                .Add(new DelightStates.Def())
-                .Add(new VisitPool.Def(),s.SeeksMoisture)
-                .Add(new SlimeInhale.Def(),s.Key=="Resin" || s.Key=="Mossy")
-                .Add(SlimeFacility.Drink(go,size==2,baby))
-                .Add(new PoopStates.Def(art,Status.EXPELLING_SOLID.NAME,Status.EXPELLING_SOLID.TOOLTIP,false),!s.Ultimate && !s.Lightning)
-                .Add(new CallAdultStates.Def(),baby).Add(new JoyWait.Def(),!baby && !s.Ultimate)
-                .Add(new CritterCondoStates.Def(),!baby)
-                .PopInterruptGroup().Add(new LightningTask.Def(),s.Lightning).Add(new IdleStates.Def());
+                .Add(new PlayAnimsStates.Def(Split,true,"split_loop",SlimeText.Pick("分裂中","Splitting"),s.Lightning?SlimeText.Pick("等待自然寿终。若提前死亡，无法留下闪电史莱姆蛋。","An early death prevents this Slime from leaving Lightning Slime Eggs."):SlimeText.Pick("等待自然寿终。若提前死亡，无法产出晶体。","Waiting for the end of its natural lifespan. An early death will prevent it from leaving Crystals.")),!baby)
+                .Add(new DebugGoToStates.Def()).Add(new FleeStates.Def());
+            AddActivities(table,s,baby,nocturnal,go,art);
             EntityTemplates.AddCreatureBrain(go,table,SlimeFamily.Id,null);
             if (baby)
             {
                 // A baby can mature on the surface in Hover. Adults use Floor there.
                 EntityTemplates.ExtendEntityToBeingABaby(go,s.Id,force_adult_nav_type:true,adult_threshold:Rules.BabyAge);
+            }
+            else if(s==Species.ChargedPop)
+            {
+                // The ordinary creature owns the only egg prefab and its hatch target.
+                var fertility=go.AddOrGetDef<FertilityMonitor.Def>();
+                fertility.baseFertileCycles=s.Life*.6f;
+                fertility.eggPrefab=s.Egg;
+                fertility.initialBreedingWeights=new List<FertilityMonitor.BreedingChance>{
+                    new FertilityMonitor.BreedingChance{egg=s.Egg,weight=1f}};
+                go.AddOrGetDef<RanchableMonitor.Def>();
             }
             else
             {
@@ -203,18 +209,50 @@ namespace Pudding.Slimes
                 EntityTemplates.ExtendEntityToFertileCreature(go,null,s.Egg,SlimeEggGuide.Name(s),
                     SlimeText.Pick("孵化后会出现一只","Hatches into one ")+s.Name+SlimeText.Pick("幼体。"," Hatchling."),eggArt,Rules.EggMass,.5f,s.Baby,s.Life*.6f,s.Life*.2f,
                     chances,600+index,true,false,1f,false,true,Rules.EggMass,false);
+                if(s.Egg==PopTrial.Input)
+                {
+                    var egg=Assets.GetPrefab(s.Egg);
+                    egg.AddOrGet<PopProgress>();
+                    egg.GetComponent<Pickupable>().absorbable=false;
+                }
             }
             return go;
+        }
+
+        // The order in this builder also determines which activities can interrupt power work.
+        internal static void AddActivities(ChoreTable.Builder table,Species s,bool baby,bool nocturnal,GameObject go,KAnimFile art)
+        {
+            table.PushInterruptGroup()
+                .Add(new CreatureSleepStates.Def(),(baby && !s.Ultimate && !s.Lightning) || nocturnal).Add(new FixedCaptureStates.Def())
+                // Only a real nighttime wire reservation ranks above ranching. Passive
+                // sleep, button pressing and rod use share the slot just before idle.
+                .Add(new LightningTask.Def(true),s.Lightning)
+                .Add(new UltimateActivity.Def(),s.Ultimate)
+                .Add(new RanchedStates.Def(),!baby).Add(new LayEggStates.Def(),!baby && !s.Ultimate)
+                .Add(new SlimeSmelt.Def(),!baby && s.Key=="BlazingSteel")
+                .Add(new EatStates.Def(),!s.Ultimate && !s.Lightning && s.Key!="Resin")
+                .Add(new DelightStates.Def(),!s.Lightning)
+                .Add(new VisitPool.Def(),s.SeeksMoisture)
+                .Add(new SlimeInhale.Def(),s.Key=="Resin" || s.Key=="Mossy")
+                .Add(SlimeFacility.Drink(go,s.Size(baby)==2,baby));
+            if(!s.Ultimate && !s.Lightning)
+                table.Add(new PoopStates.Def(art,Status.EXPELLING_SOLID.NAME,Status.EXPELLING_SOLID.TOOLTIP,false));
+            table.Add(new CallAdultStates.Def(),baby)
+                .Add(new CritterCondoStates.Def(),!baby && s.Lightning)
+                .Add(new JoyWait.Def(),!baby && s.CanHug)
+                .Add(new CritterCondoStates.Def(),!baby && !s.Lightning)
+                .PopInterruptGroup().Add(new LightningTask.Def(),s.Lightning).Add(new IdleStates.Def());
         }
     }
 
     internal static class Art
     {
+        internal static bool HasSpecies(Species s) => Assets.TryGetAnim(s.Anim+"_kanim",out _)
+            && Assets.TryGetAnim(s.Anim+"_baby_kanim",out _) && Assets.TryGetAnim(s.Anim+"_crystal_kanim",out _);
         internal static bool Ready()
         {
             foreach(var s in Species.All)
-                foreach(string end in new[]{"_kanim","_baby_kanim","_crystal_kanim"})
-                    if(!Assets.TryGetAnim(s.Anim+end,out _)) return false;
+                if(s.Key!="Pop" && !HasSpecies(s))return false;
             foreach(string suffix in new[]{"slimegel","core","jelly","berry","gummy","rainbow","custard","caramel","caramelgel"})
                 if(!Assets.TryGetAnim("pudding_item_"+suffix+"_kanim",out _)) return false;
             return true;

@@ -20,6 +20,7 @@ namespace Pudding.Slimes
         static string Key(string id)=>"STRINGS.ELEMENTS."+id.ToUpperInvariant()+".";
         internal static void Register(SubstanceTable table,Dictionary<SimHashes,Tag> tags)
         {
+            AmmoniaMatter.Register(table,tags);
             string[] names={"固态氮","液氮","氮气","钛","熔融钛","钛蒸气"};
             string[] en={"Solid Nitrogen","Liquid Nitrogen","Nitrogen","Titanium","Molten Titanium","Titanium Vapor"};
             string[] desc={"在极低温下凝固的氮。升温后会融化为液氮。","深冷的液态氮。吸热后很容易汽化。","不可呼吸的气体。富钛小星球的岩层中封存着大量氮气。",
@@ -44,12 +45,14 @@ namespace Pudding.Slimes
         }
         internal static void BindArt()
         {
+            AmmoniaMatter.BindArt();
             var s=ElementLoader.FindElementByHash(Nitrogen)?.substance;
             var a=Assets.GetAnim("pudding_nitrogen_kanim");
             if(s!=null && s.elementID==Nitrogen && a!=null){s.anim=a;s.Anims=new[]{a};}
         }
         internal static void Entries(List<ElementEntry> entries)
         {
+            AmmoniaMatter.Entries(entries);
             var clone=AccessTools.Method(typeof(object),"MemberwiseClone");
             for(int i=0;i<Ids.Length;i++){
                 if(entries.Exists(e=>e.elementId==Ids[i])) continue;

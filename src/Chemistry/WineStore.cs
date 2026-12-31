@@ -23,6 +23,7 @@ namespace Pudding.Slimes.Chemistry
             var s=ChemLayouts.Bin(go,capacity);s.allowItemRemoval=false;
             var d=TrialFacilities.Delivery(go,s,WineSet.All[0].Id);
             if(capacity==WineSet.CaskKg)d.allowPause=false;
+            else ChemPorts.SetDeliveryLimits(d,capacity,true);
             go.AddOrGet<WineStore>();
         }
         internal WineSet.Style W=>WineSet.All[choice%WineSet.All.Length];
@@ -114,6 +115,9 @@ namespace Pudding.Slimes.Chemistry
                 // Physical capacity and the manual fetch limit are deliberately separate.
                 bin.capacityKg=Locked?sealedKg:WineSet.CaskKg;
                 fetch.capacity=fetch.refillMass=Locked?sealedKg:CaskRules.Target(FillPercent);
+            }else{
+                // The bar dispenses 0.5 kg glasses. A cask must still reach its seal target.
+                ChemPorts.SetDeliveryLimits(fetch,bin.capacityKg,true);
             }
             if(fetch.RequestedItemTag!=Requested){fetch.Pause(true,"Switch wine");fetch.RequestedItemTag=Requested;}
             if(cask)SyncCaskDelivery(Piped);

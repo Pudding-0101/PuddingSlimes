@@ -14,6 +14,13 @@ namespace Pudding.Slimes
                 => diet.Add(new Diet.Info(new HashSet<Tag>{food},output==null ? Tag.Invalid : (Tag)output,500000f/kg,ratio));
             switch(s.Key)
             {
+                case "ChargedPop": case "Pop":
+                    // Neither explosive is a duplicant food. Register solid diet entries directly.
+                    foreach(string feed in s.Crops)
+                        diet.Add(new Diet.Info(new HashSet<Tag>{feed},nameof(SimHashes.Sand),
+                            Species.CreeperKcalPerKg*1000f,1f,
+                            eat_anims:s.Prefers(feed)?PreferredMeal.Anims:null));
+                    break;
                 case "Lightning": case "Cat": case "Experiment": case "Starlight": case "Pudding": break;
                 case "Mossy": Feed("Dirt",20); Feed("PuddingPlasticFeed",1); break;
                 case "Resin":

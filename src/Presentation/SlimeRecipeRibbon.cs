@@ -102,12 +102,14 @@ namespace Pudding.Slimes
     internal static class SlimeRecipeDetailBand
     {
         private static void Postfix(SelectedRecipeQueueScreen __instance, ComplexFabricator ___target,
-            string ___selectedRecipeCategoryID, List<Tag> ___selectedMaterialOption)
+            string ___selectedRecipeCategoryID, List<Tag> ___selectedMaterialOption,
+            List<GameObject> ___materialSelectionContainers, Dictionary<GameObject,List<GameObject>> ___materialSelectionRowsByContainer)
         {
             bool show = false;
+            List<ComplexRecipe> choices=null;
             if (___target != null && ___selectedMaterialOption != null && !string.IsNullOrEmpty(___selectedRecipeCategoryID))
             {
-                var choices = ___target.GetRecipesWithCategoryID(___selectedRecipeCategoryID);
+                choices = ___target.GetRecipesWithCategoryID(___selectedRecipeCategoryID);
                 if (choices != null)
                     foreach (var recipe in choices)
                         if (recipe != null && recipe.ingredients.Length == ___selectedMaterialOption.Count &&
@@ -118,6 +120,7 @@ namespace Pudding.Slimes
                         }
             }
             SlimeRecipeRibbon.Show(__instance.recipeIcon, show);
+            FiberArticle.Recipe(__instance.recipeIcon,choices,___materialSelectionContainers,___materialSelectionRowsByContainer);
         }
     }
 }

@@ -9,6 +9,7 @@ namespace Pudding.Slimes.Chemistry
 {
     internal static class ValeGoods
     {
+        internal const string Potash="PuddingPotash";
         internal static readonly string[] GradesZh = {"劣质","普通","精良","完美"};
         internal static readonly string[] GradesEn = {"Poor","Common","Refined","Perfect"};
         internal static readonly string[] Tiers = {"Ⅰ","Ⅱ","Ⅲ"};
@@ -24,6 +25,15 @@ namespace Pudding.Slimes.Chemistry
                 items.Add(prefab);
             }
             Add("PuddingFlux","助焊剂","Soldering Flux","flux",Pick("用精炼锡和史莱姆凝胶调配的助焊剂。","A flux blended from refined Tin and Slime Gel."));
+            Add(Potash,"钾盐","Potash","item_potash",
+                Pick("碎石机处理工业污泥时回收的盐类。可送到高级化学调配台制作封装火药。",
+                    "Recovered from Industrial Sludge in the Rock Crusher. Used to make Packaged Gunpowder at the Advanced Chemical Station."));
+            Add(PopTrial.Powder,"封装火药","Packaged Gunpowder","item_gunpowder",
+                Pick("高级化学调配台每批生产 50 kg，正好够制作一批 TNT。","One 50 kg batch from the Advanced Chemical Station supplies one batch of TNT."));
+            // The original prefab ID stays intact. A legacy unit already weighed 1 kg.
+            Add(PopTrial.Token,"TNT","TNT","item_tntculture",
+                Pick("按质量计量的工业物资。可通过运输轨道运送，复制人或自动清扫器可将其装入 TNT 发射器。",
+                    "An industrial ingredient measured by mass. Conveyor Rails can transport it. Duplicants and Auto-Sweepers can load it into a TNT Dispenser."));
             Add(WetIds.Dust,"污浊凝胶粉尘","Dirty Gel Dust","dirtygeldust",
                 Pick("粉碎凝胶岩得到的粉尘。用瓶装清水或乙醇调配对应的稀释凝胶液。","Ground Gelstone. Mix with bottled Water or Ethanol to prepare the corresponding gel."));
             Add(WetIds.Floc,"絮凝剂","Flocculant","flocculant",
@@ -61,6 +71,11 @@ namespace Pudding.Slimes.Chemistry
         internal static void CrushingAndSeparation()
         {
             FiberFilter.Register();
+            RegisterMineralOrders();
+        }
+
+        internal static void RegisterMineralOrders()
+        {
             // Match the existing rock crushing and native Sludge Press cycle times.
             void Order(string station,string material,int kg,List<Item> output,float seconds,string desc,int sort,
                 ComplexRecipe.RecipeNameDisplay display=ComplexRecipe.RecipeNameDisplay.Result)
@@ -79,6 +94,10 @@ namespace Pudding.Slimes.Chemistry
                 ComplexRecipe.RecipeNameDisplay.Composite);
             Order("RockCrusher",Dewdrop.Rock,100,new List<Item>{Product(WetIds.Dust,5),Product("Sand",95)},40f,
                 Pick("每 100 千克凝胶岩可磨出 5 千克污浊凝胶粉尘与 95 千克沙子。","Crush 100 kg of Gelstone into 5 kg of Dirty Gel Dust and 95 kg of Sand."),876);
+            Order("RockCrusher",Seawater.Sludge,10,new List<Item>{Product(Potash,5),Product("Clay",5)},40f,
+                Pick("将 10 kg 工业污泥分离为 5 kg 钾盐和 5 kg 黏土。",
+                    "Separate 10 kg of Industrial Sludge into 5 kg of Potash and 5 kg of Clay."),900,
+                ComplexRecipe.RecipeNameDisplay.Composite);
             for(int i=0;i<=3;i++)
             {
                 int powder=CoreProcessing.Dust(i),sand=CoreProcessing.Sand(i);
@@ -98,10 +117,14 @@ namespace Pudding.Slimes.Chemistry
     internal static class GelSoilRecipeTitle
     {
         internal static bool Applies(ComplexRecipe r,bool stationTitle)
-            =>!stationTitle && r!=null && r.nameDisplay==ComplexRecipe.RecipeNameDisplay.Composite &&
-              r.fabricators?.Count==1 && r.fabricators[0]==SludgePressConfig.ID &&
-              r.ingredients?.Length==1 && r.ingredients[0].material==ValeSoil.Soil &&
-              r.results?.Length==2 && r.results[0].material=="Dirt" && r.results[1].material==ValeMatter.Dirty;
+        {
+            if(stationTitle || r==null || r.nameDisplay!=ComplexRecipe.RecipeNameDisplay.Composite ||
+               r.fabricators?.Count!=1 || r.ingredients?.Length!=1 || r.results?.Length!=2)return false;
+            if(r.fabricators[0]==SludgePressConfig.ID && r.ingredients[0].material==ValeSoil.Soil)
+                return r.results[0].material=="Dirt" && r.results[1].material==ValeMatter.Dirty;
+            return r.fabricators[0]=="RockCrusher" && r.ingredients[0].material==Seawater.Sludge &&
+                r.results[0].material==ValeGoods.Potash && r.results[1].material=="Clay";
+        }
 
         static void Postfix(ComplexRecipe ___complexRecipe,bool ___useFabricatorForTitle,LocText ___title)
         {

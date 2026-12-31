@@ -76,8 +76,8 @@ namespace Pudding.Slimes.Chemistry
             go.AddOrGet<ChemProcess>();
             var ports=go.AddOrGet<ChemPorts>();
             ports.Bind(
-                ChemLayouts.Port(go,Solution,-1,2,solution,Extraction.FeedKg,rate,true),
-                ChemLayouts.Port(go,Solvent,1,2,solvent,Solvents.KgPerBatch,rate,true),
+                ChemLayouts.Port(go,Solution,-1,2,solution,Extraction.FeedKg,rate,true).WithContinuousFeed(),
+                ChemLayouts.Port(go,Solvent,1,2,solvent,Solvents.KgPerBatch,rate,true).WithContinuousFeed(),
                 ChemLayouts.Port(go,Extract,-1,0,extract,Extraction.ExtractCapacity,rate).WithOutlet(LiquidOutlet.Extract),
                 ChemLayouts.Port(go,Waste,1,0,waste,Extraction.FeedKg+Solvents.KgPerBatch,rate).WithOutlet(LiquidOutlet.Raffinate));
             return ports;

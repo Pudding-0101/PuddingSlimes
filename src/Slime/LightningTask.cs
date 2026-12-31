@@ -1,38 +1,51 @@
-﻿namespace Pudding.Slimes
+namespace Pudding.Slimes
 {
-    internal static class VoltRules
-    {
-        internal const float Watts=480,JPerKcal=10,Output=400,Period=2,Contact=.8f;
-        internal const float KcalPerSecond=Watts/JPerKcal;
-        // The native circuit charges in 0.2 s steps. The energy meter stores cal.
-        private const float CalPerWattTick=0.2f*1000f/JPerKcal;
-        internal static float Demand(float now,float max)=>System.Math.Min(Watts,System.Math.Max(0,max-now)/CalPerWattTick);
-        internal static float Calories(float watts)=>watts*CalPerWattTick;
-    }
     public sealed class LightningTask : GameStateMachine<LightningTask,LightningTask.Instance,IStateMachineTarget,LightningTask.Def>
     {
         internal static readonly Tag Work=TagManager.Create("PuddingElectricRoutine");
-        public sealed class Def:BaseDef {}
+        internal static readonly Tag Charge=TagManager.Create("PuddingNightCharge");
+        public sealed class Def:BaseDef
+        {
+            internal readonly bool charging;
+            internal Tag Tag=>charging?Charge:Work;
+            public Def():this(false){}
+            public Def(bool charging){this.charging=charging;}
+            public override string ToString()=>Tag.ToString();
+        }
         public new sealed class Instance:GameInstance
         {
             internal SlimeLife Life=>GetComponent<SlimeLife>();
             public Instance(Chore<Instance> chore,Def def):base(chore,def)
             {
-                chore.AddPrecondition(ChorePreconditions.instance.CheckBehaviourPrecondition,Work);
+                chore.AddPrecondition(ChorePreconditions.instance.CheckBehaviourPrecondition,def.Tag);
+            }
+            internal bool owns;
+            internal void Release(){
+                if(!owns)return;
+                owns=false;
+                Life.StopPower();
             }
         }
-        public State seek,use,wake,done;
+        public State choose,seek,use,rest,wake,done;
         public override void InitializeStates(out BaseState start)
         {
-            start=seek;
-            root.Exit(s=>s.Life.StopPower());
-            seek.EnterTransition(done,s=>!s.Life.ReservePower())
-                .MoveTo(s=>s.Life.Goal,use,done)
+            start=choose;
+            root.Exit(s=>s.Release());
+            choose.Enter(s=>{
+                if(!s.def.charging && s.Life.CanRestHere){s.GoTo(rest);return;}
+                s.owns=s.Life.ReservePower(s.def.charging);
+                s.GoTo(s.owns?seek:done);
+            });
+            seek.MoveTo(s=>s.Life.Goal,use,done)
                 .Transition(done,s=>!s.Life.KeepPower(),UpdateRate.SIM_200ms);
+            rest.Enter(s=>s.Life.StartRest()).Transition(done,s=>!s.Life.CanRestHere,UpdateRate.SIM_200ms);
             use.EnterTransition(done,s=>!s.Life.StartPower())
-                .Update("PuddingPower",(s,dt)=>{if(!s.Life.RunPower(dt))s.GoTo(s.Life.IsResting?wake:done);},UpdateRate.SIM_200ms);
-            wake.Enter(s=>s.Life.StopPower()).PlayAnim("sleep_pst").OnAnimQueueComplete(done);
-            done.PlayAnim("idle_loop",KAnim.PlayMode.Loop).BehaviourComplete(Work);
+                .Update("PuddingPower",(s,dt)=>{
+                    if(!s.Life.RunPower(dt))
+                        s.GoTo(s.Life.IsResting && !s.Life.RanchBusy ? wake : done);
+                },UpdateRate.SIM_200ms);
+            wake.Enter(s=>s.Release()).PlayAnim("sleep_pst").OnAnimQueueComplete(done);
+            done.Enter(s=>s.Release()).BehaviourComplete(s=>s.def.Tag);
         }
     }
 }

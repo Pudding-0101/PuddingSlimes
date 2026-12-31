@@ -17,7 +17,8 @@ namespace Pudding.Slimes
                     nodes++;
                     items+=tech.unlockedItems.Count;
                 }
-            Debug.Log($"[PuddingSlimes] Chemistry research: {nodes}/6 technologies, {items}/10 building unlocks");
+            int extra=WetChemSettings.Ready(WetChemSettings.Reactor)?1:0;
+            Debug.Log($"[PuddingSlimes] Chemistry research: {nodes}/{7+extra} technologies, {items}/{13+extra} building unlocks");
         }
     }
 
@@ -67,7 +68,7 @@ namespace Pudding.Slimes
     {
         static void Postfix(){
             var missing=new List<string>();
-            string[] buildings={WetIds.Mix,AdvancedMix.Id,WetIds.Settle,WetIds.Distill,TrialFacilities.Bed,
+            string[] buildings={WetIds.Mix,AdvancedMix.Id,WetIds.Settle,WetIds.Distill,WetIds.Reactor,PulseReactorConfig.ID,TrialFacilities.Bed,
                 TrialFacilities.Royal,TrialFacilities.Extractor,ValeRules.Statue,PrepTableConfig.ID,TradeStationConfig.ID,
                 KegConfig.ID,CaskConfig.ID,TavernConfig.ID};
             foreach(var id in buildings)
@@ -88,7 +89,7 @@ namespace Pudding.Slimes
         }
 
         static void CheckMenuAndWater(){
-            var ids=new HashSet<string>{WetIds.Mix,AdvancedMix.Id,WetIds.Settle,WetIds.Distill,
+            var ids=new HashSet<string>{WetIds.Mix,AdvancedMix.Id,WetIds.Settle,WetIds.Distill,WetIds.Reactor,PulseReactorConfig.ID,
                 TrialFacilities.Bed,TrialFacilities.Royal,TrialFacilities.Extractor};
             var category=new HashedString(SlimeBuildMenu.Chemistry);
             var plans=TUNING.BUILDINGS.PLANORDER;
@@ -108,7 +109,7 @@ namespace Pudding.Slimes
                     !obj.GetComponent<Klei.AI.Modifiers>().initialAmounts.Contains(MossWater.Id))
                     throw new InvalidOperationException("Mossy hydration missing on "+id);
             }
-            Debug.Log("[PuddingSlimes] Menu/water PASS chemistry=7 refining=0 Mossy=2");
+            Debug.Log($"[PuddingSlimes] Menu/water PASS chemistry={ids.Count} refining=0 Mossy=2");
         }
 
         // Exercise the same patched AddPort as the overlay, on a disposable

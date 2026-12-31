@@ -14,7 +14,7 @@ namespace Pudding.Slimes
         internal static readonly string RadiationHint=SlimeText.Fmt("辐射高于 0 拉德/周期即可累积。{0} 拉德/周期下约每周期提升一次。",
                                                           "Radiation above 0 rads/cycle contributes. At {0} rads/cycle, the chance increases about once per cycle.",Rads);
 
-        internal static string Name(Species s) => s.Name + (s.Lightning ? Pick("蛋"," Egg") : Pick("晶体"," Crystal"));
+        internal static string Name(Species s) => s.Creeper ? Pick("苦力怕史莱姆晶体","Creeper Slime Crystal") : s.Name + (s.Lightning ? Pick("蛋"," Egg") : Pick("晶体"," Crystal"));
 
         internal static string Hatch(Species s)
         {
@@ -35,8 +35,10 @@ namespace Pudding.Slimes
                 "Adults of this species can produce it through breeding or a successful split at the end of their lives."):
                 Pick("同种成体繁殖时会产下它。","Adults of this species can lay this egg.");
             switch(s.Key){
+                case "Pop": return BlastGuide.CrystalSource(same);
                 case "Lightning": return Pick("• 把 1 枚[FossilEgg]、50 kg [SlimeGel]和 100 kg 清水送到[Dish]或[AdvancedDish]。\n• 普通培养皿复苏需要 600 秒，高级培养皿需要 300 秒，复苏后的蛋会孵出温顺的幼体。",
-                    "Take one [FossilEgg], 50 kg of [SlimeGel] and 100 kg of Water to a [Dish] or [AdvancedDish]. Revival takes 600 seconds in the standard dish or 300 in the advanced dish. The revived egg hatches into a tame Lightning Slime. ")+same;
+                    "Take one [FossilEgg], 50 kg of [SlimeGel] and 100 kg of Water to a [Dish] or [AdvancedDish]. Revival takes 600 seconds in the standard dish or 300 in the advanced dish. The revived egg hatches into a tame Lightning Slime. ")+Pick("\n• 成体平时可产蛋。自然寿终成功分裂时，野生个体留下 1 枚蛋，驯养个体留下 2～4 枚蛋。",
+                        "\n• Adults lay eggs normally. A successful end-of-life split leaves 1 egg for wild adults or 2–4 for tame adults.");
                 case "Pudding": return Pick("在[AdvancedDish]用 1 份[PlainCustard]和 1 枚[RainbowCore]（10 kg）培育 150 秒，可得到一枚会孵出温顺幼体的晶体。",
                     "Combine one [PlainCustard] with 1 [RainbowCore] (10 kg) in an [AdvancedDish] for 150 seconds to obtain a Crystal that hatches tame. ")+same;
                 case "Cat": return Pick("野生圣诞猫猫栖息在[Frosting]的积雪冷层。","Wild Jinglepaws live in the snowy reaches of [Frosting]. ")+same;
@@ -53,8 +55,10 @@ namespace Pudding.Slimes
 
         internal static string Handling(Species s)
         {
+            string culture=s.Key=="BlazingSteel"?Pick("培养　可送至[PulseReactor]，转化为[PopSlimeCrystal]。取回后保留失败次数。\n",
+                "Culture    Convert this crystal to a [PopSlimeCrystal] in the [PulseReactor]. It keeps its failure count when removed.\n"):"";
             string gel=s.IsPudding?"[CaramelGel]":"[SlimeGel]";
-            return SlimeText.Fmt("保育　放入运行中的[Nursery]可暂停孵化，取出后继续。\n失活或敲开　每枚产出 {0} kg 生蛋和 {1} kg {2}，无法再孵化。",
+            return culture+SlimeText.Fmt("保育　放入运行中的[Nursery]可暂停孵化，取出后继续。\n失活或敲开　每枚产出 {0} kg 生蛋和 {1} kg {2}，无法再孵化。",
                        "Storage    An active [Nursery] pauses incubation until removal.\nCracking or loss of viability    Each yields {0} kg of Raw Egg and {1} kg of {2} and can no longer hatch.",Rules.RawEggKg,Rules.EggGelKg,gel);
         }
     }
@@ -158,10 +162,10 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(CodexEntryGenerator),nameof(CodexEntryGenerator.GenerateBuildingEntries))]
     internal static class SlimeFacilityPages
     {
-        internal static readonly string[] Fixtures={
-            BionicParts.Ruin,FossilLockerConfig.ID,BigButtonConfig.ID,BionicParts.Bench,BionicParts.Assembly,
-            BionicChargerConfig.ID,"PuddingDish","PuddingAdvancedDish","PuddingNursery",RoyalLabConfig.ID,InterstellarPhoneConfig.ID,TradeStationConfig.ID
-        };
+        internal static readonly string[] Fixtures=BlastGuide.Include(
+            SuperGrid.WireId,SuperGrid.BridgeId,SuperGrid.TransformerId,
+            BionicParts.Ruin,FossilLockerConfig.ID,BigButtonConfig.ID,LightningRodConfig.ID,BionicParts.Bench,BionicParts.Assembly,
+            BionicChargerConfig.ID,"PuddingDish","PuddingAdvancedDish","PuddingNursery",RoyalLabConfig.ID,InterstellarPhoneConfig.ID,TradeStationConfig.ID);
         internal static IEnumerable<string> AllIds()
         {
             foreach(string id in Fixtures) yield return id;
@@ -171,7 +175,8 @@ namespace Pudding.Slimes
         // Native pages and placed ruins share the same section headings.
         internal static string Heading(string id)
         {
-            if(id==BigButtonConfig.ID)return Pick("发电条件","Generating Power");
+            if(id==BigButtonConfig.ID || (id!=null && (id==BlastGuide.Generator || id==BlastGuide.Royal)))return Pick("发电条件","Generating Power");
+            if(id==Chemistry.PulseReactorConfig.ID)return Pick("电击配方与晶体培养","Electric Recipes and Crystal Culture");
             if(id==BionicParts.Ruin || id==FossilLockerConfig.ID)return Pick("遗迹探索","Exploring the Ruins");
             if(System.Array.IndexOf(Fixtures,id)>=0)return Pick("解锁与使用","Unlocking and Operation");
             if(System.Array.Exists(RocketSpecs.Parts,p=>p.Id==id))return Pick("建造与飞行","Construction and Flight");
@@ -190,6 +195,7 @@ namespace Pudding.Slimes
                 PublishChemistry(__result);
                 return;
             }
+            ValeChemBook.AddFiberNotes(__result);
             var pages=new Dictionary<string,CodexEntry>();
             int expected=0, reused=0;
             foreach(string id in AllIds()){

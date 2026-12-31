@@ -51,7 +51,7 @@ namespace Pudding.Slimes
             float step = Mathf.Max(420f,anchor.width+120f);
             string[] names = {SlimeText.Pick("皇族知识","Royal Knowledge"),SlimeText.Pick("皇家冶金","Royal Metallurgy"),SlimeText.Pick("皇家生物技术","Royal Biotechnology"),SlimeText.Pick("皇家航天技术","Royal Spaceflight")};
             string[] desc = {SlimeText.Pick("皇后和公主重逢时解锁史莱姆研究台。","Reunite the Queen and the Princess to unlock the Slime Research Station."),SlimeText.Pick("在分子熔炉中冶炼皇家合金。","Forge Royal Alloy in the Molecular Forge."),SlimeText.Pick("解锁高级培养皿和晶体保育柜。","Unlock the Advanced Culture Dish and Crystal Nursery."),SlimeText.Pick("用星尘驱动火箭。\n扩充载货、采矿和居住空间。","Power rockets with Stardust.\nExpand cargo, mining and living space.")};
-            string[][] unlocks = {new[]{RoyalLabConfig.ID,RoyalKnowledge.Point},new[]{"PuddingRoyalAlloy"},new[]{"PuddingAdvancedDish","PuddingNursery"},RocketSpecs.Ids};
+            string[][] unlocks = {new[]{RoyalLabConfig.ID,RoyalKnowledge.Point},new[]{"PuddingRoyalAlloy",RoyalBlastGeneratorConfig.ID},new[]{"PuddingAdvancedDish","PuddingNursery"},RocketSpecs.Ids};
             string[] types = {"basic","advanced","nuclear","orbital",RoyalKnowledge.Point};
             int[,] costs = {{0,0,0,0,1},{50,70,40,30,50},{70,100,80,50,100},{150,150,100,100,150}};
             for(int i=0;i<4;i++)
@@ -152,7 +152,7 @@ namespace Pudding.Slimes
             const string key="STRINGS.BUILDINGS.PREFABS.PUDDINGROYALLAB";
             Strings.Add(key+".NAME",SlimeText.Pick("史莱姆研究台","Slime Research Station"));
             Strings.Add(key+".DESC",SlimeText.Pick("一小滴皇家凝胶里藏着皇族的秘密。","A single drop of Royal Gel holds the secrets of the royal family."));
-            Strings.Add(key+".EFFECT",SlimeText.Pick("需要高级研究技能。每消耗 5 kg 皇家凝胶获得 1 点皇族研究，基础用时 60 秒。","Requires Advanced Research. Each Royal Research point costs 5 kg of Royal Gel and takes 60 seconds at base speed."));
+            Strings.Add(key+".EFFECT",SlimeText.Pick("可由具备高级研究技能的复制人或启用研究的皇家机体操作。每消耗 5 kg 皇家凝胶获得 1 点皇族研究，基础用时 60 秒。","Requires a Duplicant with Advanced Research or a Royal chassis with research enabled. Each Royal Research point costs 5 kg of Royal Gel and takes 60 seconds at base speed."));
             ModUtil.AddBuildingToPlanScreen("Equipment",RoyalLabConfig.ID,"research","AdvancedResearchCenter");
             TUNING.BUILDINGS.PLANSUBCATEGORYSORTING[RoyalLabConfig.ID]="research";
         }

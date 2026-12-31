@@ -1,0 +1,50 @@
+using UnityEngine;
+using Klei.AI;
+
+namespace Pudding.Slimes
+{
+    public sealed partial class SlimeLife
+    {
+        // Like maturation, create the actual target prefab so saves, filters and the
+        // creature index agree. Do not dispatch a death or a growth event.
+        private bool ReplaceChargedPop()
+        {
+            var prefab=Assets.TryGetPrefab(baby ? Species.ChargedPop.Baby : Species.ChargedPop.Id);
+            if(!prefab)return false;
+            var next=Util.KInstantiate(prefab,transform.GetPosition());
+            if(!next)return false;
+            var life=next.GetComponent<SlimeLife>();
+            life.phase=phase;
+            life.locked=locked;
+            life.happySeconds=happySeconds;
+            life.preferredKcal=preferredKcal;
+            life.tameRecorded=tameRecorded;
+            life.popCooldown=popCooldown;
+            life.popCheck=popCheck;
+            life.popAnger=popAnger;
+            life.popSpent=popSpent;
+            next.SetActive(true);
+            var source=GetComponent<PrimaryElement>();
+            var dest=next.GetComponent<PrimaryElement>();
+            dest.Temperature=source.Temperature;
+            if(source.DiseaseCount>0)dest.AddDisease(source.DiseaseIdx,source.DiseaseCount,"Lightning Rod");
+            foreach(var amount in gameObject.GetAmounts().ModifierList){
+                var target=amount.amount.Lookup(next);
+                if(target!=null)target.value=amount.value;
+            }
+            life.lastAge=life.age.value;
+            SlimeDigestion.Mature(stomach?.stomach,life.stomach?.stomach,charging:true);
+            next.GetComponent<Effects>().CopyEffects(GetComponent<Effects>());
+            var name=GetComponent<UserNameable>()?.savedName;
+            if(!string.IsNullOrEmpty(name))next.GetComponent<UserNameable>()?.SetName(name);
+            next.GetComponent<Navigator>().SetCurrentNavType(GetComponent<Navigator>().CurrentNavType);
+            var facing=GetComponent<Navigator>().facing;
+            if(facing && next.GetComponent<Navigator>().facing)next.GetComponent<Navigator>().facing.SetFacing(facing.GetFacing());
+            if(SelectTool.Instance!=null && SelectTool.Instance.selected==GetComponent<KSelectable>())
+                SelectTool.Instance.Select(next.GetComponent<KSelectable>());
+            paid=true;
+            gameObject.DeleteObject();
+            return true;
+        }
+    }
+}

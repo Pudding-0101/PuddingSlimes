@@ -22,13 +22,13 @@ namespace Pudding.Slimes
             int next=at+dx+dy*width;
             // A ladder stops below a horizontal door. Traverse the opening in one
             // motion, without treating a door cell as a ladder, floor or work site.
-            if(dx==0 && dy!=0 && tier==3 && HorizontalDoor(next))return next+dy*width;
+            if(dx==0 && dy!=0 && tier>=3 && HorizontalDoor(next))return next+dy*width;
             return next;
         }
         bool ThroughHatch(int from,int to,List<Door> touched){
             int middle=(from+to)/2;
             int bottom=from<to?from:to;
-            return tier==3 && Grid.HasLadder[bottom] && HorizontalDoor(middle) &&
+            return tier>=3 && Grid.HasLadder[bottom] && HorizontalDoor(middle) &&
                 (!Inside(from) || Inside(to)) && Pass(middle,from,touched);
         }
         bool Pass(int c,int from=-1,List<Door> touched=null){

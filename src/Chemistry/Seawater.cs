@@ -25,18 +25,15 @@ namespace Pudding.Slimes.Chemistry
         static SimHashes MudHash=>WetIds.HashOf(Seawater.Sludge);
         bool SeaEmpty=>ports.Stored(SettledLiquid)==0 && ports.Stored(SettledWaste)==0 && sediment.ExactMassStored()==0 && sulfurBin.ExactMassStored()==0;
         float SeaMass=>solution.GetMassAvailable(SeaHash);
-        bool SeaNeedsFloc=>(Batch.Stage==Phase.Empty || Batch.Stage==Phase.Fill || Batch.Stage==Phase.Process)
-            && additive.GetMassAvailable(WetIds.Floc)<Seawater.FlocKg;
-
         void StartSea()
         {
-            if(SeaMass<SettlingBatchKg || SeaNeedsFloc || !SeaEmpty)return;
+            if(SeaMass<SettlingBatchKg || WaitingForFloc || !SeaEmpty)return;
             Batch.Begin(Seawater.Recipe,true,24d/24,()=>true);
         }
 
         bool FinishSea(long ticket)
         {
-            if(!SeaEmpty || SeaNeedsFloc ||
+            if(!SeaEmpty || WaitingForFloc ||
                 !ReadHeat(solution,SeaHash.CreateTag(),SettlingBatchKg,out double energy,out double c) ||
                 !ReadHeat(additive,WetIds.Floc,Seawater.FlocKg,out double extra,out double extraC))return false;
             float k=(float)((energy+extra)/(c+extraC));
@@ -62,10 +59,10 @@ namespace Pudding.Slimes.Chemistry
                 return Pick("待排 · 污染水 ","Remaining · Polluted Water ")+ports.Stored(SettledLiquid).ToString("0.##")+
                     Pick(" kg · 硫 "," kg · Sulfur ")+sulfurBin.ExactMassStored().ToString("0.##")+
                     Pick(" kg · 工业污泥 "," kg · Industrial Sludge ")+sediment.ExactMassStored().ToString("0.##")+" kg";
-            if(b.Stage==Phase.Empty || SeaNeedsFloc)
+            if(b.Stage==Phase.Empty || WaitingForFloc)
                 return Pick("含硫海水 ","Sulfurous Seawater ")+SeaMass.ToString("0.##")+" / "+SettlingBatchKg+" kg\n"+
-                    (SeaNeedsFloc?Pick("等待絮凝剂 ","Waiting for Flocculant "):Pick("絮凝剂 ","Flocculant "))+
-                    additive.GetMassAvailable(WetIds.Floc).ToString("0.###")+" / "+Seawater.FlocKg+" kg";
+                    (WaitingForFloc?Pick("等待絮凝剂 ","Waiting for Flocculant "):Pick("絮凝剂 ","Flocculant "))+
+                    FlocStock.ToString("0.###")+" / "+FlocCapacityKg+" kg";
             return (b.Stage==Phase.Fill?Pick("注液","Filling"):Pick("絮凝沉降","Flocculating"))+
                 " · "+(b.Progress*100).ToString("0")+"% · "+b.Remaining.ToString("0.0")+" s";
         }

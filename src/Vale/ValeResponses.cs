@@ -13,6 +13,8 @@ namespace Pudding.Slimes
         WiltCondition wilt;
         KBatchedAnimController anim;
         StandardCropPlant crop;
+        ManualDeliveryKG nutrientDelivery;
+        float? openWidth;
         AttributeInstance rate,usage;
         AttributeModifier slower,irrigation;
         bool? bright;
@@ -27,6 +29,16 @@ namespace Pudding.Slimes
             rate=Db.Get().Amounts.Maturity.Lookup(gameObject).deltaAttribute;
             usage=Db.Get().PlantAttributes.FertilizerUsageMod.Lookup(gameObject);
             growing.CustomGrowStallCondition_IsStalled=TooBright;
+            var nutrient=TagManager.Create(V.Nutrient);
+            foreach(var delivery in GetComponents<ManualDeliveryKG>())
+                if(delivery.RequestedItemTag==nutrient){nutrientDelivery=delivery;break;}
+            Subscribe((int)GameHashes.Uprooted,Disconnect);
+        }
+        // The plot's storage survives the plant. Aborting the current fetch alone
+        // leaves its storage listener able to submit another 10 kg request.
+        void Disconnect(object _)
+        {
+            if(nutrientDelivery?.DebugStorage!=null)nutrientDelivery.SetStorage(null);
         }
         static V.Light Read(GameObject go)
         {
@@ -39,7 +51,24 @@ namespace Pudding.Slimes
             if(slower!=null){rate.Remove(slower);slower=null;}
             if(irrigation!=null){usage.Remove(irrigation);irrigation=null;}
         }
-        protected override void OnCleanUp(){Clear();base.OnCleanUp();}
+        protected override void OnCleanUp()
+        {
+            Disconnect(null);
+            Clear();
+            base.OnCleanUp();
+        }
+        void FoldLeaves(bool fold)
+        {
+            if(fold==openWidth.HasValue)return;
+            if(fold){
+                openWidth=anim.animWidth;
+                anim.animWidth=openWidth.Value*.85f;
+            }else{
+                anim.animWidth=openWidth.Value;
+                openWidth=null;
+            }
+            anim.SetDirty();
+        }
         public void Sim200ms(float dt)
         {
             if(!anim || !growing || !crop || !wilt)return;
@@ -71,8 +100,9 @@ namespace Pudding.Slimes
             string clip=anim.CurrentAnim?.name;
             // A custom growth stall can precede the native wilt notification.
             // Show it immediately but never replace harvest or another source of wilt.
-            crop.preventGrowPositionUpdate=shaded || high;
+            crop.preventGrowPositionUpdate=high;
             if(high && (clip=="grow" || clip=="shade")){
+                FoldLeaves(false);
                 anim.Play(StandardCropPlant.GetWiltAnimFromAnimSet(crop.anims,growing.PercentOfCurrentHarvest()),
                     KAnim.PlayMode.Once);
                 manualWilt=true;
@@ -86,11 +116,14 @@ namespace Pudding.Slimes
                     clip="grow";
                 }
             }
-            if(shaded && clip=="grow")anim.Play("shade",KAnim.PlayMode.Loop);
-            if(!shaded && clip=="shade"){
+            // The old shade loop depicts a full bush at every frame. Resume the
+            // native growth timeline even for a save made in that loop.
+            if(clip=="shade"){
                 anim.Play("grow",KAnim.PlayMode.Paused);
                 crop.RefreshPositionPercent();
+                clip="grow";
             }
+            FoldLeaves(shaded && clip=="grow");
         }
     }
 

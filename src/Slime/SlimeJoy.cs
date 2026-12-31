@@ -32,9 +32,10 @@ namespace Pudding.Slimes
         private Guid status;
         internal bool Available => remaining>0 && life.EligibleForJoy && !life.NeedsMeal;
         // An existing embrace must finish normally, including its single reward.
-        internal bool CanStartHug => Available && !life.RanchBusy;
-        internal bool Seek => CanStartHug && ((Rules.Cycle-remaining)%180f)<60f &&
+        internal bool CanStartHug => Available && !life.RanchBusy && !life.BlocksHug;
+        internal bool Seek => Available && !life.RanchBusy && ((Rules.Cycle-remaining)%180f)<60f &&
             (reaction==null || !reaction.IsReacting);
+        internal bool KeepWaiting => Seek && !life.YieldHug;
         protected override void OnSpawn()
         {
             base.OnSpawn();
@@ -143,9 +144,9 @@ namespace Pudding.Slimes
         {
             start=seeking;
             seeking.MoveTo(SelectFloor,waiting,done)
-                .Transition(done,s=>!s.GetComponent<SlimeJoy>().Seek,UpdateRate.SIM_200ms);
+                .Transition(done,s=>!s.GetComponent<SlimeJoy>().KeepWaiting,UpdateRate.SIM_200ms);
             waiting.PlayAnim("excited_loop",KAnim.PlayMode.Loop)
-                .Transition(done,s=>!s.GetComponent<SlimeJoy>().Seek,UpdateRate.SIM_200ms);
+                .Transition(done,s=>!s.GetComponent<SlimeJoy>().KeepWaiting,UpdateRate.SIM_200ms);
             done.BehaviourComplete(GameTags.Creatures.WantsAHug);
         }
         private static int SelectFloor(Instance smi)

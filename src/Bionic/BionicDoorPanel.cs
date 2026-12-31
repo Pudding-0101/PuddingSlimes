@@ -9,7 +9,7 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(GridRestrictionSerializer),"OnPrefabInit")]
     internal static class BionicDoorModels
     {
-        private static readonly int[] ids=new int[3];
+        private static readonly int[] ids=new int[BionicRules.MaxTier];
         internal static int RobotId {get;private set;}
         internal static int Id(int tier)=>ids[tier-1];
         internal static Tag Model(int i)=>BionicParts.Frames[i];
@@ -50,7 +50,7 @@ namespace Pudding.Slimes
         static void Postfix(AccessControlSideScreen __instance,Door ___doorTarget,Dictionary<Tag,GameObject> ___robotRows)
         {
             if(___doorTarget==null || row==null)return;
-            for(int i=0;i<3;i++){
+            for(int i=0;i<BionicRules.MaxTier;i++){
                 Tag tag=BionicDoorModels.Model(i);
                 if(BionicDoorModels.Id(i+1)==0 || ___robotRows.ContainsKey(tag))continue;
                 row.Invoke(__instance,new object[]{tag});

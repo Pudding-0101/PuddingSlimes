@@ -20,6 +20,15 @@ namespace Pudding.Slimes.Chemistry
         public Storage tank;
         public ManualDeliveryKG fetch;
         public float kgPerSecond;
+        // A continuous inlet has no minimum batch size. Rebuild this choice from
+        // the completed prefab, independently of the serialized pipe/bottle route.
+        [NonSerialized] internal bool continuousFeed;
+        internal ChemLine WithContinuousFeed()
+        {
+            if(!input || pipeOnly || fetch==null)throw new InvalidOperationException("Expected a bottle-capable inlet");
+            continuousFeed=true;
+            return this;
+        }
         [NonSerialized] internal LiquidOutlet outlet;
         [NonSerialized] internal int outletNumber;
         internal ChemLine WithOutlet(LiquidOutlet role)
@@ -51,6 +60,16 @@ namespace Pudding.Slimes.Chemistry
         // Only spawned instances own live lines. Never offer controls on blueprints or prefabs.
         internal bool CanConfigure=>flow!=null && !closed && lines!=null && lines.Length>0;
         internal System.Collections.Generic.IReadOnlyList<ChemLine> ControlLines=>lines;
+
+        // ManualDeliveryKG requests capacity minus stock once stock is BELOW
+        // refillMass. Keep the full target, but avoid a new job after each sip/tick.
+        internal static void SetDeliveryLimits(ManualDeliveryKG request,float kg,bool continuous)
+        {
+            request.capacity=kg;
+            request.refillMass=continuous?kg*.5f:kg;
+            // OnFetchComplete must not immediately chain tiny jobs or bypass a pause.
+            request.FillToCapacity=false;
+        }
 
         // Configure in DoPostConfigureComplete. All ports use explicit offsets. Native main ports are
         // not mixed with them because BuildingLoader auto-installs a consumer.
@@ -85,11 +104,8 @@ namespace Pudding.Slimes.Chemistry
                     l.fetch.choreTypeIDHash=Db.Get().ChoreTypes.MachineFetch.IdHash;
                     l.fetch.SetStorage(l.tank);
                     l.fetch.RequestedItemTag=l.element.CreateTag();
-                    l.fetch.capacity=l.tank.capacityKg;
-                    l.fetch.refillMass=l.fetch.capacity;
+                    SetDeliveryLimits(l.fetch,l.tank.capacityKg,l.continuousFeed);
                     l.fetch.MinimumMass=0.001f;
-                    // OnFetchComplete otherwise creates new jobs even when paused.
-                    l.fetch.FillToCapacity=false;
                     l.fetch.Pause(true,"Chemical port initialization");
                 }
 
@@ -160,11 +176,14 @@ namespace Pudding.Slimes.Chemistry
                 mapped[i]=new ChemLine{
                     slot=spec.slot,x=spec.x,y=spec.y,input=spec.input,pipeOnly=spec.pipeOnly,
                     element=spec.element,kgPerSecond=spec.kgPerSecond,tank=tank,fetch=fetch,
-                    outlet=spec.outlet,outletNumber=spec.outletNumber
+                    outlet=spec.outlet,outletNumber=spec.outletNumber,continuousFeed=spec.continuousFeed
                 };
             }
-            foreach(var line in mapped)
-                if(line.fetch!=null && line.fetch.DebugStorage!=line.tank)line.fetch.SetStorage(line.tank);
+            foreach(var line in mapped){
+                if(line.fetch==null)continue;
+                if(line.fetch.DebugStorage!=line.tank)line.fetch.SetStorage(line.tank);
+                if(line.continuousFeed)SetDeliveryLimits(line.fetch,line.tank.capacityKg,true);
+            }
             source=prototype;
             lines=mapped;
             return true;
@@ -268,7 +287,8 @@ namespace Pudding.Slimes.Chemistry
             l.element=id;l.tank.capacityKg=kg;
             if(l.fetch==null)return;
             l.fetch.Pause(true,"Changing recipe");
-            l.fetch.RequestedItemTag=id.CreateTag();l.fetch.capacity=kg;l.fetch.refillMass=kg;
+            l.fetch.RequestedItemTag=id.CreateTag();
+            SetDeliveryLimits(l.fetch,kg,l.continuousFeed);
         }
 
         // Explicitly requested by the discharge phase, after a switch to bottle.

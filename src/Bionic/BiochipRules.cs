@@ -11,8 +11,15 @@ namespace Pudding.Design.Biochip
         public const string Chip = "PuddingBiochip";
         public const string Art = "pudding_item_biochip_kanim";
         public static readonly IList<string> Stats = Array.AsReadOnly(new[] {
-            "Strength", "Digging", "Construction", "Botany", "Machinery"
+            "Strength", "Digging", "Construction", "Botany", "Machinery", "Cooking"
         });
+
+        public static bool Restore(ref int[] allocation)
+        {
+            // Saves before Cooking stored the first five attributes in this order.
+            if(allocation?.Length==5)Array.Resize(ref allocation,Stats.Count);
+            return TryRemaining(allocation,out _);
+        }
 
         // Any unspent points remain on this chip. Validate before changing state.
         public static bool TryRemaining(int[] allocation, out int remaining)

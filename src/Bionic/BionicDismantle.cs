@@ -13,7 +13,7 @@ namespace Pudding.Slimes
             if (dismantling || !Active.Contains(this) || !gameObject.activeInHierarchy ||
                 gameObject.HasTag(GameTags.Stored) || !Grid.IsValidCell(Grid.PosToCell(gameObject))) return false;
             var battery = GetComponent<BionicCharge>();
-            return battery != null && battery.Visible;
+            return battery != null && battery.Visible && GetComponent<RoyalPilot>()?.Seat==null;
         }
 
         private void DismantleMenu(object data)
@@ -56,7 +56,7 @@ namespace Pudding.Slimes
             try {
                 // Do not let an empty socket create a new delivery during OnStorageChanged.
                 requestedSlots = 0;
-                for(int i=0;i<tier;i++)if(At(i)!=null)At(i).Socket=-1;
+                for(int i=0;i<SlotCount;i++)if(At(i)!=null)At(i).Socket=-1;
                 wanted = 0;
                 filter?.FilterChanged();
                 GetComponent<BionicLeash>()?.StopForDismantle();

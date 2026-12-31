@@ -13,14 +13,14 @@ namespace Pudding.Slimes.Chemistry
             ref Color connectedTint,ref Color disconnectedTint)
         {
             if(type!=EntityCellVisualizer.Ports.LiquidOut || !(__instance is BuildingCellVisualizer))return;
-            var prefab=__instance.GetComponent<Building>()?.Def?.BuildingComplete;
-            if(prefab==null)return;
-            var ports=prefab.GetComponent<ChemPorts>();
-            if(ports==null)return;
-            var line=ports.OutputAt(cell);
-            if(line==null || Palette(line.outletNumber)==0)return;
-            connectedTint=Tint(line.outletNumber,true);
-            disconnectedTint=Tint(line.outletNumber,false);
+            var def=__instance.GetComponent<Building>()?.Def;
+            if(def==null || def.BuildingComplete==null)return;
+            int number=def.PrefabID==WetIds.Reactor
+                ? ReactorLayout.LiquidOutletNumber(cell)
+                : (def.BuildingComplete.GetComponent<ChemPorts>()?.OutputAt(cell)?.outletNumber??0);
+            if(Palette(number)==0)return;
+            connectedTint=Tint(number,true);
+            disconnectedTint=Tint(number,false);
         }
 
         internal static int Palette(int number)

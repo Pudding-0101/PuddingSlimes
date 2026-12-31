@@ -100,8 +100,8 @@ namespace Pudding.Slimes
         private static void AddChassisGuide(List<ContentContainer> rows,SlimeGuide.Material m,int tier)
         {
             rows.Add(SlimeBook.Section(Pick("工作能力","Abilities"),m.Use+Fmt(
-                "\n• 可挖硬度上限为 {0}，能跳过一格宽的空隙。\n• 占用 {1} 点负载，有 {1} 个[Biochip]槽。",
-                "\n• Digs up to hardness {0} and jumps across one-tile gaps.\n• Load cost {1} · [Biochip] slots {1}.",BionicRules.DigHardness(tier),tier)));
+                "\n• 可挖硬度上限为 {0}，能跳过一格宽的空隙。\n• 占用 {1} 点负载，有 {2} 个[Biochip]槽。",
+                "\n• Digs up to hardness {0} and jumps across one-tile gaps.\n• Load cost {1} · [Biochip] slots {2}.",BionicRules.DigHardness(tier),BionicRules.Load(tier),BionicRules.Slots(tier))));
             rows.Add(SlimeBook.Section(Pick("组装材料","Assembly"),m.Source));
             rows.Add(SlimeBook.Section(Pick("工作分配","Job Assignment"),
                 Pick("• 在[BionicStation]的「配置」页分配机体。未分配时不接任务。\n• 在「储存」页勾选要收集的物品。开启「供应」后，它会清扫、补货，也会给窑炉等设备送原料。\n• 关闭「操作」不影响供料。",
@@ -113,7 +113,7 @@ namespace Pudding.Slimes
             rows.Add(SlimeBook.Section(Pick("取料","Supply Sources"),
                 Pick("• 先找绑定的充电站和地面，再查找可达的存储箱、智能存储箱、存储砖和允许手动取物的运输存放器。",
                     "• It checks its station and the floor first, then reachable Storage Bins, Smart Storage Bins, Storage Tiles and Conveyor Receptacles that allow manual pickup.")+
-                (tier>=2?Pick("\n• 需要瓶装液体或气体时，会从已装满的液体或气体装瓶器按需取用。它不会使用手压泵。",
+                (tier==4?Pick("\n• 可从装瓶器取料、操作手压泵并为 TNT 投放器补货。","\n• Uses bottlers and Pitcher Pumps and resupplies the TNT dispenser."):tier>=2?Pick("\n• 需要瓶装液体或气体时，会从已装满的液体或气体装瓶器按需取用。它不会使用手压泵。",
                     "\n• It takes only the amount requested from full Liquid or Gas Bottlers. It cannot use a Pitcher Pump."):"")));
             rows.Add(SlimeBook.Section(Pick("搬运","Hauling"),
                 Fmt("• 基础载重 {0} kg。每多 1 点力量，载重增加 10 kg。\n• 同工种、同优先级的订单可合并取用同种物料，按各处缺口配送，余料带回站内。\n• 满载或装不下下一整堆时返站卸货。",
@@ -121,13 +121,23 @@ namespace Pudding.Slimes
             if(tier>=2)rows.Add(SlimeBook.Section(Pick("建造","Building"),
                 Pick("• 能新建和替换建筑、砖块、背景墙、梯子、管道、运输轨道、电线、自动化线路和运输管道。\n• 需要专门技能的工地由复制人施工。",
                     "• It builds and replaces structures, tiles, backwalls, ladders, pipes, conveyor rails, wires, automation networks and transit tubes.\n• Jobs requiring specialist skills go to Duplicants.")));
-            if(tier==3){
+            if(tier>=2)rows.Add(SlimeBook.Section(Pick("烹饪","Cooking"),
+                Pick("• 开启「烹饪」后，可操作食物压制器、敲蛋桌、电动烤炉、燃气灶、油炸锅、寿司台、备餐台和香料研磨器。\n• 熏炉自动熏制，机体负责取出成品。酿酒桶可接种、重封、按指令泄压和出酒，发酵时间不变。\n• 若游戏提供伽马射线烤炉或三层蛋糕制作任务，也能接单。可用设备取决于已启用的内容。送料由「供应」单独控制。",
+                    "• Enable Cooking to run the Microbe Musher, Egg Cracker, Electric Grill, Gas Range, Deep Fryer, Sushi Bar, Prep Table and Spice Grinder.\n• The Smoker works automatically. The chassis empties it and can inoculate, reseal, vent on request and draw from a Fermentation Keg. Fermentation time stays the same.\n• Gamma Ray Oven and Triple Decker Cake orders are supported when available. Supply controls ingredient delivery separately.")));
+            if(tier==4){
+                rows.Add(SlimeBook.Section(Pick("研究与化学","Science and Chemistry"),
+                    Pick("研究优先级可在机体菜单调节，0 为停用。先选择课题，再备好材料。支持研究站、超级计算机、材料研究终端、轨道研究、[RoyalLab]、望远镜及分析设备。开启操作后可执行基础和高级化学订单、收晶及组装任务。自动设备仍按自身流程运行。",
+                        "Set research priority in the chassis menu. Zero disables it. Select a project and supply the station. Supports research stations, supercomputers, materials and orbital research, the [RoyalLab], scopes and analysis. Enable Operating for chemistry, crystal harvesting and assembly. Automated processes run independently.")));
+                rows.Add(SlimeBook.Section(Pick("驾驶火箭","Rocket Piloting"),
+                    Pick("需要等级 5、机械 20。空载时在机体菜单选择有控制台且未分配驾驶员的火箭。登舰后按正常流程发射。每格及起降各耗 6 千焦，发射另预留 24 千焦。着陆后选择解除驾驶。","Requires level 5 and Machinery 20. Unload and select an unpiloted rocket with a control station from the chassis menu. Launch normally after boarding. Budget 6 kJ per hex, launch and landing plus a 24 kJ reserve. End duty after landing.")));
+            }
+            if(tier>=3){
                 rows.Add(SlimeBook.Section(Pick("农业","Farming"),
                     Pick("• 开启「农业」后，它会播种、施肥、收割，也会拔除标记过的植物。\n• 每块可达的农田取一枚对应种子，余种送回充电站。\n• 在温室里，它会给农业站送肥料，制作微肥并照料作物。",
                         "• Enable Farming to plant, fertilize, harvest and uproot plants marked for removal.\n• It takes one matching seed per reachable plot and returns extras to the station.\n• In a Greenhouse it supplies the Farm Station with Fertilizer, makes Micronutrient Fertilizer and tends crops.")));
                 rows.Add(SlimeBook.Section(Pick("可操作设备","Supported Machines"),
-                    Pick("开启「操作」并下达有效订单。可用设备取决于已启用的内容，管线和辐射粒子仍需正常供应。\n• 精炼加工　碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n• 制造供能　工作台、纺织机、太空服锻造台、人力辐射粒子发生器。\n• 仅能供料　[SlimeWorkbench]、[SlimeAssembler]和修好的[DerelictAssembler]由复制人操作。",
-                        "Enable Operating and queue a valid order. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Delivery only — Duplicants operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler].")));
+                    Pick("开启「操作」并下达有效订单。可用设备取决于已启用的内容，管线和辐射粒子仍需正常供应。\n• 精炼加工　碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n• 制造供能　工作台、纺织机、太空服锻造台、人力辐射粒子发生器。\n• [SlimeWorkbench]、[SlimeAssembler]和修好的[DerelictAssembler]可由复制人或皇家机体操作。高级机体只能为这三台设备供料。",
+                        "Enable Operating and queue a valid order. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Duplicants and Royal units can operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler]. Mk III units can only deliver supplies to these three machines.")));
                 rows.Add(SlimeBook.Section(Pick("机械属性要求","Machinery Requirements"),
                     Fmt("成长和芯片提供的机械属性都算在内。\n• {0} 点　操作原版焊接台。\n• {1} 点　操作爆破弹组装机。\n• {2} 点　在发电厂内用电控站制作微芯片，调校发电机。",
                         "Both training and chip bonuses count.\n• {0} points — Operate the Soldering Station.\n• {1} points — Operate the Blastshot Maker.\n• {2} points — Make Microchips at a Power Control Station and tune generators in a Power Plant.",
@@ -139,9 +149,12 @@ namespace Pudding.Slimes
             rows.Add(SlimeBook.Section(Pick("充电与警报","Charging and Alerts"),
                 Pick("• 电量低于 20% 时必须返站。空闲时，电量低于 90% 才会主动返站充电。充满后继续工作。\n• 黄色警报（!!）不会打断充电或排队。\n• 红色警报期间，开机的机体只要还有电，就会离站执行能接且可达的任务，途中可能耗尽电量。",
                     "• Below 20% it must return to charge. When idle it tops up only below 90%. It resumes work at full charge.\n• Yellow Alert (!!) leaves charging and queues uninterrupted.\n• During Red Alert, a powered-on unit with any charge leaves the dock or queue for a reachable, eligible job. It may run out of power on the way.")));
+            rows.Add(SlimeBook.Section(Pick("属性点","Attribute Points"),
+                SlimeText.Fmt("每升一级获得 {1} 点，每枚已装芯片增加 10 点。在仿生技能面板统一分配，满级满槽共 {0} 点。点击数字输入配点，减号可退点。拆下芯片时，其配点随芯片保留。",
+                    "Each level adds {1} point(s) and each installed chip adds 10. Allocate up to {0} points at full level with all slots filled. Type a value or use the minus button to refund points. Removed chips keep their allocations.",BionicRules.Growth(tier,10)+BionicRules.Slots(tier)*10,BionicRules.Growth(tier,1))));
             rows.Add(SlimeBook.Section(Pick("升级","Leveling Up"),
-                Pick("• 从 0 级升到 1 级需工作 600 秒。此后每级多需 300 秒。每级可分配 1 点属性，最高 10 级。\n• 接单后赶路、取放货物和负重运输都算工时。\n• 空手返站、待机、充电和休眠不计工时。",
-                    "• Level 0 to 1 takes 600 seconds of work. Each next level takes 300 seconds longer. Each level grants 1 attribute point, up to level 10.\n• Travel to jobs, loading, unloading and hauling count as work.\n• Empty returns, idle time, charging and sleep do not.")));
+                Pick("• 从 0 级升到 1 级需工作 600 秒。此后每级多需 300 秒。最高 10 级。\n• 接单后赶路、取放货物和负重运输都算工时。\n• 空手返站、待机、充电和休眠不计工时。",
+                    "• Level 0 to 1 takes 600 seconds of work. Each next level takes 300 seconds longer. Maximum level 10.\n• Travel to jobs, loading, unloading and hauling count as work.\n• Empty returns, idle time, charging and sleep do not.")));
             rows.Add(SlimeBook.Section(Pick("停机与搬迁","Shutdown and Relocation"),
                 Pick("• 选中机体，点击「关机」即可原地停止工作和充电。电量、货物和充电站绑定都会保留。点击「唤醒」才会恢复运行。\n• 清扫无法搬走机体。让有捕获技能的复制人先捕获它，再选中捆绑的机体指定目的地。搬迁时暂停工作，释放后恢复。",
                     "• Select Shut Down to stop work and charging in place. It keeps its charge, cargo and station assignment until you select Wake Up.\n• Sweep cannot move a chassis. Have a Duplicant with the wrangling skill wrangle it, then select the trussed unit and choose a destination. Work resumes on release.")));

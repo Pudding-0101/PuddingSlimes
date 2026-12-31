@@ -54,7 +54,7 @@ namespace Pudding.Slimes
         float next;
         void Update()
         {
-            if(index!=0 || arrow || owner==null || Time.unscaledTime<next)return;
+            if(index!=0 || !arrow || owner==null || Time.unscaledTime<next)return;
             next=Time.unscaledTime+.25f;
             owner.RefreshRows();
         }
@@ -63,23 +63,23 @@ namespace Pudding.Slimes
     public sealed class BionicSkillScreen:SideScreenContent
     {
         static readonly string[] icons={"icon_priority_disabled","icon_priority_down_2","icon_priority_down","icon_priority_flat","icon_priority_up","icon_priority_up_2"};
-        static readonly string[] cn={"供应","挖掘","建造","农业","操作"};
-        static readonly string[] en={"Supply","Digging","Building","Farming","Operating"};
+        static readonly string[] cn={"供应","挖掘","建造","农业","操作","烹饪"};
+        static readonly string[] en={"Supply","Digging","Building","Farming","Operating","Cooking"};
         BionicLeash unit;
         TMP_FontAsset font;
         TextMeshProUGUI points;
-        readonly TextMeshProUGUI[] values=new TextMeshProUGUI[5];
-        readonly Image[] plus=new Image[5], arrows=new Image[5];
+        readonly TextMeshProUGUI[] values=new TextMeshProUGUI[BionicRules.StatCount];
+        readonly Image[] arrows=new Image[BionicRules.StatCount];
         readonly Sprite[] sprites=new Sprite[6];
-        readonly int[] previous=new int[5];
+        readonly int[] previous=new int[BionicRules.StatCount];
         int lastPoints=-1;
         TextMeshProUGUI chipTitle;
-        readonly Image[] chipButtons=new Image[3],chipIcons=new Image[3];
-        readonly TextMeshProUGUI[] chipLabels=new TextMeshProUGUI[3];
-        readonly KInputTextField[] assigned=new KInputTextField[5];
+        readonly Image[] chipButtons=new Image[BionicRules.MaxSlots],chipIcons=new Image[BionicRules.MaxSlots];
+        readonly TextMeshProUGUI[] chipLabels=new TextMeshProUGUI[BionicRules.MaxSlots];
+        readonly KInputTextField[] assigned=new KInputTextField[BionicRules.StatCount];
         KInputTextField editing;
         BionicLeash editingUnit;
-        readonly Image[] more=new Image[5],less=new Image[5];
+        readonly Image[] more=new Image[BionicRules.StatCount],less=new Image[BionicRules.StatCount];
         static void Enable(Image button,bool on){
             button.raycastTarget=on;
             button.color=on?new Color(.56f,.24f,.41f):new Color(.62f,.62f,.64f);
@@ -99,25 +99,22 @@ namespace Pudding.Slimes
         }
         internal void Apply(int i,int delta)
         {
-            if(i>=5){
-                if(unit==null || !isActiveAndEnabled)return;
-                var slots=unit.GetComponent<BionicSlots>();
-                if(i>=15)slots.ToggleSocket(i-15);
-                else slots.AdjustPool((i-5)%5,i>=10?-1:1);
-                RefreshRows();
-                return;
-            }
-            if(unit==null || !isActiveAndEnabled || i<0 || i>=5 || unit.Skill(i)<0)return;
-            if(delta==0){if(unit.Points>0)unit.AddPoint(i);}
-            else if(unit.Priority(i)+delta>=0 && unit.Priority(i)+delta<=5)unit.ShiftPriority(i,delta);
+            if(unit==null || !isActiveAndEnabled || i<0)return;
+            const int n=BionicRules.StatCount;
+            if(i>=3*n)unit.GetComponent<BionicSlots>().ToggleSocket(i-3*n);
+            else if(i>=2*n)unit.Refund(i-2*n);
+            else if(i>=n)unit.AddPoint(i-n);
+            else if(delta!=0 && unit.Skill(i)>=0)unit.ShiftPriority(i,delta);
             RefreshRows();
         }
         internal void RefreshRows()
         {
             if(unit==null || points==null)return;
+            var slots=unit.GetComponent<BionicSlots>();
+            slots.SyncChips();
             int p=unit.Points;
-            points.text=Pick("技能点 ","Points ")+p+"    "+unit.GetComponent<BionicCargo>().LoadLabel();
-            for(int i=0;i<5;i++)
+            points.text=unit.GetComponent<BionicCargo>().LoadLabel();
+            for(int i=0;i<BionicRules.StatCount;i++)
             {
                 int v=unit.Skill(i);
                 bool open=v>=0;
@@ -125,35 +122,40 @@ namespace Pudding.Slimes
                     values[i].text=open?v.ToString():Pick("锁定","Locked");
                     previous[i]=v;
                 }
-                bool add=unit.CanSpend(i);
-                plus[i].raycastTarget=add;
-                plus[i].color=add?new Color(.56f,.24f,.41f):new Color(.62f,.62f,.64f);
                 arrows[i].raycastTarget=open;
                 arrows[i].sprite=sprites[open?Mathf.Clamp(unit.Priority(i),0,5):0];
                 arrows[i].color=open?Color.white:new Color(1,1,1,.24f);
             }
             lastPoints=p;
-            var slots=unit.GetComponent<BionicSlots>();
-            slots.SyncChips();
-            int count=slots.Installed,free=slots.FreePoints;
+            int count=slots.Installed;
             chipTitle.text=Pick("芯片 ","Chips ")+count+"/"+(int)slots.MaxCapacity+
-                Pick("  剩余 ","  Free ")+free+"/"+(count*Pudding.Design.Biochip.Rules.Points);
-            for(int i=0;i<3;i++){
+                Pick("    可用属性点 ","    Points left ")+p+"/"+(unit.GrowthPoints+count*Pudding.Design.Biochip.Rules.Points);
+            for(int i=0;i<BionicRules.MaxSlots;i++){
                 bool unlocked=i<slots.MaxCapacity;
                 chipButtons[i].gameObject.SetActive(unlocked);
                 if(!unlocked)continue;
+                float columns=Mathf.Max(3,slots.MaxCapacity);
+                var socket=chipButtons[i].rectTransform;
+                socket.anchorMin=new Vector2(i/columns,1);
+                socket.anchorMax=new Vector2((i+1)/columns,1);
+                socket.offsetMin=new Vector2(4,-360);
+                socket.offsetMax=new Vector2(-4,-295);
+                chipLabels[i].enableAutoSizing=true;
+                chipLabels[i].fontSizeMin=8;chipLabels[i].fontSizeMax=12;
                 bool installed=slots.At(i)!=null,ordered=slots.Ordered(i);
                 chipIcons[i].color=new Color(1,1,1,installed?1f:ordered?.55f:.19f);
                 chipLabels[i].text=installed?Pick("已安装","Installed"):ordered?Pick("配送中","Ordered"):Pick("＋ 装入","＋ Install");
                 chipButtons[i].color=ordered?new Color(1f,.92f,.72f):Color.white;
             }
-            for(int i=0;i<5;i++){
-                int value=slots.Assigned(i);
+            for(int i=0;i<BionicRules.StatCount;i++){
+                int value=unit.Allocation(i);
+                bool open=unit.Skill(i)>=0;
                 var input=assigned[i];
-                if(count==0 && editing==input)CancelEdit();
+                bool editable=value>0 || (open && p>0);
+                if(!editable && editing==input)CancelEdit();
                 if(input!=editing && !input.isFocused)input.SetTextWithoutNotify(value.ToString());
-                input.interactable=count>0;
-                Enable(more[i],free>0);
+                input.interactable=editable;
+                Enable(more[i],open && p>0);
                 Enable(less[i],value>0);
             }
         }
@@ -229,7 +231,7 @@ namespace Pudding.Slimes
                 if(editing!=field)return;
                 bool accept=editingUnit!=null && editingUnit==unit && !field.wasCanceled && field.isActiveAndEnabled;
                 StopEdit();
-                if(accept)unit.GetComponent<BionicSlots>().SetChipTotal(stat,text);
+                if(accept)unit.SetAllocation(stat,text);
                 RefreshRows();
             });
             box.gameObject.SetActive(true);
@@ -253,7 +255,7 @@ namespace Pudding.Slimes
                 var slots=unit.GetComponent<BionicSlots>();
                 int tier=BionicParts.Tier(unit.gameObject.PrefabID());
                 return BionicSkillHints.Describe(tier,stat,unit.Learned(stat),slots.Assigned(stat),
-                    chip?slots.FreePoints:-1);
+                    chip?unit.Points:-1);
             };
         }
         void Build()
@@ -262,52 +264,50 @@ namespace Pudding.Slimes
             if(sample!=null)font=sample.font;
             for(int j=0;j<6;j++)sprites[j]=Assets.GetSprite(icons[j]);
             var layout=gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight=layout.minHeight=530;
+            layout.preferredHeight=layout.minHeight=588;
             layout.flexibleWidth=1;
             gameObject.AddComponent<Image>().color=new Color(.89f,.89f,.91f);
             points=Label(Child(transform,"Points",9,-6,2,30,true),"",13,TextAlignmentOptions.MidlineLeft);
-            for(int i=0;i<5;i++){
-                var row=Child(transform,"Skill"+i,5,-5,34+i*36,34,true);
+            for(int i=0;i<BionicRules.StatCount;i++){
+                var row=Child(transform,"Skill"+i,5,-5,30+i*35,34,true);
                 row.gameObject.AddComponent<Image>().color=new Color(.98f,.98f,1,.86f);
                 StatTip(row,i,false);
-                Label(Child(row,"Name",6,-128,0,34,true),Pick(cn[i],en[i]),14,TextAlignmentOptions.MidlineLeft);
-                values[i]=Label(Child(row,"Level",-130,-73,0,34),"",14,TextAlignmentOptions.Center);
-                plus[i]=Control(Child(row,"Spend",-69,-39,2,30),i,false);
-                Label(Child(plus[i].transform,"Plus",0,0,0,30,true),"+",22,TextAlignmentOptions.Center).color=Color.white;
+                Label(Child(row,"Name",6,-107,0,34,true),Pick(cn[i],en[i]),14,TextAlignmentOptions.MidlineLeft);
+                values[i]=Label(Child(row,"Level",-105,-39,0,34),"",14,TextAlignmentOptions.Center);
                 Child(row,"PriorityBackground",-34,-4,2,30).gameObject.AddComponent<Image>().color=new Color(.65f,.63f,.69f);
                 arrows[i]=Control(Child(row,"Priority",-34,-4,2,30),i,true);
                 arrows[i].preserveAspect=true;
             }
-            Label(Child(transform,"Help",3,-3,216,27,true),Pick("优先级  左键提高 · 右键降低","Priority   Left +   Right −"),13,TextAlignmentOptions.Center);
-            var tab=Child(transform,"Chip",5,-5,245,24,true);
+            Label(Child(transform,"Help",3,-3,241,27,true),Pick("优先级  左键提高 · 右键降低","Priority   Left +   Right −"),13,TextAlignmentOptions.Center);
+            var tab=Child(transform,"Chip",5,-5,269,24,true);
             tab.gameObject.AddComponent<Image>().color=new Color(.51f,.25f,.37f);
             chipTitle=Label(Child(tab,"Total",0,0,0,24,true),"",13,TextAlignmentOptions.Center);
             chipTitle.color=Color.white;
             var sprite=Def.GetUISprite(BionicParts.Chip).first;
-            for(int i=0;i<3;i++){
-                var socket=Child(transform,"ChipSlot"+i,0,0,271,65);
-                socket.anchorMin=new Vector2(i/3f,1);
-                socket.anchorMax=new Vector2((i+1)/3f,1);
-                socket.offsetMin=new Vector2(4,-336);
-                socket.offsetMax=new Vector2(-4,-271);
-                chipButtons[i]=Control(socket,15+i,false);
+            for(int i=0;i<BionicRules.MaxSlots;i++){
+                var socket=Child(transform,"ChipSlot"+i,0,0,295,65);
+                socket.anchorMin=new Vector2(i/(float)BionicRules.MaxSlots,1);
+                socket.anchorMax=new Vector2((i+1)/(float)BionicRules.MaxSlots,1);
+                socket.offsetMin=new Vector2(4,-360);
+                socket.offsetMax=new Vector2(-4,-295);
+                chipButtons[i]=Control(socket,3*BionicRules.StatCount+i,false);
                 var icon=Child(socket,"Icon",0,0,2,40,true).gameObject.AddComponent<Image>();
                 icon.sprite=sprite;icon.preserveAspect=true;icon.raycastTarget=false;
                 chipIcons[i]=icon;
                 chipLabels[i]=Label(Child(socket,"State",0,0,42,21,true),"",12,TextAlignmentOptions.Center);
             }
-            for(int i=0;i<5;i++){
-                var row=Child(transform,"Allocation"+i,5,-5,342+i*32,30,true);
+            for(int i=0;i<BionicRules.StatCount;i++){
+                var row=Child(transform,"Allocation"+i,5,-5,366+i*32,30,true);
                 row.gameObject.AddComponent<Image>().color=Color.clear;
                 StatTip(row,i,true);
                 Label(Child(row,"Stat",6,-112,0,30,true),BionicParts.Label(i),13,TextAlignmentOptions.MidlineLeft);
                 assigned[i]=PointField(row,i);
-                less[i]=Control(Child(row,"Refund",-65,-36,1,28),10+i,false);
-                more[i]=Control(Child(row,"Assign",-32,-3,1,28),5+i,false);
+                less[i]=Control(Child(row,"Refund",-65,-36,1,28),2*BionicRules.StatCount+i,false);
+                more[i]=Control(Child(row,"Assign",-32,-3,1,28),BionicRules.StatCount+i,false);
                 Label(Child(less[i].transform,"Minus",0,0,0,28,true),"−",20,TextAlignmentOptions.Center).color=Color.white;
                 Label(Child(more[i].transform,"Plus",0,0,0,28,true),"+",20,TextAlignmentOptions.Center).color=Color.white;
             }
-            Label(Child(transform,"ChipHelp",3,-3,502,24,true),Pick("点击数字配点，取出芯片保留配点","Type points. Ejected chips keep them."),12,TextAlignmentOptions.Center);
+            Label(Child(transform,"ChipHelp",3,-3,560,24,true),Pick("成长与芯片共用点数，点击数字分配","Shared points. Type to allocate."),12,TextAlignmentOptions.Center);
         }
     }
 }

@@ -1,4 +1,6 @@
 using HarmonyLib;
+using System.Runtime.CompilerServices;
+using Pudding.Slimes.Chemistry;
 using JobScore=Chore.Precondition.Context;
 using UnityEngine;
 using System.Collections.Generic;
@@ -17,6 +19,7 @@ namespace Pudding.Slimes
         private int kind=-1,stand,goal;
         private Component job;
         private Chore uprootOrder;
+        private BionicKitchen kitchen;
         private Pickupable seed;
         private int deliveryStand;
         internal bool CarryingSeed {get;private set;}
@@ -66,6 +69,8 @@ namespace Pudding.Slimes
             return true;
         }
         bool LockTarget(){
+            if(royalTask!=null)return RoyalReady(job as Workable,royalTask) && HoldChore(royalTask);
+            if(kitchen!=null)return kitchen.Ready() && HoldChore(kitchen.Task);
             if(supplyOrder!=null)return HoldRequest(supplyOrder);
             if(job is ManualDeliveryKG req){
                 var list=req.DebugFetchList;
@@ -97,6 +102,7 @@ namespace Pudding.Slimes
             if(target is ComplexFabricator)return machineTask.GetValue(target) as Chore;
             if(target is Constructable)return construction.GetValue(target) as Chore;
             if(target is PlantablePlot)return sowing.GetValue(target) as Chore;
+            if(target is Workable work)return BionicKitchen.Find(work.gameObject)?.Task;
             return null;
         }
         bool ReserveJob(){
@@ -115,7 +121,10 @@ namespace Pudding.Slimes
             if(kg>0 && (supplyOrder!=null || job is ManualDeliveryKG || job is Tinkerable))
                 kg=ReserveRun(source,kg);
             if(kg<=0 || kg>source.FetchTotalAmount+.0001f)return false;
-            if(supplyOrder!=null && source.targetWorkable is Bottler bottle){
+            if(source.targetWorkable is LiquidPumpingStation well){
+                if(supplyOrder==null || !PumpReady(well,source,stand) || !claimed.Add(well))return false;
+                pump=well;
+            }else if(supplyOrder!=null && source.targetWorkable is Bottler bottle){
                 if(!BottleReady(bottle,source,stand) || !claimed.Add(bottle))return false;
                 bottleSource=bottle;
             }else if(source.storage!=null && source.storage!=Home?.GetComponent<Storage>()){
@@ -130,6 +139,7 @@ namespace Pudding.Slimes
         bool HasTicket(Pickupable p)=>p!=null && p==reservedStack && p.FindReservedAmount(ownerId)+.0001f>=reservedKg;
         internal bool TakenByOther(Pickupable p)=>p==reservedStack?!HasTicket(p):p.ReservedAmount>0;
         void ReleaseStack(){
+            StopPump();
             var p=reservedStack;
             reservedStack=null;binSource=null;
             if(!ReferenceEquals(bottleSource,null))claimed.Remove(bottleSource);
@@ -184,7 +194,12 @@ namespace Pudding.Slimes
             }
         }
         void ReleaseJob(){
+            StopRoyal();
             uprootOrder=null;
+            if(kitchen!=null){
+                if(working)kitchen.Stop();
+                kitchen=null;
+            }
             ClearTaskMeter();
             ReleaseReservations();
             if(working && motion!=null && !motion.Moving)motion.StopAction(battery!=null && battery.CanAnimate);
@@ -222,8 +237,11 @@ namespace Pudding.Slimes
         static bool CanStaff(Workable work,string perk=null)=>work!=null && !work.requireMinionToWork &&
             (string.IsNullOrEmpty(work.requiredSkillPerk) || work.requiredSkillPerk==perk);
         bool Build(Constructable b,int at)=>CanStaff(b) && construction.GetValue(b) is Chore task && task.IsValid() && task.driver==null && AtOffset(b,at);
-        bool Operate(ComplexFabricator f,int at){
-            if(f==null || f.CurrentWorkingOrder==null || !SupportedMachine(f,Skill(4)) || !f.WaitingForWorker ||
+        static int StationSkill(ComplexFabricator f)=>f.Workable!=null &&
+            f.Workable.AttributeConverter==Db.Get().AttributeConverters.CookingSpeed?BionicRules.Cooking:4;
+        bool Operate(ComplexFabricator f,int at,int stat){
+            if(f==null || f.CurrentWorkingOrder==null || StationSkill(f)!=stat ||
+                !(stat==BionicRules.Cooking?CanCook(f):SupportedMachine(f,Skill(4)) || RoyalMachine(f)) || !f.WaitingForWorker ||
                 !(machineTask.GetValue(f) is Chore task) || !task.IsValid() || task.driver!=null)return false;
             return AtOffset(f.Workable,at);
         }
@@ -238,6 +256,17 @@ namespace Pudding.Slimes
         // Whitelist by prefab ID, independent of DLC installation. Recheck the
         // live workstation too: a changed skill or work attribute must not be bypassed.
         const string RadboltGenerator="ManualHighEnergyParticleSpawner";
+        bool CanCook(ComplexFabricator f){
+            if(tier<2 || !f.duplicantOperated || f.HasWorker || f.Workable==null)return false;
+            Tag id=f.gameObject.PrefabID();
+            string perk=null;
+            if(id=="CookingStation" || id=="PuddingFermentationKeg")perk=Db.Get().SkillPerks.CanElectricGrill.Id;
+            else if(id=="GourmetCookingStation")perk=Db.Get().SkillPerks.CanGasRange.Id;
+            else if(id=="Deepfryer")perk=Db.Get().SkillPerks.CanDeepFry.Id;
+            else if(id=="SushiBar")perk=Db.Get().SkillPerks.CanSushiBar.Id;
+            else if(!(id=="MicrobeMusher" || id=="EggCracker" || id=="PuddingPrepTable" || id=="GammaRayOven"))return false;
+            return StationReady(f,perk);
+        }
         internal static bool SupportedMachine(ComplexFabricator f,int machinery){
             if(f==null || !f.duplicantOperated || f.Workable==null ||
                 f.Workable.AttributeConverter!=Db.Get().AttributeConverters.MachinerySpeed)return false;
@@ -253,6 +282,9 @@ namespace Pudding.Slimes
                 id=="SupermaterialRefinery" || id=="DiamondPress" || id=="FabricatedWoodMaker" ||
                 id=="SludgePress" || id=="MilkPress" || id=="CraftingTable" ||
                 id=="ClothingFabricator" || id=="SuitFabricator" || id==RadboltGenerator))return false;
+            return StationReady(f,perk);
+        }
+        static bool StationReady(ComplexFabricator f,string perk){
             if(!CanStaff(f.Workable,perk))return false;
             var building=f.GetComponent<Building>();
             string required=building==null?null:building.Def?.RequiredSkillPerkID;
@@ -268,14 +300,16 @@ namespace Pudding.Slimes
         }
         bool CanSupply(ComplexFabricator f,int at)=>f!=null && SupplyAccess(f.inStorage,at) &&
             (!f.gameObject.TryGetComponent<Operational>(out var op) || op.IsOperational);
-        static bool SupplyTask(FetchOrder2 line){
+        bool SupplyTask(FetchOrder2 line){
             if(!IdleOrder(line))return false;
+            if(tier==4 && line.Destination!=null && line.Destination.gameObject.PrefabID()=="PuddingTntDispenser")return true;
             var groups=line.Chores[0].choreType?.groups;
             if(groups!=null)foreach(var group in groups)if(group.Id=="Hauling")return true;
             return false;
         }
         bool ManualInput(ManualDeliveryKG request,FetchList2 list,int at){
             if(request==null || !request.isActiveAndEnabled || request.IsPaused ||
+                tier!=4 && request.gameObject.PrefabID()=="PuddingTntDispenser" ||
                 list==null || list!=request.DebugFetchList || list.InProgress || list.IsComplete ||
                 list.Destination!=request.DebugStorage || list.FetchOrders.Count!=1 ||
                 !SupplyAccess(list.Destination,at) || list.Destination.gameObject!=request.gameObject)return false;
@@ -407,7 +441,7 @@ namespace Pudding.Slimes
             if(!interruptScan && !ReferenceEquals(binSource,null))return p==reservedStack && BinReady(binSource,p,at);
             if(!interruptScan && !ReferenceEquals(bottleSource,null))return p==reservedStack && BottleReady(bottleSource,p,at);
             if(p.targetWorkable is Bottler b)return !claimed.Contains(b) && BottleReady(b,p,at);
-            if(p.targetWorkable is LiquidPumpingStation)return false;
+            if(p.targetWorkable is LiquidPumpingStation well)return PumpReady(well,p,at);
             if(p.storage!=null){
                 if(Home!=null && p.storage==Home.GetComponent<Storage>())
                     return at==anchor && p.storage.allowItemRemoval && p.storage.items.Contains(p.gameObject);
@@ -501,7 +535,7 @@ namespace Pudding.Slimes
         }
         bool BottlePickup(float dt){
             if(!working){
-                if(!motion.BeginWork(tier==3?"operate_loop":"build_loop",false)){ReleaseJob();return false;}
+                if(!motion.BeginWork(tier>=3?"operate_loop":"build_loop",false)){ReleaseJob();return false;}
                 working=true;progress=0;
             }
             if(!motion.Busy){ReleaseJob();return false;}
@@ -514,6 +548,7 @@ namespace Pudding.Slimes
         void Supply(float dt){
             float kg=Missing(job,supplyOrder,supplyTag);
             if(!carryingInput){
+                if(pump!=null && !DrawLiquid(dt))return;
                 if(bottleSource!=null && !BottlePickup(dt))return;
                 ExploreDelivery(stand,deliveryStand);
                 if(!parent.ContainsKey(deliveryStand) || !parent.ContainsKey(anchor) ||
@@ -700,6 +735,7 @@ namespace Pudding.Slimes
                 if(!Reach(at,c))continue;
                 scannedSourceCells.Add(c);
                 FindBin(building,c);
+                if(tier==4)IndexPump(building,c);
                 if(tile!=building)FindBin(tile,c);
                 if(obj==null)continue;
                 for(var n=obj.GetComponent<Pickupable>()?.objectLayerListItem;n!=null;n=n.nextItem){
@@ -1008,7 +1044,7 @@ namespace Pudding.Slimes
             claimed.Add(seed);CarryingSeed=true;
             stand=deliveryStand;Route(stand);
         }
-        private readonly int[] weights=new int[5];
+        private readonly int[] weights=new int[BionicRules.StatCount];
         struct Candidate{
             internal JobScore score;
             internal Component target;
@@ -1044,7 +1080,8 @@ namespace Pudding.Slimes
             seenLines.Clear();seenTools.Clear();possibleDrops.Clear();
             sourcesIndexed=false;
             bool any=false;
-            for(int i=0;i<5;i++){weights[i]=haulingOnly && i!=0?0:Priority(i);any|=weights[i]>0;}
+            for(int i=0;i<weights.Length;i++){weights[i]=haulingOnly && i!=0?0:Priority(i);any|=weights[i]>0;}
+            if(tier==4 && !haulingOnly)PlanRoyal();
             if(!any)return;
             foreach(int at in cells){
                 for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){
@@ -1097,9 +1134,13 @@ namespace Pudding.Slimes
                         PlanManual(b,at,t);
                         if(foundation!=b)PlanManual(foundation,at,t);
                     }
-                    if(b!=null && (weights[4]>0 || weights[0]>0) && b.TryGetComponent<ComplexFabricator>(out var f) &&
+                    if(b!=null && weights[BionicRules.Cooking]>0 && BionicKitchen.Find(b) is BionicKitchen cook &&
+                        !claimed.Contains(cook.Work) && Inside(Grid.PosToCell(b)) && AtOffset(cook.Work,at) && cook.Ready())
+                        Select(BionicRules.Cooking,cook.Work,at,Grid.PosToCell(b));
+                    if(b!=null && (weights[4]>0 || weights[BionicRules.Cooking]>0 || weights[0]>0) && b.TryGetComponent<ComplexFabricator>(out var f) &&
                         !claimed.Contains(f) && Inside(Grid.PosToCell(b))){
-                        if(weights[4]>0 && Operate(f,at))Select(4,f,at,t);
+                        int stationStat=StationSkill(f);
+                        if(weights[stationStat]>0 && Operate(f,at,stationStat))Select(stationStat,f,at,t);
                         if(weights[0]>0 && !cargo.Loaded && f.DebugFetchLists.Count>0 && CanSupply(f,at)){
                             foreach(var list in f.DebugFetchLists){
                                 if(list.Destination!=f.inStorage)continue;
@@ -1117,7 +1158,9 @@ namespace Pudding.Slimes
         }
         bool StartChoice(){
             if(choice.target==null)return false;
-            kind=choice.category;job=choice.target;goal=choice.tile;seed=choice.item;
+            kind=choice.category;job=choice.target;
+            if(tier==4 && kind==4 && job is Workable rw)royalTasks.TryGetValue(rw,out royalTask);
+            goal=choice.tile;seed=choice.item;
             deliveryStand=choice.at;stand=choice.sourceAt<0?choice.at:choice.sourceAt;
             supplyList=choice.list;supplyOrder=choice.request;supplyTag=choice.tag;
             var delivery=supplyList==null?job as ManualDeliveryKG:null;
@@ -1126,6 +1169,10 @@ namespace Pudding.Slimes
             choice=default;alertRetry=1f;
             ImprovePickup();
             claimed.Add(job);if(seed!=null)claimed.Add(seed);
+            if(kind==BionicRules.Cooking && job is Workable){
+                kitchen=BionicKitchen.Find(job.gameObject);
+                if(kitchen==null || kitchen.Work!=job){ReleaseJob();return false;}
+            }
             bool reserved=ReserveJob();
             possibleDrops.Clear();
             if(!reserved){ReleaseJob();Explore(Grid.PosToCell(gameObject));return false;}
@@ -1139,7 +1186,7 @@ namespace Pudding.Slimes
             alertRetry=1f;
             var map=gameObject.GetMyWorld();
             if(map==null || !map.IsYellowAlert())return false;
-            var task=NativeTask(job,supplyOrder);
+            var task=royalTask??NativeTask(job,supplyOrder);
             interrupted=BionicSchedule.Score(task,Priority(kind),0,task==null?job.GetComponent<Prioritizable>():null);
             if(BionicSchedule.Emergency(interrupted)){interrupted=default;return false;}
             Explore(c);
@@ -1156,8 +1203,10 @@ namespace Pudding.Slimes
             return true;
         }
         bool Valid(){
-            if(job==null || !job.gameObject.activeInHierarchy || !Inside(goal) || Priority(kind)==0)return false;
+            if(job==null || !job.gameObject.activeInHierarchy || !Inside(goal) || (royalTask!=null && ResearchJob(job)?researchRank:Priority(kind))==0)return false;
             if(!LockTarget())return false;
+            if(royalTask!=null)return working || AtOffset((Workable)job,stand);
+            if(kitchen!=null)return AtOffset(kitchen.Work,stand);
             if(supplyList!=null)return StillRequested();
             if(job is TinkerStation station)return CanMakeTools(station,stand);
             if(job is Tinkerable crop)return seed==null?CanTend(crop,stand,goal,false):
@@ -1170,7 +1219,7 @@ namespace Pudding.Slimes
                     if(job is ManualDeliveryKG request)return Reach(deliveryStand,goal) && FarmNeed(request,goal)>0 && FertilizerMatches(request,seed,stand);
                     if(job is Uprootable root)return UprootReady(root,stand,goal);
                     return job is Harvestable plant?HarvestReady(plant,stand,goal):Reach(deliveryStand,goal) && Sow((PlantablePlot)job,seed,stand);
-                case 4:return Operate((ComplexFabricator)job,stand) && ((ComplexFabricator)job).CurrentWorkingOrder==order;
+                case 4:case BionicRules.Cooking:return Operate((ComplexFabricator)job,stand,kind) && ((ComplexFabricator)job).CurrentWorkingOrder==order;
                 default:return false;
             }
         }
@@ -1199,14 +1248,14 @@ namespace Pudding.Slimes
             }
         }
 
-        internal static float WorkRate(Component task,int skill,int cell){
+        internal static float WorkRate(Component task,int skill,int cell,bool kitchenWork=false){
             var rates=Db.Get().AttributeConverters;
-            var converter=task is Diggable?rates.DiggingSpeed:
+            var converter=kitchenWork?rates.CookingSpeed:task is Diggable?rates.DiggingSpeed:
                 task is Constructable?rates.ConstructionSpeed:
                 (task is TinkerStation && task.gameObject.PrefabID()=="PowerControlStation") ||
                 (task is Tinkerable device && device.addedEffect=="PowerTinker")?rates.MachinerySpeed:
                 task is Harvestable || task is Uprootable || task is TinkerStation?rates.HarvestSpeed:
-                task is ComplexFabricator?rates.MachinerySpeed:
+                task is ComplexFabricator fab?(StationSkill(fab)==BionicRules.Cooking?rates.CookingSpeed:rates.MachinerySpeed):
                 // Seed and nutrient deliveries have custom timers, not harvest chores.
                 rates.PlantTendSpeed;
             var work=task is ComplexFabricator machine?machine.Workable:
@@ -1221,6 +1270,7 @@ namespace Pudding.Slimes
             return Mathf.Max(rate,work!=null && minimumRate?.GetValue(work) is float floor?floor:.5f);
         }
         void Execute(float dt){
+            if(royalTask!=null){WorkRoyal(dt);return;}
             if(supplyList!=null){Supply(dt);return;}
             if(job is ManualDeliveryKG request && !carryingFertilizer){CollectFertilizer(FarmNeed(request,goal));return;}
             if(job is Tinkerable target && seed!=null){DeliverTools(target);return;}
@@ -1232,16 +1282,24 @@ namespace Pudding.Slimes
             }
             if(!working){
                 bool atStation=job is TinkerStation || (job is ManualDeliveryKG && job.GetComponent<TinkerStation>()!=null);
-                string clip=atStation || kind==4?"operate_loop":job is Tinkerable || job is ManualDeliveryKG?"fertilize_loop":
+                string clip=kind==BionicRules.Cooking && tier==2?"build_loop":atStation || kind==4 || kind==BionicRules.Cooking?"operate_loop":job is Tinkerable || job is ManualDeliveryKG?"fertilize_loop":
                     job is Uprootable?"dig_loop":job is Harvestable?"harvest_loop":actions[kind];
                 if(!motion.BeginWork(clip,goal%width<stand%width)){ReleaseJob();return;}
                 working=true;
-                if(job is ComplexFabricator machine)StartMachine(machine);
+                if(kitchen!=null)kitchen.Start();
+                else if(job is ComplexFabricator machine)StartMachine(machine);
                 else if(job is TinkerStation){running=job.GetComponent<Operational>();running.SetActive(true);}
             }
             if(!motion.Busy){ReleaseJob();return;}
-            float delta=dt*WorkRate(job,Skill(kind),stand);
+            float delta=dt*WorkRate(job,Skill(kind),stand,kitchen!=null);
             Earn(dt);battery.Travel(dt);
+            if(kitchen!=null){
+                if(AdvanceTask(job,delta,kitchen.Duration)){
+                    kitchen.Finish();
+                    ReleaseJob();
+                }else kitchen.Animate(progress);
+                return;
+            }
             if(kind==1 || kind==2)ShowNativeMeter((Workable)job);
             if(kind==1){
                 ((Diggable)job).WorkTick(null,delta);
@@ -1305,4 +1363,92 @@ namespace Pudding.Slimes
             ReleaseJob();
         }
     }
+
+    // These work orders are issued by state machines, outside the fabricator queue.
+    // Bind to a particular native order, so a cancellation cannot finish a new one.
+    internal sealed class BionicKitchen
+    {
+        static readonly ConditionalWeakTable<GameObject,BionicKitchen> orders=new ConditionalWeakTable<GameObject,BionicKitchen>();
+        static readonly System.Reflection.MethodInfo succeed=AccessTools.Method(typeof(StandardChoreBase),"Succeed");
+        internal readonly Workable Work;
+        internal readonly Chore Task;
+        readonly Operational power;
+        Edible food;
+        SpiceGrinder.Option seasoning;
+        bool started;
+        internal float Duration {get;private set;}
+
+        BionicKitchen(Workable work,Chore task){
+            Work=work;Task=task;power=work.GetComponent<Operational>();
+        }
+        internal static void Register(Chore task){
+            if(!(task is StandardChoreBase native) || !(task.target is Workable work))return;
+            var key=work.gameObject;
+            var order=new BionicKitchen(work,task);
+            orders.Remove(key);
+            orders.Add(key,order);
+            native.onCleanup+=_=>{
+                if(orders.TryGetValue(key,out var active) && active==order)orders.Remove(key);
+            };
+        }
+        internal static BionicKitchen Find(GameObject building)=>
+            orders.TryGetValue(building,out var order)?order:null;
+
+        internal bool Ready(){
+            if(Work==null || Find(Work.gameObject)!=this || !Task.IsValid() || Task.driver!=null ||
+                Work.GetWorker()!=null || (power!=null && !power.IsFunctional))return false;
+            // A full smoker deliberately disables production while its tray awaits emptying.
+            if(Work is FoodSmokerWorkableEmpty){
+                var bin=Work.GetComponent<ComplexFabricator>()?.outStorage;
+                return bin!=null && !bin.IsEmpty();
+            }
+            if(power!=null && !power.IsOperational)return false;
+            if(Work is KegFinish keg)return keg.ReadyForSlime(Task);
+            if(Work is SpiceGrinderWorkable mill){
+                var grinder=mill.Grinder;
+                if(grinder==null || grinder.SelectedOption==null || grinder.CurrentFood==null)return false;
+                if(started)return food==grinder.CurrentFood && seasoning==grinder.SelectedOption;
+                return grinder.CanSpice(grinder.CurrentFood.Calories);
+            }
+            return Work is PartyCakeWorkable;
+        }
+
+        internal void Start(){
+            started=true;
+            Duration=Work.GetWorkTime();
+            if(Work is SpiceGrinderWorkable mill){
+                food=mill.Grinder.CurrentFood;
+                seasoning=mill.Grinder.SelectedOption;
+                Duration=food.Calories/1000000f*5f*mill.GetTotalSpeedModifier();
+                mill.Grinder.UpdateFoodSymbol();
+                power?.SetActive(true);
+            }else if(Work is KegFinish keg)keg.StartSlimeVent();
+            else if(Work is PartyCakeWorkable && Work.WorkTimeRemaining>0)
+                Duration=Mathf.Min(Duration,Work.WorkTimeRemaining);
+        }
+        internal void Animate(float elapsed){
+            if(!(Work is PartyCakeWorkable) || Duration<=0)return;
+            Work.WorkTimeRemaining=Duration-elapsed;
+            Work.GetComponent<KBatchedAnimController>()?.SetPositionPercent(Work.GetPercentComplete());
+        }
+        internal void Finish(){
+            if(!Ready())return;
+            if(Work is SpiceGrinderWorkable mill){
+                if(!mill.Grinder.CanSpice(food.Calories))return;
+                mill.Grinder.SpiceFood();
+            }else if(Work is KegFinish keg)keg.FinishForSlime(Task);
+            else if(Work is PartyCakeWorkable)Work.WorkTimeRemaining=Work.GetWorkTime();
+            // Native success runs the smoker's drop callback and advances one cake tier.
+            // SpiceFood can already have retired the order during its state transition.
+            if(Task.IsValid())succeed.Invoke(Task,new object[]{"Bionic cooking"});
+        }
+        internal void Stop(){
+            if(!started || Work==null)return;
+            started=false;
+            if(Work is KegFinish keg && Work.GetWorker()==null)keg.StopSlimeVent();
+            if(Work is SpiceGrinderWorkable && power!=null && Work.GetWorker()==null)power.SetActive(false);
+            food=null;seasoning=null;
+        }
+    }
+
 }

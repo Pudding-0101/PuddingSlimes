@@ -18,7 +18,7 @@ namespace Pudding.Slimes
             foreach(var id in RoyalKnowledge.Ids) if(Get(id)!=null) count++;
             if(Get(RoyalKnowledge.Point)!=null) count++;
             if(Get(Nightglow.Icon)!=null) Debug.Log("[PuddingSlimes] Nightglow Spice icon ready");
-            Debug.Log("[PuddingSlimes] Registered "+count+"/10 station and research icons");
+            Debug.Log("[PuddingSlimes] Registered "+count+"/11 station and research icons");
         }
 
         internal static bool IsStation(string id) => Array.IndexOf(Buildings,id)>=0;

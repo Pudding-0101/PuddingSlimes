@@ -50,6 +50,7 @@ namespace Pudding.Slimes
     {
         // Smooth, periodic fields in world coordinates. No per-cell allocations or random flicker.
         static readonly Color32[] mist=MakeMist();
+        static readonly Color32[] ammoniaMist=AmmoniaMatter.MakeMist();
         static Color32[] MakeMist()
         {
             var map=new Color32[64*64];
@@ -73,8 +74,10 @@ namespace Pudding.Slimes
                 int row=(y&63)<<6;
                 for(int x=x0;x<=x1;x++){
                     int cell=Grid.XYToCell(x,y);
-                    if(!Grid.IsActiveWorld(cell) || Grid.Element[cell].id!=gas)continue;
-                    Color32 c=mist[row+(x&63)];
+                    if(!Grid.IsActiveWorld(cell))continue;
+                    var id=Grid.Element[cell].id;
+                    if(id!=gas && id!=AmmoniaMatter.Vapor)continue;
+                    Color32 c=(id==gas ? mist : ammoniaMist)[row+(x&63)];
                     texture_region.SetBytes(x,y,c.r,c.g,c.b,255);
                 }
             }

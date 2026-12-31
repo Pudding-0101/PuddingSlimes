@@ -125,7 +125,7 @@ namespace Pudding.Slimes
         bool Supported(int c)
         {
             int below=c-width;
-            return (tier==3 && Grid.HasLadder[c]) ||
+            return (tier>=3 && Grid.HasLadder[c]) ||
                 (Grid.IsValidCell(below) && Grid.WorldIdx[below]==world && (Grid.FakeFloor[below] || (Grid.Solid[below] && !Grid.HasDoor[below])));
         }
         bool Edge(int c,int next,List<Door> touched=null)
@@ -224,6 +224,7 @@ namespace Pudding.Slimes
                 if(Home!=null)Home.LeaveLine(this);
                 battery.InDockQueue=false;ReleaseJob();return;
             }
+            if(tier==4 && PilotTick(dt))return;
             if(assignedPost==null)return;
             var key=assignedPost.Get();
             if(key==null){Assign(null);return;}
@@ -274,7 +275,7 @@ namespace Pudding.Slimes
         internal bool CanLand(int from,int next,List<Door> touched=null)
         {
             var post=assignedPost?.Get();
-            return post!=null && Grid.PosToCell(post.gameObject)==anchor && path.Count>0 &&
+            return (piloting || post!=null && Grid.PosToCell(post.gameObject)==anchor) && path.Count>0 &&
                 path.Peek()==next && start==from && Edge(from,next,touched);
         }
         internal void Land(int from,int next)

@@ -86,8 +86,12 @@ namespace Pudding.Slimes
             Add("PlasticFeed",SlimeText.Pick("塑料核心","Plastic Core")); Add("SteelFeed",SlimeText.Pick("高阶金属化核心","Advanced Metallic Core"));
             items.Add(FossilLockerConfig.Counted(FossilLockerConfig.Egg,SlimeText.Pick("尘封化石蛋","Dusty Fossil Egg"),
                 SlimeText.Pick("用培养皿中的水和凝胶复苏。","Revive with water and gel in a culture dish."),"pudding_item_fossil_egg_kanim",10));
-            items.Add(FossilLockerConfig.Counted(FossilLockerConfig.Battery,SlimeText.Pick("生物电池","Bio Battery"),
-                SlimeText.Pick("组构时装入机体，可在充电站反复充电。","Installed during assembly and recharged at a charging station."),"pudding_item_bio_battery_kanim",40));
+            var emptyCell=FossilLockerConfig.Counted(FossilLockerConfig.Battery,SlimeText.Pick("生物电池","Bio Battery"),
+                SlimeText.Pick("可装入仿生机体，也可放在引雷针附近充入 1 BE。","Install during assembly or charge near a Lightning Rod for 1 BE."),"pudding_item_bio_battery_kanim",40);
+            emptyCell.AddOrGet<ChargeableCell>();
+            items.Add(emptyCell);
+            items.Add(FossilLockerConfig.Counted(Chemistry.PulseOrder.FullCell,SlimeText.Pick("满生物电池","Charged Bio Battery"),
+                SlimeText.Pick("储存 1 BE。脉冲反应釜完成电击后返还空电池。","Stores 1 BE. The Pulse Reactor returns an empty cell after use."),"pudding_item_bio_battery_kanim",40));
             Extras.AddItems(items);
             FieldCurio.AddItems(items);
             BionicParts.AddItems(items);
@@ -106,6 +110,8 @@ namespace Pudding.Slimes
             foreach(var gift in RoyalGift.All)
                 if(gift.id==id) return gift.art+"_kanim";
             if(id=="PuddingStarDust") return "pudding_item_stardust_kanim";
+            if(id==NitrideMaterial.Id) return "pudding_item_titaniumnitride_kanim";
+            if(id==NeutronAlloy.Id) return "pudding_item_neutronalloy_kanim";
             if(id==TungstenSteel.Id) return "pudding_item_tungstensteel_kanim";
             if(id==MemorySteel.Id) return "pudding_item_memorysteel_kanim";
             if(id=="PuddingRoyalAlloy") return "pudding_item_royalalloy_kanim";
@@ -124,7 +130,7 @@ namespace Pudding.Slimes
             var art=Assets.GetAnim(anim);
             // Def.GetUISprite resolves element IDs before consulting the loose prefab.
             // Bind after the mod animation banks load, without touching the vanilla material.
-            if(id==Gel || id==GelCeramic || id==MetalAdhesive || id==RoyalMaterial.Id || id==MemorySteel.Id || id==TungstenSteel.Id)
+            if(id==Gel || id==GelCeramic || id==MetalAdhesive || id==RoyalMaterial.Id || id==MemorySteel.Id || id==TungstenSteel.Id || id==NeutronAlloy.Id || id==NitrideMaterial.Id)
             {
                 var substance=ElementLoader.FindElementByHash(element)?.substance;
                 if(substance!=null && art!=null && substance.elementID==element)
@@ -146,6 +152,7 @@ namespace Pudding.Slimes
         internal static GameObject Food(string id,string name,string desc,string anim,float kcal,int quality,float days,float unitKg=0f,
             float? width=null,float? height=null)
         {
+            if(DessertBonus.Applies(id))desc+="\n\n"+DessertBonus.Description;
             string key="STRINGS.ITEMS.FOOD."+id.ToUpperInvariant();
             // Native conversion and recipe panels extract the article ID from the display name.
             name=STRINGS.UI.FormatAsLink(name,CodexCache.FormatLinkID(id));
@@ -236,7 +243,7 @@ namespace Pudding.Slimes
                 SlimeText.Pick("敲碎糖霜岩，筛出岩缝里结晶的蔗糖。","Crush Frosting Stone and sift crystallized Sucrose from the sand."),807);
             Register("MicrobeMusher",new[]{Input(Goods.TenderGel,Rules.TenderGelKg),Input("Water",5),Input(FieldMinerals.Tin,1)},new[]{Output(Goods.TenderCan)},30,
                 SlimeText.Pick("将鲜嫩凝胶和水压入锡罐，密封保存。","Press Tender Gel and Water into a tin can and seal it."),808);
-            Register("MicrobeMusher",new[]{Input(Goods.Gel,40),Input("Water",5)},new[]{Output(Goods.Jelly)},30,SlimeText.Pick("将凝胶和水压成史莱姆果冻。","Press Slime Gel and Water into a serving of Slime Jelly."),801);
+            Register("MicrobeMusher",new[]{Input(Goods.Gel,40),Input("Water",5)},new[]{Output(Goods.Jelly)},15,SlimeText.Pick("将凝胶和水压成史莱姆果冻。","Press Slime Gel and Water into a serving of Slime Jelly."),801);
             Register("CookingStation",new[]{Input(Goods.Jelly),Input(Goods.Bubbleberry)},new[]{Output(Goods.Berry)},40,SlimeText.Pick("用泡泡莓为果冻增添酸甜味。","Give Slime Jelly a sweet, tart bite with a cluster of Bubbleberries."),802,replaceBristle:true);
             Register("CookingStation",new[]{Input(Goods.Gel,40),Input("Sucrose",2)},new[]{Output(Goods.Gummy)},40,SlimeText.Pick("用蔗糖熬制耐储存的软糖。","Boil Slime Gel with Sucrose to make long-lasting gummies."),803);
             Register("CookingStation",new[]{Input("Milk",10),Input("Sucrose",2),Input("RawEgg"),Input("ColdWheatSeed")},

@@ -7,7 +7,7 @@ using Pudding.Slimes;
 
 static class ArtTests
 {
-    static int count,frames,actions,blueprints,placeFrames;
+    static int count,frames,actions,blueprints,placeFrames,menuIcons;
     static string asset;
     static void Check(bool ok,string name)
     { if(!ok) {Console.Error.WriteLine(asset+" "+name);throw new InvalidDataException(asset+" "+name);} }
@@ -24,6 +24,56 @@ static class ArtTests
         while(n-->0) lookup.Add(b.ReadUInt32(),ReadName(b));
         Check(b.BaseStream.Position==b.BaseStream.Length,"trailing data");
         return lookup;
+    }
+    // A structurally valid place symbol can still disappear when the game scales it down.
+    // Area / total variation estimates a typical stroke width in the 200-unit tile space.
+    static void CheckPlacement(string file,float[] f)
+    {
+        using var image=new System.Drawing.Bitmap(file);
+        int X(int i)=>(int)Math.Round(f[i]*image.Width);
+        int Y(int i)=>(int)Math.Round(f[i]*image.Height);
+        var rect=System.Drawing.Rectangle.FromLTRB(X(2),Y(3),X(4),Y(5));
+        int w=rect.Width,h=rect.Height;
+        Check(w>0 && h>0 && f[0]>0 && f[1]>0,"placement bounds");
+        var bits=image.LockBits(rect,System.Drawing.Imaging.ImageLockMode.ReadOnly,System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        int[] strip=new int[w],prev=new int[w];
+        long ink=0,variation=0,core=0;
+        try{
+            for(int y=0;y<h;y++){
+                System.Runtime.InteropServices.Marshal.Copy(IntPtr.Add(bits.Scan0,y*bits.Stride),strip,0,w);
+                int left=0;
+                for(int x=0;x<w;x++){
+                    int v=strip[x],a=(int)((uint)v>>24);
+                    if(a>220){
+                        core++;
+                        Check((v&255)>235 && (v>>8&255)>235 && (v>>16&255)>235,"non-white ink");
+                    }
+                    ink+=a;variation+=Math.Abs(a-left)+Math.Abs(a-prev[x]);
+                    left=prev[x]=a;
+                }
+            }
+        }finally{image.UnlockBits(bits);}
+        double stroke=2d*ink*f[0]/(w*Math.Max(variation,1L));
+        Check(ink>0 && ink<.65*255*w*h && core*255>.32*ink && stroke>2.65,"faint or filled placement, stroke "+stroke);
+    }
+    // Def.GetSpriteFromKAnimFile uses the first BILD symbol frame and atlas crop.
+    // An ANIM transform alone cannot resize a native construction-menu sprite.
+    static void CheckMenuIcon(string file,float[] ui,float width,float height,string kind)
+    {
+        using var image=new System.Drawing.Bitmap(file);
+        double pixelsWide=Math.Round(ui[4]*image.Width)-Math.Round(ui[2]*image.Width);
+        double pixelsHigh=Math.Round(ui[5]*image.Height)-Math.Round(ui[3]*image.Height);
+        Check(pixelsWide>0 && pixelsHigh>0 && width>0 && height>0,"empty ui crop");
+        Check(Math.Abs(ui[0]-width)<.1 && Math.Abs(ui[1]-height)<.1,
+            "menu BILD ui "+ui[0]+"x"+ui[1]+" differs from ANIM ui "+width+"x"+height);
+        double nativeHeight=ui[0]*pixelsHigh/pixelsWide;
+        Check(Math.Abs(nativeHeight-height)<1,"menu ui atlas aspect ratio");
+        // Rockets, pods and the two older wine buildings have custom icon sizes.
+        if(kind=="valeBuilding" || kind=="station" || kind=="phone" || asset=="pudding_big_button"){
+            float limit=asset=="pudding_wine_keg"?300:asset=="pudding_tavern"?260:240;
+            Check(Math.Max(ui[0],nativeHeight)<=limit+.1,"oversized construction icon");
+        }
+        menuIcons++;
     }
     static void Validate(string path,string id,string kind)
     {
@@ -45,6 +95,7 @@ static class ArtTests
             Check(image.ReadUInt32()==0x474e5089u,"PNG");
         var namesForTest=new HashSet<string>();
         var symbols=new HashSet<uint>();
+        var framesBySymbol=new Dictionary<uint,float[]>();
         Dictionary<uint,string> names;
         bool liquidEater=(kind=="adult" || kind=="baby") && (id.Contains("resin") || id.Contains("mossy"));
         using(var b=new BinaryReader(File.OpenRead(prefix+"_build.bytes")))
@@ -54,12 +105,15 @@ static class ArtTests
             Check(ReadName(b)==id,"build name");
             for(int i=0;i<layers;i++)
             {
-                symbols.Add(b.ReadUInt32()); b.BaseStream.Position+=12;
+                uint layerId=b.ReadUInt32();symbols.Add(layerId); b.BaseStream.Position+=12;
                 int n=b.ReadInt32();keys-=n;
                 for(int j=0;j<n;j++){
                     b.BaseStream.Position+=8;
                     Check(b.ReadInt32()==0,"atlas index");
-                    b.BaseStream.Position+=32;
+                    if(j==0){
+                        b.BaseStream.Position+=8;
+                        framesBySymbol[layerId]=new[]{b.ReadSingle(),b.ReadSingle(),b.ReadSingle(),b.ReadSingle(),b.ReadSingle(),b.ReadSingle()};
+                    }else b.BaseStream.Position+=32;
                 }
             }
             names=Names(b);
@@ -81,8 +135,13 @@ static class ArtTests
         // construction site. Never silently fall back to the finished art.
         bool building=kind=="valeBuilding" || kind=="station" || kind=="pod" || kind=="phone" || kind=="rocket" ||
             kind=="habitat" || kind=="nosecone" || id=="pudding_big_button";
+        bool superGrid=id=="pudding_super_wire" || id=="pudding_super_bridge" || id=="pudding_super_transformer";
+        float[] menuFrame=null;
         if(building){
+            Check(symbols.Count(h=>names[h]=="ui")==1,"missing menu ui symbol");
+            menuFrame=framesBySymbol[symbols.Single(h=>names[h]=="ui")];
             Check(symbols.Count(h=>names[h]=="place")==1,"missing construction line art");
+            CheckPlacement(png[0],framesBySymbol[symbols.Single(h=>names[h]=="place")]);
             blueprints++;
         }
         var clips=new Dictionary<string,float>(StringComparer.OrdinalIgnoreCase);
@@ -96,6 +155,8 @@ static class ArtTests
                 string label=ReadName(b);
                 b.ReadUInt32();float fps=b.ReadSingle();int len=b.ReadInt32();
                 Check(fps>0 && len>0,"length "+label);
+                if(label=="turn" && id.StartsWith("pudding_pop_") && (kind=="adult" || kind=="baby"))
+                    Check(len==9 && fps==30,"creeper turn timing "+id);
                 if(kind=="pod"){
                     Check(fps==30,"printing pod rate "+label);
                     if(label=="meter") Check(len==28,"charge levels");
@@ -124,12 +185,45 @@ static class ArtTests
                 bool directIntake=liquidEater && (label=="inhale_pre" || label=="inhale_loop" || label=="inhale_pst");
                 for(int j=0;j<len;j++)
                 {
-                    if(id=="pudding_prep_table"){
+                    if(building && label=="ui" && j==0){
+                        long start=b.BaseStream.Position;
+                        b.BaseStream.Position+=8;
+                        CheckMenuIcon(png[0],menuFrame,b.ReadSingle(),b.ReadSingle(),kind);
+                        b.BaseStream.Position=start;
+                    }
+                    if(superGrid){
+                        bool icon=label=="ui";
+                        float worldWidth=id=="pudding_super_wire"?200:600;
+                        float worldHeight=id=="pudding_super_transformer"?400:200;
+                        float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
+                        Check(x==0 && y==(icon?0:-worldHeight/2) && w==(icon?200:worldWidth) &&
+                            Math.Abs(h-(icon?200*worldHeight/worldWidth:worldHeight))<.01f,"super grid bounds "+label);
+                    }else if(id=="pudding_pulse_reactor"){
+                        bool icon=label=="ui";
+                        float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
+                        Check(x==0 && y==(icon?0:-300) && w==(icon?200:800) && h==(icon?150:600),"pulse reactor pivot "+label);
+                        if(label.StartsWith("pulse_"))Check(fps==24 && len==72,"pulse cycle duration "+label);
+                    }else if(id=="pudding_gas_reactor"){
+                        int framesInClip=label=="pressure"?121:label=="working_loop"||label=="coolant_flow"?36:1;
+                        Check(len==framesInClip && (label=="ui" || fps==30),"reactor clip "+label);
+                        float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
+                        float expected=label=="ui"?200:label=="pressure"?150:label=="coolant_flow"?152:800;
+                        Check(x==0 && y==(expected==800?-400:0) && w==expected && h==(expected==152?280:expected),
+                            "reactor footprint or instrument pivot "+label);
+                    }else if(id=="pudding_blast_generator" || id=="pudding_royal_blast_generator"){
+                        float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
+                        bool icon=label=="ui", meter=label=="charge";
+                        Check(x==0 && y==(icon || meter ? 0 : -100) && w==(icon?200:meter?36:400) &&
+                              h==(icon?100:meter?90:200),"generator and battery bounds "+label);
+                        if(meter)Check(len==101,"battery gauge frames");
+                        if(label=="working_loop")Check(len==(id=="pudding_blast_generator"?48:36),"flywheel loop");
+                    }else if(id=="pudding_prep_table"){
                         float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
                         Check(x==0 && (label=="ui"? y==0 && w==200 && Math.Abs(h*3-400)<.01f :
                               y==-200 && w==600 && h==400),"3x2 kitchen frame "+label);
                     }else b.BaseStream.Position+=16;
                     int size=b.ReadInt32();peak=Math.Max(size,peak);elements-=size;
+                    if(superGrid && label=="ui")Check(size==1,"single super grid icon layer");
                     if(kind=="archive" || kind=="archiveReveal") Check(size>0,"empty archive frame "+label);
                     if(building && label=="place"){
                         Check(size==1,"one blueprint layer per placement frame");
@@ -140,6 +234,32 @@ static class ArtTests
                     {
                         uint symbol=b.ReadUInt32();
                         Check(symbols.Contains(symbol),"unknown symbol");
+                        if(id=="pudding_lightning_slime" && (label=="split_loop" || label=="split_pst") && names[symbol]=="zap_tail"){
+                            long pos=b.BaseStream.Position;
+                            Check(k>0,"lightning split tail layer");
+                            b.BaseStream.Position=pos-64;
+                            Check(names[b.ReadUInt32()]=="tail_current" && b.ReadUInt32()<9,"lightning split electric arc");
+                            b.BaseStream.Position=pos;
+                        }
+                        // Pop sprites face left in the atlas. Facing.FlipX expects right-facing world clips.
+                        if(id.StartsWith("pudding_pop_") && (kind=="adult" || kind=="baby") &&
+                            (label=="walk_loop" || label=="idle_loop" || label=="floor_floor_1_0_loop" ||
+                             label=="jump" || (label=="turn" && (j==0 || j==len-1))) &&
+                            (names[symbol]=="body" || names[symbol]=="blue_shell")){
+                            long pos=b.BaseStream.Position;
+                            b.BaseStream.Position+=28;
+                            float scaleX=b.ReadSingle();
+                            Check(label=="turn" && j==0 ? scaleX>0 : scaleX<0,"pop facing "+label+" frame "+j);
+                            b.BaseStream.Position=pos;
+                        }
+                        if(superGrid && label=="ui"){
+                            Check(names[symbol]=="ui" && b.ReadInt32()==0,"use ui symbol frame zero");
+                            b.BaseStream.Position+=24;
+                            Check(b.ReadSingle()==1 && b.ReadSingle()==0 && b.ReadSingle()==0 && b.ReadSingle()==1 &&
+                                b.ReadSingle()==0 && b.ReadSingle()==0,"ui symbol scaled or shifted twice");
+                            b.BaseStream.Position+=4;
+                            continue;
+                        }
                         if(building){
                             Check((names[symbol]=="place")== (label=="place"),"blueprint isolation "+label);
                             if(label=="place"){
@@ -171,6 +291,41 @@ static class ArtTests
             Names(b);
         }
         var required=building?"ui place ":"ui ";
+        if(id.StartsWith("pudding_pop_") && (kind=="adult" || kind=="baby"))
+            Check(clips.ContainsKey("turn"),"creeper turn "+id);
+        if(id=="pudding_tnt_blast")
+            Check(clips.ContainsKey("burst") && Math.Abs(clips["burst"]-.9f)<.001f,"one-shot TNT burst");
+        if(id=="pudding_item_tntculture")
+            Check(clips.ContainsKey("countdown") && clips["countdown"]==.5f && clips.ContainsKey("object"),"TNT loading and flight");
+        if(id=="pudding_super_wire"){
+            foreach(var dirName in new[]{"None","L","R","LR","U","LU","RU","LRU","D","LD","RD","LRD","UD","LUD","RUD","LRUD"})
+                Check(clips.ContainsKey(dirName) && clips.ContainsKey(dirName+"_place"),"wire connection pair "+dirName);
+        }
+        if(id=="pudding_super_bridge")required+="idle working_loop ";
+        if(id=="pudding_super_transformer")required+="idle on off working_pre working_loop working_pst ";
+        if(id=="pudding_blast_generator" || id=="pudding_royal_blast_generator"){
+            required+="idle off ready working_loop pulse charge ";
+            foreach(string layer in new[]{"rotor","axle","housing","battery_target","charge_bar","dark"})
+                Check(names.Values.Contains(layer),"blast assembly "+layer);
+        }
+        if(id=="pudding_pulse_reactor"){
+            required+="idle off pulse_blast pulse_arc ";
+            foreach(string layer in new[]{"hatch","rim","electrode","arc","burst","needle"})
+                Check(names.Values.Contains(layer),"pulse reactor layer "+layer);
+        }
+        if(id=="pudding_lightning_rod"){
+            required+="on off charge discharge link spark stored ";
+            Check(names.Values.Contains("rod_target") && names.Values.Contains("rod_level") &&
+                Math.Abs(clips["stored"]*24-11)<.001,"eleven rod storage levels");
+            Check(clips["link"]>0 && clips["link"]<=.5 && clips["spark"]>=clips["link"] &&
+                  clips["spark"]<=clips["discharge"],"connection and charge flashes end with discharge");
+            Check(clips["charge"]==2 && clips["discharge"]>0,"lightning rod windup and release");
+        }
+        if(id=="pudding_gas_reactor"){
+            required+="idle off working_loop pressure coolant_flow ";
+            foreach(var key in new[]{"pressure_target","coolant_target","water_trace","needle","ram","heat_window"})
+                Check(names.Values.Contains(key),"reactor part "+key);
+        }
         if(kind=="archive") required+="on off notify working_pre working_loop working_pst place ";
         if(kind=="archiveReveal") required+="event ";
         if(id=="pudding_coconut_tree")
@@ -200,6 +355,13 @@ static class ArtTests
         if(kind=="field"){ Check(namesForTest.Contains("ui") && namesForTest.Contains(id),"field menu and starmap symbols"); required+=id+" idle object "; }
         if(id=="pudding_big_button")Check(clips["working_loop"]==2,"button timing");
         if(id=="pudding_lightning_slime")Check(clips["button_loop"]==2,"button contact timing");
+        if(id.StartsWith("pudding_pop_slime") || id.StartsWith("pudding_pop_charged_slime")){
+            Check(!clips.Keys.Any(name=>name.Contains("button")),"pop skins never work the lightning button");
+            if(kind=="adult" || kind=="baby"){
+                Check(clips["gift"]==.75f && clips["give_gift"]==.75f,"pop gift timing");
+                Check(Math.Abs(clips["react_happy"]-(kind=="adult"?70f/30:39f/20))<.001f,"pop joy animation");
+            }
+        }
         if(id=="pudding_lightning_slime" || id=="pudding_lightning_slime_baby")required+="power_sleep_loop ";
         if(id=="pudding_cat_slime") required+="sleep_pre sleep_loop sleep_pst sleep dormant idle_sleep dormant_pre dormant_pst wake ";
         if(kind=="queen" || (kind=="adult" && !id.Contains("starlight")))
@@ -330,13 +492,23 @@ static class ArtTests
         {
             Validate(dir,id,"adult"); Validate(dir,id+"_baby","baby"); Validate(dir,id+"_crystal","crystal");
         }
+        Validate(dir,"pudding_pop_charged_slime","adult");
+        Validate(dir,"pudding_pop_charged_slime_baby","baby");
+        Validate(dir,"pudding_pop_charged_slime_crystal","crystal");
         Validate(dir,"pudding_princess_slime","princess");
         Validate(dir,"pudding_queen_slime","queen");
         Validate(dir,"pudding_family_hug","family");
-        for(int tier=1;tier<=3;tier++) Validate(dir,"pudding_bionic_slime_"+tier,"bionic");
+        for(int tier=1;tier<=4;tier++) Validate(dir,"pudding_bionic_slime_"+tier,"bionic");
         Validate(dir,"pudding_hungry_face","face");
         Validate(dir,"pudding_pod_vapor","vapor");
         Validate(dir,"pudding_nitrogen","item");
+        foreach(string key in new[]{"ammoniagas","liquidammonia","solidammonia"})
+            Validate(dir,"pudding_item_"+key,"item");
+        using(var tile=new BinaryReader(File.OpenRead(Path.Combine(dir,"..","..","icons","PuddingSolidAmmonia_Tile.png")))){
+            Check(tile.ReadUInt32()==0x474e5089u,"solid ammonia PNG");
+            tile.BaseStream.Position=16;
+            Check(tile.ReadUInt32()==0x20000u && tile.ReadUInt32()==0x20000u,"512px solid ammonia terrain");
+        }
         Validate(dir,"pudding_titanium_moon","titaniumMoon");
         Validate(dir,"pudding_dewdrop_moonlet","dewdrop");
         Validate(dir,"pudding_dewdrop_classic","dewdrop");
@@ -352,9 +524,10 @@ static class ArtTests
                 Check(f.ReadUInt32()==0x40000u && f.ReadUInt32()==0x40000u,"1024px mineral terrain");
             }
         }
-        foreach(string key in new[]{"core","jelly","berry","gummy","rainbow","custard","caramel","amberberries","caramelcoconutcup","lemoncoconutdew","fruitpunch","caramelgel","stardust","royalalloy","memorysteel","tungstensteel","metaladhesive","slimegel","royalgel","gelceramic","refinedgel","poorgel"})
+        foreach(string key in new[]{"core","jelly","berry","gummy","rainbow","custard","caramel","amberberries","caramelcoconutcup","lemoncoconutdew","fruitpunch","potash","gunpowder","tntculture","caramelgel","stardust","royalalloy","memorysteel","tungstensteel","neutronalloy","titaniumnitride","metaladhesive","slimegel","royalgel","gelceramic","refinedgel","poorgel"})
             Validate(dir,"pudding_item_"+key,"item");
         Check(RoyalGift.All.Select(g=>g.art).Distinct().Count()==13,"13 independent core animations");
+        Validate(dir,"pudding_tnt_blast","fx");
         Validate(dir,"pudding_item_tendergel","item");
         foreach(var rock in new[]{"frostrock","fluorite","gelstone"})
             Validate(dir,"pudding_"+rock,"mineral");
@@ -385,15 +558,23 @@ static class ArtTests
             file.BaseStream.Position=16;
             Check(file.ReadUInt32()==0x90010000u && file.ReadUInt32()==0x90010000u,"icon size "+name);
         }
-        var valeBuildings=new HashSet<string>{"pudding_prep_table","pudding_advanced_chemical_station","pudding_basic_chemical_station","pudding_settling_tank","pudding_distiller","pudding_crystal_bed","pudding_royal_crystal_bed","pudding_extractor","pudding_fractionator_base","pudding_fractionator_tier","pudding_fractionator_cap","pudding_gelstone_statue"};
+        foreach(var id in new[]{"pudding_super_wire","pudding_super_bridge","pudding_super_transformer"})
+            Validate(dir,id,"valeBuilding");
+        var valeBuildings=new HashSet<string>{"pudding_prep_table","pudding_advanced_chemical_station","pudding_basic_chemical_station","pudding_settling_tank","pudding_distiller","pudding_gas_reactor","pudding_crystal_bed","pudding_royal_crystal_bed","pudding_extractor","pudding_fractionator_base","pudding_fractionator_tier","pudding_fractionator_cap","pudding_gelstone_statue"};
         var banks=File.ReadAllLines(args[1]);
+        valeBuildings.UnionWith(new[]{"pudding_blast_generator","pudding_royal_blast_generator","pudding_tnt_dispenser"});
         valeBuildings.Add("pudding_trade_station");valeBuildings.UnionWith(new[]{"pudding_wine_cask","pudding_wine_keg","pudding_tavern"});
-        Check(banks.Distinct().Count()==117 && banks.Length==117 && valeBuildings.All(banks.Contains) && banks.Contains("pudding_trade_station") &&
+        valeBuildings.Add("pudding_lightning_rod");
+        valeBuildings.Add("pudding_pulse_reactor");
+        Check(banks.Distinct().Count()==123 && banks.Length==123 && valeBuildings.All(banks.Contains) && banks.Contains("pudding_trade_station") &&
             new[]{"pudding_prep_table","pudding_item_coconutjuice","pudding_item_wort","pudding_coconut","pudding_coconut_tree","pudding_peeled_lemon","pudding_lemon_peel","pudding_coconut_meat","pudding_coconut_shell"}.All(banks.Contains),"Vale bank manifest");
         foreach (var bank in banks)
             Validate(dir,bank,valeBuildings.Contains(bank)?"valeBuilding":"valeArt");
         Check(Directory.GetDirectories(dir).Length==count,"unexpected folders");
-        Check(blueprints==22+valeBuildings.Count,"building and rocket blueprint coverage");
+        Check(!Directory.Exists(Path.Combine(dir,"pudding_pop_dish")) && !File.Exists(Path.Combine(icons,"PuddingPopDish.png")),"retired dish assets excluded");
+        Check(blueprints==25+valeBuildings.Count,"building and rocket blueprint coverage");
+        Check(menuIcons==blueprints,"building and rocket menu icon coverage");
+        Console.WriteLine("PASS: "+menuIcons+" building menu icons checked against BILD symbols and atlas crops");
         Console.WriteLine("PASS: "+blueprints+" building blueprints, "+placeFrames+" isolated placement frames");
         Console.WriteLine("PASS: "+count+" KAnim sets, "+actions+" clips, "+frames+" frames");
     }

@@ -17,11 +17,13 @@ namespace Pudding.Slimes
         // Include individual unlocks in shared vanilla nodes, never an entire tech or a prefix.
         private static readonly HashSet<string> Items = new HashSet<string>(RocketSpecs.Ids, StringComparer.Ordinal)
         {
-            BionicParts.Bench, PrepTableConfig.ID, BionicChargerConfig.ID, BigButtonConfig.ID,
+            BionicParts.Bench, PrepTableConfig.ID, BionicChargerConfig.ID, BigButtonConfig.ID, LightningRodConfig.ID,
+            SuperGrid.WireId, SuperGrid.BridgeId, SuperGrid.TransformerId,
+            TntDispenserConfig.ID, BlastGeneratorConfig.ID, RoyalBlastGeneratorConfig.ID,
             BionicParts.Assembly, "PuddingDish", InterstellarPhoneConfig.ID, ValeRules.Statue,
             RoyalLabConfig.ID, RoyalKnowledge.Point, "PuddingRoyalAlloy", "PuddingAdvancedDish",
-            "PuddingNursery", WetIds.Mix, WetIds.Settle, WetIds.Distill, TrialFacilities.Extractor,
-            AdvancedMix.Id, TrialFacilities.Bed, TrialFacilities.Royal, TradeStationConfig.ID,
+            "PuddingNursery", WetIds.Mix, WetIds.Settle, WetIds.Distill, WetIds.Reactor, TrialFacilities.Extractor,
+            AdvancedMix.Id, PulseReactorConfig.ID, TrialFacilities.Bed, TrialFacilities.Royal, TradeStationConfig.ID,
             KegConfig.ID, CaskConfig.ID, TavernConfig.ID
         };
 

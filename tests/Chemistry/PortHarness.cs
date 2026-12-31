@@ -305,15 +305,24 @@ static class PortChecks
         ChemLayouts.Bin(go,40);
         var template=new EssenceRecipe(1,Solvents.Ethanol,SimHashes.Feed,SimHashes.Oil,
             SimHashes.Rich,SimHashes.Waste).Extractor(go,10);
+        Check(template.Delivery(0).capacity==100 && template.Delivery(0).refillMass==50 &&
+            template.Delivery(1).capacity==50 && template.Delivery(1).refillMass==25,
+            "extractor feeds refill below half, filling to the full target");
         var catalyst=ChemLayouts.Bin(go,1);
         var a=ClonePorts(template);var b=ClonePorts(template);
         var mirrored=new GameObject().AddComponent<Building>();mirrored.flip=true;
         Check(template.OutputAtCell(mirrored,101).outletNumber==1 &&
             template.OutputAtCell(mirrored,99).outletNumber==2,"blueprint rotates output positions");
         Check(a.Resolve(),"controller binds before network spawn");
+        Check(a.Delivery(0).refillMass==50 && a.Delivery(1).refillMass==25,
+            "restore both extractor delivery limits before network spawn");
         a.SetMaterial(0,SimHashes.Water,10);
         a.SetMaterial(1,SimHashes.Oil,2);
         a.SetMaterial(2,SimHashes.Rich,3);
+        Check(a.Delivery(0).refillMass==5 && a.Delivery(0).capacity==10 &&
+            a.Delivery(1).refillMass==1 && a.Delivery(1).capacity==2 &&
+            !a.Delivery(0).FillToCapacity && !a.Delivery(1).FillToCapacity &&
+            a.Delivery(2)==null,"recipe change preserves refill fraction and outlet isolation");
         Check(a.OutputAt(new CellOffset(-1,0)).outletNumber==1 &&
             a.OutputAt(new CellOffset(1,0)).outletNumber==2,"clone keeps outlet numbering");
         Check(a.OutletAt(new CellOffset(-1,0))==LiquidOutlet.Extract &&
@@ -384,6 +393,8 @@ static class PortChecks
         Check(p.Cell(0)==119 && p.Cell(1)==99 && p.Cell(2)==101 && p.Cell(3)==111 && p.Cell(4)==121,"cells");
         var fetch=p.GetComponent<ManualDeliveryKG>();
         p.Gate(0,true);Check(!fetch.paused,"bottle input");
+        Check(fetch.refillMass==50 && fetch.capacity==100 && !fetch.FillToCapacity &&
+            p.Delivery(3)==null && p.Delivery(4)==null,"continuous still and pipe-only coolant");
         flow.AddElement(119,SimHashes.Feed,10,300);
         flow.Tick();Check(p.Stored(0)==0,"bottle excludes pipe");
         p.Tank(0).AddLiquid(SimHashes.Feed,98,300);
@@ -402,6 +413,13 @@ static class PortChecks
         p=Load(p);
         Check(p.Mode(2)==Route.Pipe && p.Mode(1)==Route.Pipe && p.Mode(0)==Route.Pipe,"modes");
         flow.Tick();Check(p.Stored(2)==7,"gates safe on load");
+        Check(p.Delivery(0).paused && p.Delivery(0).refillMass==50 && p.Stored(0)==100,
+            "save/load restores refill policy without opening a pipe-fed inlet");
+        p.Gate(0,true);
+        Check(p.Select(0,Route.Bottle) && !p.Delivery(0).paused && p.Delivery(0).refillMass==50 &&
+            p.Select(0,Route.Pipe) && p.Delivery(0).paused && p.Stored(0)==100,
+            "bottle and pipe switch preserves threshold and inventory");
+        p.Gate(0,false);
         p.Gate(2,true);p.Gate(1,true);
         Check(p.Bottle(2)==0 && p.Select(2,Route.Bottle) && p.Bottle(2)==7 && p.Bottle(2)==0,"saved remainder once");
         Check(p.Tank(2).dropped==7,"bottle inventory");
@@ -425,6 +443,8 @@ static class PortChecks
         CheckStillOutlets(p);p.Clean();
         var go=new GameObject();go.AddComponent<Building>();go.AddComponent<KBatchedAnimController>();
         var s=ChemLayouts.Settler(go,SimHashes.Feed,10,new CellOffset(1,0),SimHashes.Water);s.Spawn();
+        Check(s.Delivery(1).capacity==100 && s.Delivery(1).refillMass==100,
+            "batch-fed settler still requests the last part of a charge");
         Check(s.Cell(1)==120 && net.ports[120].kind==Endpoint.Sink && net.ports[101].kind==Endpoint.Source &&
             s.OutletAt(new CellOffset(0,2))==LiquidOutlet.None,"white inlet and original green outlet");
         Check(s.Tank(0)==s.GetComponents<Storage>()[0] && s.Tank(1)==s.GetComponents<Storage>()[1] &&

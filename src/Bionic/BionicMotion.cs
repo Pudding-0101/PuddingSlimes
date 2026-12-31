@@ -3,7 +3,7 @@ using static Pudding.Slimes.SlimeText;
 
 namespace Pudding.Slimes
 {
-    // All three bodies use the same locomotion clock. The art has no root motion.
+    // All four bodies use the same locomotion clock. The art has no root motion.
     internal static class BionicActions
     {
         internal const float StepTime=.4f;
@@ -11,21 +11,21 @@ namespace Pudding.Slimes
         internal static readonly string[] Work={"pickup","carry_loop","putdown","dig_loop","build_loop","plant_loop","operate_loop","harvest_loop","fertilize_loop"};
         internal static bool Allowed(int tier,string clip)
         {
-            if(tier<1 || tier>3) return false;
+            if(tier<1 || tier>4) return false;
             switch(clip){
                 case "jump_gap": case "fall_loop": case "land": case "walk_loop": case "jump_up": case "jump_down":
                 case "pickup": case "carry_loop": case "putdown": case "dig_loop": return true;
                 case "build_loop": return tier>=2;
-                case "climb_up": case "climb_down": case "fertilize_loop": case "harvest_loop": case "plant_loop": case "operate_loop": return tier==3;
+                case "climb_up": case "climb_down": case "fertilize_loop": case "harvest_loop": case "plant_loop": case "operate_loop": return tier>=3;
                 default:return false;
             }
         }
         internal static string Step(int tier,int dx,int dy,bool carrying)
         {
-            if(tier==3 && dx==0 && (dy==2 || dy==-2))return dy>0?"climb_up":"climb_down";
-            if(tier>=1 && tier<=3 && dy==0 && (dx==2 || dx==-2))return "jump_gap";
-            if(tier<1 || tier>3 || dx< -1 || dx>1 || dy< -1 || dy>1) return null;
-            if(dx==0) return tier!=3 || dy==0?null:dy>0?"climb_up":"climb_down";
+            if(tier>=3 && dx==0 && (dy==2 || dy==-2))return dy>0?"climb_up":"climb_down";
+            if(tier>=1 && tier<=4 && dy==0 && (dx==2 || dx==-2))return "jump_gap";
+            if(tier<1 || tier>4 || dx< -1 || dx>1 || dy< -1 || dy>1) return null;
+            if(dx==0) return tier<3 || dy==0?null:dy>0?"climb_up":"climb_down";
             if(dy!=0) return dy>0?"jump_up":"jump_down";
             return carrying?"carry_loop":"walk_loop";
         }
@@ -62,7 +62,7 @@ namespace Pudding.Slimes
             // Manual steps use bottom anchors. Gravity settles the collider centre above the floor.
             anim.animWidth=anim.animHeight=1.2f;
             // Bottom opaque row of the unit symbol, excluding atlas padding.
-            halfHeight=(tier==3?65.472f:65.088f)*1.2f/200f;
+            halfHeight=(tier>=3?65.472f:65.088f)*1.2f/200f;
             groundOffset=GravityComponent.GetGroundOffset(GetComponent<KCollider2D>());
             AlignBody(GameComps.Gravities.Has(gameObject));
             anim.SetDirty();

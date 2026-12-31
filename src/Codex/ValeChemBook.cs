@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -21,7 +21,7 @@ namespace Pudding.Slimes
         static string Key(string id)=>CodexCache.FormatLinkID(id);
         static string ElementKey(string id)=>SlimeElementGuide.Page(id);
         static Element Matter(string id)=>ElementLoader.FindElementByHash(W.HashOf(id));
-        static void Alias(string id,string title,string key)
+        internal static void Alias(string id,string title,string key)
         {
             aliases[id]=key;
             if(!string.IsNullOrEmpty(title))aliases[Plain(title)]=key;
@@ -29,7 +29,7 @@ namespace Pudding.Slimes
         internal static bool Resolve(string label,out string key)
         {
             if(aliases.TryGetValue(label,out key) && CodexCache.entries.TryGetValue(key,out var page))
-                return !page.disabled;
+                return page!=null && !page.disabled;
             return false;
         }
 
@@ -98,26 +98,45 @@ namespace Pudding.Slimes
                 if(pages.TryGetValue(ElementKey(id),out var page))
                     page.contentContainers.Add(Block(Pick("回收核心粉末","Core Powder Recovery"),message));
             }
+            Item(PopTrial.Powder,SlimeText.Fmt(
+                "• {0}每批耗时 20 秒，产出 50 kg 封装火药。\n• {1}由碎石机处理工业污泥获得。每批另需 1 kg {2}作包装。\n• 一批成品可用于制作 90 kg {3}。也可直接喂普通苦力怕史莱姆，每千克提供 50 千卡，产出 1 kg 沙子。",
+                "• The {0} produces 50 kg of Packaged Gunpowder in 20 s.\n• Recover {1} from Industrial Sludge in a Rock Crusher. Each batch also needs 1 kg of {2} for packaging.\n• One batch supplies enough for 90 kg of {3}. Uncharged Creeper Slimes can also eat it directly for 50 kcal/kg and excrete an equal mass of Sand.",
+                Link(AdvancedMix.Id),Link(ValeGoods.Potash),Link(P.FiberId),Link(PopTrial.Token)));
+            string tntNote=SlimeText.Fmt("• {0}，{2} 秒　{3} kg {1} + {4} kg 沙子 → {5} kg TNT。\n• 成品直接落地，可通过运输轨道运送。",
+                "• {0}, {2} s    {3} kg of {1} + {4} kg of Sand → {5} kg of TNT.\n• Drops on the floor and can be moved by Conveyor Rail.",
+                Link(AdvancedMix.Id),Link(PopTrial.Powder),PopTrial.MixSeconds,PopTrial.PowderKg,PopTrial.SandKg,PopTrial.BatchKg);
+            if(BlastGuide.Dispenser!=null)
+                tntNote+=SlimeText.Fmt("\n• 使用{0}投放。","\n• Launched by the {0}.",Link(BlastGuide.Dispenser));
+            if(BlastGuide.Generator!=null)
+                tntNote+=SlimeText.Fmt("\n• {0}可收集附近的爆震能。","\n• The {0} collects energy from nearby blasts.",Link(BlastGuide.Generator));
+            tntNote+=Fmt("\n• {0}培养{1}时，每轮消耗 {2} kg。失败自动重试，TNT 不足时暂停。",
+                "\n• The {0} consumes {2} kg per attempt to culture a {1}. Retries pause until enough TNT arrives.",
+                Link(PulseReactorConfig.ID),Link(PopTrial.Output),PopTrial.AttemptKg);
+            tntNote+=Pick("\n• 每 10 kg TNT 对范围内的复制人和小动物造成 5 点伤害，50 kg 造成 25 点。同格按总质量计算，多个爆心的伤害可叠加。爆心合计不足 20 kg 时半径 4 格，达到 20、40、80、160 kg 时分别为 5、6、7、8 格。\n• 散落、倒计时中、轨道和建筑库存里的 TNT 都能连锁引爆，脉冲反应釜密闭仓除外。",
+                "\n• TNT deals 5 damage per 10 kg to Duplicants and critters in range. A 50 kg blast deals 25 damage. Mass is combined within a cell and hits from separate blasts stack. The radius starts at 4 tiles and increases to 5, 6, 7 or 8 tiles at 20, 40, 80 or 160 kg in the same cell.\n• Loose, armed, rail and stored TNT can detonate in a chain, except inside the sealed Pulse Reactor.");
+            Item(PopTrial.Token,tntNote+Pick("\n• 两种苦力怕史莱姆都喜爱 TNT，闪电苦力怕只吃 TNT。每千克提供 50 千卡，产出 1 kg 沙子。消耗完这些热量前幸福度 +2。","\n• Both Creeper Slime forms favor TNT. Lightning Creeper Slimes eat it exclusively. Each kilogram supplies 50 kcal and yields 1 kg of Sand. The +2 Happiness bonus lasts until those calories are spent.")+"\n• "+BlastGuide.Destruction+"\n• "+BlastGuide.AlloyProtection+"\n• "+BlastGuide.Immunity);
             string soil=Link(ValeSoil.Soil),dirty=Link(ValeMatter.Dirty),dust=Link(W.Dust);
             string liquid=Link(W.Diluted),nutrient=Link(W.Nutrient),concentrate=Link(W.Rich);
             string floc=Link(W.Floc),sediment=Link(W.Mud),gel=Link(Goods.Gel);
             string fiber=Link(P.FiberId),oil=Link(Solvents.PlantOil),royal=Link(Solvents.Royal);
             string royalGel=Link("PuddingRoyalGel"),spent=Link(ExtractOrder.Spent);
 
+            Item(ValeGoods.Potash,SlimeText.Fmt("• 碎石机，40 秒　10 kg {0} → 5 kg 钾盐 + 5 kg {1}。\n• 可用于制作{2}。",
+                "• Rock Crusher, 40 s　10 kg of {0} → 5 kg of Potash + 5 kg of {1}.\n• Used to make {2}.",Link(Seawater.Sludge),Link("Clay"),Link(PopTrial.Powder)));
             Entry(ValeSoil.Soil,SlimeText.Fmt("• 在史莱姆湿谷的泥土中采集。\n• 泥浆分离器，20 秒　100 kg 凝胶土 → 90 kg 泥土 + 10 kg {0}。\n• 加热至 125 ℃　95% 变为泥土，其余变为蒸汽。",
                                     "• Found in dirt deposits in Slime Vale.\n• Sludge Press, 20 s　100 kg of Gel Soil → 90 kg of Dirt + 10 kg of {0}.\n• At 125 °C, 95% becomes Dirt and the rest becomes Steam.",dirty));
             Entry(ValeMatter.Dirty,SlimeText.Fmt("• 用泥浆分离器处理{0}获得。\n• 基础或高级调配台　40 kg 瓶装污浊凝胶 + 60 kg 清水 → 100 kg {1}。\n• −20 ℃ 冻结。125 ℃ 分解为等量泥土和蒸汽。",
                                        "• Process {0} in a Sludge Press.\n• Basic or Advanced Chemical Station　40 kg of bottled Dirty Gel + 60 kg of Water → 100 kg of {1}.\n• Freezes at −20 °C. At 125 °C it splits evenly into Dirt and Steam.",soil,liquid));
-            Item(W.Dust,SlimeText.Fmt("• 碎石机，40 秒　100 kg {0} → 5 kg 粉尘 + 95 kg 沙子。\n• 调配　20 kg 粉尘 + 80 kg 清水 → 100 kg {1}。",
-                            "• Rock Crusher, 40 s　100 kg of {0} → 5 kg of dust + 95 kg of Sand.\n• Mix 20 kg of dust with 80 kg of Water for 100 kg of {1}.",Link(Dewdrop.Rock),liquid));
+            Item(W.Dust,SlimeText.Fmt("• 碎石机，40 秒　100 kg {0} → 5 kg 粉尘 + 95 kg 沙子。\n• 调配　20 kg 粉尘 + 80 kg 清水 → 100 kg {1}。将清水换成等量乙醇，得到 100 kg {2}。",
+                            "• Rock Crusher, 40 s　100 kg of {0} → 5 kg of dust + 95 kg of Sand.\n• Mix 20 kg of dust with 80 kg of Water for 100 kg of {1}. Use 80 kg of Ethanol instead for 100 kg of {2}.",Link(Dewdrop.Rock),liquid,Link(W.AlcoholGel)));
             Entry(W.Diluted,SlimeText.Fmt("• 基础或高级化学调配台，每批 100 kg。\n• 液体　40 kg {0}或等量{1} + 60 kg 清水。\n• 粉尘　20 kg {2} + 80 kg 清水。\n• 接管　高级台右下绿口接沉降桶左上白口。\n• 配置　两端选管道，桶选水基。\n• 静置 {5} 秒　产出 80 kg {3}和 20 kg {4}。\n• 加速　加 1 kg {6}，用时 {7} 秒，底泥增至 21 kg。\n• −6 ℃ 冻结。110 ℃ 分解为约 4.9% 泥土和 95.1% 蒸汽。",
                                 "• Either Chemical Station produces 100 kg per batch.\n• Liquid　40 kg of {0} or {1} + 60 kg of Water.\n• Dust　20 kg of {2} + 80 kg of Water.\n• Pipe the advanced station’s lower right outlet to the tank’s upper left inlet.\n• Set both ends to pipe mode. Select water on the tank.\n• Settle for {5} s to obtain 80 kg of {3} and 20 kg of {4}.\n• Add 1 kg of {6} to cut the wait to {7} s and raise the sediment yield to 21 kg.\n• Freezes at −6 °C. At 110 °C it yields about 4.9% Dirt and 95.1% Steam.",gel,dirty,dust,nutrient,sediment,WetChemSettings.SettleSeconds,floc,WetChemSettings.AcceleratedSeconds));
-            Item(W.Floc,SlimeText.Fmt("• 化学调配台　1 kg {0} + 4 kg 沙子 → 5 kg 絮凝剂。\n• 沉降桶加速　每 100 kg {1}用 1 kg。初级营养液产量不变。\n• 含硫海水　每 100 kg 必须加 1 kg 絮凝剂。",
-                            "• Chemical Station　1 kg of {0} + 4 kg of Sand → 5 kg of Flocculant.\n• Fast settling uses 1 kg per 100 kg of {1}. The yield of Basic Nutrient Solution stays the same.\n• Each 100 kg of Sulfurous Seawater requires 1 kg of Flocculant.",gel,liquid));
+            Item(W.Floc,SlimeText.Fmt("• 化学调配台　1 kg {0} + 4 kg 沙子 → 5 kg 絮凝剂。\n• {2}　水基或醇基每 100 kg {1}或{3}使用 1 kg。勾选后缺料暂停，取消勾选则自然沉降。\n• 库存低于 {4} kg 时请求补至 {5} kg，加工和排料时可配送。\n• 含硫海水　每 100 kg 必须加 1 kg 絮凝剂。",
+                            "• Chemical Station　1 kg of {0} + 4 kg of Sand → 5 kg of Flocculant.\n• {2} uses 1 kg per 100 kg of {1} or {3} when enabled. It waits if short. Disable for natural settling.\n• Below {4} kg, request a refill to {5} kg, even while processing or draining.\n• Each 100 kg of Sulfurous Seawater requires 1 kg of Flocculant.",gel,liquid,Link(W.Settle),Link(W.AlcoholGel),WetSeparation.FlocRefillKg,WetSeparation.FlocCapacityKg));
             Item(W.Mud,SlimeText.Fmt("• 沉降{0}每批得到 20 kg 底泥，加絮凝剂时得到 21 kg。\n• 静置 100 kg {1}可得 15 kg 底泥。\n• {2}，20 秒　4 kg 底泥 + 1 kg 泥土 → 5 kg 肥料。",
                            "• Each batch of {0} yields 20 kg of sediment, or 21 kg with Flocculant.\n• Settling 100 kg of {1} yields 15 kg of sediment.\n• {2}, 20 s　4 kg of sediment + 1 kg of Dirt → 5 kg of Fertilizer.",liquid,Link(PlantBlend.Id),Link(AdvancedMix.Id)));
-            Entry(W.Nutrient,SlimeText.Fmt("• 基础或高级化学调配台　40 kg {0} + 60 kg 清水 → 100 kg {1}。\n• 沉降桶　装好滤网并选择水基。每批得到 80 kg 初级营养液，可直接灌溉{2}。\n• 连续蒸馏　满速每 20 秒处理 100 kg，得到 95 kg 清水和 5 kg {3}。浓缩液以 105 ℃ 排出。\n• 换热　蒸汽在机内冷凝。清水和回流液的温度取决于冷却液的温度、流量和比热。\n• −3 ℃ 冻结。直接加热至 105 ℃ 时，水以蒸汽析出。",
-                                 "• Basic or Advanced Chemical Station　40 kg of {0} + 60 kg of Water → 100 kg of {1}.\n• Fit a filter mesh and select water mode. Each batch yields 80 kg of Basic Nutrient Solution for irrigating {2}.\n• Continuous distillation at full speed processes 100 kg every 20 s into 95 kg of Water and 5 kg of {3}. Concentrate exits at 105 °C.\n• Internal condensation　Coolant temperature, flow and specific heat set both outlet temperatures.\n• Freezes at −3 °C. Direct heating to 105 °C releases the water as Steam.",gel,liquid,Link(ValeRules.Berry),concentrate));
+            Entry(W.Nutrient,SlimeText.Fmt("• 基础或高级化学调配台　40 kg {0} + 60 kg 清水 → 100 kg {1}。\n• 沉降桶　装好滤网并选择水基。每批得到 80 kg 初级营养液，可灌溉{2}和{4}。\n• 酵母培养　分离用 1 kg，扩培用 700 g，均可在普通或高级培养皿中进行。\n• 连续蒸馏　满速每 20 秒处理 100 kg，得到 95 kg 清水和 5 kg {3}。浓缩液以 105 ℃ 排出。\n• 换热　蒸汽在机内冷凝。清水和回流液的温度取决于冷却液的温度、流量和比热。\n• −3 ℃ 冻结。直接加热至 105 ℃ 时，水以蒸汽析出。",
+                                 "• Basic or Advanced Chemical Station　40 kg of {0} + 60 kg of Water → 100 kg of {1}.\n• Fit a filter mesh and select water mode. Each batch yields 80 kg of Basic Nutrient Solution for irrigating {2} and {4}.\n• Use 1 kg to isolate yeast or 700 g to propagate it in either Culture Dish.\n• Continuous distillation at full speed processes 100 kg every 20 s into 95 kg of Water and 5 kg of {3}. Concentrate exits at 105 °C.\n• Internal condensation　Coolant temperature, flow and specific heat set both outlet temperatures.\n• Freezes at −3 °C. Direct heating to 105 °C releases the water as Steam.",gel,liquid,Link(ValeRules.Berry),concentrate,Link(LemonRules.Tree)));
             Entry(W.AlcoholGel,SlimeText.Fmt("• 调配　40 kg {0} + 60 kg 乙醇，或 20 kg {1} + 80 kg 乙醇。\n• 醇基沉降　静置 {5} 秒，每 100 kg 得 80 kg {2}和 20 kg {3}。\n• 加速　加 1 kg {4}，用时 {6} 秒，底泥增至 21 kg。\n• −45 ℃ 冻结。89 ℃ 分解为乙醇蒸气和泥土。",
                                    "• Mix 40 kg of {0} with 60 kg of Ethanol, or 20 kg of {1} with 80 kg of Ethanol.\n• Select ethanol mode. After {5} s each 100 kg yields 80 kg of {2} and 20 kg of {3}.\n• Add 1 kg of {4} to cut the wait to {6} s and raise sediment output to 21 kg.\n• Freezes at −45 °C. At 89 °C it breaks down into Ethanol Gas and Dirt.",dirty,dust,Link(W.AlcoholFeed),sediment,floc,WetChemSettings.SettleSeconds,WetChemSettings.AcceleratedSeconds));
             Entry(W.AlcoholFeed,SlimeText.Fmt("• 由{0}沉降制得。仅供提纯，不能直接灌溉。\n• 醇基蒸馏　每 80 kg 得 4 kg {1}和 76 kg 回收乙醇。\n• 浓缩液以 84 ℃ 排出。乙醇蒸气在机内与冷却液换热后冷凝。\n• −55 ℃ 冻结。直接加热至 84 ℃ 会释放乙醇蒸气，析出 5% 浓缩营养液。",
@@ -133,25 +152,23 @@ namespace Pudding.Slimes
 
             string mesh=Link(FiberFilter.Id),sea=Link(Seawater.Sea);
             string blend=Link(PlantBlend.Id);
-            Item(FiberFilter.Id,SlimeText.Fmt("• 工作台　10 kg {0}织成 1 张滤网。\n• 安装　沉降桶自动请求并安装滤网，所有配方共用。\n• 耐久　每完成 100 kg 消耗 2%，可用 50 批（5,000 kg）。\n• 更换　耗尽后滤网消失。本批可排料，下一批等待新网。\n• 拆下保留耐久，只有全新滤网可堆叠。",
-                                    "• Weave 1 mesh from 10 kg of {0} at a Crafting Station.\n• The Settling Tank requests and fits one mesh for all recipes.\n• Each successful 100 kg batch uses 2% durability. A mesh lasts 50 batches (5,000 kg).\n• A spent mesh disappears. The tank can drain the current batch but needs a new mesh to start another.\n• Removed meshes retain durability. Only unused meshes stack.",fiber));
+            Item(FiberFilter.Id,FiberNote(FiberFilter.Id,Link));
             SeaTransition.Attach();
             string sludge=Link(Seawater.Sludge),sulfur=Link("Sulfur"),polluted=Link("DirtyWater");
             Entry(Seawater.Sea,SlimeText.Fmt("• 热分离　100 kg 海水加热至 112 ℃ → 85 kg {0} + 10 kg {1} + 5 kg {2}。\n• 沉降　无法自然沉降。每 100 kg 必须加 1 kg {3}。\n• 静置 {4} 秒　产出 85 kg {0}、10 kg {1}和 6 kg {2}。\n• −15 ℃ 冻结为{5}。",
                                    "• Heat 100 kg to 112 °C for 85 kg of {0}, 10 kg of {1} and 5 kg of {2}.\n• Natural settling does not work. Add 1 kg of {3} per 100 kg in the Settling Tank.\n• After {4} s, collect 85 kg of {0}, 10 kg of {1} and 6 kg of {2}.\n• Freezes into {5} at −15 °C.",polluted,sulfur,sludge,floc,WetChemSettings.AcceleratedSeconds,Link(Seawater.Ice)));
             Entry(Seawater.Ice,SlimeText.Fmt("融化后还原为{0}。","Melts back into {0}.",sea));
-            Entry(Seawater.Sludge,SlimeText.Fmt("• 热分离　100 kg {0}留下 5 kg 工业污泥。\n• 沉降　额外加入的 1 kg {1}也会沉积，共得 6 kg 污泥。\n• 过热　每 100 kg 精华萃取液或精华原浆留下 10 kg 污泥。\n• 冻结或沸腾　每 100 kg {2}留下 10 kg 污泥，等量{3}留下 {4} kg。\n• 用途　送入{5}制成{6}。",
-                                      "• Heating 100 kg of {0} leaves 5 kg of Industrial Sludge.\n• In a Settling Tank, the extra 1 kg of {1} also settles, giving 6 kg in total.\n• Overheating 100 kg of extract or slurry leaves 10 kg of sludge.\n• Freezing or boiling 100 kg of {2} leaves 10 kg of sludge. The same mass of {3} leaves {4} kg.\n• Process it in {5} to make {6}.",sea,floc,spent,blend,ValeMatter.BlendSolidsKg,Link("Compost"),Link("Dirt")));
-            Item(P.FiberId,SlimeText.Fmt("• 采收{0}获得。植物纤维不能替代芦苇纤维。\n• 植物粉碎机　38 kg 植物纤维 + 2 kg {1} + 60 kg 清水 → 100 kg {2}。\n• 工作台　10 kg 植物纤维 → 1 张{3}。",
-                               "• Harvest {0} for Plant Fiber. It cannot replace Reed Fiber.\n• Plant Pulverizer　38 kg of Plant Fiber + 2 kg of {1} + 60 kg of Water → 100 kg of {2}.\n• Crafting Station　10 kg of Plant Fiber → 1 {3}.",Link(P.PlantId),Link(FruitPrep.Peel),blend,mesh));
+            Entry(Seawater.Sludge,SlimeText.Fmt("• 热分离　100 kg {0}留下 5 kg 工业污泥。\n• 沉降　额外加入的 1 kg {1}也会沉积，共得 6 kg 污泥。\n• 过热　每 100 kg 精华萃取液或精华原浆留下 10 kg 污泥。\n• 冻结或沸腾　每 100 kg {2}留下 10 kg 污泥，等量{3}留下 {4} kg。\n• 用途　送入{5}制成{6}。\n• 碎石机，40 秒　10 kg 工业污泥 → 5 kg {7} + 5 kg {8}。",
+                                      "• Heating 100 kg of {0} leaves 5 kg of Industrial Sludge.\n• In a Settling Tank, the extra 1 kg of {1} also settles, giving 6 kg in total.\n• Overheating 100 kg of extract or slurry leaves 10 kg of sludge.\n• Freezing or boiling 100 kg of {2} leaves 10 kg of sludge. The same mass of {3} leaves {4} kg.\n• Process it in {5} to make {6}.\n• Rock Crusher, 40 s　10 kg of Industrial Sludge → 5 kg of {7} + 5 kg of {8}.",sea,floc,spent,blend,ValeMatter.BlendSolidsKg,Link("Compost"),Link("Dirt"),Link(ValeGoods.Potash),Link("Clay")));
+            Item(P.FiberId,FiberNote(P.FiberId,Link));
             Item(BionicParts.Flux,SlimeText.Fmt("• {0}，20 秒　1 kg {1} + 1 kg {2} → 2 kg 助焊剂。\n• {3}用量　每枚{4}消耗 0.5 kg，每节{5}消耗 10 kg。\n• 冶炼记忆钢和钨钢合金需另制复合熔剂。",
                                       "• {0}, 20 s　1 kg of {1} + 1 kg of {2} → 2 kg of Soldering Flux.\n• At the {3}, each {4} uses 0.5 kg and each {5} uses 10 kg.\n• Make Composite Flux separately for smelting Memory Steel and Tungsten Steel.",Link(AdvancedMix.Id),Link(FieldMinerals.Tin),gel,Link(BionicParts.Bench),Link(BionicParts.Chip),Link(FossilLockerConfig.Battery)));
-            Item(FruitPrep.Peel,SlimeText.Fmt("• 厨房备料台　1 颗{0} → 1 颗{1} + 200 g 柠檬皮。\n• 植物粉碎机　10 颗的果皮 + 38 kg {2} + 60 kg 清水 → 100 kg {3}。",
-                                    "• Kitchen Prep Table　1 {0} → 1 {1} + 200 g of Lemon Peel.\n• Plant Pulverizer　Peels from 10 lemons + 38 kg of {2} + 60 kg of Water → 100 kg of {3}.",Link(LemonRules.Fruit),Link(FruitPrep.Peeled),fiber,blend));
-            Item(FruitPrep.Shell,SlimeText.Fmt("• 厨房备料台　1 颗{0} → 1 份{1} + 1 个椰壳。\n• 每个椰壳重 2 kg，可单独储存。",
-                                     "• Kitchen Prep Table　1 {0} → 1 serving of {1} + 1 Coconut Shell.\n• Each shell weighs 2 kg and can be stored separately.",Link(Goods.Coconut),Link(FruitPrep.Meat)));
-            Entry(PlantBlend.Id,SlimeText.Fmt("• 植物粉碎机，40 秒　2 kg {0} + 38 kg {1} + 60 kg {2} → 100 kg 植物混合液。\n• 沉降桶　选择「植物混合液」，装好{3}，静置 300 秒。无需絮凝剂。\n• 出料　右下绿口排出 25 kg {4}，左下蓝口排出 60 kg {5}，最后落下 15 kg {6}。\n• 降至 {7} ℃ 得 {8} kg {9}。升至 {10} ℃ 得 {8} kg {11}。\n• 两种相变每 100 kg 都留下 {12} kg {13}，无法取得精油。",
-                                    "• Plant Pulverizer, 40 s　2 kg of {0} + 38 kg of {1} + 60 kg of {2} → 100 kg of Plant Blend.\n• Select Plant Blend in the Settling Tank. Fit a {3} and wait 300 s. No flocculant needed.\n• Lower right (green)　25 kg of {4}. Lower left (blue)　60 kg of {5}. Then 15 kg of {6} drops.\n• Cooling to {7} °C yields {8} kg of {9}. Heating to {10} °C yields {8} kg of {11}.\n• Either phase change leaves {12} kg of {13} per 100 kg. Neither recovers oil.",Link(FruitPrep.Peel),fiber,Link("Water"),mesh,oil,polluted,sediment,ValeMatter.BlendFreezeC,PlantBlend.WaterKg,Link("Ice"),ValeMatter.BlendBoilC,Link("Steam"),ValeMatter.BlendSolidsKg,sludge));
+            Item(FruitPrep.Peel,SlimeText.Fmt("• {4}　1 颗{0} → 1 颗{1} + 200 g 柠檬皮。\n• {5}　10 颗的果皮 + 38 kg {2} + 60 kg 清水 → 100 kg {3}。",
+                                    "• {4}　1 {0} → 1 {1} + 200 g of Lemon Peel.\n• {5}　Peels from 10 lemons + 38 kg of {2} + 60 kg of Water → 100 kg of {3}.",Link(LemonRules.Fruit),Link(FruitPrep.Peeled),fiber,blend,Link(PrepTableConfig.ID),Link(MilkPressConfig.ID)));
+            Item(FruitPrep.Shell,SlimeText.Fmt("• {2}　1 颗{0} → 1 份{1} + 1 个椰壳。\n• 每个椰壳重 2 kg，可单独储存。",
+                                     "• {2}　1 {0} → 1 serving of {1} + 1 Coconut Shell.\n• Each shell weighs 2 kg and can be stored separately.",Link(Goods.Coconut),Link(FruitPrep.Meat),Link(PrepTableConfig.ID)));
+            Entry(PlantBlend.Id,SlimeText.Fmt("• {14}，40 秒　2 kg {0} + 38 kg {1} + 60 kg {2} → 100 kg 植物混合液。\n• {15}　选择「植物混合液」，装好{3}，静置 300 秒。无需絮凝剂。\n• 出料　右下绿口排出 25 kg {4}，左下蓝口排出 60 kg {5}，最后落下 15 kg {6}。\n• 降至 {7} ℃ 得 {8} kg {9}。升至 {10} ℃ 得 {8} kg {11}。\n• 两种相变每 100 kg 都留下 {12} kg {13}，无法取得精油。",
+                                    "• {14}, 40 s　2 kg of {0} + 38 kg of {1} + 60 kg of {2} → 100 kg of Plant Blend.\n• Select Plant Blend in the {15}. Fit a {3} and wait 300 s. No flocculant needed.\n• Lower right (green)　25 kg of {4}. Lower left (blue)　60 kg of {5}. Then 15 kg of {6} drops.\n• Cooling to {7} °C yields {8} kg of {9}. Heating to {10} °C yields {8} kg of {11}.\n• Either phase change leaves {12} kg of {13} per 100 kg. Neither recovers oil.",Link(FruitPrep.Peel),fiber,Link("Water"),mesh,oil,polluted,sediment,ValeMatter.BlendFreezeC,PlantBlend.WaterKg,Link("Ice"),ValeMatter.BlendBoilC,Link("Steam"),ValeMatter.BlendSolidsKg,sludge,Link(MilkPressConfig.ID),Link(W.Settle)));
             string SolventPhase(string id,int freezeC,int hotC)
             {
                 string frozen=Link(ValeMatter.FrozenId(id));
@@ -160,10 +177,10 @@ namespace Pudding.Slimes
                 return SlimeText.Fmt("\n• {1} ℃ 凝固为{0}。融化后可等量回收原液。\n• {2} ℃ 分解　每 100 kg 生成 {3} kg {4}和 {5} kg {6}，无法还原。",
                            "\n• Freezes into {0} at {1} °C. Melting recovers all of the solvent.\n• At {2} °C, each 100 kg breaks down irreversibly into {3} kg of {4} and {5} kg of {6}.",frozen,freezeC,hotC,100-solid,gas,solid,coal);
             }
-            Entry(Solvents.PlantOil,SlimeText.Fmt("• 沉降桶　100 kg {0} → 25 kg 植物精油。\n• 用作萃取剂时，基础萃取率为 55%。\n• 与等量{1}混合可制成{2}。",
-                                        "• Settling Tank　100 kg of {0} yields 25 kg of Plant Oil.\n• Base extraction yield as a solvent is 55%.\n• Mix with an equal mass of {1} to make {2}.",blend,royalGel,royal)+SolventPhase(Solvents.PlantOil,ValeMatter.OilFreezeC,ValeMatter.OilBreakdownC));
-            Entry(Solvents.Royal,SlimeText.Fmt("• 基础化学调配台　1 kg {0} + 1 kg {1} → 2 kg 皇家溶剂。\n• 基础萃取率为 80%。装入{2}可提高到 100%。",
-                                     "• Basic Chemical Station　1 kg of {0} + 1 kg of {1} → 2 kg of Royal Solvent.\n• Adding a {2} raises the base extraction yield from 80% to 100%.",royalGel,oil,Link(Extraction.Crystal(true,4)))+SolventPhase(Solvents.Royal,ValeMatter.RoyalFreezeC,ValeMatter.RoyalBreakdownC));
+            Entry(Solvents.PlantOil,SlimeText.Fmt("• {4}　100 kg {0} → 25 kg 植物精油。\n• 用作萃取剂时，基础萃取率为 55%。\n• 在{3}中用 40 kg 植物精油、10 kg {1}和 1 节满生物电池制成 50 kg {2}。",
+                                        "• {4}　100 kg of {0} yields 25 kg of Plant Oil.\n• Base extraction yield as a solvent is 55%.\n• In a {3}, combine 40 kg of Plant Oil, 10 kg of {1} and one charged Bio Battery to produce 50 kg of {2}.",blend,royalGel,royal,Link(PulseReactorConfig.ID),Link(W.Settle))+SolventPhase(Solvents.PlantOil,ValeMatter.OilFreezeC,ValeMatter.OilBreakdownC));
+            Entry(Solvents.Royal,SlimeText.Fmt("• {3}，30 秒　10 kg {0} + 40 kg {1} + 1 节满生物电池 → 50 kg 皇家溶剂 + 1 节空生物电池。\n• 基础萃取率为 80%。装入{2}可提高到 100%。",
+                                     "• {3}, 30 s　10 kg of {0} + 40 kg of {1} + one charged Bio Battery → 50 kg of Royal Solvent and one empty Bio Battery.\n• Adding a {2} raises the base extraction yield from 80% to 100%.",royalGel,oil,Link(Extraction.Crystal(true,4)),Link(PulseReactorConfig.ID))+SolventPhase(Solvents.Royal,ValeMatter.RoyalFreezeC,ValeMatter.RoyalBreakdownC));
             for(int solvent=0;solvent<ExtractPhases.BySolvent.Length;solvent++){
                 var spec=ExtractPhases.BySolvent[solvent];
                 var order=new ExtractOrder(1,solvent,0);
@@ -202,14 +219,14 @@ namespace Pudding.Slimes
             for(int grade=1;grade<=4;grade++)foreach(bool isRoyal in new[]{false,true})
             {
                 string type=Link(isRoyal?"PuddingRainbowCore":"PuddingHighCore");
-                string bed=isRoyal?Pick("皇家晶床","Royal Crystal Bed"):Pick("普通晶床","Crystal Bed");
+                string bed=Link(isRoyal?TrialFacilities.Royal:TrialFacilities.Bed);
                 string input=isRoyal?royalGel:gel;
                 int gelKg=TrialBedRules.GelPerBatch(isRoyal);
                 string bonus=N(Extraction.BonusHundredths(isRoyal,grade)/100d);
                 string seconds=isRoyal?"600":"300";
                 string unit=bonus=="1"?Pick("个百分点。","percentage point."):Pick("个百分点。","percentage points.");
-                Item(Extraction.Crystal(isRoyal,grade),SlimeText.Fmt("• 培育　在{0}中放入晶种{1}。\n• 投料　{2} kg {3} + 5 kg {4}。生长 {5} 秒后采收 15 kg 结晶。\n• 催化　精华萃取器每处理 100 kg 核心溶液消耗 500 g 结晶，萃取率提高 {6} {7}\n• 定级　采收时按整个生长期的环境评定。全暗、20～25 ℃、每格 1.5～2.5 kg 气体有利于获得完美结晶。",
-                                                           "• Seed a {0} with a {1}.\n• Supply {2} kg of {3} and 5 kg of {4}. Harvest 15 kg of crystals after {5} s.\n• The Essence Extractor uses 500 g per 100 kg of Core Solution to raise yield by {6} {7}\n• Grade reflects the full growing period. Aim for darkness, 20–25 °C and 1.5–2.5 kg of gas per tile.",bed,type,gelKg,input,concentrate,seconds,bonus,unit));
+                Item(Extraction.Crystal(isRoyal,grade),SlimeText.Fmt("• 培育　在{0}中放入晶种{1}。\n• 投料　{2} kg {3} + 5 kg {4}。生长 {5} 秒后采收 15 kg 结晶。\n• 催化　{8}每处理 100 kg 核心溶液消耗 500 g 结晶，萃取率提高 {6} {7}\n• 定级　采收时按整个生长期的环境评定。全暗、20～25 ℃、每格 1.5～2.5 kg 气体有利于获得完美结晶。",
+                                                           "• Seed a {0} with a {1}.\n• Supply {2} kg of {3} and 5 kg of {4}. Harvest 15 kg of crystals after {5} s.\n• The {8} uses 500 g per 100 kg of Core Solution to raise yield by {6} {7}\n• Grade reflects the full growing period. Aim for darkness, 20–25 °C and 1.5–2.5 kg of gas per tile.",bed,type,gelKg,input,concentrate,seconds,bonus,unit,Link(TrialFacilities.Extractor)));
             }
 
             void More(string id,string title,string message)

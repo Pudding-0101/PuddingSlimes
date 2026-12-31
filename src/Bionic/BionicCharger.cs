@@ -193,7 +193,7 @@ namespace Pudding.Slimes
             }
             GetComponent<KSelectable>().AddStatusItem(activity,this);
         }
-        bool CanSwitchPower()=>controller!=null && !CaptureLocksPower && anim!=null &&
+        bool CanSwitchPower()=>GetComponent<RoyalPilot>()?.Seat==null && controller!=null && !CaptureLocksPower && anim!=null &&
             anim.TintColour.a>0 && !gameObject.HasTag(GameTags.Stored);
         void PowerMenu(object data){
             if(!CanSwitchPower())return;

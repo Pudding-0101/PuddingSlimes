@@ -105,14 +105,11 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(TemplateSpawning),nameof(TemplateSpawning.DetermineTemplatesForWorld))]
     internal static class RemnantStamp
     {
-        static bool Prefix(WorldGenSettings settings,List<TerrainCell> terrainCells,
-            ref List<RectInt> placedPOIBounds,ref List<TemplateSpawning.TemplateSpawner> __result)
+        internal static TemplateContainer StartingPod(TemplateContainer source)
         {
-            if(settings.world.filePath!=Dewdrop.Wreck)return true;
             // The late settle pass overwrites the terrain at the pod. Only this
             // stamp gets heavier soil. The cached Vale template stays unchanged.
-            var source=TemplateCache.GetTemplate(Dewdrop.ValeBase);
-            var pod=new TemplateContainer{
+            return new TemplateContainer{
                 name=source.name,priority=source.priority,info=source.info,
                 buildings=source.buildings,pickupables=source.pickupables,elementalOres=source.elementalOres,
                 backwallEntities=source.backwallEntities,otherEntities=source.otherEntities,
@@ -120,6 +117,12 @@ namespace Pudding.Slimes
                     c.temperature,c.element==SimHashes.Dirt?c.mass*Remnant.DirtFactor:c.mass,
                     c.diseaseName,c.diseaseCount,c.preventFoWReveal,c.backwallElement,c.backwallMass,c.backwallTemperature))
             };
+        }
+        static bool Prefix(WorldGenSettings settings,List<TerrainCell> terrainCells,
+            ref List<RectInt> placedPOIBounds,ref List<TemplateSpawning.TemplateSpawner> __result)
+        {
+            if(settings.world.filePath!=Dewdrop.Wreck)return true;
+            var pod=StartingPod(TemplateCache.GetTemplate(Dewdrop.ValeBase));
             var spot=new Vector2I(Remnant.X,Remnant.Y);
             var start=terrainCells.Find(c=>c.node.tags.Contains(WorldGenTags.StartLocation));
             var bounds=pod.GetTemplateBounds(spot,1);

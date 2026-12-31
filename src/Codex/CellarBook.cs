@@ -33,9 +33,11 @@ namespace Pudding.Slimes
             string y=L(BrewingGoods.Yeast),n=L(WetIds.Nutrient),cap=L(Goods.Cap);
             string b=L(BrewingGoods.Berry),l=L(BrewingGoods.Lemon),keg=L(KegConfig.ID),cask=L(CaskConfig.ID);
             string cook=Pick("酿造","Brewing"),age=Pick("陈化","Aging");
-            var training=SlimeText.Fmt("• 分离　1 份{0} + 1 kg {1} → 2 kg {2}。\n• 扩培　200 g 新鲜{2} + 300 g 蔗糖 + 700 g {1} → 1 kg {2} + 200 g 二氧化碳。\n• 普通培养皿　分离 600 秒，扩培 300 秒。\n• 高级培养皿　分离 300 秒，扩培 150 秒。\n• 新酵母全部落地。",
-                             "• Isolate　1 {0} + 1 kg of {1} → 2 kg of {2}.\n• Propagate　200 g of fresh {2} + 300 g of Sucrose + 700 g of {1} → 1 kg of {2} + 200 g of Carbon Dioxide.\n• Culture Dish　600 s to isolate, 300 s to propagate.\n• Advanced Culture Dish　300 s to isolate, 150 s to propagate.\n• All fresh yeast drops on the ground.",cap,n,y);
-            Add(yeast,Pick("分离与扩培","Isolation and Culture"),training);
+            var training=SlimeText.Fmt("• 分离　1 份{0} + 1 kg {1} → 2 kg {2}。\n• 扩培　200 g 新鲜{2} + 300 g 蔗糖 + 700 g {1} → 1 kg {2} + 200 g 二氧化碳。\n• {3}　分离 600 秒，扩培 300 秒。\n• {4}　分离 300 秒，扩培 150 秒。\n• 新酵母全部落地。",
+                             "• Isolate　1 {0} + 1 kg of {1} → 2 kg of {2}.\n• Propagate　200 g of fresh {2} + 300 g of Sucrose + 700 g of {1} → 1 kg of {2} + 200 g of Carbon Dioxide.\n• {3}　600 s to isolate, 300 s to propagate.\n• {4}　300 s to isolate, 150 s to propagate.\n• All fresh yeast drops on the ground.",cap,n,y,L("PuddingDish"),L("PuddingAdvancedDish"));
+            Add(yeast,Pick("分离与扩培","Isolation and Culture"),training+SlimeText.Fmt(
+                "\n• {0}按主料质量的 1% 接种，每 10 kg 主料需 100 g 活性酵母。",
+                "\n• Inoculate the {0} with 1% Active Yeast by mass, or 100 g per 10 kg of ingredients.",keg));
             foreach(var id in new[]{Goods.Cap,"PuddingDish","PuddingAdvancedDish"})On(id,cook,training);
             Add(must,phase,Temp(L(BrewingGoods.Must)));
             string press=L(PrepTableConfig.ID),juicing=Pick("榨汁","Juicing"),waterLink=L("Water");
@@ -96,14 +98,14 @@ namespace Pudding.Slimes
                                     "• Load a {0} with 10–50 kg of ingredients plus 1% Active Yeast.\n• At full speed, allow 0.08 cycles per kg. The 10 kg batch below takes 0.8 cycles.\n",keg);
                     Add(liquid,cook,uses+recipe);Add(liquid,age,rest);Add(liquid,phase,cold+"\n"+Temp(L(id)));
                     Add(liquid,DrinkBuffs.Name(i),SlimeText.Fmt(
-                        "• 吧台饮用　{0}，士气 +{1}，持续 {2}。\n• 微醺　前 {3} 秒艺术 +5，走路可能滑倒。",
-                        "• Finish a glass at the bar for {0} and +{1} Morale for {2}.\n• Tipsy for the first {3} s. Gain +5 Creativity but risk slipping when walking.",
+                        "• 在{4}饮用　{0}，士气 +{1}，持续 {2}。\n• 微醺　前 {3} 秒艺术 +5，走路可能滑倒。",
+                        "• Finish a glass at the {4} for {0} and +{1} Morale for {2}.\n• Tipsy for the first {3} s. Gain +5 Creativity but risk slipping when walking.",
                         DrinkBuffs.Benefit(i,reserve),DrinkBuffs.Morale(reserve),
-                        reserve?Pick("3 周期","3 cycles"):Pick("1 周期","1 cycle"),DrinkBuffs.TipsySeconds(reserve)));
+                        reserve?Pick("3 周期","3 cycles"):Pick("1 周期","1 cycle"),DrinkBuffs.TipsySeconds(reserve),L(TavernConfig.ID)));
                     int price=TradeTerms.Value(TradeTerms.WineKey(i,reserve));
                     Add(liquid,Pick("贸易报价","Sale Price"),
-                        SlimeText.Fmt("• 无限贸易站　每 10 kg 售 {0} 贸易点。\n• 配送　接左上液管或送瓶装酒。",
-                            "• Sell 10 kg at the Infinite Trading Post for {0} trade points.\n• Use the upper left liquid inlet or deliver bottles.",price));
+                        SlimeText.Fmt("• {1}　每 10 kg 售 {0} 贸易点。\n• 配送　接左上液管或送瓶装酒。",
+                            "• Sell 10 kg at the {1} for {0} trade points.\n• Use the upper left liquid inlet or deliver bottles.",price,L(TradeStationConfig.ID)));
                     Add(solid,phase,cold+"\n"+Pick("融化后保留原酒的品种和等级。","Thawing preserves the wine's variety and grade.")+"\n"+Temp(L(id)));
                     reverse.Add(L(id)+Pick("（对应冻酒 "," (frozen form ")+L(ice)+Pick("）",")"));
                 }

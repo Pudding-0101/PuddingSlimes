@@ -67,6 +67,10 @@ msgctxt "PUDDING.79B12F5ACB47C4A6160E"
 msgid "\nJob travel, work, cargo handling and loaded trips count. Empty returns, idling, queuing, charging and sleep do not."
 msgstr "\n接单赶路、作业、取放货物和负重运输计入经验。空手返站、待机、排队、充电和休眠不计。"
 
+msgctxt "PUDDING.788B984F3756435A373D"
+msgid "\nLast capture {0:0.##} kJ, lost {1:0.##} kJ"
+msgstr "\n上次收集 {0:0.##} kJ，溢出 {1:0.##} kJ"
+
 msgctxt "PUDDING.88DD6075BCCE21585CF5"
 msgid "\nLow Happiness. Check the Queen's care."
 msgstr "\n幸福度不足，请改善照料。"
@@ -82,6 +86,10 @@ msgstr "\n流星召唤 {0:0.0}%　{1}"
 msgctxt "PUDDING.08EB70FD33913DDC7AC0"
 msgid "\nOnly adults can summon meteors."
 msgstr "\n成年后才能召唤流星。"
+
+msgctxt "PUDDING.938AF995D8F674D1106A"
+msgid "\nPermanently charged. Its crystals do not inherit the charge."
+msgstr "\n永久带电。晶体不继承带电状态。"
 
 msgctxt "PUDDING.B35C2DC680D170519C05"
 msgid "\nPrefers "
@@ -111,6 +119,10 @@ msgctxt "PUDDING.45C9CE8F7B54D6B1950B"
 msgid "\nSplitting. About "
 msgstr "\n正在分裂，约 "
 
+msgctxt "PUDDING.BA619E82A901F7964763"
+msgid "\nStatic charge    {0} / {1} presses"
+msgstr "\n踩踏电荷　{0} / {1} 次"
+
 msgctxt "PUDDING.C459CA3531D732D25DFD"
 msgid "\nSteel production "
 msgstr "\n炼钢进度 "
@@ -118,6 +130,10 @@ msgstr "\n炼钢进度 "
 msgctxt "PUDDING.F6411FD5685D04D810DF"
 msgid "\nThe Queen "
 msgstr "\n皇后"
+
+msgctxt "PUDDING.6A40E3CDC3F2DD7B1132"
+msgid "\nThe left tile supplies power and accepts the enable signal. The battery on the right displays stored blast energy and outputs its charge signal. A full grid still consumes stored energy."
+msgstr "\n左格输出电力并接收启停信号，右格电池显示爆震能储量并输出储能信号。电网满电仍会消耗爆震能。"
 
 msgctxt "PUDDING.48734B905F9AE93DF29E"
 msgid "\nTime in adequate light "
@@ -135,13 +151,25 @@ msgctxt "PUDDING.33A8AFE9912BA55E4250"
 msgid "\n{0:N1} kcal of favorite food left. Another helping extends the effect without increasing the bonus."
 msgstr "\n剩余偏好热量 {0:N1} 千卡。再次进食只延长效果。"
 
+msgctxt "PUDDING.24C2F51F9AE31B12688C"
+msgid "\n• Adults lay eggs normally. A successful end-of-life split leaves 1 egg for wild adults or 2–4 for tame adults."
+msgstr "\n• 成体平时可产蛋。自然寿终成功分裂时，野生个体留下 1 枚蛋，驯养个体留下 2～4 枚蛋。"
+
+msgctxt "PUDDING.27A55AF17AA149D624A2"
+msgid "\n• Both Creeper Slime forms favor TNT. Lightning Creeper Slimes eat it exclusively. Each kilogram supplies 50 kcal and yields 1 kg of Sand. The +2 Happiness bonus lasts until those calories are spent."
+msgstr "\n• 两种苦力怕史莱姆都喜爱 TNT，闪电苦力怕只吃 TNT。每千克提供 50 千卡，产出 1 kg 沙子。消耗完这些热量前幸福度 +2。"
+
 msgctxt "PUDDING.E381C2EC3DB3224032EB"
 msgid "\n• Deliver juice and pulps in bottles. Only Water enters the inlet.\n• A Duplicant takes 15 s and uses 1 Coconut Shell per batch.\n• 4 edible servings drop beside the table."
 msgstr "\n• 原料　椰汁和果浆用瓶装配送，白口只收清水。\n• 操作　复制人每批调制 15 秒，消耗 1 个椰壳。\n• 成品　4 份饮品落在台旁。"
 
-msgctxt "PUDDING.5749BEA33F733004FD83"
-msgid "\n• Digs up to hardness {0} and jumps across one-tile gaps.\n• Load cost {1} · [Biochip] slots {1}."
-msgstr "\n• 可挖硬度上限为 {0}，能跳过一格宽的空隙。\n• 占用 {1} 点负载，有 {1} 个[Biochip]槽。"
+msgctxt "PUDDING.20CC1D8880AD25CFB480"
+msgid "\n• Digs up to hardness {0} and jumps across one-tile gaps.\n• Load cost {1} · [Biochip] slots {2}."
+msgstr "\n• 可挖硬度上限为 {0}，能跳过一格宽的空隙。\n• 占用 {1} 点负载，有 {2} 个[Biochip]槽。"
+
+msgctxt "PUDDING.C877C6F0E7BA97CDA93B"
+msgid "\n• Each kilogram supplies 50 kcal and yields 1 kg of Sand. At normal metabolism, adults eat 10 kg per cycle and young eat 1 kg.\n• TNT is a favorite. It grants +2 Happiness until its calories are spent. More TNT extends the effect."
+msgstr "\n• 每千克提供 50 千卡，产出 1 kg 沙子。正常代谢下，成体每周期吃 10 kg，幼体吃 1 kg。\n• 最爱 TNT。消耗完这部分热量前，幸福度 +2。再次进食 TNT 只延长效果。"
 
 msgctxt "PUDDING.F32D16B7D751F52F1D98"
 msgid "\n• Freezes into {0} at {1} °C. Melting recovers all of the solvent.\n• At {2} °C, each 100 kg breaks down irreversibly into {3} kg of {4} and {5} kg of {6}."
@@ -155,9 +183,21 @@ msgctxt "PUDDING.CA3ECB060542CBD4B715"
 msgid "\n• Harvest　10% base chance of 1 extra spore."
 msgstr "\n• 采收　基础概率 10% 额外获得 1 个孢子。"
 
+msgctxt "PUDDING.041F15DD7A8A60E907E4"
+msgid "\n• Inoculate the {0} with 1% Active Yeast by mass, or 100 g per 10 kg of ingredients."
+msgstr "\n• {0}按主料质量的 1% 接种，每 10 kg 主料需 100 g 活性酵母。"
+
 msgctxt "PUDDING.6E7EADD481B0F1E67B0D"
 msgid "\n• It takes only the amount requested from full Liquid or Gas Bottlers. It cannot use a Pitcher Pump."
 msgstr "\n• 需要瓶装液体或气体时，会从已装满的液体或气体装瓶器按需取用。它不会使用手压泵。"
+
+msgctxt "PUDDING.43F7BEFED3579CF922E1"
+msgid "\n• Launched by the {0}."
+msgstr "\n• 使用{0}投放。"
+
+msgctxt "PUDDING.FB218DE5BEA9D1139DB4"
+msgid "\n• Occupies 2×1 tiles. The collection area is centered on the left flywheel. Distant blasts yield less. Excess energy is lost.\n\nAutomation\n• The left tile supplies power and accepts the enable signal. The generator keeps collecting energy when disconnected or stopped by a red signal.\n• While enabled and connected it draws from storage even on a full grid.\n• The battery on the right displays stored blast energy in five 20% bars. It cannot charge from the grid.\n• The right tile outputs the charge signal. The default threshold is 50%.\n• The output is red below the threshold and green at or above it."
+msgstr "\n• 占地 2×1 格。收集范围以左侧飞轮为中心，距离越远，收集量越少。超出容量的能量会损失。\n\n自动化\n• 左格接电力输出和启停信号输入。电网断开或收到红色信号时停止发电，仍可收集爆震能。\n• 开机并网后持续消耗储能，电网满电也不例外。\n• 右格的五段电量表显示爆震能储量，每段代表 20%。电池只储存爆震能，无法从电网充电。\n• 右格输出储能信号，默认阈值 50%。\n• 储能低于阈值时输出红色信号，达到阈值时输出绿色信号。"
 
 msgctxt "PUDDING.E6889F19CA1BBA3F4DC0"
 msgid "\n• Printing Pod　Any start can offer {0} from cycle {1}."
@@ -167,13 +207,29 @@ msgctxt "PUDDING.C4FBA01D16B844C77DCA"
 msgid "\n• Set door access by chassis tier under Robots. On horizontal doors, the left arrow allows travel up and the right arrow allows travel down.\n• It opens Pneumatic Doors and airlocks set to Auto."
 msgstr "\n• 在门禁的「机器人」分组中按机体档次设置方向。横置门的左箭头允许上行，右箭头允许下行。\n• 机体能打开设为自动的气动门和气闸。"
 
+msgctxt "PUDDING.BFBC4DF9F6AD2A479082"
+msgid "\n• TNT deals 5 damage per 10 kg to Duplicants and critters in range. A 50 kg blast deals 25 damage. Mass is combined within a cell and hits from separate blasts stack. The radius starts at 4 tiles and increases to 5, 6, 7 or 8 tiles at 20, 40, 80 or 160 kg in the same cell.\n• Loose, armed, rail and stored TNT can detonate in a chain, except inside the sealed Pulse Reactor."
+msgstr "\n• 每 10 kg TNT 对范围内的复制人和小动物造成 5 点伤害，50 kg 造成 25 点。同格按总质量计算，多个爆心的伤害可叠加。爆心合计不足 20 kg 时半径 4 格，达到 20、40、80、160 kg 时分别为 5、6、7、8 格。\n• 散落、倒计时中、轨道和建筑库存里的 TNT 都能连锁引爆，脉冲反应釜密闭仓除外。"
+
+msgctxt "PUDDING.7B466C1457EEAF06DA88"
+msgid "\n• The {0} collects energy from nearby blasts."
+msgstr "\n• {0}可收集附近的爆震能。"
+
+msgctxt "PUDDING.ADA4CFC6815239272326"
+msgid "\n• The {0} consumes {2} kg per attempt to culture a {1}. Retries pause until enough TNT arrives."
+msgstr "\n• {0}培养{1}时，每轮消耗 {2} kg。失败自动重试，TNT 不足时暂停。"
+
 msgctxt "PUDDING.67E2AC374137AE97D638"
 msgid "\n• Uproot to recover 1 Dewbell Seed."
 msgstr "\n• 挖除可取回 1 粒垂露铃种子。"
 
-msgctxt "PUDDING.2843481412AB6E0DB055"
-msgid "  Free "
-msgstr "  剩余 "
+msgctxt "PUDDING.4FFBC382617E0A6E44AC"
+msgid "\n• Uses bottlers and Pitcher Pumps and resupplies the TNT dispenser."
+msgstr "\n• 可从装瓶器取料、操作手压泵并为 TNT 投放器补货。"
+
+msgctxt "PUDDING.7A08066D87CC2F587636"
+msgid "    Points left "
+msgstr "    可用属性点 "
 
 msgctxt "PUDDING.4720EACA2808BD540B26"
 msgid "  Slurry"
@@ -187,9 +243,21 @@ msgctxt "PUDDING.4FD11CF6BFDA9903595D"
 msgid " (+10 kg per extra Strength)"
 msgstr "（每点额外力量增加 10 kg）"
 
+msgctxt "PUDDING.A0183E842CD508D23915"
+msgid " (charging the rod)"
+msgstr "（正在给引雷针充能）"
+
 msgctxt "PUDDING.29D85709818F944082FA"
 msgid " (frozen form "
 msgstr "（对应冻酒 "
+
+msgctxt "PUDDING.7D5039622FC14209F38F"
+msgid " (ranching takes priority)"
+msgstr "（照料优先）"
+
+msgctxt "PUDDING.E3C56658AE251F74CD84"
+msgid " (waiting for a free Lightning Rod)"
+msgstr "（等待可用的引雷针）"
 
 msgctxt "PUDDING.6577E3E10583C62C688D"
 msgid " ({0} stops left)"
@@ -223,10 +291,6 @@ msgctxt "PUDDING.91940BCB69133FB4CF8D"
 msgid " Bring an Artifact Transport Module. Each artifact refresh yields one of four equally likely collectibles. The Slime Figurine, Engraved Crystal Goblet, Royal Gel Pendant and Vintage Wine Gift Box can each appear more than once."
 msgstr " 备好工艺品运输舱。每次工艺品刷新时，从史莱姆手办、水晶雕花酒杯、皇家凝胶珠宝、珍品葡萄酒礼盒中等概率随机出现一件，可能重复。"
 
-msgctxt "PUDDING.0DC0B8E1C2E3F99B7D7F"
-msgid " Chip points have no effect on this chassis."
-msgstr "芯片配点在本机不生效。"
-
 msgctxt "PUDDING.A3570DFB269BD6376856"
 msgid " Crystal"
 msgstr "晶体"
@@ -246,6 +310,10 @@ msgstr " 枚同种晶体。"
 msgctxt "PUDDING.7EED28D8BFFAD30A8B71"
 msgid " Egg"
 msgstr "蛋"
+
+msgctxt "PUDDING.65211B4F1F82BA3B9950"
+msgid " Existing points can be refunded."
+msgstr "可退回已有配点。"
 
 msgctxt "PUDDING.A153F5154559B12399AE"
 msgid " Feeding Iron Ore, Iron or [SteelFeed] to a [SmoothSlime] also improves the odds."
@@ -302,6 +370,10 @@ msgstr "在[Grotto]寻找发光的菌伞。"
 msgctxt "PUDDING.AE486A25E665E6781F69"
 msgid " Look for sugar-bearing rock beneath the snow of [Frosting]."
 msgstr "在[Frosting]寻找埋在雪下的糖霜岩。"
+
+msgctxt "PUDDING.9A5CA50DA229810D124E"
+msgid " TNT"
+msgstr " 枚"
 
 msgctxt "PUDDING.14346115077CE280794F"
 msgid " The harvester's Agriculture increases this chance."
@@ -431,6 +503,10 @@ msgctxt "PUDDING.BB10B8268FE568A192C2"
 msgid " s."
 msgstr " 秒。"
 
+msgctxt "PUDDING.3DA9448394BF79172E77"
+msgid " tiles"
+msgstr " 格"
+
 msgctxt "PUDDING.1AE66EDC71107368F72D"
 msgid " tiles. Build with "
 msgstr " 格，建造需要 "
@@ -438,6 +514,10 @@ msgstr " 格，建造需要 "
 msgctxt "PUDDING.530E5E76A34B2755E832"
 msgid " · Bottled delivery"
 msgstr " · 瓶装配送"
+
+msgctxt "PUDDING.D74C7F4166906D5A6614"
+msgid " · Charging"
+msgstr " · 充能中"
 
 msgctxt "PUDDING.821B99BEF498AF66EA27"
 msgid " · Check inlet wine or temperature"
@@ -447,9 +527,17 @@ msgctxt "PUDDING.C3C139BCFE0D57F31DFF"
 msgid " · Concentration 10%"
 msgstr " · 浓度 10%"
 
+msgctxt "PUDDING.EB8765397594C9F08BCF"
+msgid " · Discharge input disconnected"
+msgstr " · 放电输入未接线"
+
 msgctxt "PUDDING.88B6374EB5683F8C70C5"
 msgid " · Disconnected"
 msgstr " · 未接管"
+
+msgctxt "PUDDING.6E83847F8EDEA926B5C5"
+msgid " · Gas output selected"
+msgstr " · 已选择氨气输出"
 
 msgctxt "PUDDING.8CE904FA7B1A963B7B59"
 msgid " · Paused"
@@ -487,9 +575,25 @@ msgctxt "PUDDING.97F3DF48A1DDF2A16BAC"
 msgid " · Time left "
 msgstr " 份耐久 "
 
+msgctxt "PUDDING.B192F67784A1E42A4ECE"
+msgid " · Waiting for charge"
+msgstr " · 等待充能"
+
+msgctxt "PUDDING.C47DAA92836C5312BE2D"
+msgid " · Waiting for green"
+msgstr " · 等待绿信号"
+
 msgctxt "PUDDING.FBB5816DCD046EA9925A"
 msgid " · Waiting for guests"
 msgstr " · 等待顾客"
+
+msgctxt "PUDDING.6E313A7FC6324892FECF"
+msgid " · Waiting for red"
+msgstr " · 等待信号变红"
+
+msgctxt "PUDDING.94CE61D1C75EE97E6570"
+msgid " · {0:0}% complete · {1}% chance\n{2} failed attempts · TNT {3:0.##} / {4} kg"
+msgstr " · 本轮 {0:0}% · 成功率 {1}%\n已失败 {2} 次 · TNT {3:0.##} / {4} kg"
 
 msgctxt "PUDDING.7AF0CCEEB4222AAE33F1"
 msgid " · {0} on the way"
@@ -551,6 +655,10 @@ msgctxt "PUDDING.B60CC47F1A96E335554B"
 msgid ". Eating 1 kg will increase Affinity by "
 msgstr "，吃下 1 kg 后好感度 +"
 
+msgctxt "PUDDING.ED6A4EAA9FFC91EE71C4"
+msgid "0 disables research, 5 is highest."
+msgstr "0 停用，5 最高。"
+
 msgctxt "PUDDING.64973D3B60B8C7C64EA1"
 msgid "1 Crystal ({0} kg) + {1} kg of {2}"
 msgstr "1 枚晶体（{0} kg）＋ {1} kg {2}"
@@ -563,13 +671,17 @@ msgctxt "PUDDING.F88CE2E86A85D74EDA4A"
 msgid "1 item · Upper right rail or delivery"
 msgstr "每次 1 件 · 右上轨道或人工配送"
 
+msgctxt "PUDDING.CA9E4C09B39564C559E3"
+msgid "1 kg per batch · {0} s · Stops if short"
+msgstr "每批 1 kg · 沉降 {0} 秒 · 缺料停机"
+
 msgctxt "PUDDING.AAF72EECB4DDE5B0627B"
 msgid "1 serving · Upper right rail or delivery"
 msgstr "每次 1 份 · 右上轨道或人工配送"
 
-msgctxt "PUDDING.75926C26597C7FF21804"
-msgid "1,200 kcal per serving, quality 0, base shelf life of 8 cycles.\nPress 40 kg of [SlimeGel] and 5 kg of Water in a Microbe Musher. Cook one serving with one [Bubbleberry] cluster on an Electric Grill to make [BerryJelly]."
-msgstr "• 每份 1,200 千卡，品质 0，基础保质期 8 周期。\n• 在食物压制器中用 40 kg [SlimeGel]和 5 kg 水制成 1 份。\n• 加 1 串[Bubbleberry]，可在电动烤炉上制成[BerryJelly]。"
+msgctxt "PUDDING.B2389ADA7C5DFE714956"
+msgid "1,200 kcal per serving, quality 0, base shelf life of 8 cycles.\nPress 40 kg of [SlimeGel] and 5 kg of [Water] in a Microbe Musher for 15 s. Cook one serving with one [Bubbleberry] cluster on an Electric Grill to make [BerryJelly]."
+msgstr "• 每份 1,200 千卡，品质 0，基础保质期 8 周期。\n• 在食物压制器中用 40 kg [SlimeGel]和 5 kg [Water]制成 1 份，基础工时 15 秒。\n• 加 1 串[Bubbleberry]，可在电动烤炉上制成[BerryJelly]。"
 
 msgctxt "PUDDING.D5E0E7E6A7C51C37B05C"
 msgid "1,600 kcal per cluster, quality 0, base shelf life of 8 cycles.\nEat fresh or use one cluster to make [AmberBerries] or [BerryJelly]. Turning that jelly into [RainbowJelly] takes one more cluster."
@@ -578,6 +690,10 @@ msgstr "• 每串 1,600 千卡，品质 0，基础保质期 8 周期。\n• �
 msgctxt "PUDDING.A28792991817BE461FB7"
 msgid "1,600 kcal per serving, quality +1, base shelf life of 30 cycles.\nCook 40 kg of [SlimeGel] with 2 kg of Sucrose on an Electric Grill. The gummies keep well on long trips."
 msgstr "每份 1,600 千卡，品质 +1，基础保质期 30 周期。\n在电动烤炉上用 40 kg [SlimeGel]和 2 kg 蔗糖熬制。保质期长，适合长途运输。"
+
+msgctxt "PUDDING.9656024B23FD1A106A7E"
+msgid "10 kg each, {0} kg per launch. If stock is short, refill and send a new green signal."
+msgstr "每枚 10 kg，本次共 {0} kg。库存不足时不发射，补足后需重新发送绿色信号。"
 
 msgctxt "PUDDING.F6821D622B9AFE5DD5AD"
 msgid "10 kg per sale · Upper left pipe or bottles"
@@ -663,6 +779,18 @@ msgctxt "PUDDING.044299F583551767B047"
 msgid "A High-Tier Core seeds the bed. Each batch consumes {0} kg of Slime Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of crystals."
 msgstr "高阶史莱姆核心是晶种。每批消耗 {0} kg 史莱姆凝胶和 5 kg 浓缩营养液，可采收 15 kg 结晶。"
 
+msgctxt "PUDDING.08ACA1BB51A47BA0B522"
+msgid "A High-Tier Slime Core seeds the Crystal Bed and stays in place. Each batch consumes {0} kg of Slime Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of crystals in 300 s."
+msgstr "普通晶床以高阶史莱姆核心为晶种。每批消耗 {0} kg 史莱姆凝胶和 5 kg 浓缩营养液，300 秒后可采收 15 kg 结晶。晶种不按批次消耗。"
+
+msgctxt "PUDDING.CBE712B41A519B30022F"
+msgid "A Lightning Rod turns a Creeper Slime into a Lightning Creeper Slime. It eats only its favorite food, TNT, and excretes an equal mass of Sand. Its hatchlings stay charged as they grow. Its crystals hatch ordinary Creeper Slimes."
+msgstr "由引雷针放电使苦力怕史莱姆转化而来。只吃最喜爱的 TNT，排出等质量的沙子。幼体长大后仍是闪电苦力怕史莱姆，产出的晶体孵出普通苦力怕史莱姆。"
+
+msgctxt "PUDDING.C396B5739607B590173C"
+msgid "A Rainbow Core seeds the Royal Crystal Bed and stays in place. Each batch consumes {0} kg of Royal Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of Royal Crystals in 600 s."
+msgstr "皇家晶床以彩虹核心为晶种。每批消耗 {0} kg 皇家凝胶和 5 kg 浓缩营养液，600 秒后可采收 15 kg 皇家结晶。晶种不按批次消耗。"
+
 msgctxt "PUDDING.1E265B8EB1BB63C144F2"
 msgid "A Rainbow Core seeds the bed. Each batch consumes 10 kg of Royal Gel and 5 kg of Concentrated Nutrient Solution."
 msgstr "彩虹核心是晶种。每批消耗 10 kg 皇家凝胶和 5 kg 浓缩营养液。"
@@ -675,6 +803,10 @@ msgctxt "PUDDING.5AEEB2922B04EB149D50"
 msgid "A Rocket Platform awaits on Dewdrop Shard. Slime Vale and the Sulfur Sea sit above a bed of molten metals."
 msgstr "凝露星碎片上有一座可供降落的火箭平台。史莱姆湿谷和硫磺海覆盖着炽热的熔融金属层。"
 
+msgctxt "PUDDING.1C9F329782ABFD82D2B3"
+msgid "A Royal Alloy flywheel that spins like a tiny crown."
+msgstr "皇家合金制成的飞轮，转起来像一顶小王冠。"
+
 msgctxt "PUDDING.097D2517717C959233AA"
 msgid "A Royal Thank-You"
 msgstr "皇家的谢礼"
@@ -683,9 +815,9 @@ msgctxt "PUDDING.C946B72361C833F1A484"
 msgid "A Slime carved from Gelstone."
 msgstr "一座凝胶岩雕成的史莱姆。"
 
-msgctxt "PUDDING.8ACD350AE47104CCF39B"
-msgid "A [RoyalLab] consumes 5 kg per Royal Research point. The [Nursery] needs a one-time charge of 100 kg. Growing an Ultimate Slime also costs 100 kg per batch."
-msgstr "• [RoyalLab]每消耗 5 kg 产生 1 点皇族研究。\n• [Nursery]首次启动需注入 100 kg，培育究极阶个体每批也需要 100 kg。"
+msgctxt "PUDDING.0FA7A0A47FCFCE512A1E"
+msgid "A Titanium Nitride core carries heavy loads through walls."
+msgstr "氮化钛线芯让大功率线路也能穿过墙壁。"
 
 msgctxt "PUDDING.DD378BA8DA99DD904BBC"
 msgid "A [SlimeWorkbench] makes one cell in 20 s.\n• 1 [LightningCore] (10 kg), 20 kg of [Titanium] and 10 kg of [Flux].\n• No nitrogen required."
@@ -771,6 +903,10 @@ msgctxt "PUDDING.F2D65A94F05E7C990F60"
 msgid "A flux blended from refined Tin and Slime Gel."
 msgstr "用精炼锡和史莱姆凝胶调配的助焊剂。"
 
+msgctxt "PUDDING.70D53471332EE9F0B02E"
+msgid "A flywheel made from any High-Strength Alloy turns a brief jolt into steady power."
+msgstr "用任意高强度合金制成的飞轮把短促的冲击转成持续的电力。"
+
 msgctxt "PUDDING.CDA1D58388F1429D40C3"
 msgid "A friendly blob that turns food into Gel. Keep it happy throughout adulthood and well fed in its final days to help it split into more Crystals."
 msgstr "友善的凝胶生物，吃下食物后排出凝胶。成年后保持快乐，并在寿终前备足食物，有助于分裂出更多晶体。"
@@ -790,6 +926,10 @@ msgstr "炽钢史莱姆留下的坚硬核心。它能承受冶炼皇家合金时
 msgctxt "PUDDING.DFF5216FB06BCCD4713F"
 msgid "A hard shell left after removing the meat. Use one for a Caramel Coconut Cup or a batch of four fruit drinks."
 msgstr "取出椰肉后留下的硬壳。制作一份焦糖烤椰盏或调制四份果饮都要用一个。"
+
+msgctxt "PUDDING.CF421A877CE2D7720D30"
+msgid "A heat-resistant alloy of Tungsten Steel, Abyssalite and Diamond. Raises the building's overheat temperature by {0} °C as its primary material. Its low thermal conductivity of {1} makes it poor at dissipating heat."
+msgstr "由钨钢合金、深渊晶石和钻石制成的耐高温合金。用作建筑主材时，过热温度提高 {0} ℃。导热率仅为 {1}，不适合快速散热。"
 
 msgctxt "PUDDING.B0748CF0CA0BFAEF199C"
 msgid "A jar of violet gel with a golden shimmer. Researchers study it for clues to Slime technology."
@@ -847,6 +987,10 @@ msgctxt "PUDDING.E9EF79784581D8555332"
 msgid "A paste made from alloy gel and Lime. Squeeze it from the tube to prepare a batch for smelting."
 msgstr "一种用合金凝胶和石灰调制的膏状熔剂。挤出软管后就能用于冶炼。"
 
+msgctxt "PUDDING.AEC8F78D7BDA6A7107AD"
+msgid "A place for little critters to let off some static."
+msgstr "给攒了一肚子静电的小家伙一个放电的地方。"
+
 msgctxt "PUDDING.E29FB41FA2F9ACC1CC5F"
 msgid "A princess of the Slime royal family. She eats Rainbow Jelly and produces Royal Gel. Once tame, she seeks out Cores on the ground and eats 1 kg at a time, up to 10 kg per cycle. She never ages or reproduces."
 msgstr "来自史莱姆皇族的公主。以缤纷果冻为食，进食后产出皇家凝胶。温顺后会自行寻找地上的核心，每口 1 kg，每周期合计最多吃 10 kg。她不会衰老或繁殖。"
@@ -870,6 +1014,10 @@ msgstr "这节可充电电池为仿生史莱姆供能。"
 msgctxt "PUDDING.9AA5C2387DE96BECE33B"
 msgid "A ripe Glowcap emits 200 lux within a two-tile radius until harvested or wilted. Plant the spores or combine them with Fluorite Powder in a Spice Grinder to make Nightglow Spice."
 msgstr "荧光菇成熟且未萎蔫时，菌伞会发出 200 勒克斯的光，照亮周围 2 格。采收或萎蔫后熄灭。孢子可用于种植，也可与萤石粉一起在香料研磨器中制成夜光香料。"
+
+msgctxt "PUDDING.99A2275535D8CEE39389"
+msgid "A rising edge powers a one-second launch of 1–20 TNT charges at 10 kg each. Horizontal range is 1–3 tiles. The five-second timer starts at launch."
+msgstr "红转绿时用电 1 秒，沿朝向发射 1～20 枚 TNT，每枚 10 kg。水平射程 1～3 格，离机后倒计时 5 秒。"
 
 msgctxt "PUDDING.A7720711AEA5242C1BDD"
 msgid "A seed that grows into a Lemon Tree."
@@ -943,6 +1091,14 @@ msgctxt "PUDDING.A53BD9C65802BA35B18E"
 msgid "A successful split leaves 1 Crystal of the same species."
 msgstr "成功分裂时留下 1 枚同种晶体。"
 
+msgctxt "PUDDING.BC5103CD6084394E1408"
+msgid "A successful wild split leaves 1 Lightning Slime Egg."
+msgstr "野生个体自然寿终分裂时留下 1 枚闪电史莱姆蛋。"
+
+msgctxt "PUDDING.97C8DDDC81493E468D68"
+msgid "A successful wild split leaves 1 Lightning Slime Egg. Tame adults must be happy when the last cycle begins and exceed 90% charge before death. They leave 2 eggs below 50% adult happiness time, 3 at 50% and 4 at 90%.\nTrussed, confined or miserable Slimes cannot start splitting. Splitting stops electrical work. Early death leaves no eggs. Adults also leave 1 Lightning Core (10 kg)."
+msgstr "野生个体成功分裂会留下 1 枚闪电史莱姆蛋。驯养个体在进入最后 1 周期时必须快乐，寿终前储能须超过 90%。成年快乐率不足 50%、达到 50%、达到 90% 时分别留下 2、3、4 枚蛋。\n捆绑、封闭或痛苦时无法开始分裂。分裂开始后停止充放电，提前死亡不留蛋。成体另留 1 枚闪电核心（10 kg）。"
+
 msgctxt "PUDDING.DEE32F8A030C2D4CE4DC"
 msgid "A swirl of Stardust lights the night in shades of blue and violet."
 msgstr "星尘在涡流中点亮了一片蓝紫色的夜空。"
@@ -982,6 +1138,10 @@ msgstr "整颗椰子是烹饪原料，可播种。在厨房备料台开壳后，
 msgctxt "PUDDING.560B3198FF7BE94739C9"
 msgid "A wild Slime splits only at the end of its natural lifespan, leaving 1 Crystal of its own kind."
 msgstr "野生个体仅在自然寿终分裂，预计留下 1 枚同种晶体。"
+
+msgctxt "PUDDING.3EEC8057C767105960C2"
+msgid "Abandoned Launch Site"
+msgstr "残骸废弃发射场"
 
 msgctxt "PUDDING.DAA4D1B4639F0464BAA3"
 msgid "Abilities"
@@ -1027,6 +1187,14 @@ msgctxt "PUDDING.88B72CA807B0A3A86D79"
 msgid "Activity"
 msgstr "工作状态"
 
+msgctxt "PUDDING.453160B187B0C52B20BE"
+msgid "Activity Priorities"
+msgstr "活动优先级"
+
+msgctxt "PUDDING.7F8C7A790A7DAD3165D4"
+msgid "Actual output  {0:0.#} g/s\nRated output  250 g/s"
+msgstr "实际产量 {0:0.#} g/s\n额定产量 250 g/s"
+
 msgctxt "PUDDING.1C951FB19AB1BDDE6893"
 msgid "Add one distant Titanium Asteroid without replacing any worlds. Try gives a 50% chance. Guarantee adds one. Both Dewdrop starts already include this asteroid."
 msgstr "在远方小行星中额外加入一颗富钛星，保留原有星球。尝试混搭有 50% 的机会加入，保证混搭必定加入。凝露星和小凝露星已自带富钛星。"
@@ -1039,6 +1207,10 @@ msgctxt "PUDDING.A6C9FC09BF9A0A770458"
 msgid "Add regular wine before sealing."
 msgstr "先装入普通酒，再封桶陈化。"
 
+msgctxt "PUDDING.08E385567A527547D58A"
+msgid "Adjust the output limit up to 100 kW."
+msgstr "输出上限可调，最高 100 kW。"
+
 msgctxt "PUDDING.72AF1F8DCA989221E192"
 msgid "Adult    {0} kg of {1}"
 msgstr "成体　{0} kg {1}"
@@ -1050,6 +1222,10 @@ msgstr "初阶史莱姆成年后死亡会留下 1 枚核心（10 kg），包含[
 msgctxt "PUDDING.902765E8E39BE7BD54C4"
 msgid "Adult Lightning Slimes step on it to generate Power during the day."
 msgstr "成年闪电史莱姆在白天踩踏发电。"
+
+msgctxt "PUDDING.3191F080C2E46685C67B"
+msgid "Adult and young Creeper Slimes and Lightning Slimes take no damage from TNT or Slime blasts. A Creeper Slime still dies when it self-destructs."
+msgstr "苦力怕史莱姆和闪电史莱姆的成体与幼体免疫 TNT 和史莱姆爆炸伤害。主动自爆的个体仍会死亡。"
 
 msgctxt "PUDDING.B869E43E6561C7157705"
 msgid "Adult without a split    {0} kg of {1}"
@@ -1135,9 +1311,29 @@ msgctxt "PUDDING.CD0CBE657DA3116D2DFE"
 msgid "Aging"
 msgstr "陈化"
 
+msgctxt "PUDDING.96C4272870B60D964332"
+msgid "Agitated"
+msgstr "暴躁"
+
+msgctxt "PUDDING.31D652A002061E6F8BC4"
+msgid "Agitated · {0:0.0} s left"
+msgstr "暴躁 · 剩余 {0:0.0} 秒"
+
+msgctxt "PUDDING.41435DB177EDFB070D72"
+msgid "Agitation"
+msgstr "暴躁"
+
+msgctxt "PUDDING.7246C5D8C5FED91E6EA6"
+msgid "All 10 charges are stored."
+msgstr "已储存 10 次电荷。"
+
 msgctxt "PUDDING.50ACB856AE50F7301667"
 msgid "All professional attributes gain +5 at night. Each 1,000 kcal consumed grants one cycle, including daytime."
 msgstr "夜晚所有职业属性 +5。每摄入 1,000 千卡持续 1 周期，白天继续计时。"
+
+msgctxt "PUDDING.B5FBB9474633B6506A6F"
+msgid "All recipes share one {0}. Weave it at the {1} from 10 kg of {2}. Each finished batch uses 2% durability. The tank requests a replacement when needed. Click the filter status for details."
+msgstr "所有配方共用 1 张{0}。在{1}用 10 kg {2}编织。每完成一批消耗 2% 耐久，耗尽后自动请求更换。点击操作面板的滤网状态可查看详情。"
 
 msgctxt "PUDDING.1EDF6AE3325664757AD1"
 msgid "Allow 1×2 tiles per plant. Grows at 15–30 °C in Oxygen, Polluted Oxygen or Carbon Dioxide. A farmed plant consumes 4 kg of Slime per cycle and yields one Glowcap Crown every 7.5 cycles. Minimum gas pressure is 150 g."
@@ -1163,6 +1359,18 @@ msgctxt "PUDDING.05BA8AE0E55D8FDFB307"
 msgid "Amber Slime"
 msgstr "琥珀史莱姆"
 
+msgctxt "PUDDING.FD587E6688BAEC1E2650"
+msgid "Ammonia"
+msgstr "合成氨"
+
+msgctxt "PUDDING.52C2D11FD407D3F2DF76"
+msgid "Ammonia Gas"
+msgstr "氨气"
+
+msgctxt "PUDDING.7FE589B3F5EC6EF85952"
+msgid "Ammonia gas (NH₃) is unbreathable and irritates Duplicants' eyes. It provides a sterile atmosphere for food. Cooling it produces Liquid Ammonia.\n• The Gas Reactor makes ammonia from Nitrogen and Hydrogen."
+msgstr "氨气（NH₃）不可呼吸，会刺激复制人的眼睛。它能为食物提供无菌环境。降温后凝结为液氨。\n• 气体反应釜用氮气和氢气合成氨。"
+
 msgctxt "PUDDING.4D5906B099A2E78431CC"
 msgid "An Intermediate Core coated in Refined Alloy Gel. Smooth Slimes that eat it are more likely to produce Blazing Steel Slimes."
 msgstr "这种诱变食物以中阶核心为底，裹着精炼合金凝胶。光滑史莱姆吃下它后，更容易繁育出炽钢史莱姆。"
@@ -1171,6 +1379,10 @@ msgctxt "PUDDING.807084D7A797EEC1A8D8"
 msgid "An Unexpected Passenger"
 msgstr "令人意外的旅客"
 
+msgctxt "PUDDING.68D2A97DACE64263131C"
+msgid "An early death prevents this Slime from leaving Lightning Slime Eggs."
+msgstr "等待自然寿终。若提前死亡，无法留下闪电史莱姆蛋。"
+
 msgctxt "PUDDING.EB42D53B621F24FD9F5D"
 msgid "An experiment fractured the Titanium Asteroid. Keep its last Slime Vale alive and launch from the abandoned pad to Dewdrop Shard, three hexes away. There are no teleporters."
 msgstr "实验事故撕裂了富钛星。守住仅存的史莱姆湿谷，利用废弃发射场尽快撤往三格外的凝露星碎片。没有传送器。"
@@ -1178,6 +1390,10 @@ msgstr "实验事故撕裂了富钛星。守住仅存的史莱姆湿谷，利用
 msgctxt "PUDDING.FB0B3A6CC2F2B1316D2A"
 msgid "An icy blue sheen runs across the facets of this silver-gray ingot."
 msgstr "银灰色的金属锭在切面上透出冰蓝色的光泽。"
+
+msgctxt "PUDDING.794697EAC14357FA1718"
+msgid "An industrial ingredient measured by mass. Conveyor Rails can transport it. Duplicants and Auto-Sweepers can load it into a TNT Dispenser."
+msgstr "按质量计量的工业物资。可通过运输轨道运送，复制人或自动清扫器可将其装入 TNT 发射器。"
 
 msgctxt "PUDDING.9204FE178C72C1874603"
 msgid "An insulating ceramic fired with Slime Gel. A smooth glaze seals its surface."
@@ -1199,13 +1415,29 @@ msgctxt "PUDDING.700481D1567A3D99A032"
 msgid "Approaching "
 msgstr "正在靠近"
 
+msgctxt "PUDDING.51DD876B76821A22C837"
+msgid "Arm the next rising edge."
+msgstr "准备接收下一次绿色信号。"
+
 msgctxt "PUDDING.B1375183C52C308BBE1E"
 msgid "Art preview only. No growth or yield."
 msgstr "外观预览，暂不生长或产出。"
 
+msgctxt "PUDDING.3341DCB34411027C526E"
+msgid "As a primary building material, this protects the building from TNT and Creeper Slime blasts. Stored TNT can still detonate."
+msgstr "用作建筑主材时，建筑能抵御 TNT 爆炸和苦力怕史莱姆自爆。容器内的 TNT 仍可能被引爆。"
+
 msgctxt "PUDDING.01015BA3CBEC969BD9D0"
 msgid "As refreshing as a little bowl of chilled pudding."
 msgstr "像一小碗冰凉的布丁，让人精神振奋。"
+
+msgctxt "PUDDING.A40882AB2837DF6E9C7E"
+msgid "Assemble in 240 s at a [SlimeAssembler] or repaired [DerelictAssembler] using 600 kg [Titanium], 200 kg [RoyalAlloy], 200 kg Plastic, 100 kg [RoyalGel], 40 kg Glass, 4 [BioBattery] and one [RainbowCore] (10 kg)."
+msgstr "在[SlimeAssembler]或修好的[DerelictAssembler]组装 240 秒。消耗 600 kg [Titanium]、200 kg [RoyalAlloy]、200 kg 塑料、100 kg [RoyalGel]、40 kg 玻璃、4 节[BioBattery]和 1 枚[RainbowCore]（10 kg）。"
+
+msgctxt "PUDDING.D7380704F1B339ED9426"
+msgid "Assembler and Locker"
+msgstr "遗迹组构仪与储物柜"
 
 msgctxt "PUDDING.63113534E89C581A6A5F"
 msgid "Assembles Bionic Slimes of different tiers."
@@ -1279,6 +1511,10 @@ msgctxt "PUDDING.E4AFD5CA2379DD6808F5"
 msgid "At night, summoning advances only while the sky is clear and the Slime spends energy above its {0:N0} kcal reserve. "
 msgstr "夜间可见太空时，只有高于 {0:N0} 千卡的部分在消化时能推进召唤。"
 
+msgctxt "PUDDING.335DAC884C6B7AE32175"
+msgid "At or above the selected charge."
+msgstr "储能达到或超过设定百分比。"
+
 msgctxt "PUDDING.F2FE81198EE89B928DC5"
 msgid "At {0} °C it melts back into an equal mass of {1} of the same tier."
 msgstr "升温至 {0} ℃ 后，等质量融回{1}，等级保持不变。"
@@ -1291,13 +1527,25 @@ msgctxt "PUDDING.D6EEDD9AF36015F4C614"
 msgid "Athletics +{0}"
 msgstr "运动 +{0}"
 
+msgctxt "PUDDING.AAEFD11F931D72BBD1F3"
+msgid "Attribute Points"
+msgstr "属性点"
+
 msgctxt "PUDDING.6790CC9BDCCCC2BE3781"
 msgid "Auto-collect · All standard"
 msgstr "主动清扫 · 全部标准"
 
+msgctxt "PUDDING.B4EB045323BFDDCE847A"
+msgid "Automated Mine"
+msgstr "残骸自动矿场"
+
 msgctxt "PUDDING.D88EC96B3B5A1EB37259"
 msgid "Automatic collection"
 msgstr "主动清扫"
+
+msgctxt "PUDDING.37B866047AA2AEC74A71"
+msgid "Automation paused"
+msgstr "自动化已暂停"
 
 msgctxt "PUDDING.CD6188435C8396A16187"
 msgid "Awaiting Royal Gel"
@@ -1347,9 +1595,13 @@ msgctxt "PUDDING.F92CBA493868C74EAC84"
 msgid "Barter"
 msgstr "以物易物"
 
-msgctxt "PUDDING.0710876CACBA1529778F"
-msgid "Base attributes and installed biochip bonuses."
-msgstr "基础属性与已装生物芯片的加成。"
+msgctxt "PUDDING.4EEA66526131ACDA678F"
+msgid "Base  {0:0} W\nCompression  {1:0} W\nHeating  {2:0} W\nMaximum  2,000 W"
+msgstr "基础 {0:0} W\n压缩 {1:0} W\n加热 {2:0} W\n合计上限 2,000 W"
+
+msgctxt "PUDDING.CC1E73F2AA3E8FC53C42"
+msgid "Base attributes and allocated points."
+msgstr "基础属性与已分配的属性点。"
 
 msgctxt "PUDDING.72C3365C3CCAE928B3E1"
 msgid "Base included. Actual size may vary."
@@ -1359,9 +1611,9 @@ msgctxt "PUDDING.6D2963CCB53B08B72E4D"
 msgid "Base output during the active period is {0}–{1} kg per cycle. Each eruption emits either nitrogen at 2,700 K (2,426.85 °C) (70%) or titanium vapor at 4,300 K (4,026.85 °C) (30%). Each geotuner uses 80 kg of Abyssalite and adds 12 percentage points to the vapor chance, 20% output and 100 °C, up to five tuners."
 msgstr "活跃期每周期的基础产量为 {0}～{1} kg。每次喷发有 70% 的概率喷出 2,700 K（2,426.85 °C）的氮气，30% 的概率喷出 4,300 K（4,026.85 °C）的钛蒸气。每轮只抽取一次。每层地质调谐使用 80 kg 深渊晶石，钛蒸气概率增加 12 个百分点，产量增加 20%，温度升高 100 °C，最多 5 层。"
 
-msgctxt "PUDDING.C484CEA49D5A49CC81DD"
-msgid "Base {0}  +  Growth {1}  +  Chips {2}"
-msgstr "基础 {0}  +  成长 {1}  +  芯片 {2}"
+msgctxt "PUDDING.8BE6EBF2330C42F8CE0E"
+msgid "Base {0}  +  Allocated {1}"
+msgstr "基础 {0}  +  已分配 {1}"
 
 msgctxt "PUDDING.FCB139FFC461EA65E2AF"
 msgid "Basic Chemical Station"
@@ -1410,6 +1662,10 @@ msgstr "不足 1 kg"
 msgctxt "PUDDING.E1531AE3BA7B114E0C4B"
 msgid "Below 85% charge at dawn. Refuses to generate power today and can recharge tonight."
 msgstr "清晨储能不足 85%，今天拒绝发电。今晚可以继续吸电。"
+
+msgctxt "PUDDING.8679C2151C02A30CCCAE"
+msgid "Below the selected charge."
+msgstr "储能低于设定百分比。"
 
 msgctxt "PUDDING.4ADA86877D20DE61CBA9"
 msgid "Berry Jelly"
@@ -1479,6 +1735,30 @@ msgctxt "PUDDING.1EDDB2172C2CDDC16F5A"
 msgid "Bionic Slime Chassis Mk 3"
 msgstr "高级仿生史莱姆机体"
 
+msgctxt "PUDDING.CBBB1749D00FED143AC6"
+msgid "Blast Generator"
+msgstr "爆震发电机"
+
+msgctxt "PUDDING.8E9BD99CA20456DA2B75"
+msgid "Blast Immunity"
+msgstr "爆炸免疫"
+
+msgctxt "PUDDING.BD0ACCC2119FA46FC9EC"
+msgid "Blast Power"
+msgstr "爆震发电"
+
+msgctxt "PUDDING.465DD5442640ACEA3012"
+msgid "Blast Resistance"
+msgstr "防爆性"
+
+msgctxt "PUDDING.C1F4F66A247F6476630E"
+msgid "Blast energy level"
+msgstr "爆震能储量"
+
+msgctxt "PUDDING.297DB458C1F6061BC4E9"
+msgid "Blast energy {0:0.##} / {1} kJ"
+msgstr "爆震能 {0:0.##} / {1} kJ"
+
 msgctxt "PUDDING.3D1DF85F373A970F8CE3"
 msgid "Blazing Steel Slime"
 msgstr "炽钢史莱姆"
@@ -1486,10 +1766,6 @@ msgstr "炽钢史莱姆"
 msgctxt "PUDDING.CE6984C54CF21BCC45F9"
 msgid "Blend Coconut Meat with an equal mass of Water at a Kitchen Prep Table. Add Sucrose and Active Yeast for Young Coconut Wine."
 msgstr "在厨房备料台将椰肉与等重清水搅打，得到乳白色的椰汁。加入蔗糖和活性酵母可酿成鲜椰酒。"
-
-msgctxt "PUDDING.461D840D4F34B7BE0160"
-msgid "Blend Royal Solvent. Base extraction rate 80%."
-msgstr "调配皇家溶剂，基础萃取率 80%。"
 
 msgctxt "PUDDING.E07805ED13E5127CB5A8"
 msgid "Blend one Peeled Lemon and 800 g of Water into 1.6 kg of Lemon Pulp."
@@ -1527,6 +1803,10 @@ msgctxt "PUDDING.D0AF445C0992B468745D"
 msgid "Blue-green Gelstone lines the freshwater pools."
 msgstr "蓝绿色的凝胶岩沿着清水潭露出地面。"
 
+msgctxt "PUDDING.C14A4A7A004068824EBD"
+msgid "Board empty. Reserve 24 kJ plus 6 kJ per hex, launch and landing."
+msgstr "空载登舰。发射预留 24 千焦，每格及起降各耗 6 千焦。"
+
 msgctxt "PUDDING.D7629EA6F56983FD84C3"
 msgid "Boil Slime Gel with Sucrose to make long-lasting gummies."
 msgstr "用蔗糖熬制耐储存的软糖。"
@@ -1539,13 +1819,9 @@ msgctxt "PUDDING.2A34A3AC8232F398626D"
 msgid "Botany"
 msgstr "农业"
 
-msgctxt "PUDDING.59482094701781272240"
-msgid "Both biochips and bio-batteries require Soldering Flux. Duplicants or tier III bionic slimes deliver bottled nitrogen for chips."
-msgstr "制作生物芯片和生物电池都需要助焊剂。芯片另需瓶装氮气，可由复制人或高级仿生史莱姆配送。"
-
-msgctxt "PUDDING.5E15242E00809D80AF8B"
-msgid "Both recipes take 5 kg of [Water] and 30 s. Add 40 kg of [SlimeGel] for one [SlimeJelly], or 40 kg of [TenderGel] and 1 kg of [Tin] for one [TenderCan]."
-msgstr "• 每批需 5 kg [Water]，基础工时 30 秒。\n• 加入 40 kg [SlimeGel]可压制 1 份[SlimeJelly]。\n• 改用 40 kg [TenderGel]和 1 kg [Tin]可制成 1 份[TenderCan]。"
+msgctxt "PUDDING.5E8091286ACCCD530C0A"
+msgid "Both biochips and bio-batteries require Soldering Flux. Duplicants and units of Mk II or higher can deliver bottled Nitrogen for chips."
+msgstr "制作生物芯片和生物电池都需要助焊剂。芯片另需瓶装氮气，可由复制人或中级及以上机体配送。"
 
 msgctxt "PUDDING.1DEF0E8883F8B687FADA"
 msgid "Both training and chip bonuses count.\n• {0} points — Operate the Soldering Station.\n• {1} points — Operate the Blastshot Maker.\n• {2} points — Make Microchips at a Power Control Station and tune generators in a Power Plant."
@@ -1639,6 +1915,14 @@ msgctxt "PUDDING.908FC2D8A21EACE025DD"
 msgid "Building"
 msgstr "建造"
 
+msgctxt "PUDDING.D2991035FE2B4281BB2E"
+msgid "Buildings made primarily of a High-Strength Alloy withstand TNT blasts and Creeper Slime self-destruction. Solid alloy tiles also shield the area behind them. Stored TNT can still detonate."
+msgstr "以高强度合金为主材的建筑能抵御 TNT 爆炸和苦力怕史莱姆自爆。实心合金砖还能挡住爆炸，保护后方区域。容器内的 TNT 仍可能被引爆。"
+
+msgctxt "PUDDING.7FC1DB809F97FA169160"
+msgid "Buried Titanium Vent"
+msgstr "富钛星埋藏钛氮喷孔"
+
 msgctxt "PUDDING.F2203336F8C90E05687F"
 msgid "Burns Stardust and Oxygen to propel a rocket.\n\nGenerates Power during flight."
 msgstr "消耗星尘和氧气推动火箭。\n\n飞行时为火箭发电。"
@@ -1666,6 +1950,10 @@ msgstr "买下整个宇宙！"
 msgctxt "PUDDING.C31D043868E06BDC64DB"
 msgid "Buys, sells and barters goods with other colonies."
 msgstr "与其他殖民地买卖物资，或以物易物。"
+
+msgctxt "PUDDING.2F394CEF9A29B9DC8E3F"
+msgid "Bypassing"
+msgstr "旁通循环"
 
 msgctxt "PUDDING.9A164CA466A53190D536"
 msgid "Calories from refined metals remain."
@@ -1731,6 +2019,18 @@ msgctxt "PUDDING.0096386A889B8D9D0BCB"
 msgid "Cargo "
 msgstr "载重 "
 
+msgctxt "PUDDING.6EBAF0B4D663D77BA0AC"
+msgid "Carries 100 kW through walls.\nNo Decor penalty."
+msgstr "可穿墙，额定负载 100 kW。\n无装饰度惩罚。"
+
+msgctxt "PUDDING.6327FC7381E8827B580C"
+msgid "Carries up to 100 kW between the ends without connecting the wire underneath."
+msgstr "最大负载 100 kW。连接两端的电线，不接通中间跨过的线路。"
+
+msgctxt "PUDDING.065C4C64E84C77EE583E"
+msgid "Carries up to 100 kW through walls and floors without a Decor penalty. The weakest wire or bridge limits the circuit."
+msgstr "可穿过墙壁和地板，最大负载 100 kW，无装饰度惩罚。混接时整条电路受最弱的电线或电线桥限制。"
+
 msgctxt "PUDDING.EA5467FE6C632C3A4DDB"
 msgid "Carrying seed to plot"
 msgstr "携种前往种植点"
@@ -1775,6 +2075,10 @@ msgctxt "PUDDING.42D1BEFF9B77762FEAF0"
 msgid "Ceramic fired a second time with Slime Gel. A raw mineral for construction that also insulates Solid Oxidizer Tanks."
 msgstr "将陶瓷与史莱姆凝胶二次烧制而成。可用作矿物原料，也可用作固态氧化剂舱的隔热层。"
 
+msgctxt "PUDDING.0D2986BB4F8D2D725F93"
+msgid "Chamber"
+msgstr "反应腔温度"
+
 msgctxt "PUDDING.DBE6B515B99FBD6A9F84"
 msgid "Changing wine will pause deliveries."
 msgstr "已允许配送。换酒会暂停配送。"
@@ -1787,9 +2091,21 @@ msgctxt "PUDDING.E43207579CF014D48B64"
 msgid "Charge "
 msgstr "电量 "
 
-msgctxt "PUDDING.D3DC16A7D361B0181A71"
-msgid "Charge and Eggs"
-msgstr "储能与产蛋"
+msgctxt "PUDDING.6055175D937FFE9CC083"
+msgid "Charge threshold"
+msgstr "储能信号阈值"
+
+msgctxt "PUDDING.CD3EC5314187C7CBB113"
+msgid "Charge, Eggs and Splitting"
+msgstr "储能、产蛋与分裂"
+
+msgctxt "PUDDING.2AD6F20EF2D7F8541B44"
+msgid "Charged Bio Battery"
+msgstr "满生物电池"
+
+msgctxt "PUDDING.3C2DD89D157D760DC7D3"
+msgid "Charges: {0}/{1}"
+msgstr "储能 {0}/{1} 次"
 
 msgctxt "PUDDING.9B662B045AD41CEEB789"
 msgid "Charging"
@@ -1899,6 +2215,10 @@ msgctxt "PUDDING.BB89BE355DC92738821A"
 msgid "Coconut meat toasted in its shell with a crisp caramel rim."
 msgstr "椰肉在自己的壳里烤得焦香，边缘还挂着一圈脆糖。"
 
+msgctxt "PUDDING.BC08D382C7B3E73561C8"
+msgid "Cold Storage"
+msgstr "残骸冷藏库"
+
 msgctxt "PUDDING.AC5A6B2132D21347631D"
 msgid "Collect Sweep Item"
 msgstr "吸取清扫物"
@@ -1927,9 +2247,29 @@ msgctxt "PUDDING.E5E9B58EAF768EB0414C"
 msgid "Collection"
 msgstr "典藏"
 
+msgctxt "PUDDING.2D90BF90533237D63DF2"
+msgid "Collects blast energy in a 3×3 square centered on the left flywheel. Stores 1,200 kJ and generates 2,000 W."
+msgstr "从以左侧飞轮为中心的 3×3 区域收集爆震能。最多储存 1,200 kJ，以 2,000 W 发电。"
+
+msgctxt "PUDDING.0E44845778331777D16B"
+msgid "Collects double blast energy in a 5×5 square centered on the left flywheel. Stores 4,800 kJ and generates 8,000 W."
+msgstr "从以左侧飞轮为中心的 5×5 区域收集双倍爆震能。最多储存 4,800 kJ，以 8,000 W 发电。"
+
+msgctxt "PUDDING.E31CC9E6DD031B21F097"
+msgid "Collects double energy in a 5×5 area and generates 8 kW."
+msgstr "从 5×5 区域双倍收集，以 8 kW 发电。"
+
+msgctxt "PUDDING.DFAF020CE0EA979B2368"
+msgid "Collects energy in a 3×3 area and generates 2 kW."
+msgstr "从 3×3 区域收集爆震能，以 2 kW 发电。"
+
 msgctxt "PUDDING.297665FA94FF84FD4B1F"
 msgid "Collects items selected in Storage and items marked for sweeping.\nDelivery requires no Operating skill.\nEach extra point adds {0} kg of cargo capacity.\nCurrent capacity is {1} kg. Movement speed is fixed."
 msgstr "收集充电站「储存」页勾选的物品及手动标记的清扫物。\n设备供料无需操作技能。\n每点额外力量增加 {0} kg 载重。\n当前载重上限 {1} kg，移动速度不变。"
+
+msgctxt "PUDDING.73D7D4D2930F6FBEB1B2"
+msgid "Collects nearby blast energy. Excess energy is lost at full charge."
+msgstr "收集附近的爆震能。储能已满时，多余能量会损失。"
 
 msgctxt "PUDDING.2A27D9D7A7BCB51A2159"
 msgid "Combine 1 [BasicCore] (10 kg) with 2 kg of Reed Fiber in a [Dish] or an [AdvancedDish]."
@@ -1950,6 +2290,10 @@ msgstr "用 1 枚[MidCore]（10 kg）和 50 kg [RefinedGel]在[Dish]或[Advanced
 msgctxt "PUDDING.5753AE29E52D69DE912E"
 msgid "Combine 1 kg of powder with 9 kg of bottled Water for 10 kg of Core Solution of the same grade."
 msgstr "每千克粉末配 9 千克瓶装清水，制成 10 千克同级核心溶液。"
+
+msgctxt "PUDDING.F47626BAE4FB08EB08A9"
+msgid "Combine 77 kg of Titanium, 23 kg of bottled Nitrogen and one charged Bio Battery in the Pulse Reactor for 100 kg of Titanium Nitride in 40 s. The empty cell is returned."
+msgstr "脉冲反应釜每批消耗 77 kg 钛、23 kg 瓶装氮气和 1 节满生物电池，40 秒合成 100 kg 氮化钛，返还空电池。"
 
 msgctxt "PUDDING.F69EAF8E9225BCB34267"
 msgid "Combine Alloy Gel and Lime at a Metal Refinery. Each batch of Memory Steel or Tungsten Steel needs 10 kg and Royal Alloy needs 300 kg."
@@ -1999,9 +2343,13 @@ msgctxt "PUDDING.693B0E48A0B2EA6BC481"
 msgid "Composite Flux"
 msgstr "复合熔剂"
 
-msgctxt "PUDDING.76FB0D1514994F1EAD20"
-msgid "Compostable waste from Sulfurous Seawater, Raffinate and Plant Blend. Overheating Essence Extract or Slurry also leaves sludge. A Compost can turn it into Dirt."
-msgstr "分离含硫海水、处理萃余液或植物混合液时产生的可堆肥物。精华萃取液和原浆过热也会留下污泥。送入堆肥堆可制成泥土。"
+msgctxt "PUDDING.369D841724B96E039565"
+msgid "Compostable waste from Sulfurous Seawater, Raffinate and Plant Blend. Overheating Essence Extract or Slurry also leaves sludge. Compost it for Dirt or crush it to recover Potash and Clay."
+msgstr "分离含硫海水、处理萃余液或植物混合液时产生的可堆肥物。精华萃取液和原浆过热也会留下污泥。可堆肥制泥土，或送入碎石机回收钾盐和黏土。"
+
+msgctxt "PUDDING.3296618DB5327CAE7043"
+msgid "Compressing"
+msgstr "加压中"
 
 msgctxt "PUDDING.57C5E41C96C5611BF1F5"
 msgid "Concentrate"
@@ -2051,10 +2399,6 @@ msgctxt "PUDDING.354BAA688F9A5B9BA616"
 msgid "Confirm purchase"
 msgstr "确认购买典藏"
 
-msgctxt "PUDDING.BE9F924CD7E191E9E98D"
-msgid "Connect Water or Ethanol at top left, Dirty Gel at middle left and a conveyor rail for Slime Gel and other solids at top right. Unconnected inputs accept deliveries. Choose pipes or bottles in Config for Diluted Gel and Core Solutions. The green outlet is at bottom right. Flocculant, Fertilizer and Soldering Flux drop as solids."
-msgstr "左上接清水或乙醇，左中接污浊凝胶，右上用轨道接收史莱姆凝胶等固体。未接管的原料可人工配送。右下绿口排出稀释凝胶液或核心溶液，在「配置」中选择管道或瓶装。絮凝剂、肥料和助焊剂直接落地。"
-
 msgctxt "PUDDING.A4C0A248ED793A1FA31E"
 msgid "Connect the lower-left port on the ground to store 300 kJ for the rocket grid. The battery loses 40 J per cycle."
 msgstr "在地面连接左下电力接口，为火箭电网储存 300 千焦。每周期自然流失 40 焦。"
@@ -2099,6 +2443,10 @@ msgctxt "PUDDING.E8E6D0163A95C8F7C670"
 msgid "Cooking"
 msgstr "烹饪"
 
+msgctxt "PUDDING.897CADA23F4BC20CC31D"
+msgid "Cooking"
+msgstr "烹饪中"
+
 msgctxt "PUDDING.3FA861D4093EF1608339"
 msgid "Cooking and Drinks"
 msgstr "烹饪与调饮"
@@ -2115,6 +2463,10 @@ msgctxt "PUDDING.D095879BF2F6AF9578D1"
 msgid "Cool {0} to freeze it. Melt the solid back into the original liquid before pumping it through liquid pipes."
 msgstr "冷却{0}可使其冻结。融化后恢复为原液，重新液化后才能通过液体管道输送。"
 
+msgctxt "PUDDING.DD9DE2A5199A4292A64A"
+msgid "Coolant inlet"
+msgstr "冷却液入口"
+
 msgctxt "PUDDING.518F9C11F5EC2F72E885"
 msgid "Coolant return"
 msgstr "冷却液回流"
@@ -2123,13 +2475,25 @@ msgctxt "PUDDING.DA499B4C83D2AD111BB1"
 msgid "Coolant return 3 blocked. Check flow and fluid type"
 msgstr "右上 3 号回流受阻，检查管道及液体种类"
 
+msgctxt "PUDDING.64BB7D3FA385B390D8A0"
+msgid "Coolant too hot"
+msgstr "冷却液过热"
+
 msgctxt "PUDDING.EA4819268F48401A36F9"
 msgid "Coolant too hot. Returning it unchanged"
 msgstr "冷却液过热，正在原温回流"
 
+msgctxt "PUDDING.F3EA60E652F9806D410E"
+msgid "Cooling"
+msgstr "冷却回路"
+
 msgctxt "PUDDING.D1DC657D3EE0E11E6F12"
 msgid "Cooling"
 msgstr "降温"
+
+msgctxt "PUDDING.F6E8275DF3C9F6E51A4E"
+msgid "Cooling limited"
+msgstr "冷量不足"
 
 msgctxt "PUDDING.2DE0AE83384CF7B83208"
 msgid "Cooling limited "
@@ -2171,6 +2535,10 @@ msgctxt "PUDDING.77977BA9A3DC3AD1837E"
 msgid "Cores this cycle "
 msgstr "今日核心 "
 
+msgctxt "PUDDING.DA602D34C72401B6563B"
+msgid "Countdown"
+msgstr "倒计时"
+
 msgctxt "PUDDING.2A46520FAB9B519178BA"
 msgid "Counter-rotating paddles mix powders and liquids together."
 msgstr "两根搅拌轴反向旋转，能同时处理粉料和液料。"
@@ -2178,6 +2546,10 @@ msgstr "两根搅拌轴反向旋转，能同时处理粉料和液料。"
 msgctxt "PUDDING.BF51238C79EF6AC1FB69"
 msgid "Counts as a ranching building in a Stable. At 100 Affinity, the rescued Princess comes here for help. A Rancher picks her up and calls Mom on speakerphone. The Rancher's work priorities and the booth's priority determine when the errand gets done."
 msgstr "可作为畜舍的养殖设施。剧情救出的公主好感度满 100 后会前来求助。牧民按养殖工作及电话亭优先级接单，抱起公主，用免提联系妈妈。"
+
+msgctxt "PUDDING.48958D63DA7844440A68"
+msgid "Course confirmed. Lab notes backed up. Ready for launch!"
+msgstr "请确认航线。实验记录已经备份，准备出发！"
 
 msgctxt "PUDDING.127D976B63B240468D1B"
 msgid "Crack open one {0} to get {1} kg of Raw Egg and {2} kg of {3}."
@@ -2199,6 +2571,14 @@ msgctxt "PUDDING.A2140B243FDD784107E5"
 msgid "Credits  {0:N0}"
 msgstr "贸易点  {0:N0}"
 
+msgctxt "PUDDING.33D5458DE9115E39DF5C"
+msgid "Creeper Slime"
+msgstr "苦力怕史莱姆"
+
+msgctxt "PUDDING.D05540241311F273210D"
+msgid "Creeper Slime Crystal"
+msgstr "苦力怕史莱姆晶体"
+
 msgctxt "PUDDING.FC73B9B1B07453A2AEDC"
 msgid "Critter Morph"
 msgstr "小动物变种"
@@ -2206,6 +2586,10 @@ msgstr "小动物变种"
 msgctxt "PUDDING.46167EA35AF74C3ADDDE"
 msgid "Critter Species"
 msgstr "小动物物种"
+
+msgctxt "PUDDING.8B37BFB75472F0E35833"
+msgid "Crosses another wire without connecting. Rated for 100 kW."
+msgstr "跨越另一条电线，额定负载 100 kW。"
 
 msgctxt "PUDDING.5EE5D9CB459A0821D0DF"
 msgid "Crush 100 kg of Gelstone for 5 kg of {0} and 95 kg of Sand."
@@ -2247,9 +2631,17 @@ msgctxt "PUDDING.A668C35A499313BBB180"
 msgid "Crystal Preservation"
 msgstr "晶体保育"
 
+msgctxt "PUDDING.62FBFD9326997FCE0E91"
+msgid "Crystal culture"
+msgstr "晶体培养"
+
 msgctxt "PUDDING.8250CE058C7361F3809E"
 msgid "Crystal growth"
 msgstr "结晶生长"
+
+msgctxt "PUDDING.707D379E7A6E69DB934C"
+msgid "Crystal unavailable"
+msgstr "晶体不可用"
 
 msgctxt "PUDDING.AE37FCDE3A33409C1EC6"
 msgid "Crystals {0} kg total, {1} {2} kg"
@@ -2267,13 +2659,37 @@ msgctxt "PUDDING.629D9816EB98295F7CD2"
 msgid "Cultivation, Harvest and Lumber"
 msgstr "栽培、采果与伐木"
 
+msgctxt "PUDDING.1F3B4821B5C656106D86"
+msgid "Culture    Convert this crystal to a [PopSlimeCrystal] in the [PulseReactor]. It keeps its failure count when removed.\n"
+msgstr "培养　可送至[PulseReactor]，转化为[PopSlimeCrystal]。取回后保留失败次数。\n"
+
 msgctxt "PUDDING.3C0CE40057FDC6207B9A"
 msgid "Culture 200 g of fresh yeast into 1 kg of fresh yeast and vent 200 g of Carbon Dioxide."
 msgstr "用 200 g 新鲜酵母扩培。产出 1 kg 新鲜酵母并排出 200 g 二氧化碳。"
 
+msgctxt "PUDDING.90560C109651330F349F"
+msgid "Culture Creeper Crystal"
+msgstr "培养苦力怕晶体"
+
 msgctxt "PUDDING.00815A672CC6EB8F4326"
 msgid "Culture Dish"
 msgstr "普通培养皿"
+
+msgctxt "PUDDING.B04E4E06FA5D89DDD3E6"
+msgid "Culture paused"
+msgstr "培养暂停"
+
+msgctxt "PUDDING.5997FF7573E8196FE50A"
+msgid "Culture paused · Not enough TNT"
+msgstr "TNT 不足，已暂停培养"
+
+msgctxt "PUDDING.E940257630A44DE5A123"
+msgid "Culture queued"
+msgstr "等待培养"
+
+msgctxt "PUDDING.B46A89460421C73B705E"
+msgid "Culturing"
+msgstr "培养中"
 
 msgctxt "PUDDING.89416DEA9A15179C3D96"
 msgid "Culturing"
@@ -2286,6 +2702,14 @@ msgstr "本轮设定"
 msgctxt "PUDDING.6F64F3C3CA9A111E1A69"
 msgid "Currently "
 msgstr "当前处于"
+
+msgctxt "PUDDING.6E458847AEA7D8F10D6C"
+msgid "Currently {0}. If all conditions are met before death, the split can yield {1} Lightning Slime Egg(s)."
+msgstr "当前处于{0}状态。寿终前解除并满足其他条件后，可留下 {1} 枚闪电史莱姆蛋。"
+
+msgctxt "PUDDING.B46AB206ECB1F6579092"
+msgid "Damages natural solid tiles, constructed tiles and deconstructable buildings, including pipes, wires, automation and rails. Obsidian hardness or a High-Strength Alloy primary material protects them. Loose goods, gases and liquids are preserved."
+msgstr "破坏范围内的天然固体、砖和可拆建筑，包括管道、电线、自动化线和轨道。硬度达到黑曜石或带高强度合金标签的主材可防爆。普通散落物和气液不会被直接清除。"
 
 msgctxt "PUDDING.DEA6991DFD263DA308D9"
 msgid "Deals {0}/3"
@@ -2371,6 +2795,14 @@ msgctxt "PUDDING.EF525BF789DEED9DE60B"
 msgid "Dewdrop Wasteland"
 msgstr "凝露星的荒地变种"
 
+msgctxt "PUDDING.53EF6FFE698738156A5B"
+msgid "Diamond"
+msgstr "钻石"
+
+msgctxt "PUDDING.15CE853603CC3A681B19"
+msgid "Diet and Preference"
+msgstr "食谱与偏好"
+
 msgctxt "PUDDING.EA743E3609209F27628C"
 msgid "Digging"
 msgstr "挖掘"
@@ -2402,6 +2834,10 @@ msgstr "污浊凝胶"
 msgctxt "PUDDING.C033D1758DC5CBDCC1D7"
 msgid "Dirty Gel Dust"
 msgstr "污浊凝胶粉尘"
+
+msgctxt "PUDDING.ACA17CCC7ED72E9C94CA"
+msgid "Discharge signal"
+msgstr "放电信号"
 
 msgctxt "PUDDING.FE18709B35340D4A91DC"
 msgid "Dismantle"
@@ -2447,6 +2883,10 @@ msgctxt "PUDDING.8CDF827ACDE0C5449E80"
 msgid "Distilling"
 msgstr "蒸馏"
 
+msgctxt "PUDDING.F4449E1085FF26EE9773"
+msgid "Distilling 100 kg of extract yields 10 kg of matching slurry, 45 kg of the original solvent at outlet 2 and 45 kg of separately bottled Raffinate."
+msgstr "每 100 kg 精华萃取液产出 10 kg 同级原浆、45 kg 原萃取剂和 45 kg 萃余液。萃取剂从 2 号口回收，萃余液单独装瓶。"
+
 msgctxt "PUDDING.C6C88D9AA0850F4FDBA9"
 msgid "Distills nutrient solutions or essence extract continuously. Stored materials are insulated from the machine and its surroundings.\n• Output    Up to 5 kg/s excluding coolant. Pipes drain continuously. Bottles drop in full batches.\n• Power    Draws up to 2,000 W as needed, supplying 1.2 kDTU/s per watt. The machine generates 24 kDTU/s while running.\n• Cooling    Coolant circulates while enabled and powered. It passes through unheated when idle. Limited cooling slows production. A blocked return stops it."
 msgstr "持续蒸馏营养液或精华萃取液。仓内物料与机身及环境绝热。\n• 产量　合计上限 5 kg/s，不含冷却液。管道连续排出，瓶装按批落地。\n• 功耗　按加热量耗电，最高 2,000 W。每瓦供热 1.2 kDTU/s，运行时机身自热 24 kDTU/s。\n• 冷却　通电启用后持续循环，待机时不升温。冷却不足会减速，回流堵塞则暂停。"
@@ -2474,6 +2914,10 @@ msgstr "封桶后只能取酒，清空前不能补酒。"
 msgctxt "PUDDING.C5C7C1C31C3831FC3148"
 msgid "Draw up to 2 kg. Early draws are standard wine. The remainder continues aging."
 msgstr "不足 2 kg 时取出余量。提前取出的酒仍是普通酒，剩余部分继续陈化。"
+
+msgctxt "PUDDING.A59525C7569C6976A713"
+msgid "Drawing liquid"
+msgstr "手压泵取液"
 
 msgctxt "PUDDING.5D66AEE33386117559E0"
 msgid "Draws in food from the ground and produces 10 kg of Sap per 1,000 kcal consumed. If it runs out of food while starving, it goes dormant."
@@ -2515,6 +2959,10 @@ msgctxt "PUDDING.9797A8AA4CF219545459"
 msgid "Dry"
 msgstr "未水润"
 
+msgctxt "PUDDING.250E270D76443D0B1120"
+msgid "Duplicants and Auto-Sweepers can load up to 200 kg of TNT."
+msgstr "复制人或自动清扫器可装填 TNT，最多储存 200 kg。"
+
 msgctxt "PUDDING.BFE875033DFC949172BB"
 msgid "Duplicants fill orders. Drops bottled Diluted Gel or solid Flocculant."
 msgstr "复制人按订单操作。稀释凝胶液装瓶落地，絮凝剂以固体落地。"
@@ -2539,9 +2987,17 @@ msgctxt "PUDDING.F9298B864A6095797EE9"
 msgid "Dusty Locker"
 msgstr "尘封储物柜"
 
+msgctxt "PUDDING.F276AA59F439C2478B10"
+msgid "Each 50 kg batch of {0} requires an additional 1 kg of {1} for packaging."
+msgstr "每批{0}需要 1 kg {1}作包装。包装材料计入原料，每批成品仍为 50 kg。"
+
 msgctxt "PUDDING.6800812DAC212E8F6404"
 msgid "Each batch produces 3,000 kg of Royal Alloy. Key ingredients include 300 kg of Composite Flux, 10 Tempered Cores (100 kg) and 1 Rainbow Core (10 kg)."
 msgstr "每批消耗 300 kg 复合熔剂、10 枚钢化核心（100 kg）和 1 枚彩虹核心（10 kg）等原料，产出 3,000 kg 皇家合金。"
+
+msgctxt "PUDDING.0D9665FC845FAA106CE5"
+msgid "Each batch uses 1 kg of Plant Fiber for packaging and drops 50 kg of Packaged Gunpowder on the floor."
+msgstr "每批用 1 kg 植物纤维作包装，产出 50 kg 封装火药。成品直接落地。"
 
 msgctxt "PUDDING.8D7366B1B74964B293D9"
 msgid "Each branch can be tended separately with Micronutrient Fertilizer in a Greenhouse. Picking a lemon has a 10% base chance to yield one extra Lemon Seed. The harvester's Agriculture increases the chance. Dig cuts a mature branch for 75 kg of Wood and discards unpicked fruit. Young shoots yield no Wood."
@@ -2555,9 +3011,17 @@ msgctxt "PUDDING.B5DC5464C35C23DDF015"
 msgid "Each breeding costs {0} kcal, half the stomach capacity."
 msgstr "每次繁殖消耗 {0} 千卡，相当于胃容量的一半。"
 
-msgctxt "PUDDING.D5E486BF1ED818558756"
-msgid "Each chip adds 10 points to a shared pool on the chassis."
-msgstr "每枚提供 10 点属性，装入同一机体的芯片可合并配点。"
+msgctxt "PUDDING.83B9F32CD51B876BD369"
+msgid "Each chip adds 10 points to the same pool as level rewards."
+msgstr "每枚增加 10 点，与升级获得的属性点统一分配。"
+
+msgctxt "PUDDING.B4428A6829198A7D5529"
+msgid "Each joyful burst as an adult releases 300 kJ. A nearby Lightning Rod discharge grants permanent charge."
+msgstr "成年后每次喜悦爆炸释放 300 kJ。在引雷针放电范围内可永久带电。"
+
+msgctxt "PUDDING.75CBF73DC7A7CD2A8E1D"
+msgid "Each joyful burst as an adult releases 600 kJ. Offspring do not inherit the charge."
+msgstr "成年后每次喜悦爆炸释放 600 kJ。后代不继承带电状态。"
 
 msgctxt "PUDDING.E9B999A9775BE2D2FAE8"
 msgid "Each kg emits 1,800 lux within 5 tiles."
@@ -2566,6 +3030,10 @@ msgstr "每千克 1,800 勒克斯，范围 5 格。"
 msgctxt "PUDDING.3257A9D8A11055540BA6"
 msgid "Each kg emits 250 rads per cycle within 4 tiles."
 msgstr "每千克每周期 250 拉德，半径 4 格。"
+
+msgctxt "PUDDING.CC8CE0F67FCF4D60E876"
+msgid "Each level adds {1} point(s) and each installed chip adds 10. Allocate up to {0} points at full level with all slots filled. Type a value or use the minus button to refund points. Removed chips keep their allocations."
+msgstr "每升一级获得 {1} 点，每枚已装芯片增加 10 点。在仿生技能面板统一分配，满级满槽共 {0} 点。点击数字输入配点，减号可退点。拆下芯片时，其配点随芯片保留。"
 
 msgctxt "PUDDING.D1C600CEB8293B187C68"
 msgid "Each meteor summoned at night by a [StarlightSlime] has a 5% chance to bring 5 kg of Stardust."
@@ -2579,13 +3047,17 @@ msgctxt "PUDDING.BE2EBEFF51E7D467AFFE"
 msgid "Each point increases construction speed by {0}. Delivery speed is unchanged."
 msgstr "每点提高建造速度 {0}。运送建材的速度不变。"
 
+msgctxt "PUDDING.41482C8D5C130D3BB7A3"
+msgid "Each point increases cooking speed by {0}. Cooks meals, grinds spices, empties smokers and operates fermentation kegs. Fermentation time is unchanged."
+msgstr "每点提高烹饪速度 {0}。可烹制食物、研磨香料、取出熏制品和操作酿酒桶。发酵时间不变。"
+
 msgctxt "PUDDING.D0E12EEEEB55CCF7476B"
 msgid "Each point increases digging speed by {0}.\nChassis tier sets the hardness limit at {1}."
 msgstr "每点提高挖掘速度 {0}。\n可挖硬度上限为 {1}，由机体等级决定。"
 
-msgctxt "PUDDING.505F484B477570F95022"
-msgid "Each point increases operating speed by {0} and extends generator tune-ups by 2.5%.\nSoldering Station {1} · Blastshot Maker {2} · Power Control Station and tune-ups {3}. Only Duplicants can operate the Titanium Welder and Slime Assemblers."
-msgstr "每点提高操作速度 {0}，延长发电机调校效果 2.5%。\n原版焊接台需 {1} 点，爆破弹组装机需 {2} 点，电控站与发电机调校需 {3} 点。钛金焊接台和史莱姆组构仪仅由复制人操作。"
+msgctxt "PUDDING.7D64C85F066B8A4F3EEC"
+msgid "Each point increases operating speed by {0} and extends generator tune-ups by 2.5%.\nSoldering Station {1} · Blastshot Maker {2} · Power Control Station and tune-ups {3}. Duplicants and Royal units can operate the Titanium Welding Station, Bionic Slime Assembler and repaired Derelict Assembler."
+msgstr "每点提高操作速度 {0}，延长发电机调校效果 2.5%。\n原版焊接台需 {1} 点，爆破弹组装机需 {2} 点，电控站与发电机调校需 {3} 点。钛金焊接台、仿生史莱姆组构仪和修复后的遗迹组构仪可由复制人或皇家机体操作。"
 
 msgctxt "PUDDING.6EDB8DBD42A4CF8FC5B7"
 msgid "Each point speeds up harvesting, uprooting and making micronutrient fertilizer by {0}, and planting, fertilizing and tending by {1}. Tending effects last 10% longer per point."
@@ -2606,6 +3078,10 @@ msgstr "在史莱姆研究台获得，用于解锁皇族科技。"
 msgctxt "PUDDING.EB40C5C4306C1AFF519E"
 msgid "Eaten this cycle  "
 msgstr "本周期已吸食 "
+
+msgctxt "PUDDING.04344240524F826CE118"
+msgid "Eating Rainbow Jelly or Caramel Pudding grants Duplicants Sweet Motivation (+3 to all attributes). Each 1,000 kcal eaten adds one cycle to its duration. The bonus does not stack."
+msgstr "复制人食用缤纷果冻或焦糖布丁后获得「甜蜜动力」，全属性 +3。每吃下 1,000 千卡，持续时间增加 1 周期，属性加成不叠加。"
 
 msgctxt "PUDDING.B325A9D5D75614986FAB"
 msgid "Eats Iron Ore and usually produces Iron. In Oxygen hotter than 200 °C, it takes a deep breath and makes Steel instead."
@@ -2631,9 +3107,21 @@ msgctxt "PUDDING.321A3BF7CD86C67D1CB6"
 msgid "Eats: Plastic Core"
 msgstr "食用：塑料核心"
 
+msgctxt "PUDDING.5977877705F7016E08B2"
+msgid "Efficiency"
+msgstr "生产效率"
+
+msgctxt "PUDDING.52E2B4D35931A6971C22"
+msgid "Egg laying resumes at 2,500 kcal."
+msgstr "储能达到 2,500 千卡后可继续产蛋。"
+
 msgctxt "PUDDING.A96C9BF1BE09F5B8B4D9"
 msgid "Eggs and Crystals lose viability at the normal storage rate while the nursery is offline."
 msgstr "停机时按普通储存规则损失活性。"
+
+msgctxt "PUDDING.2FA6F7222D2FBCC727D5"
+msgid "Electric Recipes and Crystal Culture"
+msgstr "电击配方与晶体培养"
 
 msgctxt "PUDDING.ED03DFA1ABF9F8689700"
 msgid "Element Type  "
@@ -2655,9 +3143,13 @@ msgctxt "PUDDING.9A77C169DEA39EC47C0C"
 msgid "En route · "
 msgstr "前往工作位 · "
 
-msgctxt "PUDDING.6FFC2FE2F25A70D7870F"
-msgid "Enable Operating and queue a valid order. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Delivery only — Duplicants operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler]."
-msgstr "开启「操作」并下达有效订单。可用设备取决于已启用的内容，管线和辐射粒子仍需正常供应。\n• 精炼加工　碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n• 制造供能　工作台、纺织机、太空服锻造台、人力辐射粒子发生器。\n• 仅能供料　[SlimeWorkbench]、[SlimeAssembler]和修好的[DerelictAssembler]由复制人操作。"
+msgctxt "PUDDING.CFD8BDFF7BA31BC4476A"
+msgid "Enable Operating and queue a valid order. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Duplicants and Royal units can operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler]. Mk III units can only deliver supplies to these three machines."
+msgstr "开启「操作」并下达有效订单。可用设备取决于已启用的内容，管线和辐射粒子仍需正常供应。\n• 精炼加工　碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n• 制造供能　工作台、纺织机、太空服锻造台、人力辐射粒子发生器。\n• [SlimeWorkbench]、[SlimeAssembler]和修好的[DerelictAssembler]可由复制人或皇家机体操作。高级机体只能为这三台设备供料。"
+
+msgctxt "PUDDING.B8BFFFB9102D39DB6069"
+msgid "End pilot duty"
+msgstr "解除驾驶"
 
 msgctxt "PUDDING.9730C5E5505352FFA11A"
 msgid "End-of-Life Splitting"
@@ -2791,6 +3283,10 @@ msgctxt "PUDDING.A72C2E96A80857BD185D"
 msgid "Every so often, a distant gurgle comes through the receiver."
 msgstr "听筒里偶尔会传来一声遥远的咕噜。"
 
+msgctxt "PUDDING.4C1C5A11517970B7BF88"
+msgid "Exchanging heat"
+msgstr "正常换热"
+
 msgctxt "PUDDING.F2EEA697D25D900A47B7"
 msgid "Existing order · Original item and price"
 msgstr "更新前的订单 · 保留原商品与原价"
@@ -2806,6 +3302,10 @@ msgstr "预计 "
 msgctxt "PUDDING.28D15E6FBCBFD3AAA698"
 msgid "Expected drops    "
 msgstr "预计产物　"
+
+msgctxt "PUDDING.00F3A143A4CF162AE751"
+msgid "Expected to leave {0}. "
+msgstr "预计留下 {0}。"
 
 msgctxt "PUDDING.CDEE8924A33B3E925FE5"
 msgid "Experiment Core"
@@ -2979,6 +3479,10 @@ msgctxt "PUDDING.B74FFC3D78C9D283EE35"
 msgid "Fetching seed"
 msgstr "前往拾取种子"
 
+msgctxt "PUDDING.631C62C9743F305005ED"
+msgid "Fewer than 10 charges are stored."
+msgstr "储能不足 10 次。"
+
 msgctxt "PUDDING.DFEB8340F0F010EE5CFF"
 msgid "Fiber Core"
 msgstr "纤维核心"
@@ -3066,6 +3570,10 @@ msgstr "絮凝沉淀"
 msgctxt "PUDDING.17BA9D66906D07DFFFE5"
 msgid "Flocculating"
 msgstr "絮凝沉降"
+
+msgctxt "PUDDING.1CD4E50D0187DEB61425"
+msgid "Flow  {0:0.##} kg/s\nInlet  {1}   Return  {2}\nHeat transfer  {3:0.#} kDTU/s\nProduct  {4}"
+msgstr "流量 {0:0.##} kg/s\n入口 {1}　回流 {2}\n换热 {3:0.#} kDTU/s\n产物温度 {4}"
 
 msgctxt "PUDDING.D0AEE0F9B780C48EDC34"
 msgid "Fluorite"
@@ -3295,6 +3803,10 @@ msgctxt "PUDDING.FECE4CC3F6A62B86B949"
 msgid "Fully charged"
 msgstr "储满"
 
+msgctxt "PUDDING.34BA93534A20AB95AE0F"
+msgid "Fully charged"
+msgstr "储能已满"
+
 msgctxt "PUDDING.7FF0DCCE5BBFD246C09C"
 msgid "Gamma Slime"
 msgstr "伽马史莱姆"
@@ -3303,9 +3815,25 @@ msgctxt "PUDDING.99907541D7AB6745A26F"
 msgid "Gamma Slimes love all things radioactive. They’re also rather lazy and occasionally give themselves the day off."
 msgstr "伽马史莱姆很喜欢那些有放射性的东西，不过它总是很懒，偶尔给自己放假。"
 
+msgctxt "PUDDING.9FBA1E11DDAB8CB19488"
+msgid "Gas"
+msgstr "氨气"
+
 msgctxt "PUDDING.6BCB49A0B68EF2050AA9"
 msgid "Gas Range　1 serving of {0} + 1 {1} + 5 kg of {2} → 1 {3}.\n"
 msgstr "燃气灶　1 份{0} + 1 个{1} + 5 kg {2} → 1 份{3}。\n"
+
+msgctxt "PUDDING.ED80E8301180E69A74E5"
+msgid "Gas Reactor"
+msgstr "气体反应釜"
+
+msgctxt "PUDDING.62E3D081C768CFEFE7E7"
+msgid "Gas Synthesis"
+msgstr "气体合成"
+
+msgctxt "PUDDING.87D2F8E7D7CE89253997"
+msgid "Gas outlet blocked"
+msgstr "氨气出口不通"
 
 msgctxt "PUDDING.AFC745329F4EA4D0FC0E"
 msgid "Gasket"
@@ -3431,6 +3959,10 @@ msgctxt "PUDDING.09A3395674EB36A3F1FD"
 msgid "Gravity separation"
 msgstr "静置分层"
 
+msgctxt "PUDDING.75CE861420296FFA88DB"
+msgid "Green at or above {0}% charge. Red below."
+msgstr "储能达到 {0}% 输出绿色，低于此值输出红色。"
+
 msgctxt "PUDDING.4078C51450962684B52A"
 msgid "Grill 1 [GlowcapCrown] to make 1 Fried Mushroom."
 msgstr "用电动烤炉将 1 份[GlowcapCrown]制成 1 份煎蘑菇。"
@@ -3487,9 +4019,17 @@ msgctxt "PUDDING.89E92BE47A5A74B0064C"
 msgid "Habitats"
 msgstr "生态分布"
 
+msgctxt "PUDDING.8AC9AE22C42EE07A4940"
+msgid "Handles advanced chassis tasks, chemistry, research and rocket piloting."
+msgstr "继承高级机体的工种，还能调配化学品、开展研究和驾驶火箭。"
+
 msgctxt "PUDDING.14CA7380C47E9DF9F66C"
 msgid "Happiness +1. Remaining after leaving water  "
 msgstr "幸福度 +1。离开水面后剩余 "
+
+msgctxt "PUDDING.464CDCB8B0F071329D2A"
+msgid "Happiness below −10. Reach −10 to calm down before 30 seconds elapse."
+msgstr "幸福度低于 −10。恢复到 −10 即可解除，持续超过 30 秒将自爆。"
 
 msgctxt "PUDDING.1A2333E2CF82C974B10A"
 msgid "Happiness {0:0.##}. Requires at least {1:0}."
@@ -3522,6 +4062,10 @@ msgstr "收割"
 msgctxt "PUDDING.4CA7B22E6887A917FE19"
 msgid "Harvesting and Cooking"
 msgstr "收获与烹饪"
+
+msgctxt "PUDDING.CAE83DC356AC1A29D066"
+msgid "Hatches from a Creeper Slime Crystal. Eats Packaged Gunpowder or TNT and excretes an equal mass of Sand. Its favorite food is TNT.\nA Lightning Rod discharge turns it into a Lightning Creeper Slime."
+msgstr "由苦力怕史莱姆晶体孵出。吃封装火药或 TNT，最爱 TNT。进食后排出等质量的沙子。\n引雷针收到放电信号时，附近的个体会转化为闪电苦力怕史莱姆。"
 
 msgctxt "PUDDING.23ADE795381AC1E01AE3"
 msgid "Hatches into one "
@@ -3559,13 +4103,13 @@ msgctxt "PUDDING.5CE94F00469EF849C80F"
 msgid "Hauls supplies and digs through soft terrain."
 msgstr "能搬运物品，也能挖开松软的地层。"
 
-msgctxt "PUDDING.15C83FA760A41FAB0B76"
-msgid "Hauls supplies, digs through harder rock and builds. It can also climb ladders, tend crops and operate machinery."
-msgstr "能搬运、挖掘硬岩和施工，还会爬梯子、照料作物和操作设备。"
+msgctxt "PUDDING.00BB52F0142318540763"
+msgid "Hauls supplies, digs through harder rock and builds. It can also cook, climb ladders, tend crops and operate machinery."
+msgstr "能搬运、挖掘硬岩和施工，还会烹饪、爬梯子、照料作物和操作设备。"
 
-msgctxt "PUDDING.FECC5147472A64BCE91D"
-msgid "Hauls supplies, digs through harder rock, delivers building materials and builds."
-msgstr "能搬运、挖开较硬的岩石，还会运送建材和施工。"
+msgctxt "PUDDING.96237EE26E957C62894C"
+msgid "Hauls supplies, digs through harder rock, delivers building materials, builds and cooks."
+msgstr "能搬运、挖开较硬的岩石，还会运送建材、施工和烹饪。"
 
 msgctxt "PUDDING.31F0D35312BA9074BAE8"
 msgid "Have a Duplicant eat Caramel Pudding."
@@ -3587,6 +4131,10 @@ msgctxt "PUDDING.B2A9C4547748EA830329"
 msgid "Heading to bottler"
 msgstr "前往装瓶器"
 
+msgctxt "PUDDING.443756898F88E277C551"
+msgid "Heading to kitchen"
+msgstr "前往烹饪台"
+
 msgctxt "PUDDING.69C41A5607F6A308C364"
 msgid "Heading to uproot plant"
 msgstr "前往拔除作物"
@@ -3598,6 +4146,14 @@ msgstr "生命恢复速度 +{0}%"
 msgctxt "PUDDING.28F2FC2C3BCF3C3D7913"
 msgid "Heating"
 msgstr "升温"
+
+msgctxt "PUDDING.EEC7C3765AD7A0D32529"
+msgid "Heating"
+msgstr "预热中"
+
+msgctxt "PUDDING.2051E8107E8101B2B5F7"
+msgid "Heating target 450 °C. The chamber is insulated from the casing."
+msgstr "加热目标 450 °C。反应腔与机身隔热。"
 
 msgctxt "PUDDING.A8CD9A27ECBC2FCC1CE3"
 msgid "Helps the rescued Princess call the Queen."
@@ -3623,6 +4179,10 @@ msgctxt "PUDDING.19D397C5EC9D9F1EF0E6"
 msgid "Hidden away for ages…\nThat shape looks so familiar…\nPerhaps it came from another time and place…"
 msgstr "被尘封的家伙……\n好眼熟的外形……\n或许来自另一个时空……"
 
+msgctxt "PUDDING.D1925CF08A47EADB7828"
+msgid "High-Strength Alloy"
+msgstr "高强度合金"
+
 msgctxt "PUDDING.532157DDEC0A2827D8E5"
 msgid "Holds 22 t of gas. Load and unload through gas rocket ports."
 msgstr "容纳 22 吨气体。使用气体火箭端口装卸。"
@@ -3634,6 +4194,10 @@ msgstr "容纳 54 吨液体。使用液体火箭端口装卸。"
 msgctxt "PUDDING.032CE4644D6EFFE3A8F7"
 msgid "Holds 54 t of solids. Uses the same ports and filters as a Large Cargo Bay."
 msgstr "容纳 54 吨固体。保留大型货舱的装卸接口和过滤方式。"
+
+msgctxt "PUDDING.4361AAE2739ECCA152FC"
+msgid "Horizontal range"
+msgstr "水平射程"
 
 msgctxt "PUDDING.B58C14CDD3F180EF3A83"
 msgid "Hug a joyful [CatSlime]."
@@ -3687,9 +4251,9 @@ msgctxt "PUDDING.884CA7F8202A3ADC3BDC"
 msgid "Inactive"
 msgstr "已失活"
 
-msgctxt "PUDDING.6B9675C9A3D3EA266661"
-msgid "Includes reservations across all worlds. Each chassis costs 1, 2 or 3 points by grade."
-msgstr "跨星球统计，包含所有排队及组装中的预留额度。初级占 1 点，中级占 2 点，高级占 3 点。"
+msgctxt "PUDDING.378A08133583DC87A866"
+msgid "Includes reservations across all worlds. Each chassis costs 1, 2, 3 or 6 points by grade."
+msgstr "跨星球统计，包含所有排队及组装中的预留额度。初级占 1 点，中级占 2 点，高级占 3 点，皇家占 6 点。"
 
 msgctxt "PUDDING.F6CB3C028AD0E6B53807"
 msgid "Incoming Derelict Satellite"
@@ -3739,17 +4303,21 @@ msgctxt "PUDDING.8D764AFAC8DA030C79B7"
 msgid "Inoculation"
 msgstr "接种"
 
+msgctxt "PUDDING.53220E7F6D6F9644B5ED"
+msgid "Inputs and Supplies"
+msgstr "原料与耗材"
+
 msgctxt "PUDDING.8E91FF1A7F425B8562A6"
 msgid "Inspect the satellite to rescue the survivor inside. Life support will run indefinitely."
 msgstr "检查卫星，救出舱内的幸存者。维生系统可以无限期运行。"
 
+msgctxt "PUDDING.9EB93723A633AC744949"
+msgid "Install during assembly or charge near a Lightning Rod for 1 BE."
+msgstr "可装入仿生机体，也可放在引雷针附近充入 1 BE。"
+
 msgctxt "PUDDING.F57DD8A37A72CEC55E6B"
 msgid "Installed"
 msgstr "已安装"
-
-msgctxt "PUDDING.008BFCBDA5D050C7C56E"
-msgid "Installed during assembly and recharged at a charging station."
-msgstr "组构时装入机体，可在充电站反复充电。"
 
 msgctxt "PUDDING.53E2E0709F6347149A0B"
 msgid "Insufficient Daylight"
@@ -3778,6 +4346,10 @@ msgstr "中阶核心"
 msgctxt "PUDDING.6169B1DF150B535C5177"
 msgid "Interstellar Phone Booth"
 msgstr "星际电话亭"
+
+msgctxt "PUDDING.16860693FE3461A9C0FA"
+msgid "Iron left  {0:0.###} kg\nGas waiting  {1:0.###} kg\nLiquid waiting  {2:0.###} kg"
+msgstr "精炼铁剩余 {0:0.###} kg\n待排氨气 {1:0.###} kg\n待排液氨 {2:0.###} kg"
 
 msgctxt "PUDDING.C744F5891F9148DC82DC"
 msgid "Irrigates Bubbleberries or feeds a Distiller."
@@ -3827,6 +4399,14 @@ msgctxt "PUDDING.8072BCBCE1C94FE58A9B"
 msgid "Jobs use urgency, personal priority, building priority (1–9), chore type and travel cost. Yellow Alert (!!) preserves charging and queue positions. During Red Alert, a powered-on unit with any charge leaves the dock or queue for an eligible, reachable job, even below 20%. Disabled work stays disabled."
 msgstr "先看紧急程度，再看工种优先级、建筑优先级（1–9）、任务类型和路程。黄色警报（!!）不打断充电和排队。红色警报下，开机的机体只要还有电且能接到任务，就会离站或退队工作，低于 20% 也会出发。禁用的工种仍不接单。"
 
+msgctxt "PUDDING.E3CE0FBD1A723BF7D3E2"
+msgid "Joyful Bursts"
+msgstr "喜悦爆炸"
+
+msgctxt "PUDDING.9AD7E9CBA955139DFE04"
+msgid "Juice or Wort"
+msgstr "果汁或麦汁"
+
 msgctxt "PUDDING.CA6A4F13952B24C41F41"
 msgid "Juicing"
 msgstr "榨汁"
@@ -3834,6 +4414,10 @@ msgstr "榨汁"
 msgctxt "PUDDING.F804374BD6E236689DEC"
 msgid "Just {0} seconds of light offsets a full night's consumption. It can store {1:N0} kcal. "
 msgstr "每天照足 {0} 秒即可抵消整晚消耗，最多储存 {1:N0} 千卡。"
+
+msgctxt "PUDDING.0A858554FFF900115AF2"
+msgid "Keep stored charges and arm the next green signal."
+msgstr "保留储能，等待下一次绿色信号。"
 
 msgctxt "PUDDING.20ABF535A807029A0E48"
 msgid "Keep this outside the Stable. Eggs inside still count toward the room's population."
@@ -3847,9 +4431,33 @@ msgctxt "PUDDING.E4A8450784A8BE129CB6"
 msgid "Kitchen Prep Table"
 msgstr "厨房备料台"
 
+msgctxt "PUDDING.578CE5B264DEF90A1B4F"
+msgid "Last discharge charged {0} Creeper Slimes.\n"
+msgstr "上次放电使 {0} 只苦力怕史莱姆带电。\n"
+
 msgctxt "PUDDING.5813904281F0C69E4065"
 msgid "Last selection"
 msgstr "上轮设定"
+
+msgctxt "PUDDING.D7F13270C4D7F7D32266"
+msgid "Launch Settings"
+msgstr "发射设置"
+
+msgctxt "PUDDING.F90F7C8657D18DF2A0F3"
+msgid "Launch TNT and collect blast energy.\nUnlock the Pulse Reactor."
+msgstr "投放 TNT，收集爆震能发电。\n解锁脉冲反应釜。"
+
+msgctxt "PUDDING.C7CB62000BA8F5D8C71A"
+msgid "Launch signal"
+msgstr "发射信号"
+
+msgctxt "PUDDING.F61F40CAEDC6CE1AC297"
+msgid "Launched by a TNT Dispenser."
+msgstr "由 TNT 发射器投出。"
+
+msgctxt "PUDDING.928DAEE6D3C31F99FC90"
+msgid "Launches TNT horizontally on a rising signal."
+msgstr "接收绿色信号，水平发射 TNT。"
 
 msgctxt "PUDDING.5960E0C4578A7C6564F6"
 msgid "Leave at least 1 kg of available [RainbowCore] in reach of Experiment 52B. An adult [ExperimentSlime] also drops 1 Core (10 kg) on death."
@@ -3899,6 +4507,10 @@ msgctxt "PUDDING.A2251C3E18E30538F45B"
 msgid "Lets Ranchers make mutagenic food or revive fossil eggs in half the usual time. Accepts Automation signals."
 msgstr "由牧民制作诱变食物或复苏化石蛋，基础工时均减半。可用自动化信号控制。"
 
+msgctxt "PUDDING.7C39AE8430CEDCC0903C"
+msgid "Lets two circuits cross while keeping them separate."
+msgstr "让两条线路交叉，各走各的。"
+
 msgctxt "PUDDING.BCE7053741A381173B63"
 msgid "Level {0}   XP {1}/100"
 msgstr "等级 {0}　经验 {1}/100"
@@ -3939,13 +4551,41 @@ msgctxt "PUDDING.864060B97E1D554CC327"
 msgid "Lightning Core"
 msgstr "闪电核心"
 
+msgctxt "PUDDING.5710D9327E588FAA6B4A"
+msgid "Lightning Creeper Slime"
+msgstr "闪电苦力怕史莱姆"
+
+msgctxt "PUDDING.DB62C24CF01E9471D6A9"
+msgid "Lightning Rod"
+msgstr "引雷针"
+
 msgctxt "PUDDING.46379CB36287B3B4769C"
 msgid "Lightning Slime"
 msgstr "闪电史莱姆"
 
+msgctxt "PUDDING.B517F76BC743F07C9473"
+msgid "Lightning Slime Eggs {0} kg total, {1} {2} kg"
+msgstr "闪电史莱姆蛋共 {0} kg，{1} {2} kg"
+
+msgctxt "PUDDING.8D46499A88F218B27FAF"
+msgid "Limit output to 0.1–100 kW. Defaults to 2 kW. Supply and demand determine the actual output. Generates heat only while delivering power downstream. Parallel sources add together."
+msgstr "输出上限可在 0.1 至 100 kW 之间调节，默认 2 kW。实际供电取决于输入和负载。仅向下游送电时产热。多个电源并联时输出会叠加。"
+
 msgctxt "PUDDING.FFBA80BE5938922C9F99"
 msgid "Lingering Finish"
 msgstr "余韵"
+
+msgctxt "PUDDING.35BA7D7378A65830C7E9"
+msgid "Liquid"
+msgstr "液氨"
+
+msgctxt "PUDDING.991EFB7273B12E866060"
+msgid "Liquid Ammonia"
+msgstr "液氨"
+
+msgctxt "PUDDING.9EFBB762B55A54148799"
+msgid "Liquid Ammonia boils readily. Keep it cold in transit or chill it further to form Solid Ammonia. Only the gas provides a sterile atmosphere for food."
+msgstr "液氨受热后很容易汽化。输送时须保持低温，进一步冷却可得到固态氨。液氨没有氨气的无菌保鲜效果。"
 
 msgctxt "PUDDING.B5732854F43AD2828BD0"
 msgid "Liquid Nitrogen"
@@ -3962,6 +4602,10 @@ msgstr "进出料控制"
 msgctxt "PUDDING.81CF8409E18461B77ECC"
 msgid "Liquid outlet "
 msgstr "出液口 "
+
+msgctxt "PUDDING.4E101EC0387E2548F624"
+msgid "Liquid outlet blocked"
+msgstr "液氨出口不通"
 
 msgctxt "PUDDING.5029F5F425354F65A5DD"
 msgid "Liquid tin that solidifies as it cools."
@@ -3990,10 +4634,6 @@ msgstr "未解锁"
 msgctxt "PUDDING.4997A47F97600B1E0B5B"
 msgid "Locked"
 msgstr "锁定"
-
-msgctxt "PUDDING.C6328BC4AC7ABEA28889"
-msgid "Long, soft fibers from the pods of a Puffpod."
-msgstr "绒囊蒲果囊里细长柔软的纤维。"
 
 msgctxt "PUDDING.29A63E1E6FD1F552EE12"
 msgid "Look for Titanium Ore below the surface. Seal passages to space before opening a pocket to keep the Nitrogen inside."
@@ -4279,13 +4919,33 @@ msgctxt "PUDDING.1B042A376A689CA97386"
 msgid "Mud Slimes love Bog Jelly. For swamp dwellers, they’re remarkably fussy about keeping clean."
 msgstr "淤泥史莱姆爱吃沼浆果冻。虽然生活在沼泽，它倒是最爱干净。"
 
-msgctxt "PUDDING.E7D8762B0C85DF8885BB"
-msgid "Natural {0} s · With 1 kg {1} s"
-msgstr "自然沉降 {0} 秒，加 1 kg 后 {1} 秒。"
+msgctxt "PUDDING.4BFE5AD36D0159936F61"
+msgid "Natural settling · {0} s · Refill off"
+msgstr "自然沉降 {0} 秒 · 停止补货"
 
 msgctxt "PUDDING.3C5C1192905FA8AB7F79"
 msgid "Needs at least half a stomach of calories to produce a Crystal. Breeding resumes after feeding."
 msgstr "至少需要胃容量一半的热量才可产出晶体。进食后将继续繁殖。"
+
+msgctxt "PUDDING.6387C5163FD7A62CA957"
+msgid "Needs coolant"
+msgstr "缺少冷却液"
+
+msgctxt "PUDDING.90D239A90D50C3BE5384"
+msgid "Needs hydrogen"
+msgstr "缺少氢气"
+
+msgctxt "PUDDING.32EF1A27ADBE4B8553EC"
+msgid "Needs iron"
+msgstr "缺少精炼铁"
+
+msgctxt "PUDDING.5886DB16785F54167168"
+msgid "Needs nitrogen"
+msgstr "缺少氮气"
+
+msgctxt "PUDDING.07E2AA007B3FF6E7B3AC"
+msgid "Neutron Alloy"
+msgstr "中子合金"
 
 msgctxt "PUDDING.DEFD4867AFA5C52B7322"
 msgid "New each cycle · Once per deal across all posts"
@@ -4330,6 +4990,10 @@ msgstr "无法负载更多仿生体。已预留的订单会继续生产。取消
 msgctxt "PUDDING.746EDD16497129F30293"
 msgid "No catalyst"
 msgstr "无催化"
+
+msgctxt "PUDDING.0C56CC24DE5C2A788000"
+msgid "No crystal culture queued"
+msgstr "未安排晶体培养"
 
 msgctxt "PUDDING.317D173079309DA35155"
 msgid "No crystal required."
@@ -4399,6 +5063,10 @@ msgctxt "PUDDING.D2806467D356F78AE641"
 msgid "On [Dewdrop], look in rings {0}–{1}."
 msgstr "[Dewdrop]开局，位于第 {0}～{1} 环。"
 
+msgctxt "PUDDING.E08DA283CA854D3D4BE6"
+msgid "On a red-to-green transition, spend one charge to permanently charge all uncharged Creeper Slimes in reach. Holding green does not repeat."
+msgstr "红转绿时消耗 1 次储能，范围内所有普通苦力怕史莱姆永久带电。持续绿色不会重复放电。"
+
 msgctxt "PUDDING.E9005C2E0E5EA61455CD"
 msgid "Once carved, the sculpture makes nearby Dewbells bloom."
 msgstr "雕刻完成后，附近的垂露铃会开花。"
@@ -4406,6 +5074,14 @@ msgstr "雕刻完成后，附近的垂露铃会开花。"
 msgctxt "PUDDING.495577AF9475C3702B73"
 msgid "Once tame, the Princess eats Cores in 1 kg bites, up to 10 kg per cycle."
 msgstr "温顺后每次吃 1 kg 核心，每周期共可吃 10 kg。"
+
+msgctxt "PUDDING.8E987F54DAFA4B7BC523"
+msgid "Once the hatch locks, it's safe for Duplicants to blink."
+msgstr "舱盖扣紧后，复制人就可以放心地眨眼了。"
+
+msgctxt "PUDDING.12AAA7481DCB971835C0"
+msgid "One 50 kg batch from the Advanced Chemical Station supplies one batch of TNT."
+msgstr "高级化学调配台每批生产 50 kg，正好够制作一批 TNT。"
 
 msgctxt "PUDDING.D4A8DE912220E09B852A"
 msgid "One Core (10 kg) is left by an adult [BlazingSteelSlime] on death."
@@ -4434,6 +5110,10 @@ msgstr "以 1 枚完整核心（10 kg）为原料，每批制成 5 份诱变食�
 msgctxt "PUDDING.022910A0DFF4E1BD96F9"
 msgid "One little poke sets the whole plate quivering."
 msgstr "轻轻一碰，整盘果冻就会跟着晃起来。"
+
+msgctxt "PUDDING.0A596F7B69FA12807749"
+msgid "One slider sets the power budget for the downstream circuit."
+msgstr "用一个滑块给下游电路分配功率。"
 
 msgctxt "PUDDING.6B384A2C2CA8A2AC26D1"
 msgid "One to three Duplicants can drink together during downtime. A 500 g glass takes 15 s and grants +2 Morale, or +4 for reserve. Tipsy Duplicants gain +5 Creativity and may slip while walking."
@@ -4491,9 +5171,25 @@ msgctxt "PUDDING.0274B561DA490F904873"
 msgid "Output"
 msgstr "出酒方式"
 
+msgctxt "PUDDING.6424F4D0B0030A63A189"
+msgid "Output"
+msgstr "输出"
+
 msgctxt "PUDDING.B50E5F6B67C044B857E4"
 msgid "Output "
 msgstr "总产出 "
+
+msgctxt "PUDDING.DAD5D22333B04D3968DA"
+msgid "Output Power Limit"
+msgstr "输出功率上限"
+
+msgctxt "PUDDING.BC2C87EF508DE53E7846"
+msgid "Outputs green at or above the threshold."
+msgstr "储能达到设定值时输出绿色。"
+
+msgctxt "PUDDING.2C56CE7B2FF91DFBB83A"
+msgid "Outputs up to {0} W. Limit parallel sources individually."
+msgstr "每秒最多输出 {0} W。并联电源需要分别限功率。"
 
 msgctxt "PUDDING.D9F143D624BF47A926D7"
 msgid "Overjoyed"
@@ -4507,9 +5203,25 @@ msgctxt "PUDDING.6F6E58F6C27F0C7E35A0"
 msgid "PUDDING!!!"
 msgstr "布丁！！！"
 
+msgctxt "PUDDING.DCD3EA9A085446DA63CC"
+msgid "Packaged Gunpowder"
+msgstr "封装火药"
+
+msgctxt "PUDDING.2F7C33E62DF544CF64F4"
+msgid "Pale blue crystals formed by freezing Liquid Ammonia. They melt back into liquid when warmed."
+msgstr "液氨凝固形成的浅冰蓝色晶块。吸热后融化为液氨。"
+
 msgctxt "PUDDING.CFCC10285B4E712C9557"
 msgid "Patches of ripe Glowcaps light the cave floor."
 msgstr "成熟的荧光菇成片发光，照亮洞窟里的岩石。"
+
+msgctxt "PUDDING.2AF4E7509A3F57ADC621"
+msgid "Pause"
+msgstr "暂停"
+
+msgctxt "PUDDING.104C4764C1B77FC5E57B"
+msgid "Pause or resume ammonia synthesis. Retains reactants and allows powered coolant circulation."
+msgstr "暂停或恢复合成氨。保留原料，通电时冷却液继续循环。"
 
 msgctxt "PUDDING.D446ECE07ABE09D0E493"
 msgid "Pause refills"
@@ -4615,6 +5327,14 @@ msgctxt "PUDDING.C594B150A3C38B1CB272"
 msgid "Periodically erupts molten tin at 2,700 K. Cool it to recover Tin for canned food and Metallic Cores. At four or more tuners, the eruption temperature exceeds the boiling point of tin (2,875 K)."
 msgstr "间歇喷出 2,700 K 的熔融锡。冷却后可回收精炼锡，用于制作鲜嫩罐头和金属化核心。调谐达到 4 层时，喷发温度将超过锡的沸点（2,875 K）。"
 
+msgctxt "PUDDING.7B6E8D3821E975F55CBA"
+msgid "Permanent Charge"
+msgstr "永久带电"
+
+msgctxt "PUDDING.84A70F951183FFBD709A"
+msgid "Permanently Charged"
+msgstr "永久带电"
+
 msgctxt "PUDDING.CCD958B678488C434D81"
 msgid "Phase Change · Conversion"
 msgstr "相变 · 转化配方"
@@ -4631,6 +5351,10 @@ msgctxt "PUDDING.00D514EF814BCB9BDE40"
 msgid "Picking Fruit and Cutting Branches"
 msgstr "摘果与砍枝"
 
+msgctxt "PUDDING.F7A72D327D4750B3A800"
+msgid "Pilot · "
+msgstr "驾驶 · "
+
 msgctxt "PUDDING.2DCE633DE5836BE47DB7"
 msgid "Pipe"
 msgstr "液管"
@@ -4642,6 +5366,14 @@ msgstr "管道"
 msgctxt "PUDDING.B5586AC8BE7A24B29A35"
 msgid "Pipe connected · Bottling selected"
 msgstr "已接管 · 当前为瓶装落地"
+
+msgctxt "PUDDING.A91055C57E4B8E22DE85"
+msgid "Pipe input · Connected"
+msgstr "管道输入 · 已接管"
+
+msgctxt "PUDDING.E45B43B05878511D8345"
+msgid "Pipe input · No pipe"
+msgstr "管道输入 · 未接管"
 
 msgctxt "PUDDING.41985E8DDE61DE56211A"
 msgid "Pipe only"
@@ -4687,6 +5419,10 @@ msgctxt "PUDDING.397B2338692285CDA799"
 msgid "Plant Fiber"
 msgstr "植物纤维"
 
+msgctxt "PUDDING.9841D29DF6B6185C9CC0"
+msgid "Plant Fiber and Filtration"
+msgstr "植物纤维与滤网"
+
 msgctxt "PUDDING.654BDFBAACBB1D894C4F"
 msgid "Plant Oil"
 msgstr "植物精油"
@@ -4706,10 +5442,6 @@ msgstr "植物与小动物"
 msgctxt "PUDDING.F91C350AA65EEF51FF2F"
 msgid "Plastic Core"
 msgstr "塑料核心"
-
-msgctxt "PUDDING.4B87402590DE3F71BBA5"
-msgid "Points "
-msgstr "技能点 "
 
 msgctxt "PUDDING.73355698785EEE06AFD6"
 msgid "Polluted Water"
@@ -4743,6 +5475,10 @@ msgctxt "PUDDING.86D51F5383A60A88868B"
 msgid "Portion "
 msgstr "第 "
 
+msgctxt "PUDDING.24B0F276483BBCDAB952"
+msgid "Potash"
+msgstr "钾盐"
+
 msgctxt "PUDDING.9A4D25C70F6B5C2BE218"
 msgid "Pour Caramel Gel over the pudding to make a Pudding Slime's favorite dessert."
 msgstr "浇上焦糖凝胶，制成布丁史莱姆最爱的甜品。"
@@ -4750,6 +5486,10 @@ msgstr "浇上焦糖凝胶，制成布丁史莱姆最爱的甜品。"
 msgctxt "PUDDING.D4E8A89BC50DA54D80C4"
 msgid "Powder recovered from Core Solution of the same grade."
 msgstr "从同级核心溶液中回收的粉末。"
+
+msgctxt "PUDDING.676DEAAB279ED5FE8F11"
+msgid "Power"
+msgstr "实际功耗"
 
 msgctxt "PUDDING.7A8E51A5F95A169C869B"
 msgid "Power rockets with Stardust.\nExpand cargo, mining and living space."
@@ -4759,10 +5499,6 @@ msgctxt "PUDDING.D966F81717DD75AF7459"
 msgid "Powered Off"
 msgstr "已关机"
 
-msgctxt "PUDDING.E31D9FC0C1634AF37BDE"
-msgid "Prefer flocculant next batch"
-msgstr "下批优先使用絮凝剂"
-
 msgctxt "PUDDING.C712BCA209DC621F207A"
 msgid "Preparation and Storage"
 msgstr "制作与保存"
@@ -4770,6 +5506,10 @@ msgstr "制作与保存"
 msgctxt "PUDDING.5260F461874AC7387ED3"
 msgid "Prepares fruit, extracts juice and makes fruit drinks."
 msgstr "切配水果、榨汁并调制果饮。"
+
+msgctxt "PUDDING.B98541C972C31959A913"
+msgid "Preparing"
+msgstr "准备中"
 
 msgctxt "PUDDING.F14BCA1836944A6ED4D7"
 msgid "Preparing to drink "
@@ -4791,6 +5531,10 @@ msgctxt "PUDDING.EC7AA4F933F72807BB1D"
 msgid "Pressed with an equal mass of Water for Sparkling Bubbleberry and Berry Lemon Wine."
 msgstr "泡泡莓加等重清水榨出的果浆。可酿造泡泡莓气泡酒和莓柠果酒。"
 
+msgctxt "PUDDING.B668AB4ABA6B34B4C660"
+msgid "Pressure"
+msgstr "釜内压力"
+
 msgctxt "PUDDING.6DA58BFD6E26189EE4B4"
 msgid "Pressure "
 msgstr "桶压 "
@@ -4807,17 +5551,33 @@ msgctxt "PUDDING.38BE74CAA45ADD1B572B"
 msgid "Priority   Left +   Right −"
 msgstr "优先级  左键提高 · 右键降低"
 
+msgctxt "PUDDING.1630E16702846DC29E34"
+msgid "Process 38 kg of {0}, 2 kg of {1} and 60 kg of Water in 40 s to make 100 kg of {2}. Send it to the {3} to extract Plant Oil."
+msgstr "将 38 kg {0}、2 kg {1}和 60 kg 清水粉碎 40 秒，得到 100 kg {2}。送往{3}分离植物精油。"
+
 msgctxt "PUDDING.FA3C8A1B38628CA73DEB"
 msgid "Process gel into nutrient solution."
 msgstr "将凝胶调制成营养液。"
 
-msgctxt "PUDDING.439F39C4AA24AC46C0FB"
-msgid "Processes 100 kg per batch. All recipes share a Filter Mesh. After 50 batches (5,000 kg), a replacement is requested automatically.\n\n• Water- or ethanol-based Diluted Gel    Settles in {0} s into 80 kg of nutrient solution and 20 kg of sediment.\n• Faster settling    Add 1 kg of Flocculant to cut the time to {1} s and increase sediment to 21 kg.\n• Sulfurous Seawater    Requires 1 kg of Flocculant. Yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge.\n• Plant Blend    Settles in 300 s without Flocculant. Yields 25 kg of Plant Oil, 60 kg of Polluted Water and 15 kg of Gel Sediment."
-msgstr "每批处理 100 kg 原料。所有配方共用滤网，每张可处理 50 批（5,000 kg），耗尽后自动请求配送。\n\n• 稀释凝胶液（水基或醇基）　静置 {0} 秒，得到 80 kg 营养液和 20 kg 底泥。\n• 加速沉降　另加 1 kg 絮凝剂，用时 {1} 秒，底泥增至 21 kg。\n• 含硫海水　必须加入 1 kg 絮凝剂。产出 85 kg 污染水、10 kg 硫和 6 kg 工业污泥。\n• 植物混合液　静置 300 秒，无需絮凝剂。产出 25 kg 植物精油、60 kg 污染水和 15 kg 凝胶底泥。"
+msgctxt "PUDDING.78AAC0163A11D12C8D44"
+msgid "Processes 100 kg per batch. All recipes share a Filter Mesh. After 50 batches (5,000 kg), a replacement is requested automatically.\nWhen enabled, each batch requires 1 kg of Flocculant and waits if short. Below {2} kg, delivery is requested up to {3} kg, even during processing. Changes apply to the next batch.\n\n• Water- or ethanol-based Diluted Gel    Settles in {0} s into 80 kg of nutrient solution and 20 kg of sediment.\n• Faster settling    Add 1 kg of Flocculant to cut the time to {1} s and increase sediment to 21 kg.\n• Sulfurous Seawater    Requires 1 kg of Flocculant. Yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge.\n• Plant Blend    Settles in 300 s without Flocculant. Yields 25 kg of Plant Oil, 60 kg of Polluted Water and 15 kg of Gel Sediment."
+msgstr "每批处理 100 kg 原料。所有配方共用滤网，每张可处理 50 批（5,000 kg），耗尽后自动请求配送。\n勾选使用絮凝剂后每批需要 1 kg，不足时暂停。库存低于 {2} kg 时请求补至 {3} kg，加工期间也可配送。切换设置从下一批生效。\n\n• 稀释凝胶液（水基或醇基）　静置 {0} 秒，得到 80 kg 营养液和 20 kg 底泥。\n• 加速沉降　另加 1 kg 絮凝剂，用时 {1} 秒，底泥增至 21 kg。\n• 含硫海水　必须加入 1 kg 絮凝剂。产出 85 kg 污染水、10 kg 硫和 6 kg 工业污泥。\n• 植物混合液　静置 300 秒，无需絮凝剂。产出 25 kg 植物精油、60 kg 污染水和 15 kg 凝胶底泥。"
+
+msgctxt "PUDDING.936A96D2DC0E052A3F0D"
+msgid "Processing Notes"
+msgstr "加工说明"
 
 msgctxt "PUDDING.0DDA766344A7235A68D4"
 msgid "Processing {0}%"
 msgstr "结算 {0}%"
+
+msgctxt "PUDDING.94192FBF3C2906E88969"
+msgid "Produced at"
+msgstr "生产建筑"
+
+msgctxt "PUDDING.3EDE2AC0B277683F61C4"
+msgid "Produced from Titanium and bottled Nitrogen in a Pulse Reactor. Used in superconducting wires, bridges and transformers."
+msgstr "在脉冲反应釜中用钛和瓶装氮气合成。用作超导电线、电线桥和变压器的主材。"
 
 msgctxt "PUDDING.7367BCD2EA1416675070"
 msgid "Produces 1 Core (10 kg) every 5 active cycles. {0:N0} s remaining.\n"
@@ -4826,6 +5586,22 @@ msgstr "每累计 5 周期产出 1 枚（10 kg），还需 {0:N0} 秒。\n"
 msgctxt "PUDDING.4962078CDF76502F6FC9"
 msgid "Produces 5 servings of Mutagenic Cores per batch. Feeding them to the right parents increases the chance of a variant during regular breeding."
 msgstr "每批制作 5 份诱变核心。喂食对应亲代可提高常规繁殖时出现变种的概率。"
+
+msgctxt "PUDDING.60F18F3AD07AD458199B"
+msgid "Produces ammonia.\n\nRequires coolant."
+msgstr "合成氨。\n\n需要冷却液。"
+
+msgctxt "PUDDING.B2C38D1D502F3C0AA134"
+msgid "Produces gaseous or liquid ammonia from Nitrogen and Hydrogen. Requires a separate coolant loop."
+msgstr "用氮气和氢气合成氨气或液氨，需要独立的冷却回路。"
+
+msgctxt "PUDDING.6E3859CB97CAE097DB39"
+msgid "Produces {0} kg of TNT per batch and drops it on the floor."
+msgstr "每批制成 {0} kg TNT，直接落地。"
+
+msgctxt "PUDDING.D88E6141443BD5FB56C5"
+msgid "Products"
+msgstr "产物"
 
 msgctxt "PUDDING.7FF66B949AEB0A100AF7"
 msgid "Progress = {0:0}% × daylight fraction × eligible kcal ÷ {1:N0} kcal"
@@ -4855,6 +5631,10 @@ msgctxt "PUDDING.7306F8A00BC9692B1C7A"
 msgid "Pull back the tin lid to reveal a delicate, wobbly gel. Its base shelf life is 30 cycles. Counts as meat for Carnivore."
 msgstr "揭开锡盖，里面的鲜嫩凝胶还在轻轻晃动。基础保质期为 30 周期。食用后计入「肉食主义者」成就。"
 
+msgctxt "PUDDING.515F7EE6DE657070081D"
+msgid "Pulse Reactor"
+msgstr "脉冲反应釜"
+
 msgctxt "PUDDING.3BB8E0D44E139645228D"
 msgid "Pulverize 2 kg of Lemon Peel, 38 kg of Plant Fiber and 60 kg of Water into 100 kg of Plant Blend. Let it settle in a Settling Tank to separate Plant Oil."
 msgstr "将 2 kg 柠檬皮、38 kg 植物纤维和 60 kg 清水粉碎成 100 kg 植物混合液。送到沉降桶静置，可分离出植物精油。"
@@ -4874,6 +5654,10 @@ msgstr "购买份数"
 msgctxt "PUDDING.1FA9CD5188810C7BF049"
 msgid "Queen's Escape Pod"
 msgstr "皇后的逃生舱"
+
+msgctxt "PUDDING.98A38618F92F545402DA"
+msgid "Queue the number of crystals to produce. Each attempt uses 10 kg of TNT. Success starts at 2% and rises by 2 percentage points per failure. Retries pause until enough TNT arrives. Each crystal drops on the floor."
+msgstr "按成功产出的晶体数下单。每轮消耗 10 kg TNT，首次成功率 2%，每次失败增加 2 个百分点并重试。TNT 不足时暂停，补足后继续。每枚成品直接落地。"
 
 msgctxt "PUDDING.13955D9D4CB15E1146E0"
 msgid "Radiation above 0 rads/cycle contributes. At {0} rads/cycle, the chance increases about once per cycle."
@@ -4931,6 +5715,10 @@ msgctxt "PUDDING.E9442B87241F519630D1"
 msgid "Reachable paths in cyan, jumps in gold."
 msgstr "青色为可行路径，金色为跳跃。"
 
+msgctxt "PUDDING.834511B1BA766A59C1C9"
+msgid "Reactor controls"
+msgstr "反应控制"
+
 msgctxt "PUDDING.4E335E626891DA50F079"
 msgid "Ready to draw"
 msgstr "等待出酒"
@@ -4958,6 +5746,10 @@ msgstr "为仿生史莱姆充电。\n\n收纳它们带回的物品。"
 msgctxt "PUDDING.A38F09409DE306C8498D"
 msgid "Recipe queued"
 msgstr "配方已排队"
+
+msgctxt "PUDDING.85AEF101C8F21A8759B9"
+msgid "Recovered from Industrial Sludge in the Rock Crusher. Used to make Packaged Gunpowder at the Advanced Chemical Station."
+msgstr "碎石机处理工业污泥时回收的盐类。可送到高级化学调配台制作封装火药。"
 
 msgctxt "PUDDING.773BC026CC6BB185F6CA"
 msgid "Recovered solvent"
@@ -5075,9 +5867,21 @@ msgctxt "PUDDING.520F7139FAE15813A7F2"
 msgid "Remaining · Polluted Water "
 msgstr "待排 · 污染水 "
 
-msgctxt "PUDDING.58C24A04B21F66B3C92A"
-msgid "Repair the [DerelictAssembler] to recover the plans under Animal Control. Connect 480 W and prepare a [BionicStation]. Duplicants follow Operating priority. Machinery affects speed. Lighting the work tile adds 15% efficiency.\n\nEach chassis uses one matching core (10 kg). No [Biochip] required.\n• [BionicI] — 1 [BasicCore], 1 [BioBattery] · 60 s · 1 load point.\n• [BionicII] — 1 [MidCore], 2 batteries · 120 s · 2 load points.\n• [BionicIII] — 1 [HighCore], 3 batteries · 180 s · 3 load points.\n\nMk I also needs 100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these four amounts for Mk II and quadruple them for Mk III.\nAll worlds share 20 load points. Orders reserve points immediately. Cancel an order or dismantle a unit to free them."
-msgstr "修复[DerelictAssembler]取得图纸，图纸归入动物控制。接通 480 瓦电源，备好[BionicStation]。复制人按操作优先级接单，机械属性影响速度。照亮工作格可提高 15% 效率。\n\n每台用 1 枚对应核心（10 kg），无需[Biochip]。\n• [BionicI]　[BasicCore]、1 节[BioBattery]。60 秒，占 1 点负载。\n• [BionicII]　[MidCore]、2 节电池。120 秒，占 2 点负载。\n• [BionicIII]　[HighCore]、3 节电池。180 秒，占 3 点负载。\n\n初级另需 100 kg [Titanium]、50 kg [SlimeGel]、50 kg 塑料和 5 kg 玻璃。这四项用量中级翻倍，高级为初级的 4 倍。\n所有星球共享 20 点负载。下单时预留，取消订单或拆毁机体后释放。"
+msgctxt "PUDDING.88E78B6F44B4FB4D25B1"
+msgid "Remnant Base"
+msgstr "富钛星残骸基地"
+
+msgctxt "PUDDING.AFB1A0291B3A0E7F1438"
+msgid "Remnant Tin Volcano"
+msgstr "残骸埋藏锡火山"
+
+msgctxt "PUDDING.6F6FE42201005A9F1D7C"
+msgid "Remnant Titanium Vent"
+msgstr "残骸埋藏钛氮喷孔"
+
+msgctxt "PUDDING.9D9E30525039196A0613"
+msgid "Repair the [DerelictAssembler] to recover the plans under Animal Control. Connect 480 W and prepare a [BionicStation]. Duplicants follow Operating priority. A [BionicIV] can also take orders with Operating enabled. Machinery affects speed. Lighting the work tile adds 15% efficiency.\n\nEach chassis uses one matching core (10 kg). No [Biochip] required.\n• [BionicI] — 1 [BasicCore], 1 [BioBattery] · 60 s · 1 load point.\n• [BionicII] — 1 [MidCore], 2 batteries · 120 s · 2 load points.\n• [BionicIII] — 1 [HighCore], 3 batteries · 180 s · 3 load points.\n• [BionicIV] — 1 [RainbowCore], 4 batteries · 240 s · 6 load points.\n\nMk I also needs 100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these four amounts for Mk II and quadruple them for Mk III.\nFor the Royal chassis, add 600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass. No ordinary Slime Gel is needed.\nAll worlds share 20 load points. Orders reserve points immediately. Cancel an order or dismantle a unit to free them."
+msgstr "修复[DerelictAssembler]取得图纸，图纸归入动物控制。接通 480 瓦电源，备好[BionicStation]。复制人按操作优先级接单。[BionicIV]开启「操作」后也能接单。机械属性影响速度。照亮工作格可提高 15% 效率。\n\n每台用 1 枚对应核心（10 kg），无需[Biochip]。\n• [BionicI]　[BasicCore]、1 节[BioBattery]。60 秒，占 1 点负载。\n• [BionicII]　[MidCore]、2 节电池。120 秒，占 2 点负载。\n• [BionicIII]　[HighCore]、3 节电池。180 秒，占 3 点负载。\n• [BionicIV]　[RainbowCore]、4 节电池。240 秒，占 6 点负载。\n\n初级另需 100 kg [Titanium]、50 kg [SlimeGel]、50 kg 塑料和 5 kg 玻璃。这四项用量中级翻倍，高级为初级的 4 倍。\n皇家机体另需 600 kg [Titanium]、200 kg [RoyalAlloy]、200 kg 塑料、100 kg [RoyalGel]和 40 kg 玻璃，无需普通史莱姆凝胶。\n所有星球共享 20 点负载。下单时预留，取消订单或拆毁机体后释放。"
 
 msgctxt "PUDDING.B14656A42DF677C8AB63"
 msgid "Repair to recover the Bionic Slime Assembler plans."
@@ -5091,25 +5895,29 @@ msgctxt "PUDDING.F8782256E12B6B43890C"
 msgid "Repeat sale"
 msgstr "连续出售"
 
+msgctxt "PUDDING.C457421A499563C58529"
+msgid "Request a single launch on a rising edge. Holding green does not repeat."
+msgstr "红转绿时申请发射一次。持续绿色不会重复。"
+
 msgctxt "PUDDING.059DF097D9EA8C7BAC97"
 msgid "Requirements unmet"
 msgstr "条件不足"
 
-msgctxt "PUDDING.47CA1CE9E099AB6BAD2D"
-msgid "Requires 1 kg per batch. Waits for delivery."
-msgstr "每批需 1 kg，缺料时等待配送。"
+msgctxt "PUDDING.186620C2F95FF971739D"
+msgid "Requires Lv 5, Machinery 20 · "
+msgstr "需等级 5、机械 20 · "
 
-msgctxt "PUDDING.6FE030E02746453B9A0E"
-msgid "Requires Advanced Research. Each Royal Research point costs 5 kg of Royal Gel and takes 60 seconds at base speed."
-msgstr "需要高级研究技能。每消耗 5 kg 皇家凝胶获得 1 点皇族研究，基础用时 60 秒。"
+msgctxt "PUDDING.D14D3C96246BB297B1E0"
+msgid "Requires a Duplicant with Advanced Research or a Royal chassis with research enabled. Each Royal Research point costs 5 kg of Royal Gel and takes 60 seconds at base speed."
+msgstr "可由具备高级研究技能的复制人或启用研究的皇家机体操作。每消耗 5 kg 皇家凝胶获得 1 点皇族研究，基础用时 60 秒。"
 
 msgctxt "PUDDING.E055D08AB378A22D796C"
-msgid "Requires a Mk II or III chassis."
+msgid "Requires a Mk II or higher chassis."
 msgstr "中级及以上机体可用。"
 
-msgctxt "PUDDING.05976C300E7513450EC0"
-msgid "Requires a Mk III chassis."
-msgstr "仅高级机体可用。"
+msgctxt "PUDDING.8C01F71D8643D87AD917"
+msgid "Requires a Mk III or Royal chassis."
+msgstr "高级和皇家机体可用。"
 
 msgctxt "PUDDING.5787EF2CD399F4E03457"
 msgid "Requires an initial charge of 100 kg of Royal Gel. While powered, suspends incubation and prevents viability loss for up to 100 Critter Eggs or Crystals."
@@ -5118,6 +5926,10 @@ msgstr "首次注入 100 kg 皇家凝胶。通电运行时暂停最多 100 枚�
 msgctxt "PUDDING.18B61B594065B3D5E776"
 msgid "Requires at least 5 kg of Royal Gel"
 msgstr "需要至少 5 kg 皇家凝胶"
+
+msgctxt "PUDDING.CCA8D4715CCEC698692A"
+msgid "Requires level 5 and Machinery 20. Unload and select an unpiloted rocket with a control station from the chassis menu. Launch normally after boarding. Budget 6 kJ per hex, launch and landing plus a 24 kJ reserve. End duty after landing."
+msgstr "需要等级 5、机械 20。空载时在机体菜单选择有控制台且未分配驾驶员的火箭。登舰后按正常流程发射。每格及起降各耗 6 千焦，发射另预留 24 千焦。着陆后选择解除驾驶。"
 
 msgctxt "PUDDING.68E2E45511428331DA6A"
 msgid "Requires one matching core (10 kg). Chip slots and load: "
@@ -5135,17 +5947,29 @@ msgctxt "PUDDING.C98F86986F997EB52A20"
 msgid "Reseal needed"
 msgstr "等待重封"
 
-msgctxt "PUDDING.88258153FFDF981AB4B5"
-msgid "Research Acoustics to build this station. On the Titanium Remnant, a Duplicant can recover the plans early from the Emergency Research Archive.\n\nHow do I assign units?\n• Select units built at a [SlimeAssembler] or its repaired counterpart in Config. Each station supports 3 units. Each unit needs one assigned station to work.\n• The left bay charges units. The right locker stores cargo. Keep the base accessible and leave one tile clear on each side for the queue.\n\nHow far can they go?\nMeasure from the lower-left bay. Its base is row 0 and the top is row +1.\n• [BionicI] — 15 tiles each way horizontally, 2 up and down.\n• [BionicII] — 20 tiles each way horizontally, 5 up and down.\n• [BionicIII] — 20 tiles each way horizontally, 10 up and down.\n\nHow do I collect items?\n• Select items in Storage. Units collect reachable loose items in range, including crops and seeds, at their Supply priority. Clearing a selection keeps existing stock.\n• Capacity is 10,000 kg. Full units normally return to unload. They can unload without power and charge with a full locker.\n• If a whole load won't fit and the unit needs no charge, it sleeps nearby until Duplicants or Auto-Sweepers make room.\n\nWhen do they recharge?\n• Units return below 20% charge or when idle below 90%. The station charges one at a time at 1,200 W. It draws no power when full or idle.\n• Waiting units tap their feet and draw idle power. Mk I, II and III use 2, 2.4 and 3 W respectively.\n• Yellow Alert (!!) leaves charging and queues intact. During Red Alert, powered-on units with any charge leave for reachable, enabled jobs even below 20%."
-msgstr "研究扩音器后可建造。富钛星残骸开局可派复制人查阅应急技术档案库，提前取得蓝图。\n\n怎样分配机体？\n• 在「配置」页选择由[SlimeAssembler]等设备组装的机体。每站最多 3 只，每只只能绑定一站，未绑定时不接任务。\n• 左侧充电，右侧储物。保持底格畅通，左右各留一格排队。\n\n能去多远？\n以左下角基座为中心，基座为第 0 行，站顶为第 +1 行。\n• [BionicI]　左右各 15 格，上下各 2 格。\n• [BionicII]　左右各 20 格，上下各 5 格。\n• [BionicIII]　左右各 20 格，上下各 10 格。\n\n怎样收集物品？\n• 在「储存」页勾选物品。机体按供应优先级收集范围内可达的地面物品，包括收获物和种子。取消勾选会保留库存。\n• 储量上限 10,000 kg。平时满载即返站。断电仍可卸货，仓满仍可充电。\n• 整批货物放不下且无需充电时，机体会在站旁休眠，等复制人或自动清扫器腾出空间。\n\n何时充电？\n• 电量低于 20% 时必须返站，空闲时低于 90% 也会返站。一次充一只，充电时用电 1,200 瓦，充满或空闲时停止用电。\n• 排队时机体会跺脚，耗电与待机相同。初、中、高级分别为 2、2.4、3 瓦。\n• 黄色警报（!!）不打断充电和排队。红色警报下，开机的机体只要还有电，就会离站执行可达且已启用的任务，即使电量低于 20%。"
+msgctxt "PUDDING.5269B5A74A6B35A1AE9B"
+msgid "Research Acoustics to build this station. On the Titanium Remnant, a Duplicant can recover the plans early from the Emergency Research Archive.\n\nHow do I assign units?\n• Select units built at a [SlimeAssembler] or its repaired counterpart in Config. Each station supports 3 units. Each unit needs one assigned station to work.\n• The left bay charges units. The right locker stores cargo. Keep the base accessible and leave one tile clear on each side for the queue.\n\nHow far can they go?\nMeasure from the lower-left bay. Its base is row 0 and the top is row +1.\n• [BionicI] — 15 tiles each way horizontally, 2 up and down.\n• [BionicII] — 20 tiles each way horizontally, 5 up and down.\n• [BionicIII] — 20 tiles each way horizontally, 10 up and down.\n• [BionicIV] — 40 tiles each way horizontally, 20 up and down.\n\nHow do I collect items?\n• Select items in Storage. Units collect reachable loose items in range, including crops and seeds, at their Supply priority. Clearing a selection keeps existing stock.\n• Capacity is 10,000 kg. Full units normally return to unload. They can unload without power and charge with a full locker.\n• If a whole load won't fit and the unit needs no charge, it sleeps nearby until Duplicants or Auto-Sweepers make room.\n\nWhen do they recharge?\n• Units return below 20% charge or when idle below 90%. The station charges one at a time at 1,200 W. It draws no power when full or idle.\n• Waiting units tap their feet and draw idle power. Mk I, Mk II, Mk III and Royal units draw 2, 2.4, 3 and 3.6 W, respectively.\n• Yellow Alert (!!) leaves charging and queues intact. During Red Alert, powered-on units with any charge leave for reachable, enabled jobs even below 20%."
+msgstr "研究扩音器后可建造。富钛星残骸开局可派复制人查阅应急技术档案库，提前取得蓝图。\n\n怎样分配机体？\n• 在「配置」页选择由[SlimeAssembler]等设备组装的机体。每站最多 3 只，每只只能绑定一站，未绑定时不接任务。\n• 左侧充电，右侧储物。保持底格畅通，左右各留一格排队。\n\n能去多远？\n以左下角基座为中心，基座为第 0 行，站顶为第 +1 行。\n• [BionicI]　左右各 15 格，上下各 2 格。\n• [BionicII]　左右各 20 格，上下各 5 格。\n• [BionicIII]　左右各 20 格，上下各 10 格。\n• [BionicIV]　左右各 40 格，上下各 20 格。\n\n怎样收集物品？\n• 在「储存」页勾选物品。机体按供应优先级收集范围内可达的地面物品，包括收获物和种子。取消勾选会保留库存。\n• 储量上限 10,000 kg。平时满载即返站。断电仍可卸货，仓满仍可充电。\n• 整批货物放不下且无需充电时，机体会在站旁休眠，等复制人或自动清扫器腾出空间。\n\n何时充电？\n• 电量低于 20% 时必须返站，空闲时低于 90% 也会返站。一次充一只，充电时用电 1,200 瓦，充满或空闲时停止用电。\n• 排队时机体会跺脚，耗电与待机相同。初级、中级、高级和皇家机体分别为 2、2.4、3 和 3.6 瓦。\n• 黄色警报（!!）不打断充电和排队。红色警报下，开机的机体只要还有电，就会离站执行可达且已启用的任务，即使电量低于 20%。"
+
+msgctxt "PUDDING.ECE25E781910AD9A5465"
+msgid "Research Archive"
+msgstr "应急技术档案库"
 
 msgctxt "PUDDING.486126FB03EF84505733"
 msgid "Research Royal Spaceflight. Size "
 msgstr "研究皇家航天技术后可建造。尺寸 "
 
-msgctxt "PUDDING.424FC91531FCE358BCCF"
-msgid "Research Smelting and connect 120 W. Duplicants follow Operating priority. Machinery affects speed. Lighting the work tile adds 15% efficiency.\n\n[Biochip] · 15 s each\n• 0.75 kg of [Titanium], 0.25 kg of [TungstenSteel], 0.5 kg of [Flux] and 1 kg of bottled [Nitrogen].\n• Flux removes oxides and nitrogen protects the joint. Duplicants and Mk II or III units can deliver bottles. Pipes and ambient gas cannot supply the bench.\n• Each chip grants 10 points. Speed and job access stay fixed.\n\n[BioBattery] · 20 s each\n• 20 kg of Titanium, 1 [LightningCore] (10 kg) and 10 kg of [Flux]. No nitrogen required."
-msgstr "研究熔炼并接通 120 瓦电源。复制人按操作优先级接单，机械属性影响速度。照亮工作格可提高 15% 效率。\n\n[Biochip]　每枚 15 秒\n• [Titanium] 0.75 kg、[TungstenSteel] 0.25 kg、[Flux] 0.5 kg、瓶装[Nitrogen] 1 kg。\n• 助焊剂去除氧化物，氮气保护焊点。由复制人或中、高级仿生史莱姆送瓶，气管和室内气体无法供料。\n• 每枚可分配 10 点属性，不改变移速或工种权限。\n\n[BioBattery]　每节 20 秒\n• 20 kg 钛、1 枚[LightningCore]（10 kg）和 10 kg [Flux]。无需氮气。"
+msgctxt "PUDDING.CDBDF22ABD5BBF890AAF"
+msgid "Research Smelting and connect 120 W. Duplicants follow Operating priority. A [BionicIV] can also take orders with Operating enabled. Machinery affects speed. Lighting the work tile adds 15% efficiency.\n\n[Biochip] · 15 s each\n• 0.75 kg of [Titanium], 0.25 kg of [TungstenSteel], 0.5 kg of [Flux] and 1 kg of bottled [Nitrogen].\n• Flux removes oxides and nitrogen protects the joint. Duplicants and units of Mk II or higher can deliver bottles. Pipes and ambient gas cannot supply the bench.\n• Each chip grants 10 points. Speed and job access stay fixed.\n\n[BioBattery] · 20 s each\n• 20 kg of Titanium, 1 [LightningCore] (10 kg) and 10 kg of [Flux]. No nitrogen required."
+msgstr "研究熔炼并接通 120 瓦电源。复制人按操作优先级接单。[BionicIV]开启「操作」后也能接单。机械属性影响速度。照亮工作格可提高 15% 效率。\n\n[Biochip]　每枚 15 秒\n• [Titanium] 0.75 kg、[TungstenSteel] 0.25 kg、[Flux] 0.5 kg、瓶装[Nitrogen] 1 kg。\n• 助焊剂去除氧化物，氮气保护焊点。复制人或中级及以上机体可送瓶，气管和室内气体无法供料。\n• 每枚可分配 10 点属性，不改变移速或工种权限。\n\n[BioBattery]　每节 20 秒\n• 20 kg 钛、1 枚[LightningCore]（10 kg）和 10 kg [Flux]。无需氮气。"
+
+msgctxt "PUDDING.CFC2DEF41DFCEE9F0289"
+msgid "Research and analysis"
+msgstr "研究与调查"
+
+msgctxt "PUDDING.C2A949DF4F67432C3FC7"
+msgid "Research priority · "
+msgstr "研究优先级 · "
 
 msgctxt "PUDDING.A3F6BE4E7B6762DB34B4"
 msgid "Research the Rock Crusher or Metal Refinery"
@@ -5179,6 +6003,14 @@ msgctxt "PUDDING.06C9D6648863E0F107BD"
 msgid "Retains its original footprint with storage and automatic collection."
 msgstr "保留原有占地，支持储存与主动清扫。"
 
+msgctxt "PUDDING.F98CB4D8D13F9B8BED69"
+msgid "Return blocked"
+msgstr "回流口不通"
+
+msgctxt "PUDDING.8C74F0B972A237B8FF32"
+msgid "Return through the boarding hatch."
+msgstr "从原舱门下船。"
+
 msgctxt "PUDDING.A5739BA73862AD97206B"
 msgid "Returning to assigned station"
 msgstr "返回指定充电站"
@@ -5211,6 +6043,14 @@ msgctxt "PUDDING.A18F5742620CFADEFF2A"
 msgid "Rock Crusher"
 msgstr "碎石机"
 
+msgctxt "PUDDING.665EEDCE258A11948325"
+msgid "Rocket Piloting"
+msgstr "驾驶火箭"
+
+msgctxt "PUDDING.0A2E45CD235EA9B7983A"
+msgid "Rocket pilot duty"
+msgstr "火箭驾驶任务"
+
 msgctxt "PUDDING.8C26620ED9D90ABB08F6"
 msgid "Room for every astronaut to have a bed and a view of the stars."
 msgstr "透过舷窗看星星，也能给每位太空员留出一张床的位置。"
@@ -5239,9 +6079,17 @@ msgctxt "PUDDING.BF71158BF51215009280"
 msgid "Royal Basic Nosecone"
 msgstr "皇家基础前锥"
 
+msgctxt "PUDDING.1A0C3075E958108B8353"
+msgid "Royal Bionic Slime Chassis"
+msgstr "皇家仿生史莱姆机体"
+
 msgctxt "PUDDING.F36B30F5FA37EFEE7A00"
 msgid "Royal Biotechnology"
 msgstr "皇家生物技术"
+
+msgctxt "PUDDING.40E47EDCA715A2F5A826"
+msgid "Royal Blast Generator"
+msgstr "皇家爆震发电机"
 
 msgctxt "PUDDING.0F2508A280BB81F58B28"
 msgid "Royal Crystal Bed"
@@ -5283,6 +6131,10 @@ msgctxt "PUDDING.4D4986579C98A81EA4AC"
 msgid "Royal Spaceflight"
 msgstr "皇家航天技术"
 
+msgctxt "PUDDING.D195EF1A5D1179E4979E"
+msgid "Ruined Lab"
+msgstr "残骸组构实验室"
+
 msgctxt "PUDDING.C073EBF5EE2C02561D63"
 msgid "Rummage through the old locker."
 msgstr "翻找这座遗迹中的旧柜子。"
@@ -5306,6 +6158,26 @@ msgstr "可留作赠礼，或在分子熔炉中用 10 枚（100 kg）参与冶�
 msgctxt "PUDDING.C7B03B96CAD8A65B9DE3"
 msgid "Science +{0}"
 msgstr "学习 +{0}"
+
+msgctxt "PUDDING.FB24EF1F589EA91415BE"
+msgid "Science and Chemistry"
+msgstr "研究与化学"
+
+msgctxt "PUDDING.6CAD2C384F21887F16FB"
+msgid "Sea Chlorine Vent"
+msgstr "硫磺海氯气喷孔"
+
+msgctxt "PUDDING.A926F9EDABACCD8D3943"
+msgid "Sea Hydrogen Vent"
+msgstr "硫磺海氢气喷孔"
+
+msgctxt "PUDDING.890A7AFD492230106A04"
+msgid "Sea Natural Gas Vent"
+msgstr "硫磺海天然气喷孔"
+
+msgctxt "PUDDING.2331058CBB2C20699DCB"
+msgid "Sea Steam Vent"
+msgstr "硫磺海蒸汽喷孔"
 
 msgctxt "PUDDING.699BF3ADF5A70F2F092E"
 msgid "Seal and Age"
@@ -5363,9 +6235,9 @@ msgctxt "PUDDING.CC999F1D69ADA0F23D1B"
 msgid "Select a wine, then click Allow deliveries."
 msgstr "选好酒种后，点击「允许配送」。"
 
-msgctxt "PUDDING.787CA47EA53E0549139D"
-msgid "Select the chassis grade directly. Grades provide one, two or three biochip slots."
-msgstr "直接选择机体等级组装。初、中、高级分别有 1、2、3 个芯片槽。"
+msgctxt "PUDDING.28894BFE5A7E6D886FA0"
+msgid "Select the chassis grade directly. Mk I, Mk II, Mk III and Royal units have 1, 2, 3 and 5 chip slots, respectively."
+msgstr "直接选择机体等级组装。初级、中级、高级和皇家机体分别有 1、2、3 和 5 个芯片槽。"
 
 msgctxt "PUDDING.D47C0D605BE992D4958E"
 msgid "Select wine and enable deliveries. Drawing pauses deliveries."
@@ -5386,6 +6258,10 @@ msgstr "出售一件"
 msgctxt "PUDDING.321F27A26F38C8B663CC"
 msgid "Sell slurry, crystals, wine, collectibles or food in Config. You can also shop or barter. Slurry and wine enter by pipe at top left and solids by rail at top right. Disconnected inputs allow deliveries. Research unlocks 17 shop items. All posts share credits and one seed, material and Slime egg deal per cycle."
 msgstr "在「配置」中出售精华原浆、结晶、酒、藏品和食物，或与其他殖民地交易。原浆和酒走左上液管，固体走右上运输轨道。未接管时可人工配送。商店常售 17 种物资，研究对应科技后即可购买。全星群共用余额，每周期刷新种子、材料和史莱姆蛋易货单各一份。"
+
+msgctxt "PUDDING.90AA266BF4E28AD3F132"
+msgid "Separate 10 kg of Industrial Sludge into 5 kg of Potash and 5 kg of Clay."
+msgstr "将 10 kg 工业污泥分离为 5 kg 钾盐和 5 kg 黏土。"
 
 msgctxt "PUDDING.61B3666F62E201D12D3D"
 msgid "Separate 100 kg of Gel Soil into 90 kg of Dirt and 10 kg of Dirty Gel."
@@ -5411,13 +6287,29 @@ msgctxt "PUDDING.0D8D56BDBB6BB7D88EDA"
 msgid "Set a Settling Tank to Ethanol to separate this mixture into Ethanol Nutrient Solution and Gel Sediment."
 msgstr "以乙醇配制。在沉降桶选择醇基，分离出醇基营养液和凝胶底泥。"
 
+msgctxt "PUDDING.D8C5B4D07F981F9990E6"
+msgid "Set how many 10 kg charges to fire together."
+msgstr "设置每次发射的 TNT 枚数，每枚 10 kg。"
+
+msgctxt "PUDDING.295FCF9BEDC6EDA27FDC"
+msgid "Set research priority in the chassis menu. Zero disables it. Select a project and supply the station. Supports research stations, supercomputers, materials and orbital research, the [RoyalLab], scopes and analysis. Enable Operating for chemistry, crystal harvesting and assembly. Automated processes run independently."
+msgstr "研究优先级可在机体菜单调节，0 为停用。先选择课题，再备好材料。支持研究站、超级计算机、材料研究终端、轨道研究、[RoyalLab]、望远镜及分析设备。开启操作后可执行基础和高级化学订单、收晶及组装任务。自动设备仍按自身流程运行。"
+
 msgctxt "PUDDING.780951E07DC68949942C"
 msgid "Set the fill level at which deliveries stop and aging starts."
 msgstr "设定装入多少酒后停止配送并开始陈化。"
 
+msgctxt "PUDDING.6C87A3304693EDBB9156"
+msgid "Set the limit to suit the downstream circuit."
+msgstr "按下游线路的承载能力设置输出功率。"
+
 msgctxt "PUDDING.C0872B5196039D9CA1B2"
 msgid "Set the mass of ingredients for one batch."
 msgstr "按主料质量设定每桶用量。"
+
+msgctxt "PUDDING.DF111C56536550B30945"
+msgid "Set the number of tiles in front of the dispenser."
+msgstr "设置发射器前方的格数。"
 
 msgctxt "PUDDING.E2FC44A08E826FCAE234"
 msgid "Settles in 300 s without Flocculant."
@@ -5435,9 +6327,17 @@ msgctxt "PUDDING.279BC014D0F312B33A6E"
 msgid "Settling Tank"
 msgstr "沉降桶"
 
+msgctxt "PUDDING.E8BDC52C34278AC9EDDE"
+msgid "Shard Landing Pad"
+msgstr "凝露星碎片降落台"
+
 msgctxt "PUDDING.79FC98138C16D104979C"
 msgid "Shared a toast in a group of {1}."
 msgstr "和另外 {0} 名复制人碰了杯。"
+
+msgctxt "PUDDING.A90B2C168838837C67CF"
+msgid "Shared points. Type to allocate."
+msgstr "成长与芯片共用点数，点击数字分配"
 
 msgctxt "PUDDING.4ADF2412BB713A6179E6"
 msgid "She followed her daughter's voice through the Temporal Tear. She eats only Rainbow Jelly, four times as much as the Princess. With over 85% energy and at least 10 Happiness, she produces one Rainbow Core every 5 cycles."
@@ -5599,6 +6499,10 @@ msgctxt "PUDDING.6CD7B0E13843C4C7C405"
 msgid "Snow covers Frosting Stone. Wheezeworts grow in the icy crevices."
 msgstr "冰雪覆盖着糖霜岩，冰息萝卜生长在寒冷的岩隙里。"
 
+msgctxt "PUDDING.CDD19558338AD061BE5E"
+msgid "Soft Puffpod fibers used to weave Filter Mesh, make Plant Blend and package gunpowder. Cannot replace Reed Fiber."
+msgstr "绒囊蒲的柔软纤维，可编织滤网、制备植物混合液或包装火药。不能替代芦苇纤维。"
+
 msgctxt "PUDDING.53E381E8875D6D1E286C"
 msgid "Soft colors flow through this heart-shaped core. It can transform into two very different kinds of core."
 msgstr "柔和的彩光在这颗心形核心里流动。不同的转化条件会让它变成两种截然不同的核心。"
@@ -5622,6 +6526,10 @@ msgstr "用助焊剂清除焊盘上的氧化物，通入瓶装氮气保护焊点
 msgctxt "PUDDING.3FF5D11C6A7EECF62E33"
 msgid "Soldering Flux removes surface oxides so solder can spread across the metal. Bottled nitrogen displaces air to limit oxidation during soldering."
 msgstr "助焊剂清除金属表面的氧化物，让焊料更容易铺开。瓶装氮气排开空气，减轻焊点受热时的氧化。"
+
+msgctxt "PUDDING.4AE6A2519B6003D5BB17"
+msgid "Solid Ammonia"
+msgstr "固态氨"
 
 msgctxt "PUDDING.9870C5044EC2F2FD70AF"
 msgid "Solid Nitrogen"
@@ -5695,6 +6603,10 @@ msgctxt "PUDDING.55D6890A12773948D75B"
 msgid "Spent liquid with no remaining essence. Freezing or boiling separates out 10% Industrial Sludge."
 msgstr "不含精华的废液。冻结或沸腾可分离出 10% 工业污泥。"
 
+msgctxt "PUDDING.3794ADEBA0A2AAE1F63E"
+msgid "Split interrupted. No Lightning Slime Eggs will remain."
+msgstr "分裂已中断，无法留下闪电史莱姆蛋。"
+
 msgctxt "PUDDING.6D1A2AB3E9199A954CCB"
 msgid "Splitting"
 msgstr "分裂中"
@@ -5714,6 +6626,10 @@ msgstr "正在分裂，剩余 "
 msgctxt "PUDDING.72D7DB5DC8419F9BC675"
 msgid "Splitting. In about "
 msgstr "正在分裂，条件已满足。约 "
+
+msgctxt "PUDDING.5396CFF1ED569A24A15B"
+msgid "Splitting. In about {0} s this Slime will leave {1}."
+msgstr "正在分裂，约 {0} 秒后留下 {1}。"
 
 msgctxt "PUDDING.F16F701101BF557CFDE8"
 msgid "Stack brightness "
@@ -5759,6 +6675,18 @@ msgctxt "PUDDING.5B5DB4790D5CA59C5508"
 msgid "Starlight Slime"
 msgstr "星辉史莱姆"
 
+msgctxt "PUDDING.3625E005AF29DC127D50"
+msgid "Static Charge"
+msgstr "踩踏与充能"
+
+msgctxt "PUDDING.146C37DE70A3842F13DA"
+msgid "Static charge is full. By day it seeks the nearest reachable Lightning Rod with room. It can press buttons again after the transfer."
+msgstr "踩踏电荷已满。白天会寻找最近能到达且未满的引雷针。交出电荷后才能继续踩踏。"
+
+msgctxt "PUDDING.9C63F1CF570FA825D496"
+msgid "Status"
+msgstr "状态"
+
 msgctxt "PUDDING.C729E79A99F78861843D"
 msgid "Sticky Tuber"
 msgstr "糯泥薯"
@@ -5778,6 +6706,10 @@ msgstr "停止"
 msgctxt "PUDDING.1C27968193F0045B9F02"
 msgid "Stop here and leave the charging queue. Cargo, charge and station assignment are retained. Alerts will not wake this unit."
 msgstr "原地关机，停止工作和充电。保留货物、电量和充电站绑定。警报不会自动唤醒。"
+
+msgctxt "PUDDING.C2A261BFAFB38089437B"
+msgid "Stopped"
+msgstr "停止循环"
 
 msgctxt "PUDDING.34948EBAB2B04E2F6966"
 msgid "Storage"
@@ -5799,6 +6731,14 @@ msgctxt "PUDDING.B5724D9152FFC4AB43A8"
 msgid "Stored energy "
 msgstr "储能 "
 
+msgctxt "PUDDING.FD0A13622F7ED048E847"
+msgid "Stored {0:0.###}/{1} kg · Stock kept"
+msgstr "库存 {0:0.###}/{1} kg · 保留余量"
+
+msgctxt "PUDDING.7334CC398F8E643D1734"
+msgid "Stores 1 BE. The Pulse Reactor returns an empty cell after use."
+msgstr "储存 1 BE。脉冲反应釜完成电击后返还空电池。"
+
 msgctxt "PUDDING.B3E444617A9AE72E01A0"
 msgid "Stores 300 kJ for the rocket's power grid and loses 40 J per cycle. The power port at the lower left can connect to the colony's grid."
 msgstr "为火箭电网储存 300 千焦电量，每周期自然流失 40 焦。可通过左下方的电力接口连接地面电网。"
@@ -5806,6 +6746,10 @@ msgstr "为火箭电网储存 300 千焦电量，每周期自然流失 40 焦。
 msgctxt "PUDDING.FF1391B51D45415042C4"
 msgid "Stores Power for a rocket's electrical grid."
 msgstr "为火箭电网储存电力。"
+
+msgctxt "PUDDING.13BC9F2E488A0F3843F9"
+msgid "Stores charges from Lightning Slimes.\nTop output turns green when full. Bottom input discharges on a rising edge."
+msgstr "储存闪电史莱姆的电荷。\n顶部储满输出绿色，底部红转绿放电。"
 
 msgctxt "PUDDING.C5D8E32758F8DC9AB9E8"
 msgid "Stores finished drinks.\n\nSeal the cask to age them into Cellar Reserve."
@@ -5826,6 +6770,10 @@ msgstr "为火箭储存固体货物。"
 msgctxt "PUDDING.0BE059FAB43206F2A845"
 msgid "Stores solid oxidizer for a rocket."
 msgstr "为火箭储存固态氧化剂。"
+
+msgctxt "PUDDING.B8F28803AB6B89D11D9D"
+msgid "Stores up to 10 charges from Lightning Slimes. The top output is green only when full. Each red-to-green transition at the bottom input spends one charge to permanently charge nearby Creeper Slimes and fill the nearest available Bio Battery within 4 tiles."
+msgstr "储存闪电史莱姆送来的电荷，最多 10 次。顶部储满时输出绿信号，未满时输出红信号。底部输入每次由红转绿，消耗 1 次储能，使附近的苦力怕史莱姆永久带电，并充满 4 格内最近的一节可用空生物电池。"
 
 msgctxt "PUDDING.57019D3D545838258E29"
 msgid "Strength"
@@ -5867,6 +6815,10 @@ msgctxt "PUDDING.2F339C2F266ADB2DBB2C"
 msgid "Sulfur Sea"
 msgstr "硫磺海"
 
+msgctxt "PUDDING.23E4C8C81904B6DE44B4"
+msgid "Sulfur Sea Oasis"
+msgstr "硫磺海椰树泉池"
+
 msgctxt "PUDDING.DBCA7DE16A237D967A84"
 msgid "Sulfur Sea palms bear 3 {0} fruits per cluster. Plant one whole or crack it at a Kitchen Prep Table for edible {1}. Brew the juice with Sucrose."
 msgstr "硫磺海沙岸的椰子树每串结 3 颗{0}。整颗能播种。在厨房备料台开壳可得能直接食用的{1}，榨汁加蔗糖可酿酒。"
@@ -5903,6 +6855,18 @@ msgctxt "PUDDING.61266E23D60E2DCB1B40"
 msgid "Sulking"
 msgstr "气鼓鼓"
 
+msgctxt "PUDDING.C184B6E515580230A00F"
+msgid "Superconducting Transformer"
+msgstr "超导变压器"
+
+msgctxt "PUDDING.CE536AD44E37A2E89384"
+msgid "Superconducting Wire"
+msgstr "超导电线"
+
+msgctxt "PUDDING.283C213719FBBBEEC6D5"
+msgid "Superconducting Wire Bridge"
+msgstr "超导电线桥"
+
 msgctxt "PUDDING.739F3386A326DF7FEE9E"
 msgid "Supplies"
 msgstr "原料"
@@ -5926,6 +6890,10 @@ msgstr "向农业站补充肥料"
 msgctxt "PUDDING.BF5C2451F2A1EAF3AB99"
 msgid "Supported Machines"
 msgstr "可操作设备"
+
+msgctxt "PUDDING.AB0654E3B4704777631D"
+msgid "Sweet Motivation"
+msgstr "甜蜜动力"
 
 msgctxt "PUDDING.36E3B98BE5628E2B1533"
 msgid "Sweet bubbleberries complement the tart lemon juice."
@@ -5955,6 +6923,34 @@ msgctxt "PUDDING.0E83EF564A2392C1351F"
 msgid "Sweetle"
 msgstr "甜素甲虫"
 
+msgctxt "PUDDING.6490EE04EC90AF1462D8"
+msgid "Switching"
+msgstr "等待切换"
+
+msgctxt "PUDDING.EC72586E1D4FDB166895"
+msgid "Synthesizing ammonia"
+msgstr "正在合成氨"
+
+msgctxt "PUDDING.D3F9B99AE2646075F940"
+msgid "TNT"
+msgstr "TNT"
+
+msgctxt "PUDDING.653AB68C779629870C06"
+msgid "TNT (countdown)"
+msgstr "TNT（倒计时）"
+
+msgctxt "PUDDING.F7DE38C4F8D229103324"
+msgid "TNT Dispenser"
+msgstr "TNT 发射器"
+
+msgctxt "PUDDING.6CAE814EF9B1AA0CB0B4"
+msgid "TNT per Launch"
+msgstr "单次发射数量"
+
+msgctxt "PUDDING.CF459B0BB9C024DD89D1"
+msgid "TNT ×{0}   {1:0.0} s left"
+msgstr "TNT ×{0}　剩余 {1:0.0} 秒"
+
 msgctxt "PUDDING.5D969A777CDAE1B9F8E6"
 msgid "Take one [FossilEgg], 50 kg of [SlimeGel] and 100 kg of Water to a [Dish] or [AdvancedDish]. Revival takes 600 seconds in the standard dish or 300 in the advanced dish. The revived egg hatches into a tame Lightning Slime. "
 msgstr "• 把 1 枚[FossilEgg]、50 kg [SlimeGel]和 100 kg 清水送到[Dish]或[AdvancedDish]。\n• 普通培养皿复苏需要 600 秒，高级培养皿需要 300 秒，复苏后的蛋会孵出温顺的幼体。"
@@ -5978,6 +6974,10 @@ msgstr "驯服第一只史莱姆。"
 msgctxt "PUDDING.6245787882469E82F270"
 msgid "Tameable Critter"
 msgstr "可驯化的小动物"
+
+msgctxt "PUDDING.E78CE70603DA8D22E7BD"
+msgid "Target pressure 20 MPa\nEffective volume  {0:0.##} L"
+msgstr "目标压力 20 MPa\n当前有效容积 {0:0.##} L"
 
 msgctxt "PUDDING.3A4255CD9ED7133D5C26"
 msgid "Temperature paused"
@@ -6018,6 +7018,10 @@ msgstr "实验体史莱姆什么都想尝一口，胃口大得惊人，像极了
 msgctxt "PUDDING.259E88E9079D08D22EA8"
 msgid "The Frost Slime likes to chill out on his own. He’s good friends with the Flox."
 msgstr "霜晶史莱姆喜欢一个人冷静，他和狐鹿是好朋友。"
+
+msgctxt "PUDDING.0373054383ADF29E7B66"
+msgid "The Gas Reactor combines Nitrogen and Hydrogen to make gaseous or liquid ammonia. The Pulse Reactor uses 23 kg of bottled Nitrogen, 77 kg of Titanium and one charged Bio Battery to make 100 kg of Titanium Nitride in 40 s and returns the empty cell."
+msgstr "气体反应釜用氮气和氢气合成氨气或液氨。脉冲反应釜每批消耗 23 kg 瓶装氮气、77 kg 钛和 1 节满生物电池，40 秒合成 100 kg 氮化钛，返还空电池。"
 
 msgctxt "PUDDING.714926A33C4EA9FA9DB4"
 msgid "The Princess Wants to Call Mom"
@@ -6067,6 +7071,10 @@ msgctxt "PUDDING.81C9E936DE825AFFFFBD"
 msgid "The Printing Pod sits in Slime Vale. Blue and Verdant Slimes forage by freshwater pools, while Mossy Slimes live farther out in the vale. Beyond the valley, industrial runoff has collected in the Sulfur Sea."
 msgstr "打印舱落在了史莱姆湿谷。蓝史莱姆和翠绿史莱姆在清水潭边觅食，远处的湿谷里还生活着绒苔史莱姆。谷外的硫磺海由工业排水汇成。"
 
+msgctxt "PUDDING.F9D08CD20486D1A66425"
+msgid "The Pulse Reactor combines 10 kg of Royal Gel, 40 kg of Plant Oil and one charged Bio Battery to produce 50 kg of Royal Solvent in 30 s and returns the empty cell."
+msgstr "脉冲反应釜用 10 kg 皇家凝胶、40 kg 植物精油和 1 节满生物电池，30 秒制成 50 kg 皇家溶剂，返还 1 节空电池。"
+
 msgctxt "PUDDING.7D80CD62DF57877D4776"
 msgid "The Queen has shared Royal Knowledge with the colony. You can now build the Slime Research Station."
 msgstr "皇后向殖民地传授了皇族知识。现在可以建造史莱姆研究台了。"
@@ -6115,6 +7123,10 @@ msgctxt "PUDDING.4DDC271135210DEDF571"
 msgid "The keg accepts one batch at a time. The next batch can load once the keg is empty."
 msgstr "酿酒桶每次只为一批备料。取完酒后才开始备下一批。"
 
+msgctxt "PUDDING.B1C310C3F6CFA5A5D080"
+msgid "The lower green port on the {0} delivers liquid ammonia. Coolant must be below {1:0.##} °C. Insufficient cooling slows or stops production without switching to gas."
+msgstr "{0}下方绿口输出液氨。冷却液须低于 {1:0.##} °C。冷量不足时减速或等待，不自动改出氨气。"
+
 msgctxt "PUDDING.01F7F69AD4411F18D9BA"
 msgid "The passenger has been rescued. The satellite now holds an empty pod."
 msgstr "乘员已获救，卫星里只剩下一座空舱。"
@@ -6122,6 +7134,14 @@ msgstr "乘员已获救，卫星里只剩下一座空舱。"
 msgctxt "PUDDING.E0E2DC064113A55AEEAE"
 msgid "The titanium supports are still intact."
 msgstr "舱内的钛制支架依然完好。"
+
+msgctxt "PUDDING.250129891BC40FC0F805"
+msgid "The top green port on the {0} delivers gas. Stored product keeps its original outlet after a switch."
+msgstr "{0}顶部绿口输出氨气。切换形态后，存量仍从各自的管口排出。"
+
+msgctxt "PUDDING.71C734FDFB79C4947AD7"
+msgid "The top output is green at 10 charges and red otherwise. Each red-to-green transition at the bottom input spends one charge and can fill the nearest available Bio Battery within 4 tiles, even with no targets. Signals received while empty are discarded."
+msgstr "顶部输出口在储满 10 次时发出绿信号，未满时发出红信号。底部输入口每次红转绿消耗 1 次储能，同时给 4 格内最近的一节可用空生物电池充电。即使范围内没有转化目标，也会消耗。空针不保留信号。"
 
 msgctxt "PUDDING.641902D07F46417DF18F"
 msgid "The trunk needs 1×2 cells and the full canopy fits in 3×3. The trunk matures in 7.5 cycles when farmed or 30 cycles in the wild. The entire domestic tree uses {0} kg of Basic Nutrient Solution and {1} kg of Sulfur per cycle. Each branch bears one lemon every 5 cycles. Peel it at a Kitchen Prep Table before eating. A branch can be cut for 75 kg of Wood after 4.5 cycles."
@@ -6139,9 +7159,9 @@ msgctxt "PUDDING.1838C53AEA167CB0EEB5"
 msgid "The winery closed long ago. Its wax seal is still intact, and collectors prefer to keep it that way."
 msgstr "酒庄早已停业，礼盒上的封蜡却完好如初。保持原封才有收藏价值。"
 
-msgctxt "PUDDING.7409C525FCCF512DA4DC"
-msgid "These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!\nFavorite foods and comfortable surroundings can make them even happier.\nA happy, tame adult may become Overjoyed, hug a passing Duplicant and leave a mystery gift."
-msgstr "来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！\n喂食它们偏爱的食物，或为它们营造舒适的环境，都能进一步提升幸福度。\n幸福度足够高时，驯服的成年史莱姆有机会变得雀跃，主动拥抱路过的复制人，留下一份神秘礼物。"
+msgctxt "PUDDING.7BA79B3B49A7D38C60A3"
+msgid "These adorable aliens bounce everywhere they go. They may look a little goofy, but they’ve built an advanced civilization.\nThey float effortlessly on water, yet they can’t swim at all.\nAnd they always leave the place sticky!\nFavorite foods and comfortable surroundings can make them even happier.\nSome happy, tame adults become Overjoyed, hug a passing Duplicant and leave a mystery gift."
+msgstr "来自外星的可爱生物，蹦蹦跳跳的，虽然看起来很憨厚，却发展出了先进的文明。\n它们能轻易浮在水面上，却完全不会游泳。\n它们总是把家里弄得黏糊糊的！\n喂食它们偏爱的食物，或为它们营造舒适的环境，都能进一步提升幸福度。\n幸福度足够高时，部分驯服的成年史莱姆会变得雀跃，主动拥抱路过的复制人，留下一份神秘礼物。"
 
 msgctxt "PUDDING.487C0570A412851490BC"
 msgid "They emit radiation at night while they still have calories from Uranium Ore or Enriched Uranium.\nAfter three nights of emitting radiation, they take one night off."
@@ -6150,6 +7170,10 @@ msgstr "只要体内还有铀矿或浓缩铀提供的热量，夜晚就会释放
 msgctxt "PUDDING.BA281E091C9E63ED09B7"
 msgid "Thin pods split at maturity, releasing tufts of {0}."
 msgstr "绒囊蒲成熟时，薄薄的果囊裂开，露出蓬松的{0}。"
+
+msgctxt "PUDDING.49756D34E94B4C1BB93E"
+msgid "This alloy withstands extreme temperatures, but heat travels slowly through it."
+msgstr "这种合金能承受极高的温度，热量却很难从一端传到另一端。"
 
 msgctxt "PUDDING.A35966F4FAB3D3928E2E"
 msgid "This batch is sealed. The next batch seals at {0}."
@@ -6202,6 +7226,10 @@ msgstr "潮汐史莱姆从小就偏爱咸味，连泡澡也要用盐水。"
 msgctxt "PUDDING.E17913EACBFDE1989561"
 msgid "Tier"
 msgstr "等级"
+
+msgctxt "PUDDING.E1A0E46D3E510D3153CE"
+msgid "Time happy as an adult {0}%. A successful split is projected to leave {1}."
+msgstr "成年快乐率 {0}%。若满足寿终分裂条件，预计留下 {1}。"
 
 msgctxt "PUDDING.A524DEE90E005E14C6E9"
 msgid "Time left "
@@ -6271,6 +7299,14 @@ msgctxt "PUDDING.B864E77C5DE57EDC5B72"
 msgid "Titanium Biome"
 msgstr "富钛生态"
 
+msgctxt "PUDDING.3C59BCA858665B76D8DA"
+msgid "Titanium Lab"
+msgstr "富钛星组构实验室"
+
+msgctxt "PUDDING.0579DC846131E4EA9041"
+msgid "Titanium Nitride"
+msgstr "氮化钛"
+
 msgctxt "PUDDING.7B1C95B204885D585ECB"
 msgid "Titanium Ore"
 msgstr "钛矿"
@@ -6315,6 +7351,10 @@ msgctxt "PUDDING.56B5F36A59DE6ECFBD45"
 msgid "Too little light"
 msgstr "缺光"
 
+msgctxt "PUDDING.B784FF182CD16FDCE0DA"
+msgid "Too warm to condense"
+msgstr "温度过高，无法液化"
+
 msgctxt "PUDDING.AA99EB85A47392FEC5AB"
 msgid "Trade"
 msgstr "交换"
@@ -6322,6 +7362,10 @@ msgstr "交换"
 msgctxt "PUDDING.819F1EF3768F156479EE"
 msgid "Translucent gelstone rims the freshwater pools. Giant Slime fossils smile from the cave walls."
 msgstr "蓝绿色的凝胶岩环绕着清水潭。巨大的史莱姆化石偶尔从岩壁上探出笑脸。"
+
+msgctxt "PUDDING.09829EEC3CEA6B63808D"
+msgid "Travels up to {0} tiles horizontally, stopping at a solid tile. Five-second countdown starts on launch."
+msgstr "水平射程 {0} 格，遇到实体格提前停下。离开发射器后倒计时 5 秒。"
 
 msgctxt "PUDDING.F872DCFB919CA41FED14"
 msgid "Trussed · Awaiting relocation"
@@ -6359,10 +7403,6 @@ msgctxt "PUDDING.B0960F5E66844CFBA999"
 msgid "Type 0–{0}. Enter confirms. Esc cancels."
 msgstr "点击数字输入 0～{0}，回车确认，Esc 取消。"
 
-msgctxt "PUDDING.45C89B48937000FB6038"
-msgid "Type points. Ejected chips keep them."
-msgstr "点击数字配点，取出芯片保留配点"
-
 msgctxt "PUDDING.D093F05B1A4E215E36F4"
 msgid "Unassigned · Select at a charging station"
 msgstr "未分配 · 请在充电站勾选"
@@ -6378,6 +7418,10 @@ msgstr "物品不可用"
 msgctxt "PUDDING.2544C890AD3FFD199349"
 msgid "Unavailable in this save"
 msgstr "当前存档缺少所需物品"
+
+msgctxt "PUDDING.264AA9047B5788AD65AA"
+msgid "Uncharged"
+msgstr "普通形态"
 
 msgctxt "PUDDING.0791471EA209159B9C59"
 msgid "Under construction"
@@ -6419,6 +7463,14 @@ msgctxt "PUDDING.3AA18B6A1C807FFBCBE9"
 msgid "Unlocking and Operation"
 msgstr "解锁与使用"
 
+msgctxt "PUDDING.2FE11335A51BDBAA8905"
+msgid "Unlocks the Gas Reactor for ammonia."
+msgstr "解锁气体反应釜，合成氨。"
+
+msgctxt "PUDDING.6CE5A291B59F177E2F13"
+msgid "Unpowered or disabled"
+msgstr "未供电或已禁用"
+
 msgctxt "PUDDING.93773BD5832FF05339A0"
 msgid "Up to 3 units. Choose items in Storage."
 msgstr "每站最多 3 只。在「储存」勾选清扫物品。"
@@ -6435,9 +7487,25 @@ msgctxt "PUDDING.1FBA788B8FF0843B5C71"
 msgid "Use Ethanol instead of Water. Select Ethanol at the Settling Tank. The solution distills at a lower temperature and cannot irrigate crops."
 msgstr "以乙醇替代清水。在沉降桶选择醇基，所得营养液可低温蒸馏，不能直接灌溉。"
 
+msgctxt "PUDDING.D0F8F13B9F2DEC185CA1"
+msgid "Use Flocculant"
+msgstr "使用絮凝剂"
+
 msgctxt "PUDDING.972BAB34EA68DE5423D2"
 msgid "Use Soldering Flux to solder the titanium contacts of a rechargeable cell powered by one Lightning Core."
 msgstr "用助焊剂焊接钛制接点，将一枚闪电核心制成可充电的生物电池。"
+
+msgctxt "PUDDING.AB2CA66DBABF4DBB3436"
+msgid "Use TNT to culture Creeper Crystals or\ncharged Bio Batteries to forge Neutron Alloy."
+msgstr "用 TNT 培养苦力怕晶体，\n或用满生物电池冶炼中子合金。"
+
+msgctxt "PUDDING.7F94E2B570ABEDB36E76"
+msgid "Use an electric pulse to react Titanium with bottled Nitrogen and produce Titanium Nitride."
+msgstr "用电脉冲使钛与瓶装氮气反应，合成氮化钛。"
+
+msgctxt "PUDDING.1F688E4E9D96CDE065B1"
+msgid "Use less Royal Gel to make enough solvent for one extraction."
+msgstr "用电击催化节省皇家凝胶，产量可供一批萃取。"
 
 msgctxt "PUDDING.FC780DB644CC72F2139A"
 msgid "Use the lower left inlet for the selected standard wine. Disconnect for bottled deliveries. Pause refills to stop both routes."
@@ -6451,13 +7519,17 @@ msgctxt "PUDDING.1C5EF9CCB701BE93A5EA"
 msgid "Use two Peeled Lemons in Rainbow Jelly. Peel the lemons at a Kitchen Prep Table first."
 msgstr "用 2 颗去皮柠檬制作缤纷果冻。先在厨房备料台给柠檬剥皮。"
 
-msgctxt "PUDDING.E5ED2750C16E5FC1741D"
-msgid "Used in buildings that accept Metal or Refined Metal. Welding one [Biochip] at a [SlimeWorkbench] takes 0.25 kg."
-msgstr "可用于接受金属或精炼金属的建筑。在[SlimeWorkbench]焊接一枚[Biochip]需要 0.25 kg。"
+msgctxt "PUDDING.DF845AC8DB649CF8DEEE"
+msgid "Used at"
+msgstr "使用地点"
 
-msgctxt "PUDDING.875A9295AAFF05A57340"
-msgid "Used in royal buildings and rocket modules. Conductivity 250, specific heat capacity 0.8, melting point 4,000 °C."
-msgstr "皇家建筑和航天舱块的主材。导热率 250，比热容 0.8，熔点 4,000 ℃。"
+msgctxt "PUDDING.A410CBB6D5E8F0BE737D"
+msgid "Used in buildings that accept Metal or Refined Metal. Welding one [Biochip] at a [SlimeWorkbench] takes 0.25 kg.\n• A [PulseReactor] uses 70 kg of Tungsten Steel per 100 kg of [NeutronAlloy]."
+msgstr "可用于接受金属或精炼金属的建筑。在[SlimeWorkbench]焊接一枚[Biochip]需要 0.25 kg。\n• [PulseReactor]每冶炼 100 kg [NeutronAlloy]消耗 70 kg 钨钢合金。"
+
+msgctxt "PUDDING.6839E662DB18A28DE9FE"
+msgid "Used in royal buildings and rocket modules. Hardness 240, conductivity 250, specific heat capacity 0.8, melting point 4,000 °C."
+msgstr "皇家建筑和航天舱块的主材。硬度 240，导热率 250，比热容 0.8，熔点 4,000 ℃。"
 
 msgctxt "PUDDING.78F083542B8A23191A73"
 msgid "Uses"
@@ -6467,6 +7539,10 @@ msgctxt "PUDDING.EE39575C4AC54EE4EEDC"
 msgid "Uses 500 g of crystal per 100 kg of Core Solution."
 msgstr "每处理 100 kg 核心溶液消耗 500 g 结晶。"
 
+msgctxt "PUDDING.FB76742B45016BA5A69C"
+msgid "Uses 6 load and accepts 5 chips. Operates research and chemistry equipment and pilots rockets."
+msgstr "皇家机体占用 6 点负载，可安装 5 枚芯片，可操作研究、化学设备和驾驶火箭。"
+
 msgctxt "PUDDING.A97B7B90D7066E5D8793"
 msgid "Uses Diamond to mine space deposits."
 msgstr "消耗钻石，开采太空矿带。"
@@ -6474,6 +7550,10 @@ msgstr "消耗钻石，开采太空矿带。"
 msgctxt "PUDDING.DA65167205E5BD28E6FB"
 msgid "Uses Royal Gel to conduct Royal Research."
 msgstr "消耗皇家凝胶，进行皇族研究。"
+
+msgctxt "PUDDING.73A98FAF654C6AAAE014"
+msgid "Uses nitrogen and hydrogen in a 14 to 3 mass ratio. Each 100 kg of ammonia uses 500 g of iron and yields the same mass of rust."
+msgstr "氮气和氢气按质量比 14∶3 进料。每合成 100 kg 氨，消耗 500 g 精炼铁，产出等量铁锈。"
 
 msgctxt "PUDDING.D250B4A9C5E6E20045F0"
 msgid "Vaporize [MoltenTin] to obtain tin vapor. Condense it back to liquid and continue cooling to recover [Tin]."
@@ -6507,6 +7587,10 @@ msgctxt "PUDDING.15CA41D90BFD5E4F14E1"
 msgid "Wait for {0} kg of ingredients and {1} g of yeast. {2:0.##} cycles at full speed. A batch already under way is unaffected."
 msgstr "备齐 {0} kg 主料和 {1} g 酵母后接种。全速需 {2:0.##} 周期。已开始接种的批次不变。"
 
+msgctxt "PUDDING.2FDC91E6ED045AF255DE"
+msgid "Waiting for Egg Energy"
+msgstr "储能不足，等待产蛋"
+
 msgctxt "PUDDING.5B8A65910AB840E2E0AD"
 msgid "Waiting for Filter Mesh"
 msgstr "等待配送滤网"
@@ -6514,6 +7598,14 @@ msgstr "等待配送滤网"
 msgctxt "PUDDING.0DC2E525AD50502133E6"
 msgid "Waiting for Flocculant "
 msgstr "等待絮凝剂 "
+
+msgctxt "PUDDING.89E8C420DF80EE1FDCC1"
+msgid "Waiting for Flocculant · {0:0.###} kg stored, 1 kg required"
+msgstr "等待絮凝剂 · 库存 {0:0.###} kg，每批需 1 kg"
+
+msgctxt "PUDDING.22222F581F77C053C3B5"
+msgid "Waiting for a Blazing Steel Slime Crystal"
+msgstr "等待炽钢史莱姆晶体"
 
 msgctxt "PUDDING.117DAD51A69EC71A0E9B"
 msgid "Waiting for a Duplicant with Advanced Research"
@@ -6531,6 +7623,14 @@ msgctxt "PUDDING.09662014493719CB32FD"
 msgid "Waiting for coolant at the middle-right inlet"
 msgstr "等待右中入口送入冷却液"
 
+msgctxt "PUDDING.FE13D73D138B2072EE6C"
+msgid "Waiting for cooling"
+msgstr "等待冷却"
+
+msgctxt "PUDDING.3A042866DC75DF722B38"
+msgid "Waiting for delivery · 1 kg required"
+msgstr "等待配送 · 每批需 1 kg，缺料停机"
+
 msgctxt "PUDDING.7A250985168975F59945"
 msgid "Waiting for gel or concentrate "
 msgstr "等待凝胶或浓缩营养液 "
@@ -6538,6 +7638,10 @@ msgstr "等待凝胶或浓缩营养液 "
 msgctxt "PUDDING.DECE913CC2050CBD42BB"
 msgid "Waiting for night"
 msgstr "等待夜晚"
+
+msgctxt "PUDDING.0E1B126EDFCA6711F01D"
+msgid "Waiting for nighttime charging above 90%."
+msgstr "等待夜间充电，储能须超过 90%。"
 
 msgctxt "PUDDING.3ADE76DDB284AEEEE17C"
 msgid "Waiting for power"
@@ -6550,6 +7654,10 @@ msgstr "等待地面或小动物喂食器中可达的食物。"
 msgctxt "PUDDING.CA7133A7EE0860875D35"
 msgid "Waiting for release before splitting."
 msgstr "分裂前等待获释。"
+
+msgctxt "PUDDING.839FC62A1FE28A2A0BCD"
+msgid "Waiting for release."
+msgstr "等待获释。"
 
 msgctxt "PUDDING.C632DE556235B9C27410"
 msgid "Waiting for the end of its natural lifespan. An early death will prevent it from leaving Crystals."
@@ -6598,6 +7706,10 @@ msgstr "清水或回收溶剂"
 msgctxt "PUDDING.FAAABE942AEE6893BB19"
 msgid "Weave 10 kg of Plant Fiber into a Filter Mesh good for 50 batches."
 msgstr "将 10 kg 植物纤维编成一张滤网，可供沉降桶处理 50 批原液。"
+
+msgctxt "PUDDING.F25830E8B94A835E4671"
+msgid "Weave 10 kg of {0} into one {1} in 20 s for the {2}."
+msgstr "用 10 kg {0}编织 20 秒，得到 1 张{1}，供{2}使用。"
 
 msgctxt "PUDDING.234A46F77CD8FE568BE4"
 msgid "What a shaggy little thing! Give a Mossy Slime plenty to eat and drink and a coat of fiber will sprout on its back."
@@ -6691,9 +7803,9 @@ msgctxt "PUDDING.9DE848B47F2202B38657"
 msgid "Wort"
 msgstr "麦汁"
 
-msgctxt "PUDDING.F665DBC1168FA0BF27FA"
-msgid "Woven from 10 kg of Plant Fiber. Shared by all Settling Tank recipes. Each batch uses 2% durability, up to 5,000 kg per mesh."
-msgstr "用 10 kg 植物纤维织成。沉降桶所有配方共用一张滤网，每批消耗 2% 耐久，最多处理 5,000 kg 原液。"
+msgctxt "PUDDING.9712FDF24E054487485F"
+msgid "Woven from 10 kg of Plant Fiber at a Crafting Station in 20 s. Shared by all Settling Tank recipes. Each batch uses 2% durability, up to 5,000 kg per mesh."
+msgstr "在工作台用 10 kg 植物纤维编织 20 秒制成。沉降桶所有配方共用一张滤网，每批消耗 2% 耐久，最多处理 5,000 kg 原液。"
 
 msgctxt "PUDDING.4AEBCA9A4E8673F1A727"
 msgid "Yeast "
@@ -6747,9 +7859,21 @@ msgctxt "PUDDING.E1688B99DC3F8B3C5720"
 msgid "active, polymer and exotic"
 msgstr "活性、聚合和奇异"
 
+msgctxt "PUDDING.ABE859D2348F943FB31D"
+msgid "bases"
+msgstr "起始基地"
+
+msgctxt "PUDDING.1211DB8F845354BAA988"
+msgid "geysers"
+msgstr "间歇泉与火山"
+
 msgctxt "PUDDING.59DD8D5DD8A3B46A9AC6"
 msgid "has yet to enter the active area."
 msgstr "尚未进入活动区域。"
+
+msgctxt "PUDDING.57B0A99F2E4BA20BE065"
+msgid "interiors"
+msgstr "火箭内部"
 
 msgctxt "PUDDING.2D00167B83A17655A4F5"
 msgid "is being captured or eaten."
@@ -6779,6 +7903,10 @@ msgctxt "PUDDING.E693E0E7697D864E19DC"
 msgid "items"
 msgstr "枚"
 
+msgctxt "PUDDING.F407FA203889607E68AB"
+msgid "left"
+msgstr "左侧"
+
 msgctxt "PUDDING.D3E28384FE5911CF7954"
 msgid "percentage point."
 msgstr "个百分点。"
@@ -6787,6 +7915,14 @@ msgctxt "PUDDING.ACC4F01FD5CE5073BBDC"
 msgid "percentage points."
 msgstr "个百分点。"
 
+msgctxt "PUDDING.8E0867E7C0AC4187ABB6"
+msgid "poi"
+msgstr "固定结构"
+
+msgctxt "PUDDING.9EC407142AB787D2D656"
+msgid "right"
+msgstr "右侧"
+
 msgctxt "PUDDING.7CB14C15FBC6C88EB2D5"
 msgid "slime · Mod Achievement"
 msgstr "史莱姆 MOD 成就"
@@ -6794,6 +7930,10 @@ msgstr "史莱姆 MOD 成就"
 msgctxt "PUDDING.08C481CC9369C56F5BBA"
 msgid "slots"
 msgstr "槽"
+
+msgctxt "PUDDING.F038411B63E4297A9EFD"
+msgid "{0:0.###}/{1} kg · Refill below {2} kg"
+msgstr "库存 {0:0.###}/{1} kg · 低于 {2} kg 补满"
 
 msgctxt "PUDDING.1F52611BE40C7D8EF0DE"
 msgid "{0:N0} credits short"
@@ -6827,6 +7967,14 @@ msgctxt "PUDDING.08C1FF7D85F1CB6A587B"
 msgid "{0} s of light offsets a full night's energy use.\nDaylight time counts even at full charge. Light at night provides no energy."
 msgstr "照足 {0} 秒可抵消整晚消耗。\n储满后仍累计达标时间，夜间照明不补能。"
 
+msgctxt "PUDDING.20BAF8171913916DE0B6"
+msgid "{0} x Lightning Slime Egg"
+msgstr "{0} 枚闪电史莱姆蛋"
+
+msgctxt "PUDDING.394DF73613FCD442BA92"
+msgid "{0} x Lightning Slime Egg ({1} kg) + {2} kg of {3}"
+msgstr "{0} 枚闪电史莱姆蛋（{1} kg）＋ {2} kg {3}"
+
 msgctxt "PUDDING.E3F30947C8C693ED61BB"
 msgid "{0} · Yield · Slurry per Batch"
 msgstr "{0} · 萃取率 · 每批原浆"
@@ -6847,21 +7995,21 @@ msgctxt "PUDDING.0BA5F45F0345C786FCC6"
 msgid "• 4,000 kcal per serving, quality +3, base shelf life of 8 cycles.\n• Cook 10 kg of Brackene, 2 kg of Sucrose, 1 kg of Raw Egg and 1 Sleet Wheat Grain on an Electric Grill.\n• Use the pudding for [CaramelCustard] or combine one serving with 1 [RainbowCore] (10 kg) in an [AdvancedDish] to grow one [PuddingSlimeCrystal]."
 msgstr "• 每份 4,000 千卡，品质 +3，基础保质期 8 周期。\n• 在电动烤炉上用 10 kg 咸乳、2 kg 蔗糖、1 kg 生蛋和 1 粒冰霜麦粒制成。\n• 可继续制作[CaramelCustard]，也可在[AdvancedDish]中用 1 份普通布丁和 1 枚[RainbowCore]（10 kg）培育 1 枚[PuddingSlimeCrystal]。"
 
-msgctxt "PUDDING.8F7D63CCE9A4A9E4D999"
-msgid "• 6,000 kcal per serving, quality +6, base shelf life of 16 cycles.\n• Combine 1 [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt at a Gas Range.\n• This favorite dessert grants a [PuddingSlime] +2 Happiness until its calories from favorite foods run out.\n• Each serving sells for 60 credits under Food at an Infinite Trading Post."
-msgstr "• 每份 6,000 千卡，品质 +6，基础保质期 16 周期。\n• 在燃气灶上用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制成。\n• 这是[PuddingSlime]最喜欢的甜点，偏好热量耗尽前幸福度 +2。\n• 也可在无限贸易站的「食物」中出售，每份 60 贸易点。"
+msgctxt "PUDDING.DD8EE14C5E0F76DC38B4"
+msgid "• 6,000 kcal per serving, quality +6, base shelf life of 16 cycles.\n• Grants Duplicants Sweet Motivation (+3 to all attributes). Every 1,000 kcal eaten adds one cycle to the timer shared with [RainbowJelly]. The bonus does not stack.\n• Combine 1 [PlainCustard], 5 kg of [CaramelGel] and 1 g of Table Salt at a Gas Range.\n• This favorite dessert grants a [PuddingSlime] +2 Happiness until its calories from favorite foods run out.\n• Each serving sells for 60 credits under Food at an Infinite Trading Post."
+msgstr "• 每份 6,000 千卡，品质 +6，基础保质期 16 周期。\n• 复制人食用后获得「甜蜜动力」，全属性 +3。每吃下 1,000 千卡增加 1 周期，与[RainbowJelly]共用计时，属性加成不叠加。\n• 在燃气灶上用 1 份[PlainCustard]、5 kg [CaramelGel]和 1 g 食盐制成。\n• 这是[PuddingSlime]最喜欢的甜点，偏好热量耗尽前幸福度 +2。\n• 也可在无限贸易站的「食物」中出售，每份 60 贸易点。"
 
-msgctxt "PUDDING.13B122C6E066BDB9DB3E"
-msgid "• 8,000 kcal per serving, quality +6, base shelf life of 20 cycles.\n• At a Gas Range, combine 1 [BerryJelly], 3 Sleet Wheat Grains, 1 Pincha Peppernut, 1 [Bubbleberry] cluster, 2 [PeeledLemon]s, 1 Grubfruit and 2 kg of Sucrose.\n• The [PrincessSlime] and [QueenSlime] eat only this jelly.\n• Digesting a full serving yields 40 kg of [RoyalGel] from the Princess or 100 kg from the Queen.\n• Calories from favorite foods accumulate and grant +2 Happiness until depleted."
-msgstr "• 每份 8,000 千卡，品质 +6，基础保质期 20 周期。\n• 在燃气灶上用 1 份[BerryJelly]、3 粒冰霜麦粒、1 粒火椒粒、1 串[Bubbleberry]、2 颗[PeeledLemon]、1 颗虫果和 2 kg 蔗糖制成。\n• [PrincessSlime]和[QueenSlime]只吃这种果冻。\n• 每消化完整一份，公主产出 40 kg [RoyalGel]，女王产出 100 kg。\n• 偏好热量可以累积，耗尽前幸福度 +2。"
-
-msgctxt "PUDDING.4902E9A672D837C5DA8A"
-msgid "• A Stardust Engine takes 2 Cores (20 kg).\n• Each batch of [RoyalAlloy] takes 1 Core (10 kg).\n• Culturing a [PuddingSlime] with [PlainCustard] also takes 1 Core (10 kg).\n• A portion of at least 1 kg converts by mass into [ExperimentCore] when fed to Experiment 52B or [StarlightCore] under intense light."
-msgstr "• 建造星尘引擎需 2 枚（20 kg）。\n• 冶炼一批[RoyalAlloy]需 1 枚（10 kg），用[PlainCustard]培育[PuddingSlime]也需 1 枚（10 kg）。\n• 可用量达到 1 kg 即可转化，无需凑齐整枚。\n• 交给实验体 52B 可等量换取[ExperimentCore]，强光照射则可等量获得[StarlightCore]。"
+msgctxt "PUDDING.F6210B2ACF6C4EF31EC2"
+msgid "• 8,000 kcal per serving, quality +6, base shelf life of 20 cycles.\n• Grants Duplicants Sweet Motivation (+3 to all attributes). Every 1,000 kcal eaten adds one cycle to the timer shared with [CaramelCustard]. The bonus does not stack.\n• At a Gas Range, combine 1 [BerryJelly], 3 Sleet Wheat Grains, 1 Pincha Peppernut, 1 [Bubbleberry] cluster, 2 [PeeledLemon]s, 1 Grubfruit and 2 kg of Sucrose.\n• The [PrincessSlime] and [QueenSlime] eat only this jelly.\n• Digesting a full serving yields 40 kg of [RoyalGel] from the Princess or 100 kg from the Queen.\n• Calories from favorite foods accumulate and grant +2 Happiness until depleted."
+msgstr "• 每份 8,000 千卡，品质 +6，基础保质期 20 周期。\n• 复制人食用后获得「甜蜜动力」，全属性 +3。每吃下 1,000 千卡增加 1 周期，与[CaramelCustard]共用计时，属性加成不叠加。\n• 在燃气灶上用 1 份[BerryJelly]、3 粒冰霜麦粒、1 粒火椒粒、1 串[Bubbleberry]、2 颗[PeeledLemon]、1 颗虫果和 2 kg 蔗糖制成。\n• [PrincessSlime]和[QueenSlime]只吃这种果冻。\n• 每消化完整一份，公主产出 40 kg [RoyalGel]，女王产出 100 kg。\n• 偏好热量可以累积，耗尽前幸福度 +2。"
 
 msgctxt "PUDDING.E1D8EECE24F0E669F8EF"
 msgid "• A [PuddingSlime] produces 5 kg per 1,000 kcal eaten and leaves Caramel Gel on death.\n• Its Crystal yields {0} kg of Raw Egg and {1} kg of Caramel Gel when it loses viability or is processed in an Egg Cracker (5 s)."
 msgstr "• [PuddingSlime]每摄入 1,000 千卡产出 5 kg，死亡时也会留下焦糖凝胶。\n• 布丁史莱姆晶体失活或经打蛋器处理（5 秒）后，每枚产出 {0} kg 生蛋和 {1} kg 焦糖凝胶。"
+
+msgctxt "PUDDING.721BF0856B981506A267"
+msgid "• A [PulseReactor] converts 77 kg of [Titanium] and 23 kg of bottled [Nitrogen] into 100 kg of Titanium Nitride in 40 s using one charged Bio Battery.\n• One batch supplies 10 tiles of [SuperWire] or 5 units of [SuperBridge]. A [SuperTransformer] takes two batches. Add 1 kg of Rubber or Plastic per 10 kg of Titanium Nitride."
+msgstr "• 在[PulseReactor]中用 77 kg [Titanium]、23 kg 瓶装[Nitrogen]和 1 节满生物电池，40 秒制得 100 kg 氮化钛。\n• 一批可铺设 10 格[SuperWire]或建造 5 座[SuperBridge]。一台[SuperTransformer]需要两批。每 10 kg 氮化钛另配 1 kg 橡胶或塑料。"
 
 msgctxt "PUDDING.2EA5BE6D7B2683D00918"
 msgid "• A [SmoothSlime] converts half the mass of the Copper, Iron, Gold, Aluminum, Cobalt, Nickel, Zinc, Tungsten, [Tin] or [Titanium] it eats into this Gel.\n• A [BlazingSteelSlime] also leaves some behind when it dies."
@@ -6870,6 +8018,10 @@ msgstr "• [SmoothSlime]消化铜、铁、金、铝、钴、镍、锌、钨、[
 msgctxt "PUDDING.692C14484E24C1663D3E"
 msgid "• A cooking ingredient weighing {0} kg per fruit. Keeps for {1} cycles.\n• Coconut Palms on the shores of the Sulfur Sea bear three fruits at a time.\n• Plant whole coconuts or make wine from Coconut Juice and Sucrose.\n• Crack one at a Kitchen Prep Table to obtain one serving of edible [CoconutMeat] and one [CoconutShell]."
 msgstr "• 烹饪原料，每颗重 {0} kg，基础保鲜期为 {1} 周期。\n• 硫磺海沙岸的椰子树每串结 3 颗。\n• 整颗椰子可播种，椰肉榨出的椰汁可加蔗糖酿酒。\n• 在厨房备料台开壳可得 1 份可食用的[CoconutMeat]和 1 个[CoconutShell]。"
+
+msgctxt "PUDDING.861DE337899A8692E41E"
+msgid "• A domesticated {0} yields 40 kg every 4 cycles and regrows. Plant Fiber cannot replace Reed Fiber.\n• The {1} weaves 10 kg into one {2} in 20 s. One harvest supplies four meshes.\n• The {3} processes 38 kg of Plant Fiber, 2 kg of {4} and 60 kg of Water into 100 kg of {5} in 40 s. The {6} separates 25 kg of {7} from this batch in 300 s.\n• The {8} uses 1 kg of Plant Fiber as packaging per 50 kg batch of {9}. Each batch takes 20 s."
+msgstr "• 采收　人工种植的{0}每 4 周期产出 40 kg，可继续采收。植物纤维不能替代芦苇纤维。\n• 编织　{1}每 20 秒用 10 kg 植物纤维制成 1 张{2}。一次收成可织 4 张。\n• 制油　{3}用 38 kg 植物纤维、2 kg {4}和 60 kg 清水，40 秒制成 100 kg {5}。送入{6}静置 300 秒可分离出 25 kg {7}。\n• 包装　{8}每批用 1 kg 植物纤维作包装，20 秒产出 50 kg {9}。"
 
 msgctxt "PUDDING.2FAE7C13D1CD9FC17BBA"
 msgid "• A fossil cannot hatch directly. Revive it in a [Dish] or [AdvancedDish] with 50 kg of [SlimeGel] and 100 kg of Water to obtain one [LightningSlimeCrystal].\n• This takes 600 seconds in the standard dish or 300 in the advanced dish."
@@ -6891,6 +8043,14 @@ msgctxt "PUDDING.65047637D5E274855FD9"
 msgid "• Allow 1×3 tiles and supply {0} kg of {1} per cycle.\n• Harvest 40 kg of Plant Fiber every 4 cycles. Leaves keep growing.\n• Weave the fiber into a {2}.\n• Pulverize it with Lemon Peel and Water to make {3}. Settle the blend for {4}."
 msgstr "• 栽培　留出 1×3 格，每周期用 {0} kg {1}。\n• 采收　每 4 周期获得 40 kg 植物纤维，叶丛继续生长。\n• 编织　植物纤维可制成{2}。\n• 制油　与柠檬皮、清水一起粉碎成{3}，静置分离出{4}。"
 
+msgctxt "PUDDING.9AB77C8C6B7F4EBCFDF7"
+msgid "• Ammonia　Nitrogen above, Hydrogen below. Each 100 kg uses 500 g of Iron and yields the same mass of Rust.\n• Rated output is 250 g/s. Insufficient cooling slows or stops production without changing the selected phase.\n• White ports take inputs, green ports deliver product and blue returns coolant. A red signal stops synthesis but permits powered circulation."
+msgstr "• 合成氨　上口接氮气，下口接氢气。每 100 kg 氨消耗 500 g 精炼铁，生成等量铁锈。\n• 额定产量 250 g/s。冷却不足时减速或暂停，保留所选输出形态。\n• 白口进料，绿口出料，蓝口回流。红色信号暂停合成，通电时冷却液仍可循环。"
+
+msgctxt "PUDDING.41CBCD281402DE59A8C9"
+msgid "• An adult self-destructs if its Happiness stays below −10 for more than 30 s.\n• Raising Happiness to −10 or higher resets the timer.\n• An ordinary blast deals 10 damage to Duplicants and critters within 3 tiles. A charged blast deals 50 damage within 5 tiles."
+msgstr "• 成体的幸福度连续低于 −10 超过 30 秒就会自爆。\n• 及时将幸福度恢复到 −10 或以上即可重置计时。\n• 普通型对半径 3 格内的复制人和小动物造成 10 点伤害，带电型对半径 5 格内的目标造成 50 点伤害。"
+
 msgctxt "PUDDING.0237CC1AFF5EBD7786CB"
 msgid "• Assembling a [BionicII] consumes one core (10 kg).\n• At a [Dish] or [AdvancedDish], combine 1 Intermediate Core (10 kg) with 50 kg of Plastic for 5 servings of [PlasticFeed] or 50 kg of [RefinedGel] for 5 servings of [SteelFeed]."
 msgstr "• 组装[BionicII]消耗 1 枚（10 kg）。\n• 在[Dish]或[AdvancedDish]中，每批用 1 枚中阶核心（10 kg），加入 50 kg 塑料制成 5 份[PlasticFeed]，或加入 50 kg [RefinedGel]制成 5 份[SteelFeed]。"
@@ -6899,9 +8059,9 @@ msgctxt "PUDDING.BC64FBC83BEB0FE14F46"
 msgid "• Assign it to a [BionicStation] in Config. Unassigned units take no jobs.\n• Choose items to collect in Storage. Enable Supply to sweep, restock buildings and deliver ingredients to machines such as the Kiln.\n• Supply still works with Operating turned off."
 msgstr "• 在[BionicStation]的「配置」页分配机体。未分配时不接任务。\n• 在「储存」页勾选要收集的物品。开启「供应」后，它会清扫、补货，也会给窑炉等设备送原料。\n• 关闭「操作」不影响供料。"
 
-msgctxt "PUDDING.3DA19D776C59CDF6BBDA"
-msgid "• Assign points to Strength, Digging, Construction, Botany and Machinery on the chassis panel.\n• Chips cannot change movement speed or unlock jobs. Removed chips retain their settings."
-msgstr "• 在机体面板分配力量、挖掘、建造、农业和机械属性。\n• 芯片不会改变移速或解锁工种。拆下后保留配点。"
+msgctxt "PUDDING.BD1D3EC51AFDF49F5A72"
+msgid "• Assign points to Strength, Digging, Construction, Botany, Machinery and Cooking on the chassis panel.\n• Chips cannot change movement speed or unlock jobs. Removed chips retain their settings."
+msgstr "• 在机体面板分配力量、挖掘、建造、农业、机械和烹饪属性。\n• 芯片不会改变移速或解锁工种。拆下后保留配点。"
 
 msgctxt "PUDDING.7025D1E12F30FBCF026C"
 msgid "• At a Gas Range, combine one [PlainCustard], 5 kg of Caramel Gel and 1 g of Table Salt to make one [CaramelCustard] in 30 seconds.\n• A serving of [AmberBerries] or a [CaramelCoconutCup] also uses 5 kg of Caramel Gel."
@@ -6915,17 +8075,13 @@ msgctxt "PUDDING.9B5091F0F73EF5BEE935"
 msgid "• Base capacity is {0} kg. Each extra point of Strength adds 10 kg.\n• Orders with the same job type, priority and material can share a trip. Each stop gets what it needs. Leftovers return to the station.\n• It unloads when full or when another whole stack won't fit."
 msgstr "• 基础载重 {0} kg。每多 1 点力量，载重增加 10 kg。\n• 同工种、同优先级的订单可合并取用同种物料，按各处缺口配送，余料带回站内。\n• 满载或装不下下一整堆时返站卸货。"
 
-msgctxt "PUDDING.86EB656E2216A6350052"
-msgid "• Basic Chemical Station　1 kg of {0} + 1 kg of {1} → 2 kg of Royal Solvent.\n• Adding a {2} raises the base extraction yield from 80% to 100%."
-msgstr "• 基础化学调配台　1 kg {0} + 1 kg {1} → 2 kg 皇家溶剂。\n• 基础萃取率为 80%。装入{2}可提高到 100%。"
-
 msgctxt "PUDDING.2D5C4A5EB52D06745396"
 msgid "• Basic Slimes produce 10 kg per 500 kcal eaten.\n• Some Slimes also drop Gel on death.\n• A Slime Egg or Crystal yields {0} kg of Raw Egg and {1} kg of Slime Gel when it loses viability or is processed in an Egg Cracker (5 s).\n• Pudding Slime Crystals yield Caramel Gel instead."
 msgstr "• 初阶史莱姆每摄入 500 千卡食物可产出 10 kg。\n• 部分史莱姆死亡时会留下凝胶。史莱姆蛋或晶体失活或经打蛋器处理（5 秒）后，每枚产出 {0} kg 生蛋和 {1} kg 史莱姆凝胶。\n• 布丁晶体产出的凝胶为焦糖凝胶。"
 
-msgctxt "PUDDING.943795B81529FA3301A4"
-msgid "• Basic or Advanced Chemical Station　40 kg of {0} + 60 kg of Water → 100 kg of {1}.\n• Fit a filter mesh and select water mode. Each batch yields 80 kg of Basic Nutrient Solution for irrigating {2}.\n• Continuous distillation at full speed processes 100 kg every 20 s into 95 kg of Water and 5 kg of {3}. Concentrate exits at 105 °C.\n• Internal condensation　Coolant temperature, flow and specific heat set both outlet temperatures.\n• Freezes at −3 °C. Direct heating to 105 °C releases the water as Steam."
-msgstr "• 基础或高级化学调配台　40 kg {0} + 60 kg 清水 → 100 kg {1}。\n• 沉降桶　装好滤网并选择水基。每批得到 80 kg 初级营养液，可直接灌溉{2}。\n• 连续蒸馏　满速每 20 秒处理 100 kg，得到 95 kg 清水和 5 kg {3}。浓缩液以 105 ℃ 排出。\n• 换热　蒸汽在机内冷凝。清水和回流液的温度取决于冷却液的温度、流量和比热。\n• −3 ℃ 冻结。直接加热至 105 ℃ 时，水以蒸汽析出。"
+msgctxt "PUDDING.0C2A5D6051ABA795E49F"
+msgid "• Basic or Advanced Chemical Station　40 kg of {0} + 60 kg of Water → 100 kg of {1}.\n• Fit a filter mesh and select water mode. Each batch yields 80 kg of Basic Nutrient Solution for irrigating {2} and {4}.\n• Use 1 kg to isolate yeast or 700 g to propagate it in either Culture Dish.\n• Continuous distillation at full speed processes 100 kg every 20 s into 95 kg of Water and 5 kg of {3}. Concentrate exits at 105 °C.\n• Internal condensation　Coolant temperature, flow and specific heat set both outlet temperatures.\n• Freezes at −3 °C. Direct heating to 105 °C releases the water as Steam."
+msgstr "• 基础或高级化学调配台　40 kg {0} + 60 kg 清水 → 100 kg {1}。\n• 沉降桶　装好滤网并选择水基。每批得到 80 kg 初级营养液，可灌溉{2}和{4}。\n• 酵母培养　分离用 1 kg，扩培用 700 g，均可在普通或高级培养皿中进行。\n• 连续蒸馏　满速每 20 秒处理 100 kg，得到 95 kg 清水和 5 kg {3}。浓缩液以 105 ℃ 排出。\n• 换热　蒸汽在机内冷凝。清水和回流液的温度取决于冷却液的温度、流量和比热。\n• −3 ℃ 冻结。直接加热至 105 ℃ 时，水以蒸汽析出。"
 
 msgctxt "PUDDING.85CB740B9A9C191F06D1"
 msgid "• Below 20% it must return to charge. When idle it tops up only below 90%. It resumes work at full charge.\n• Yellow Alert (!!) leaves charging and queues uninterrupted.\n• During Red Alert, a powered-on unit with any charge leaves the dock or queue for a reachable, eligible job. It may run out of power on the way."
@@ -6943,9 +8099,9 @@ msgctxt "PUDDING.9159AAF80E732621A3EA"
 msgid "• Capacity　100 kg. Set the seal level from 1% to 100% (default 100%).\n• Seals at the target level. With regular wine inside, use Seal and Age to seal early.\n• Sealing stops both inputs and starts aging. Later adjustments affect the next batch.\n• Draw 2 kg bottles plus any remainder. Early draws sell at base price. Wine left inside keeps aging.\n• Empty the cask before refilling. Each batch starts at zero."
 msgstr "• 容量　100 kg。封桶比例 1%～100%，默认 100%。\n• 封桶　达到设定比例自动封桶。装入普通酒后可点「封桶陈化」提前封桶。\n• 陈化　封桶后停收管道和瓶装酒，开始计时。新比例下批生效。\n• 取酒　每瓶 2 kg，余量单独装瓶。提前取出的按普通价出售，余酒继续陈化。\n• 续入　清空后才能重新配送。新批次从零计时。"
 
-msgctxt "PUDDING.111114A4F6AB7031064A"
-msgid "• Chemical Station　1 kg of {0} + 4 kg of Sand → 5 kg of Flocculant.\n• Fast settling uses 1 kg per 100 kg of {1}. The yield of Basic Nutrient Solution stays the same.\n• Each 100 kg of Sulfurous Seawater requires 1 kg of Flocculant."
-msgstr "• 化学调配台　1 kg {0} + 4 kg 沙子 → 5 kg 絮凝剂。\n• 沉降桶加速　每 100 kg {1}用 1 kg。初级营养液产量不变。\n• 含硫海水　每 100 kg 必须加 1 kg 絮凝剂。"
+msgctxt "PUDDING.A2FC4CACF48EF8A31280"
+msgid "• Chemical Station　1 kg of {0} + 4 kg of Sand → 5 kg of Flocculant.\n• {2} uses 1 kg per 100 kg of {1} or {3} when enabled. It waits if short. Disable for natural settling.\n• Below {4} kg, request a refill to {5} kg, even while processing or draining.\n• Each 100 kg of Sulfurous Seawater requires 1 kg of Flocculant."
+msgstr "• 化学调配台　1 kg {0} + 4 kg 沙子 → 5 kg 絮凝剂。\n• {2}　水基或醇基每 100 kg {1}或{3}使用 1 kg。勾选后缺料暂停，取消勾选则自然沉降。\n• 库存低于 {4} kg 时请求补至 {5} kg，加工和排料时可配送。\n• 含硫海水　每 100 kg 必须加 1 kg 絮凝剂。"
 
 msgctxt "PUDDING.2FA23313A8D9745C742A"
 msgid "• Collect [GlowcapSeed] in [Grotto].\n• Allow 1×2 tiles per plant at 15–30 °C with at least 150 g of Oxygen, Polluted Oxygen or Carbon Dioxide per tile.\n• A farmed plant uses 4 kg of [SlimeMold] per cycle and yields one [GlowcapCrown] every 7.5 cycles.\n• A ripe cap provides 200 lux within two tiles until it wilts or is harvested."
@@ -6959,9 +8115,9 @@ msgctxt "PUDDING.5EF0E53F37A8F029DAE3"
 msgid "• Construction does not fill the fuel tank.\n• Load another 10 kg of [StarDust] and 250 kg of Solid Oxygen in a Solid Oxidizer Tank for 50 hexes.\n• Keep the heated 3 × 9 area below the engine clear for launch and landing."
 msgstr "• 建造用的星尘不计入燃料。另装 10 kg [StarDust]，搭配固态氧化剂舱内的 250 kg 固态氧可飞 50 格。\n• 起降前清空引擎下方 3×9 格的受热区。"
 
-msgctxt "PUDDING.0CA1EA9DA21CF6DD6E20"
-msgid "• Cooking    Mix with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy].\n• Nutrients    Mix 40 kg of Slime Gel with 60 kg of Water at either Chemical Station. Settling the 100 kg of Diluted Gel yields 80 kg of Basic Nutrient Solution.\n• Industry    Fire [GelCeramic] or mix 1 kg of Gel with 1 kg of Tin at the Advanced Chemical Station to make 2 kg of [Flux].\n• Assembly    The three bionic frames require 50, 100 and 200 kg respectively.\n• Revival    Each [FossilEgg] takes 50 kg.\n• Heating    Loose Gel on the ground converts to an equal mass of Mucin at 70 °C."
-msgstr "• 烹饪　加水，在食物压制器中制成[SlimeJelly]。加蔗糖，在电烤炉中制成[SlimeGummy]。\n• 营养液　在任一化学调配台混合 40 kg 凝胶和 60 kg 清水。100 kg 稀释凝胶液沉降后可得 80 kg 初级营养液。\n• 工业　可烧制[GelCeramic]。在高级化学调配台用 1 kg 凝胶和 1 kg 精炼锡制作 2 kg [Flux]。\n• 组装　初、中、高级仿生机体分别需要 50、100、200 kg。\n• 复苏　每枚[FossilEgg]需要 50 kg。\n• 加热　地面上的凝胶升至 70 °C 时等质量转化为粘蛋白。"
+msgctxt "PUDDING.F7DD9CBCD4ED149BA203"
+msgid "• Cooking    Mix with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy].\n• Nutrients    Mix 40 kg of Slime Gel with 60 kg of Water at either Chemical Station. Settling the 100 kg of Diluted Gel yields 80 kg of Basic Nutrient Solution.\n• Industry    Fire [GelCeramic] or mix 1 kg of Gel with 1 kg of Tin at the Advanced Chemical Station to make 2 kg of [Flux].\n• Assembly    [BionicI], [BionicII] and [BionicIII] require 50, 100 and 200 kg, respectively. [BionicIV] uses 100 kg of [RoyalGel] instead.\n• Revival    Each [FossilEgg] takes 50 kg.\n• Heating    Loose Gel on the ground converts to an equal mass of Mucin at 70 °C."
+msgstr "• 烹饪　加水，在食物压制器中制成[SlimeJelly]。加蔗糖，在电烤炉中制成[SlimeGummy]。\n• 营养液　在任一化学调配台混合 40 kg 凝胶和 60 kg 清水。100 kg 稀释凝胶液沉降后可得 80 kg 初级营养液。\n• 工业　可烧制[GelCeramic]。在高级化学调配台用 1 kg 凝胶和 1 kg 精炼锡制作 2 kg [Flux]。\n• 组装　[BionicI]、[BionicII]和[BionicIII]分别需要 50、100、200 kg。[BionicIV]改用 100 kg [RoyalGel]。\n• 复苏　每枚[FossilEgg]需要 50 kg。\n• 加热　地面上的凝胶升至 70 °C 时等质量转化为粘蛋白。"
 
 msgctxt "PUDDING.CB7DE2E4E3CF384AB100"
 msgid "• Cool 100 kg of solution to {0} for 90 kg of {1} and 10 kg of {2}.\n• Heat to {3} for 90 kg of {4} and the same amount of powder. Reuse the powder in a fresh batch."
@@ -6987,9 +8143,21 @@ msgctxt "PUDDING.12F5F58B1DCF088D2F41"
 msgid "• Duplicants peel and crack fruit. All four juicing orders run automatically once supplied.\n• Water enters at the lower right. Disconnect for bottled deliveries.\n• The lower left outlet drains juice in order. Disconnect it for bottled output.\n• A blockage holds the remainder. Juicing resumes once it drains."
 msgstr "• 操作　复制人剥皮、开壳。四种榨汁配方备齐原料和清水后自动运行。\n• 进水　右下白口接清水，断管后可送瓶装水。\n• 出汁　左下绿口按订单顺序排汁，断管时装瓶落地。\n• 堵管　保留余量，排空后继续榨汁。"
 
+msgctxt "PUDDING.445EF32873EC6E52B284"
+msgid "• During the day, grooming comes first, then laying eggs, drinking milk, visiting a Critter Condo and seeking hugs.\n• Charging a rod or pressing a button takes precedence only over idling.\n• At night, charging comes first. Other activities resume when full or when no live wire is reachable."
+msgstr "• 白天依次优先照料、产蛋、直饮器、小动物公寓和雀跃拥抱。\n• 空闲时才会给引雷针充能或踩按钮，最后才是闲逛。\n• 夜间优先吸电。充满或找不到可用电线时，才安排其他日常活动。"
+
 msgctxt "PUDDING.AB84E11164D993B93A67"
 msgid "• Each 100 kg of {0} yields {1} kg of {2}.\n• At {5}, the remaining {3} kg becomes {4}.\n• At {7}, the remainder becomes {6}.\n• Thawing or condensation recovers only {8}, not the original ingredient."
 msgstr "• 每 100 kg {0}可分离出 {1} kg {2}。\n• 降至 {5}　余下 {3} kg 变成{4}。\n• 升至 {7}　余下部分变成{6}。\n• 融冰或冷凝只能得到{8}，无法还原酿酒原料。"
+
+msgctxt "PUDDING.E21B47750942C7085560"
+msgid "• Each [BionicIV] requires 100 kg.\n• A [RoyalLab] consumes 5 kg per Royal Research point. The [Nursery] needs a one-time charge of 100 kg. Growing an Ultimate Slime also costs 100 kg per batch."
+msgstr "• 组装一台[BionicIV]需要 100 kg。\n• [RoyalLab]每消耗 5 kg 产生 1 点皇族研究。\n• [Nursery]首次启动需注入 100 kg，培育究极阶个体每批也需要 100 kg。"
+
+msgctxt "PUDDING.CD783C2FC3FB4FF64320"
+msgid "• Each [BionicIV] requires one core (10 kg).\n• A Stardust Engine takes 2 Cores (20 kg).\n• Each batch of [RoyalAlloy] takes 1 Core (10 kg).\n• Culturing a [PuddingSlime] with [PlainCustard] also takes 1 Core (10 kg).\n• A portion of at least 1 kg converts by mass into [ExperimentCore] when fed to Experiment 52B or [StarlightCore] under intense light."
+msgstr "• 组装一台[BionicIV]需要 1 枚（10 kg）。\n• 建造星尘引擎需 2 枚（20 kg）。\n• 冶炼一批[RoyalAlloy]需 1 枚（10 kg），用[PlainCustard]培育[PuddingSlime]也需 1 枚（10 kg）。\n• 可用量达到 1 kg 即可转化，无需凑齐整枚。\n• 交给实验体 52B 可等量换取[ExperimentCore]，强光照射则可等量获得[StarlightCore]。"
 
 msgctxt "PUDDING.84585C7A24DA33859FF7"
 msgid "• Each batch emits radiation for 20 cycles, then becomes a [HighCore].\n• If it expires in storage, radiation stops immediately and conversion occurs upon removal.\n• Select the Core, then Shift-click it to inspect each portion's remaining lifetime."
@@ -7011,13 +8179,37 @@ msgctxt "PUDDING.EAF16EAB587905E9B4B0"
 msgid "• Each batch takes 40 seconds. Process 100 kg of [Fluorite] for 5 kg of [FluoritePowder], or 100 kg of [FrostRock] for 5 kg of [Sucrose].\n• Each batch also yields 95 kg of [Sand]."
 msgstr "• 每批用时 40 秒。\n• 100 kg [Fluorite]可筛出 5 kg [FluoritePowder]，100 kg [FrostRock]可筛出 5 kg [Sucrose]。\n• 两种配方各留下 95 kg [Sand]。"
 
+msgctxt "PUDDING.9737BE79C2799A555418"
+msgid "• Each segment takes 10 kg of [TitaniumNitride] and 1 kg of Rubber or Plastic. Runs through walls without a Decor penalty.\n• Rated for 100 kW at room temperature. Cross circuits with a [SuperBridge]. Use a [SuperTransformer] to isolate lower-rated branches."
+msgstr "• 每格消耗 10 kg [TitaniumNitride]和 1 kg 橡胶或塑料。可穿墙，无装饰度惩罚。\n• 常温下额定负载 100 kW。跨线请用[SuperBridge]。混接低额定线路时，用[SuperTransformer]隔开支路。"
+
+msgctxt "PUDDING.DA2713F5070757F697A6"
+msgid "• Each successful press of a [BigButton] adds one static charge. It carries over between cycles.\n• After 100 presses the Slime sulks and stops pressing. It can still be groomed and recharge at night.\n• By day it seeks the nearest reachable [LightningRod] with room. The 2 s transfer resets its counter without draining food energy. It can leave before the rod fires."
+msgstr "• 每次成功踩下[BigButton]积攒 1 次电荷，跨周期保留。\n• 攒满 100 次后会气鼓鼓，停止踩踏。照料和夜间充电照常。\n• 白天前往最近能到达且未满的[LightningRod]。充能 2 秒后，踩踏计数归零，无需等待引雷针放电。夜间储能不受影响。"
+
 msgctxt "PUDDING.8F25736916ACAEB51D0E"
 msgid "• Each untuned eruption has a 30% chance to emit titanium vapor at 4,300 K.\n• Other eruptions emit [Nitrogen]. Each tuner uses 80 kg of abyssalite and adds 12 percentage points to the vapor chance, 20% output and 100 °C.\n• Up to 5 tuners can be used. Condense it into [MoltenTitanium], then cool it into [Titanium]."
 msgstr "• 未经调谐的钛氮喷孔每次喷发有 30% 的概率喷出 4,300 K 的钛蒸气，其余喷发产生[Nitrogen]。\n• 每层地质调谐消耗 80 kg 深渊晶石，钛蒸气概率增加 12 个百分点，产量增加 20%，温度升高 100 °C，最多 5 层。\n• 先冷凝为[MoltenTitanium]，再冷却为[Titanium]。"
 
+msgctxt "PUDDING.03F37B6E6D2D03E86F3F"
+msgid "• Eats Packaged Gunpowder or [TNT]. Once charged, it eats only TNT."
+msgstr "• 吃封装火药或[TNT]。带电后只吃 TNT。"
+
+msgctxt "PUDDING.6BA80594E8A6A53FDF68"
+msgid "• Eats only [TNT]. It no longer accepts Packaged Gunpowder."
+msgstr "• 只吃[TNT]，不再吃封装火药。"
+
 msgctxt "PUDDING.7E232B307B5532C1EACB"
 msgid "• Either Chemical Station produces 100 kg per batch.\n• Liquid　40 kg of {0} or {1} + 60 kg of Water.\n• Dust　20 kg of {2} + 80 kg of Water.\n• Pipe the advanced station’s lower right outlet to the tank’s upper left inlet.\n• Set both ends to pipe mode. Select water on the tank.\n• Settle for {5} s to obtain 80 kg of {3} and 20 kg of {4}.\n• Add 1 kg of {6} to cut the wait to {7} s and raise the sediment yield to 21 kg.\n• Freezes at −6 °C. At 110 °C it yields about 4.9% Dirt and 95.1% Steam."
 msgstr "• 基础或高级化学调配台，每批 100 kg。\n• 液体　40 kg {0}或等量{1} + 60 kg 清水。\n• 粉尘　20 kg {2} + 80 kg 清水。\n• 接管　高级台右下绿口接沉降桶左上白口。\n• 配置　两端选管道，桶选水基。\n• 静置 {5} 秒　产出 80 kg {3}和 20 kg {4}。\n• 加速　加 1 kg {6}，用时 {7} 秒，底泥增至 21 kg。\n• −6 ℃ 冻结。110 ℃ 分解为约 4.9% 泥土和 95.1% 蒸汽。"
+
+msgctxt "PUDDING.FB083E6E6DFC342071C2"
+msgid "• Electric recipes return one empty cell per charged cell used.\n• Choose Culture Creeper Crystal and set a quantity or select continuous production. Each crystal requires one Blazing Steel Slime Crystal.\n• Each {0} s attempt costs {1} kg of TNT on completion. The first attempt has a 2% chance. Each failure adds 2 percentage points and starts a retry.\n• Each success drops one crystal. Culture pauses until enough TNT arrives. Cancel to return unused materials and keep the failure count.\n• The sealed blast cannot power generators."
+msgstr "• 电击配方消耗满生物电池，完成后返还等量空电池。\n• 在配方中选择「培养苦力怕晶体」，设置产量或持续生产。每枚成品需要 1 枚炽钢史莱姆晶体。\n• 每轮 {0} 秒，完成时消耗 {1} kg TNT。首次成功率 2%，每次失败增加 2 个百分点并自动重试。\n• 每成功一次立即掉出 1 枚晶体。TNT 不足会暂停，补足后继续。取消订单退回原料并保留失败次数。\n• 爆震仅限舱内，无法用于发电。"
+
+msgctxt "PUDDING.66BA655D7C66DD4F15EB"
+msgid "• Enable Cooking to run the Microbe Musher, Egg Cracker, Electric Grill, Gas Range, Deep Fryer, Sushi Bar, Prep Table and Spice Grinder.\n• The Smoker works automatically. The chassis empties it and can inoculate, reseal, vent on request and draw from a Fermentation Keg. Fermentation time stays the same.\n• Gamma Ray Oven and Triple Decker Cake orders are supported when available. Supply controls ingredient delivery separately."
+msgstr "• 开启「烹饪」后，可操作食物压制器、敲蛋桌、电动烤炉、燃气灶、油炸锅、寿司台、备餐台和香料研磨器。\n• 熏炉自动熏制，机体负责取出成品。酿酒桶可接种、重封、按指令泄压和出酒，发酵时间不变。\n• 若游戏提供伽马射线烤炉或三层蛋糕制作任务，也能接单。可用设备取决于已启用的内容。送料由「供应」单独控制。"
 
 msgctxt "PUDDING.E47016B775BEAB776C60"
 msgid "• Enable Farming to plant, fertilize, harvest and uproot plants marked for removal.\n• It takes one matching seed per reachable plot and returns extras to the station.\n• In a Greenhouse it supplies the Farm Station with Fertilizer, makes Micronutrient Fertilizer and tends crops."
@@ -7035,9 +8227,9 @@ msgctxt "PUDDING.EFB87FB57D8EDD7223C5"
 msgid "• Find nitrogen on the Titanium Asteroid and in the Titanium-Rich and Mixed Slime Ore Fields.\n• Each untuned Titanium-Nitrogen Vent eruption has a 70% chance to emit nitrogen at 2,700 K and a 30% chance to emit [TitaniumGas].\n• Cool nitrogen to obtain [LiquidNitrogen].\n• Each [Biochip] requires 1 kg of bottled nitrogen."
 msgstr "• 富钛星、富钛矿带和史莱姆综合矿带均有氮气。\n• 未经调谐的钛氮喷孔每次喷发有 70% 的概率喷出 2,700 K 的氮气，另有 30% 的概率喷出[TitaniumGas]。\n• 氮气可冷凝为[LiquidNitrogen]。\n• 每枚[Biochip]需要 1 kg 瓶装氮气。"
 
-msgctxt "PUDDING.FC593BA2E9BB3C2EE01E"
-msgid "• Finish a glass at the bar for {0} and +{1} Morale for {2}.\n• Tipsy for the first {3} s. Gain +5 Creativity but risk slipping when walking."
-msgstr "• 吧台饮用　{0}，士气 +{1}，持续 {2}。\n• 微醺　前 {3} 秒艺术 +5，走路可能滑倒。"
+msgctxt "PUDDING.1AE0B1999CBD58E5EAFA"
+msgid "• Finish a glass at the {4} for {0} and +{1} Morale for {2}.\n• Tipsy for the first {3} s. Gain +5 Creativity but risk slipping when walking."
+msgstr "• 在{4}饮用　{0}，士气 +{1}，持续 {2}。\n• 微醺　前 {3} 秒艺术 +5，走路可能滑倒。"
 
 msgctxt "PUDDING.00A9F17F5012B6419326"
 msgid "• Fire 100 kg of Ceramic, 50 kg of [SlimeGel] and 25 kg of fuel in a Kiln for 40 seconds to produce 100 kg.\n• Any fuel accepted by the standard Ceramic recipe will work."
@@ -7059,13 +8251,13 @@ msgctxt "PUDDING.3442B6CC1EB94E7326D1"
 msgid "• Gain +5 Creativity for 60 s after regular wine or 120 s after reserve.\n• Walking on flat ground can cause slips. Slip protection still works."
 msgstr "• 艺术 +5　普通酒持续 60 秒，珍品窖藏持续 120 秒。\n• 平地行走也可能滑倒，防滑措施仍有效。"
 
-msgctxt "PUDDING.B3EFA10BAE8719C489CC"
-msgid "• Harvest {0} for Plant Fiber. It cannot replace Reed Fiber.\n• Plant Pulverizer　38 kg of Plant Fiber + 2 kg of {1} + 60 kg of Water → 100 kg of {2}.\n• Crafting Station　10 kg of Plant Fiber → 1 {3}."
-msgstr "• 采收{0}获得。植物纤维不能替代芦苇纤维。\n• 植物粉碎机　38 kg 植物纤维 + 2 kg {1} + 60 kg 清水 → 100 kg {2}。\n• 工作台　10 kg 植物纤维 → 1 张{3}。"
+msgctxt "PUDDING.2A966A710A80341DF27E"
+msgid "• Happy adults roll once per second. Each point of Happiness gives a 0.2% chance, up to 4%. A burst starts a 10 s cooldown.\n• An ordinary burst releases 300 kJ and deals 5 damage to creatures within 1 tile.\n• A charged burst releases 600 kJ and deals 10 damage to creatures within 2 tiles.\n• The Slime and surrounding terrain are unharmed."
+msgstr "• 成体幸福度为正时，每秒判定一次。每点幸福度提供 0.2% 的触发概率，最高 4%。触发后冷却 10 秒。\n• 普通形态释放 300 kJ 爆震能，对周围 1 格内的生物造成 5 点伤害。\n• 带电形态释放 600 kJ 爆震能，对周围 2 格内的生物造成 10 点伤害。\n• 喜悦爆炸不会伤及自身，也不会破坏地形。"
 
-msgctxt "PUDDING.9918F9F00945C6EC320F"
-msgid "• Have a Duplicant repair the machine on the Titanium Asteroid to recover the [SlimeAssembler] plans.\n• Connect 480 W and choose a chassis.\n• Search the nearby [FossilLocker] to start a Lightning Slime population. Each [BioBattery] needs a [LightningCore]."
-msgstr "• 派复制人修复富钛星上的组构仪，取得[SlimeAssembler]图纸。\n• 接通 480 瓦电源，选择要组装的机体。\n• 离开前翻找附近的[FossilLocker]，带回闪电史莱姆种源。制作[BioBattery]需要[LightningCore]。"
+msgctxt "PUDDING.0DD312AD4B5F347323C2"
+msgid "• Have a Duplicant repair the machine on the Titanium Asteroid to recover the [SlimeAssembler] plans.\n• Connect 480 W and choose a chassis. A Duplicant or [BionicIV] can operate the repaired machine.\n• Search the nearby [FossilLocker] to start a Lightning Slime population. Each [BioBattery] needs a [LightningCore]."
+msgstr "• 派复制人修复富钛星上的组构仪，取得[SlimeAssembler]图纸。\n• 接通 480 瓦电源，选择要组装的机体。修复后可由复制人或[BionicIV]操作。\n• 离开前翻找附近的[FossilLocker]，带回闪电史莱姆种源。制作[BioBattery]需要[LightningCore]。"
 
 msgctxt "PUDDING.7AA67510323D208CC6A2"
 msgid "• Have a Duplicant search the locker beside the [DerelictAssembler] on the Titanium Asteroid for 1 [FossilEgg]. Dismantling the locker first destroys the egg.\n• Add 50 kg of [SlimeGel] and 100 kg of [Water]. Revival takes 600 s in a [Dish] or 300 s in an [AdvancedDish].\n• The resulting [LightningSlimeCrystal] still needs to hatch."
@@ -7075,17 +8267,17 @@ msgctxt "PUDDING.E0AA48B2EC83D66CE8FC"
 msgid "• Heat 100 kg to 112 °C for 85 kg of {0}, 10 kg of {1} and 5 kg of {2}.\n• Natural settling does not work. Add 1 kg of {3} per 100 kg in the Settling Tank.\n• After {4} s, collect 85 kg of {0}, 10 kg of {1} and 6 kg of {2}.\n• Freezes into {5} at −15 °C."
 msgstr "• 热分离　100 kg 海水加热至 112 ℃ → 85 kg {0} + 10 kg {1} + 5 kg {2}。\n• 沉降　无法自然沉降。每 100 kg 必须加 1 kg {3}。\n• 静置 {4} 秒　产出 85 kg {0}、10 kg {1}和 6 kg {2}。\n• −15 ℃ 冻结为{5}。"
 
-msgctxt "PUDDING.DFF149286A97B8C50D75"
-msgid "• Heating 100 kg of {0} leaves 5 kg of Industrial Sludge.\n• In a Settling Tank, the extra 1 kg of {1} also settles, giving 6 kg in total.\n• Overheating 100 kg of extract or slurry leaves 10 kg of sludge.\n• Freezing or boiling 100 kg of {2} leaves 10 kg of sludge. The same mass of {3} leaves {4} kg.\n• Process it in {5} to make {6}."
-msgstr "• 热分离　100 kg {0}留下 5 kg 工业污泥。\n• 沉降　额外加入的 1 kg {1}也会沉积，共得 6 kg 污泥。\n• 过热　每 100 kg 精华萃取液或精华原浆留下 10 kg 污泥。\n• 冻结或沸腾　每 100 kg {2}留下 10 kg 污泥，等量{3}留下 {4} kg。\n• 用途　送入{5}制成{6}。"
+msgctxt "PUDDING.2EAD2F835295F06D2FB6"
+msgid "• Heating 100 kg of {0} leaves 5 kg of Industrial Sludge.\n• In a Settling Tank, the extra 1 kg of {1} also settles, giving 6 kg in total.\n• Overheating 100 kg of extract or slurry leaves 10 kg of sludge.\n• Freezing or boiling 100 kg of {2} leaves 10 kg of sludge. The same mass of {3} leaves {4} kg.\n• Process it in {5} to make {6}.\n• Rock Crusher, 40 s　10 kg of Industrial Sludge → 5 kg of {7} + 5 kg of {8}."
+msgstr "• 热分离　100 kg {0}留下 5 kg 工业污泥。\n• 沉降　额外加入的 1 kg {1}也会沉积，共得 6 kg 污泥。\n• 过热　每 100 kg 精华萃取液或精华原浆留下 10 kg 污泥。\n• 冻结或沸腾　每 100 kg {2}留下 10 kg 污泥，等量{3}留下 {4} kg。\n• 用途　送入{5}制成{6}。\n• 碎石机，40 秒　10 kg 工业污泥 → 5 kg {7} + 5 kg {8}。"
 
 msgctxt "PUDDING.5801A56F4A9F478EEA6D"
 msgid "• Ingredients    Load 10–50 kg plus 1% Active Yeast. Supply juice or wort through the lower left inlet, or deliver bottles when disconnected. Supply sugar and yeast separately.\n• Fermentation    After inoculation by a cook, allow 0.8–4 cycles at full speed. Runs at full speed at 15–25 °C and half speed in the rest of the 10–30 °C range.\n• Heat    Produces {0} DTU/s at full speed. Heat scales with fermentation speed.\n• Output    Choose 2 kg bottles or a pipe.\n{1}"
 msgstr "• 投料　主料 10～50 kg，另加 1% 活性酵母。汁液从左下白口输入，断管后改送瓶装。蔗糖和酵母单独配送。\n• 发酵　厨师接种后，全速需 0.8～4 周期。15～25 ℃ 全速，10～30 ℃ 内其余温度半速。\n• 产热　全速时桶身自产热 {0} DTU/s，减速时按比例降低。\n• 出酒　每瓶 2 kg，也可用管道排出。\n{1}"
 
-msgctxt "PUDDING.57C5BDC7ADCCE3A73AB1"
-msgid "• Isolate　1 {0} + 1 kg of {1} → 2 kg of {2}.\n• Propagate　200 g of fresh {2} + 300 g of Sucrose + 700 g of {1} → 1 kg of {2} + 200 g of Carbon Dioxide.\n• Culture Dish　600 s to isolate, 300 s to propagate.\n• Advanced Culture Dish　300 s to isolate, 150 s to propagate.\n• All fresh yeast drops on the ground."
-msgstr "• 分离　1 份{0} + 1 kg {1} → 2 kg {2}。\n• 扩培　200 g 新鲜{2} + 300 g 蔗糖 + 700 g {1} → 1 kg {2} + 200 g 二氧化碳。\n• 普通培养皿　分离 600 秒，扩培 300 秒。\n• 高级培养皿　分离 300 秒，扩培 150 秒。\n• 新酵母全部落地。"
+msgctxt "PUDDING.6C5742C0A021C8F17AFD"
+msgid "• Isolate　1 {0} + 1 kg of {1} → 2 kg of {2}.\n• Propagate　200 g of fresh {2} + 300 g of Sucrose + 700 g of {1} → 1 kg of {2} + 200 g of Carbon Dioxide.\n• {3}　600 s to isolate, 300 s to propagate.\n• {4}　300 s to isolate, 150 s to propagate.\n• All fresh yeast drops on the ground."
+msgstr "• 分离　1 份{0} + 1 kg {1} → 2 kg {2}。\n• 扩培　200 g 新鲜{2} + 300 g 蔗糖 + 700 g {1} → 1 kg {2} + 200 g 二氧化碳。\n• {3}　分离 600 秒，扩培 300 秒。\n• {4}　分离 300 秒，扩培 150 秒。\n• 新酵母全部落地。"
 
 msgctxt "PUDDING.04C202AACDEC22BC9362"
 msgid "• It builds and replaces structures, tiles, backwalls, ladders, pipes, conveyor rails, wires, automation networks and transit tubes.\n• Jobs requiring specialist skills go to Duplicants."
@@ -7099,25 +8291,25 @@ msgctxt "PUDDING.8C76DD8E893C1D5E7950"
 msgid "• It checks urgency first, then personal priority, building priority (1–9), job type and travel cost.\n• Deliveries use the destination’s priority. Disabled jobs stay off even during alerts."
 msgstr "• 先看紧急程度，再依次比较工种优先级、建筑优先级（1–9）、任务类型和路程。\n• 供料沿用目标建筑的优先级。禁用的工种始终不接单。"
 
-msgctxt "PUDDING.6C62D7B3C7B8D862427A"
-msgid "• Kitchen Prep Table　1 {0} → 1 serving of {1} + 1 Coconut Shell.\n• Each shell weighs 2 kg and can be stored separately."
-msgstr "• 厨房备料台　1 颗{0} → 1 份{1} + 1 个椰壳。\n• 每个椰壳重 2 kg，可单独储存。"
-
-msgctxt "PUDDING.36817C0B6A8D24B01620"
-msgid "• Kitchen Prep Table　1 {0} → 1 {1} + 200 g of Lemon Peel.\n• Plant Pulverizer　Peels from 10 lemons + 38 kg of {2} + 60 kg of Water → 100 kg of {3}."
-msgstr "• 厨房备料台　1 颗{0} → 1 颗{1} + 200 g 柠檬皮。\n• 植物粉碎机　10 颗的果皮 + 38 kg {2} + 60 kg 清水 → 100 kg {3}。"
-
 msgctxt "PUDDING.49D4AE197EB74AD78860"
 msgid "• Left by [CatSlime] on death. Hatchlings yield 10 kg.\n• Starved adults leave 90 kg of gel and 1 [MidCore] (10 kg).\n• Each Crystal produced at old age reduces the gel by 10 kg."
 msgstr "• [CatSlime]死亡时留下。\n• 幼体掉落 10 kg。成体饿死留下 90 kg 鲜嫩凝胶和 1 枚[MidCore]（10 kg）。\n• 寿终每分裂一枚晶体减少 10 kg 凝胶。"
 
-msgctxt "PUDDING.9C8DED7E2647F1A50CD5"
-msgid "• Level 0 to 1 takes 600 seconds of work. Each next level takes 300 seconds longer. Each level grants 1 attribute point, up to level 10.\n• Travel to jobs, loading, unloading and hauling count as work.\n• Empty returns, idle time, charging and sleep do not."
-msgstr "• 从 0 级升到 1 级需工作 600 秒。此后每级多需 300 秒。每级可分配 1 点属性，最高 10 级。\n• 接单后赶路、取放货物和负重运输都算工时。\n• 空手返站、待机、充电和休眠不计工时。"
+msgctxt "PUDDING.6B268A9E820FECBB6B16"
+msgid "• Let a [LightningSlime] charge the [LightningRod]. Switch from red to green when this critter is within 4 tiles. Walls block the harmless discharge.\n• Charged hatchlings stay charged as adults. The crystals they produce or leave behind are uncharged."
+msgstr "• 先让[LightningSlime]给[LightningRod]充能。等它进入半径 4 格内，再把自动化信号由红变绿。放电无伤害，无法穿墙。\n• 幼体长大后仍然带电，繁殖和分裂产生的晶体不会带电。"
+
+msgctxt "PUDDING.1FD39125BE46DD331E5F"
+msgid "• Level 0 to 1 takes 600 seconds of work. Each next level takes 300 seconds longer. Maximum level 10.\n• Travel to jobs, loading, unloading and hauling count as work.\n• Empty returns, idle time, charging and sleep do not."
+msgstr "• 从 0 级升到 1 级需工作 600 秒。此后每级多需 300 秒。最高 10 级。\n• 接单后赶路、取放货物和负重运输都算工时。\n• 空手返站、待机、充电和休眠不计工时。"
 
 msgctxt "PUDDING.766B90EC42F28DB1991A"
 msgid "• Load 10–50 kg including sugar, plus 1% Active Yeast. A cook inoculates the batch at the target mass.\n• Full speed　0.08 cycles/kg. Batches of 10, 25 and 50 kg take 0.8, 2 and 4 cycles.\n• Heat, cold or excess pressure slows fermentation.\n• Heat　{0} DTU/s at full speed, {1} DTU/s at half speed. None while paused, waiting to drain or aging.\n• Choose 2 kg bottles or the lower right outlet. Pipe mode holds wine if disconnected or blocked.\n• Recipes below use 10 kg of main ingredients."
 msgstr "• 装填　主料 10～50 kg，含蔗糖。另加 1% 活性酵母。达标后由厨师接种。\n• 全速　每千克 0.08 周期。10、25、50 kg 分别需 0.8、2、4 周期。\n• 低温、高温或超压会延长发酵时间。\n• 产热　全速 {0} DTU/s，半速 {1} DTU/s。暂停、待出酒或封桶陈化时不产热。\n• 出酒　每瓶 2 kg，或选右下绿口。管道模式下断管或堵管会保留余酒。\n• 以下配方按 10 kg 主料计算。"
+
+msgctxt "PUDDING.8FEB9FCAE915EE60DB63"
+msgid "• Load a [PulseReactor] with 70 kg of [TungstenSteel], 20 kg of [Katairite] and 10 kg of [Diamond].\n• Supply 3 charged Bio Batteries (3 BE). After 60 s, collect 100 kg of Neutron Alloy and 3 empty [BioBattery] units."
+msgstr "• 在[PulseReactor]中投入 70 kg [TungstenSteel]、20 kg [Katairite]和 10 kg [Diamond]。\n• 装入 3 节满生物电池（3 BE）。60 秒后产出 100 kg 中子合金，返还 3 节空[BioBattery]。"
 
 msgctxt "PUDDING.82A9A04E819D5C8EE98B"
 msgid "• Load a {0} with 10–50 kg of ingredients plus 1% Active Yeast.\n• At full speed, allow 0.08 cycles per kg. The 10 kg batch below takes 0.8 cycles.\n"
@@ -7171,9 +8363,9 @@ msgctxt "PUDDING.DBB339E06C0D50744419"
 msgid "• Peel one [Lemon] at a Kitchen Prep Table for one Peeled Lemon and 200 g of [LemonPeel].\n• The fruit weighs 800 g, provides 600 kcal and keeps for 8 cycles.\n• Each [RainbowJelly] takes two peeled lemons."
 msgstr "• 在厨房备料台剥开 1 颗[Lemon]，得到 1 颗去皮柠檬和 200 g [LemonPeel]。\n• 果肉重 800 g，提供 600 千卡，基础保鲜期为 8 周期。\n• 每份[RainbowJelly]需要 2 颗去皮柠檬。"
 
-msgctxt "PUDDING.82F65F247E53500B3E99"
-msgid "• Plant Pulverizer, 40 s　2 kg of {0} + 38 kg of {1} + 60 kg of {2} → 100 kg of Plant Blend.\n• Select Plant Blend in the Settling Tank. Fit a {3} and wait 300 s. No flocculant needed.\n• Lower right (green)　25 kg of {4}. Lower left (blue)　60 kg of {5}. Then 15 kg of {6} drops.\n• Cooling to {7} °C yields {8} kg of {9}. Heating to {10} °C yields {8} kg of {11}.\n• Either phase change leaves {12} kg of {13} per 100 kg. Neither recovers oil."
-msgstr "• 植物粉碎机，40 秒　2 kg {0} + 38 kg {1} + 60 kg {2} → 100 kg 植物混合液。\n• 沉降桶　选择「植物混合液」，装好{3}，静置 300 秒。无需絮凝剂。\n• 出料　右下绿口排出 25 kg {4}，左下蓝口排出 60 kg {5}，最后落下 15 kg {6}。\n• 降至 {7} ℃ 得 {8} kg {9}。升至 {10} ℃ 得 {8} kg {11}。\n• 两种相变每 100 kg 都留下 {12} kg {13}，无法取得精油。"
+msgctxt "PUDDING.F85E1A273C9AF3D97D51"
+msgid "• Press 40 kg of [SlimeGel] and 5 kg of [Water] into one [SlimeJelly] in 15 s.\n• Combine 40 kg of [TenderGel], 1 kg of [Tin] and 5 kg of [Water] for one [TenderCan] in 30 s.\n• The lower right liquid input accepts Water or Mucin as ordered. Duplicants deliver liquids when no pipe is connected. Unneeded liquids stay in the pipe."
+msgstr "• 40 kg [SlimeGel]和 5 kg [Water]可制成 1 份[SlimeJelly]，基础工时 15 秒。\n• 40 kg [TenderGel]、1 kg [Tin]和 5 kg [Water]可制成 1 份[TenderCan]，基础工时 30 秒。\n• 右下角的液体输入口按订单接收清水或粘蛋白。未接管时可由复制人送料。订单不需要的液体会留在管内。"
 
 msgctxt "PUDDING.B47FEB6C55A14910053F"
 msgid "• Process {0} in a Sludge Press.\n• Basic or Advanced Chemical Station　40 kg of bottled Dirty Gel + 60 kg of Water → 100 kg of {1}.\n• Freezes at −20 °C. At 125 °C it splits evenly into Dirt and Steam."
@@ -7183,10 +8375,6 @@ msgctxt "PUDDING.1425A69356006586CC25"
 msgid "• Raffinate leaves the Essence Extractor through outlet 2.\n• Distilling 100 kg of extract yields 45 kg of bottled raffinate.\n• All three kinds of extraction waste melt into raffinate.\n• Freezing 100 kg at {1} °C gives 90 kg of {0} and 10 kg of {4}.\n• Boiling the same mass at {3} °C gives 90 kg of {2} and 10 kg of {4}. Neither recovers essence or solvent."
 msgstr "• 萃取　精华萃取器的 2 号口排出萃余液。\n• 蒸馏　每 100 kg 精华萃取液产出 45 kg 瓶装萃余液。\n• 融化　三种萃取废料均融为萃余液。\n• 每 100 kg 萃余液在 {1} ℃ 冻结，得到 90 kg {0}和 10 kg {4}。\n• 同量在 {3} ℃ 沸腾，得到 90 kg {2}和 10 kg {4}。两种相变都无法回收精华或溶剂。"
 
-msgctxt "PUDDING.60130A2CE592A2587EE5"
-msgid "• Ranching    Build an [AdvancedDish] or [Nursery].\n• Royal Spaceflight unlocks these rocket modules.\n• Royal Spacefarer Module    1,500 kg of alloy and 200 kg of Glass.\n• Solid Oxidizer Tank    500 kg of alloy plus 100 kg of [GelCeramic] or Insulation.\n• Reinforced Large Cargo Bay    1,000 kg of alloy.\n• Orbital Cargo Bay, Royal Basic Nosecone and Drillcone    400 kg of alloy each.\n• Stardust Engine    3,000 kg of alloy."
-msgstr "• 养殖　建造[AdvancedDish]和[Nursery]。\n• 皇家航天技术解锁后，可建造以下火箭舱件。\n• 皇家太空员舱　1,500 kg 合金和 200 kg 玻璃。\n• 固态氧化剂舱　500 kg 合金，另选 100 kg [GelCeramic]或隔热质。\n• 强化大型货舱　1,000 kg 合金。\n• 环轨货舱、皇家基础前锥、钻头前锥　各 400 kg 合金。\n• 星尘引擎　3,000 kg 合金。"
-
 msgctxt "PUDDING.8D9823187D0BCF9C5F65"
 msgid "• Refine 50 kg of Iron Ore, 50 kg of Wolframite and 10 kg of [MetalAdhesive] into 100 kg of Tungsten Steel at a Metal Refinery.\n• Each batch takes 40 seconds and consumes 10 kg in processing losses."
 msgstr "• 在金属精炼器中用 50 kg 铁矿、50 kg 黑钨矿和 10 kg [MetalAdhesive]炼制 100 kg 钨钢合金。\n• 每批用时 40 秒，加工损耗 10 kg。"
@@ -7195,13 +8383,21 @@ msgctxt "PUDDING.0B4759F90A57358333AD"
 msgid "• Refine [TinOre] at a Metal Refinery or cool [MoltenTin].\n• Tin melts at a low temperature, so check the surroundings before building with it.\n• Each [TenderCan] requires 1 kg of tin.\n• A [SmoothSlime] converts half the mass of tin eaten into [RefinedGel].\n• It can also supply the refined metal for [MetalFeed]."
 msgstr "• 在金属精炼器中精炼[TinOre]，或冷却[MoltenTin]得到锡。\n• 锡的熔点较低，建造时需留意环境温度。\n• 每份[TenderCan]需要 1 kg 锡。\n• [SmoothSlime]消化锡后将一半质量转化为[RefinedGel]。\n• 也可用作[MetalFeed]的精炼金属原料。"
 
-msgctxt "PUDDING.DAE323C64546C4B8E944"
-msgid "• Refine [TitaniumOre] at a Metal Refinery or cool [MoltenTitanium].\n• A [SlimeAssembler] uses 100, 200 or 400 kg for [BionicI], [BionicII] or [BionicIII] respectively.\n• Each [Biochip] takes 0.75 kg and each [BioBattery] takes 20 kg.\n• A [SmoothSlime] converts half the mass of titanium eaten into [RefinedGel].\n• It can also supply the refined metal for [MetalFeed]."
-msgstr "• 在金属精炼器中精炼[TitaniumOre]，或冷却[MoltenTitanium]获得钛。\n• [SlimeAssembler]组装[BionicI]、[BionicII]和[BionicIII]分别需要 100、200、400 kg。\n• 每枚[Biochip]需要 0.75 kg，每节[BioBattery]需要 20 kg。\n• [SmoothSlime]消化钛后将一半质量转化为[RefinedGel]。\n• 也可用作[MetalFeed]的精炼金属原料。"
+msgctxt "PUDDING.9D15CE10B2A0D32B672B"
+msgid "• Refine [TitaniumOre] at a Metal Refinery or cool [MoltenTitanium].\n• A [SlimeAssembler] uses 100, 200, 400 or 600 kg for [BionicI], [BionicII], [BionicIII] or [BionicIV], respectively.\n• Each [Biochip] takes 0.75 kg and each [BioBattery] takes 20 kg.\n• A [SmoothSlime] converts half the mass of titanium eaten into [RefinedGel].\n• It can also supply the refined metal for [MetalFeed]."
+msgstr "• 在金属精炼器中精炼[TitaniumOre]，或冷却[MoltenTitanium]获得钛。\n• 在[SlimeAssembler]组装[BionicI]、[BionicII]、[BionicIII]和[BionicIV]分别需要 100、200、400 和 600 kg。\n• 每枚[Biochip]需要 0.75 kg，每节[BioBattery]需要 20 kg。\n• [SmoothSlime]消化钛后将一半质量转化为[RefinedGel]。\n• 也可用作[MetalFeed]的精炼金属原料。"
 
 msgctxt "PUDDING.4FA66ABA02E7788A6173"
 msgid "• Regular wine　+2 Morale for 1 cycle.\n• Cellar Reserve　+4 Morale for 3 cycles.\n• Each Duplicant must wait for the finish and the wine’s special effect to end before drinking again."
 msgstr "• 普通酒　士气 +2，持续 1 周期。\n• 珍品窖藏　士气 +4，持续 3 周期。\n• 个人余韵结束时，酒种专属效果消退，才可再次饮酒。"
+
+msgctxt "PUDDING.69F4FB41F4F644763351"
+msgid "• Requires 20 kg of [TitaniumNitride] and 2 kg of Rubber or Plastic.\n• Connects [SuperWire] at both ends and skips the middle tile. Rated for 100 kW. The weakest wire or bridge limits the whole circuit."
+msgstr "• 每座消耗 20 kg [TitaniumNitride]和 2 kg 橡胶或塑料。\n• 连接两端的[SuperWire]，不接通中间线路。额定负载 100 kW，整条电路的上限取决于最弱的电线或电线桥。"
+
+msgctxt "PUDDING.04652E4BF4CF9750FDDB"
+msgid "• Requires 200 kg of [TitaniumNitride] and 20 kg of Rubber or Plastic. Input at the top, output at the bottom.\n• Set each limit in 0.1 kW steps from 0.1 to 100 kW. Defaults to 2 kW.\n• Use 1 kW for a standard Wire branch. Multiple sources can exceed the branch rating."
+msgstr "• 每台消耗 200 kg [TitaniumNitride]和 20 kg 橡胶或塑料。上端输入，下端输出。\n• 输出上限为 0.1～100 kW，默认 2 kW。每台单独设置，步长 0.1 kW。\n• 下游使用普通电线时建议设为 1 kW。多个电源并联时，总输出可能超过支路上限。"
 
 msgctxt "PUDDING.32CAD449ED9D0919B50D"
 msgid "• Research Acoustics and choose a trade in Config.\n• Slurry and wine enter through the top left pipe and crystals, collectibles and food through the top right rail.\n• Duplicants supply disconnected inputs.\n• Repeat sales request the same item and quality until cancelled.\n• Collectibles sell individually. A Santa Hat earns 100 credits and an Office Mug earns 300.\n• One serving of Caramel Pudding earns 60 credits in Food.\n• Sell once to keep the rest of your stock.\n• Bring rare collectibles back from Slime ore fields in an Artifact Transport Module.\n• Slime Figurines sell for 360 credits, Engraved Crystal Goblets for 480, Royal Gel Pendants for 800 and Vintage Wine Gift Boxes for 600.\n• Slurry and crystals sell in 10 kg lots.\n• Grade I, II and III slurry earns 60, 120 and 240 credits respectively.\n• In ascending quality order, Slime Crystals earn 20, 30, 45 or 65 credits and Royal Crystals earn 50, 75, 110 or 160.\n• Sell 10 kg of a single wine and grade.\n• Early draws sell at base price. After 50 sealed cycles, Cellar Reserve sells for three times the base price.\n• See each wine entry for its price.\n• All posts share credits. The shop stocks 17 goods.\n• Research the building on a locked card to buy that item.\n• Construction is optional.\n• Supplies per lot include Sand 100 kg / 50 credits, Algae 50 kg / 100 credits, Coal 100 kg / 100 credits, Phosphorite 50 kg / 100 credits.\n• Ores come in 100 kg lots. The Rock Crusher unlocks Copper, Cobalt and Tin Ores at 120 credits each, Iron Ore at 200, and Gold Amalgam and Aluminum Ore at 600.\n• The Metal Refinery unlocks Wolframite and Titanium Ore at 800 credits each.\n• Drag the scrollbar or use the mouse wheel to browse.\n• Industrial goods per lot include Glass 25 kg / 250 credits, Refined Carbon 20 kg / 200 credits, Lime 10 kg / 400 credits, Bleach Stone 10 kg / 150 credits, Diamond 10 kg / 500 credits.\n• Glass requires the Glass Forge and Diamond requires the Diamond Press.\n• Enter a lot count to see total mass and price.\n• Max uses your balance and the stack limit. Click Buy to order.\n• Orders are unlimited and goods drop beside the post.\n• Each cycle brings one seed, material and Slime egg order, each fillable once per cluster.\n• Deliver by rail or by hand. Cancellation or expiry returns delivered cargo.\n• Seeds within a group and Slime eggs within a tier trade one for one.\n• Discover every crystal in a tier to unlock it.\n• The first tier also opens on cycle 25.\n• Pudding is in the ultimate tier.\n• The Rock Crusher unlocks basic ores and mod minerals.\n• The Metal Refinery unlocks refined metals and rare ores.\n• Basic ore and metal lots are 500 kg for copper, cobalt or tin, 300 kg for iron and 100 kg for gold or aluminum.\n• Uranium Ore also requires the Uranium Centrifuge.\n• Discover Steel and research both machines for a chance to exchange 1,000 kg of Steel for 100 kg of Uranium Ore or vice versa.\n• Shop → Collection offers [BottledCluster] once per cluster.\n• Delivery unlocks Buy the Whole Universe!\n• Settlement takes 3 seconds at 120 W and pauses without power."
@@ -7210,6 +8406,10 @@ msgstr "• 研究扩音器后，在「配置」中选择交易。\n• 左上�
 msgctxt "PUDDING.6C0E1BB6FED59D80B81B"
 msgid "• Research Animal Control. The booth counts as a ranching building in a Stable.\n• Inspect the crashed satellite, rescue the Princess and tame her.\n• Feed her [RainbowJelly] and leave cores on reachable ground.\n• She eats 1 kg per bite, up to 10 kg per cycle, the weight of one full Core.\n• She does not accept Lightning Cores.\n• At 100 Affinity the story Princess seeks a powered booth. Supply 120 W.\n• A Duplicant with Critter Ranching I takes the call according to Ranching priority.\n• The call takes 40 s at base speed.\n• Once the Queen arrives, send a Duplicant to inspect the derelict satellite."
 msgstr "• 研究动物控制后可建造。电话亭可充当畜舍的养殖设施。\n• 先检查坠毁卫星，救出公主并驯养她。\n• 用[RainbowJelly]喂养她，将核心放在她能走到的地面上。\n• 她每口吃 1 kg，每周期最多吃 10 kg，相当于 1 枚完整核心。\n• 闪电核心不能送给她。\n• 好感度达到 100 后，剧情公主会到通电的电话亭求助。\n• 接通 120 瓦电源，由具备小动物养殖 I 的牧民按养殖优先级接单。\n• 通话基础用时 40 秒。皇后抵达后，派复制人检查失效卫星。"
+
+msgctxt "PUDDING.5490A4321FE153CAA6F6"
+msgid "• Research Blast Power and connect 480 W. Automation is optional.\n• [TitaniumNitride] and Royal Solvent each require one charged cell. [NeutronAlloy] requires three. All recipes return empty [BioBattery] units.\n• Combine 70 kg of [TungstenSteel], 20 kg of [Katairite] and 10 kg of [Diamond] to produce 100 kg of Neutron Alloy in 60 s.\n• Select Culture Creeper Crystal in the recipe list and set a quantity or choose continuous production. Load one [BlazingSteelSlimeCrystal] and {0} kg of [TNT].\n• Each attempt takes {1} s and consumes the charge on completion. Starts at 2% and automatically retries with 2 more percentage points per failure.\n• Losing power or receiving red pauses the job. Canceling returns the crystal and unused materials without losing failed attempts.\n• Every success drops one [PopSlimeCrystal] and counts toward the order. Production pauses until enough TNT arrives. Internal blasts do not charge generators."
+msgstr "• 研究「爆震发电」后解锁。连接 480 W 电源，启停信号可选。\n• 电击配方可合成[TitaniumNitride]、皇家溶剂或[NeutronAlloy]。每批分别使用 1、1、3 节满生物电池，完成后返还同数空[BioBattery]。\n• 每批中子合金需 70 kg [TungstenSteel]、20 kg [Katairite]和 10 kg [Diamond]，60 秒产出 100 kg。\n• 在配方列表选择「培养苦力怕晶体」，设置数量或持续生产。每次准备 1 枚[BlazingSteelSlimeCrystal]和 {0} kg [TNT]。\n• 每轮 {1} 秒，完成时扣料。失败自动重试，首次成功率 2%，每次失败增加 2 个百分点。\n• 断电或收到红信号时暂停。主动停止会退回晶体和未用原料，保留失败次数。\n• 每成功一次直接掉出 1 枚[PopSlimeCrystal]，计入产量。TNT 不足时暂停，补足后继续。舱内爆震不会为发电机充能。"
 
 msgctxt "PUDDING.68CCA868EF64D386B1F6"
 msgid "• Research Brute-Force Refinement. Fire 100 kg of Ceramic, 50 kg of [SlimeGel] and 25 kg of compatible fuel for 40 s to make 100 kg of [GelCeramic].\n• One batch insulates one Solid Oxidizer Tank."
@@ -7227,9 +8427,13 @@ msgctxt "PUDDING.E7C27E0154CECBC1F9D4"
 msgid "• Research Meal Preparation. Cracking a Slime Egg or Crystal takes 5 s and yields {0} kg of Raw Egg and {1} kg of [SlimeGel].\n• A [PuddingSlimeCrystal] yields [CaramelGel] instead of regular gel.\n• Loss of viability yields the same products.\n• Store eggs reserved for breeding in a [Nursery]."
 msgstr "• 研究食物制备后可建造。打破一枚史莱姆蛋或晶体需 5 秒，产出 {0} kg 生蛋和 {1} kg [SlimeGel]。\n• [PuddingSlimeCrystal]产出的凝胶为[CaramelGel]。失活时产出相同。\n• 要留种的蛋可存入[Nursery]。"
 
-msgctxt "PUDDING.34E746AE15BE50E6F87F"
-msgid "• Research Ranching and connect a load or a partially charged battery.\n• During the day, an idle adult [LightningSlime] supplies 400 W for up to 2 seconds per press.\n• Below 85% charge at dawn, it skips the day.\n• Leave a live wire within reach for overnight charging."
-msgstr "• 研究养殖后，将按钮接到有用电需求或有未充满电池的电路。\n• 白天空闲的成年[LightningSlime]每次踩踏最多以 400 瓦发电 2 秒。\n• 若清晨储能低于 85%，当天就不会踩踏。\n• 让它夜间能走到通电的电线上补充储能。"
+msgctxt "PUDDING.B34F46CF967D91A23D7D"
+msgid "• Research Ranching and connect a load or a partially charged battery.\n• During the day an adult [LightningSlime] supplies 400 W for up to 2 seconds per press. A Rancher's call takes priority.\n• After 100 presses it must transfer its charge to a [LightningRod] with room before pressing again.\n• Below 85% charge at dawn, it skips the day. Leave a live wire within reach for overnight charging."
+msgstr "• 研究养殖后，将按钮接到有用电需求或有未充满电池的电路。\n• 白天空闲的成年[LightningSlime]每次踩踏最多以 400 瓦发电 2 秒。牧民呼叫时优先接受照料。\n• 每踩满 100 次，就要给未满的[LightningRod]充能一次，才能继续踩踏。\n• 清晨储能低于 85% 时，当天不踩按钮。夜间靠通电的电线补充储能。"
+
+msgctxt "PUDDING.0DACEAF31B05B268C4E5"
+msgid "• Research Ranching to unlock. No power required. The bottom input triggers discharge. The top output sends green at 10 charges and red below 10.\n\nStorage\n• After 100 presses of a [BigButton], a [LightningSlime] seeks the nearest reachable rod with space during the day.\n• Each 2 s transfer lights one of 10 indicators. An interrupted Slime keeps its charge.\n\nDischarge\n• Switching from red to green spends one charge. Holding green does not repeat. Empty rods discard signals.\n• All ordinary [PopSlime]s within 4 tiles turn into Lightning Creeper Slimes. Walls block the harmless discharge.\n• The same pulse fills the nearest empty [BioBattery] within 4 tiles, on the ground or in storage. Reserved cells are skipped.\n• A pulse uses one charge even without targets. Select the rod to check its range and remaining charges.\n• Charged hatchlings keep their charge as adults. Offspring do not inherit it."
+msgstr "• 研究养殖后解锁。无需电力。底格为放电输入口，顶格为储满输出口。储能达到 10 次时输出绿色，少于 10 次时输出红色。\n\n储能\n• [LightningSlime]踩满 100 次[BigButton]后，会在白天寻找最近可达且未满的引雷针。\n• 每次充能用时 2 秒，点亮一格指示灯，最多储存 10 次。充能中断时，史莱姆保留电荷。\n\n自动放电\n• 每次红转绿消耗 1 次储能。持续绿色不会连发，空针不保留信号。\n• 放电时，半径 4 格内所有普通[PopSlime]都会转化为闪电苦力怕史莱姆。墙体阻挡放电，不造成伤害。\n• 同一次放电还会充满 4 格内最近的一节空[BioBattery]。可放在地面或储物箱中，已被预订的电池不会被选中。\n• 没有目标也会消耗 1 次。选中可查看范围和剩余次数。\n• 带电幼体长大后仍然带电，后代不继承。"
 
 msgctxt "PUDDING.F3BCB2794885F6A926C4"
 msgid "• Research Royal Biotechnology. Supply an initial 100 kg of [RoyalGel] and 480 W, then use the storage filter to select up to 100 eggs or crystals.\n• Operation pauses incubation and viability loss.\n• Loss of power or an Automation shutdown restores normal storage penalties.\n• Eggs still count toward crowding, so place the nursery outside the Stable."
@@ -7239,13 +8443,17 @@ msgctxt "PUDDING.E65786896794BC8C2DAF"
 msgid "• Research Smelting. Each recipe takes 40 s.\n• For 10 kg of [MetalAdhesive], combine 10 kg of Lime with either 10 kg of [RefinedGel] or 30 kg of [PoorGel].\n• Both recipes produce the same flux.\n• Each alloy batch needs 10 kg of flux.\n• Add 50 kg of Steel and 40 kg of refined gel for 60 kg of [MemorySteel], or 50 kg each of Iron Ore and Wolframite for 100 kg of [TungstenSteel]."
 msgstr "• 研究熔炼后可建造。以下配方每批 40 秒。\n• 制取 10 kg [MetalAdhesive]需 10 kg 石灰，再选 10 kg [RefinedGel]或 30 kg [PoorGel]。\n• 两种配方的产物通用。\n• 每批合金另加 10 kg 熔剂。\n• 50 kg 钢与 40 kg 精炼合金凝胶可炼出 60 kg [MemorySteel]。\n• 各 50 kg 铁矿和黑钨矿可炼出 100 kg [TungstenSteel]。"
 
-msgctxt "PUDDING.7762019B6F3708B0AE4B"
-msgid "• Reuniting the Princess and Queen unlocks Royal Knowledge and this station.\n• Select a technology that needs Royal Research, supply 480 W and assign a Duplicant with Advanced Research.\n• Each point costs 5 kg of [RoyalGel] and takes 60 s at base speed.\n• Feed [RainbowJelly] to the royal family to obtain more gel."
-msgstr "公主与皇后团圆后解锁皇族知识，即可建造研究台。选择需要皇族研究点的科技，接通 480 瓦电源，安排具备高级研究技能的复制人。\n每点皇族研究消耗 5 kg [RoyalGel]，基础用时 60 秒。给皇族成员喂食[RainbowJelly]可获得凝胶。"
+msgctxt "PUDDING.54EA700933A993DD006D"
+msgid "• Reuniting the Princess and Queen unlocks Royal Knowledge and this station.\n• Select a technology that needs Royal Research, supply 480 W and assign a Duplicant with Advanced Research or a [BionicIV] with research priority set to 1 or higher.\n• Each point costs 5 kg of [RoyalGel] and takes 60 s at base speed.\n• Feed [RainbowJelly] to the royal family to obtain more gel."
+msgstr "公主与皇后团圆后解锁皇族知识，即可建造研究台。选择需要皇族研究点的科技，接通 480 瓦电源，安排具备高级研究技能的复制人，或将[BionicIV]的研究优先级设为 1 以上。\n每点皇族研究消耗 5 kg [RoyalGel]，基础用时 60 秒。给皇族成员喂食[RainbowJelly]可获得凝胶。"
 
-msgctxt "PUDDING.F0E1AC037F7260CCD8C1"
-msgid "• Rock Crusher, 40 s　100 kg of {0} → 5 kg of dust + 95 kg of Sand.\n• Mix 20 kg of dust with 80 kg of Water for 100 kg of {1}."
-msgstr "• 碎石机，40 秒　100 kg {0} → 5 kg 粉尘 + 95 kg 沙子。\n• 调配　20 kg 粉尘 + 80 kg 清水 → 100 kg {1}。"
+msgctxt "PUDDING.AC036413788DF627DB4C"
+msgid "• Rock Crusher, 40 s　10 kg of {0} → 5 kg of Potash + 5 kg of {1}.\n• Used to make {2}."
+msgstr "• 碎石机，40 秒　10 kg {0} → 5 kg 钾盐 + 5 kg {1}。\n• 可用于制作{2}。"
+
+msgctxt "PUDDING.62AF704D03DE30B686AB"
+msgid "• Rock Crusher, 40 s　100 kg of {0} → 5 kg of dust + 95 kg of Sand.\n• Mix 20 kg of dust with 80 kg of Water for 100 kg of {1}. Use 80 kg of Ethanol instead for 100 kg of {2}."
+msgstr "• 碎石机，40 秒　100 kg {0} → 5 kg 粉尘 + 95 kg 沙子。\n• 调配　20 kg 粉尘 + 80 kg 清水 → 100 kg {1}。将清水换成等量乙醇，得到 100 kg {2}。"
 
 msgctxt "PUDDING.E23ACFAD6EBFD9D7ADE2"
 msgid "• Rock Crusher　Crush 1 whole {0} ({1} kg) in 40 s for {2} kg of powder{3}.\n• Basic or Advanced Chemical Station　1 kg of powder + 9 kg of bottled Water → 10 kg of {4}.\n• Freeze or boil the solution to recover all of the powder."
@@ -7255,9 +8463,13 @@ msgctxt "PUDDING.20A0E1F3E664ED27CA5E"
 msgid "• Seal in a {0} for 50 cycles　1 kg of {1} → 1 kg of {2}.\n• Early draws remain regular wine."
 msgstr "• 在{0}封桶满 50 周期　1 kg {1} → 1 kg {2}。\n• 提前取出的仍为普通酒。"
 
-msgctxt "PUDDING.677753CC2B282B004979"
-msgid "• Seed a {0} with a {1}.\n• Supply {2} kg of {3} and 5 kg of {4}. Harvest 15 kg of crystals after {5} s.\n• The Essence Extractor uses 500 g per 100 kg of Core Solution to raise yield by {6} {7}\n• Grade reflects the full growing period. Aim for darkness, 20–25 °C and 1.5–2.5 kg of gas per tile."
-msgstr "• 培育　在{0}中放入晶种{1}。\n• 投料　{2} kg {3} + 5 kg {4}。生长 {5} 秒后采收 15 kg 结晶。\n• 催化　精华萃取器每处理 100 kg 核心溶液消耗 500 g 结晶，萃取率提高 {6} {7}\n• 定级　采收时按整个生长期的环境评定。全暗、20～25 ℃、每格 1.5～2.5 kg 气体有利于获得完美结晶。"
+msgctxt "PUDDING.64EB3E9E7A1EA5C0C0F7"
+msgid "• Seed a {0} with a {1}.\n• Supply {2} kg of {3} and 5 kg of {4}. Harvest 15 kg of crystals after {5} s.\n• The {8} uses 500 g per 100 kg of Core Solution to raise yield by {6} {7}\n• Grade reflects the full growing period. Aim for darkness, 20–25 °C and 1.5–2.5 kg of gas per tile."
+msgstr "• 培育　在{0}中放入晶种{1}。\n• 投料　{2} kg {3} + 5 kg {4}。生长 {5} 秒后采收 15 kg 结晶。\n• 催化　{8}每处理 100 kg 核心溶液消耗 500 g 结晶，萃取率提高 {6} {7}\n• 定级　采收时按整个生长期的环境评定。全暗、20～25 ℃、每格 1.5～2.5 kg 气体有利于获得完美结晶。"
+
+msgctxt "PUDDING.700E1615C24F55ED6B2E"
+msgid "• Select Culture Creeper Crystal at the [PulseReactor] and load one [BlazingSteelSlimeCrystal].\n• Each attempt takes {0} s and uses {1} kg of [TNT]. The chance starts at 2% and rises by 2 percentage points per failure. Attempt 50 always succeeds.\n• Set a quantity or select continuous production. Only successes count. Each crystal drops on the floor. Retries pause until enough TNT arrives.\n• {2}"
+msgstr "• 在[PulseReactor]里选择「培养苦力怕晶体」，装入 1 枚[BlazingSteelSlimeCrystal]。\n• 每轮 {0} 秒，消耗 {1} kg [TNT]。首次成功率 2%，每次失败增加 2 个百分点，第 50 次必成。\n• 可指定产量或持续培养。失败不扣订单数，TNT 不足时暂停，补足后自动重试。每成功一次，晶体直接落地。\n• {2}"
 
 msgctxt "PUDDING.24E0345B97C58E4D9F62"
 msgid "• Select Shut Down to stop work and charging in place. It keeps its charge, cargo and station assignment until you select Wake Up.\n• Sweep cannot move a chassis. Have a Duplicant with the wrangling skill wrangle it, then select the trussed unit and choose a destination. Work resumes on release."
@@ -7271,17 +8483,13 @@ msgctxt "PUDDING.4614573B7357BE8D8ADB"
 msgid "• Select a variety and grade. Allow bottled deliveries. The counter holds 5 kg.\n• During downtime, Duplicants can drink alone or in groups of up to three.\n• Each glass takes 15 s and uses 500 g on completion. Cancelling costs no wine and grants no benefits."
 msgstr "• 备酒　选择酒种和品质，允许瓶装配送。吧台最多储酒 5 kg。\n• 入座　休息时可独饮，最多三人同饮。\n• 每杯 15 秒，喝完扣除 500 g。中途取消不耗酒，也不获得效果。"
 
-msgctxt "PUDDING.C68D890818A93FF93558"
-msgid "• Sell 10 kg at the Infinite Trading Post for {0} trade points.\n• Use the upper left liquid inlet or deliver bottles."
-msgstr "• 无限贸易站　每 10 kg 售 {0} 贸易点。\n• 配送　接左上液管或送瓶装酒。"
+msgctxt "PUDDING.C8B92BE69A927B29D543"
+msgid "• Sell 10 kg at the {1} for {0} trade points.\n• Use the upper left liquid inlet or deliver bottles."
+msgstr "• {1}　每 10 kg 售 {0} 贸易点。\n• 配送　接左上液管或送瓶装酒。"
 
 msgctxt "PUDDING.7FF6DCF1CC6C0EE2ADBA"
 msgid "• Settle {0} to obtain this solution. Use it for purification only. It cannot irrigate crops.\n• Ethanol mode　80 kg yields 4 kg of {1} and 76 kg of recovered Ethanol.\n• Concentrate exits at 84 °C. Coolant condenses ethanol vapor inside the unit.\n• Freezes at −55 °C. Heating to 84 °C releases ethanol vapor and leaves 5% concentrate."
 msgstr "• 由{0}沉降制得。仅供提纯，不能直接灌溉。\n• 醇基蒸馏　每 80 kg 得 4 kg {1}和 76 kg 回收乙醇。\n• 浓缩液以 84 ℃ 排出。乙醇蒸气在机内与冷却液换热后冷凝。\n• −55 ℃ 冻结。直接加热至 84 ℃ 会释放乙醇蒸气，析出 5% 浓缩营养液。"
-
-msgctxt "PUDDING.4B6A1393C2DF3D458A2F"
-msgid "• Settling Tank　100 kg of {0} yields 25 kg of Plant Oil.\n• Base extraction yield as a solvent is 55%.\n• Mix with an equal mass of {1} to make {2}."
-msgstr "• 沉降桶　100 kg {0} → 25 kg 植物精油。\n• 用作萃取剂时，基础萃取率为 55%。\n• 与等量{1}混合可制成{2}。"
 
 msgctxt "PUDDING.C6B4114C6D8912E106C8"
 msgid "• Space　1×2 tiles for the trunk, 3×3 for the canopy.\n• Maturity　The trunk takes {0} cycles when farmed or 30 in the wild.\n• The trunk feeds the whole tree with {1} kg of {2} and {3} kg of Sulfur per cycle.\n• Tend the five branches separately in a Greenhouse with Micronutrient Fertilizer from a Farm Station.\n• Farmer’s Touch speeds up only the tended branch.\n• Each branch normally yields 1 lemon every {4} cycles.\n• Each harvest has an independent 10% base chance of 1 extra Lemon Seed. Agriculture improves the odds.\n• Dig branches aged {5}+ cycles for {6} kg of Lumber. Younger ones yield none. Unpicked fruit is lost."
@@ -7291,6 +8499,10 @@ msgctxt "PUDDING.F14F14DA4A02FBD5325B"
 msgid "• Space　4 tiles tall, 1 tile at the root and 3 across the top two rows.\n• Climate　20–40 °C and at least 150 g of gas per tile.\n• Supply {0} kg of Polluted Water and {1} kg of Sand per growing cycle.\n• Farmed　Mature trunk at cycle 10, first fruit at 16, then a cluster every 6 cycles.\n• Wild　Mature trunk at cycle 40, first fruit at 64, then a cluster every 24 cycles.\n• Ripe fruit falls after 1 cycle. Uproot a mature palm for 300 kg of Lumber."
 msgstr "• 空间　高 4 格，树根占 1 格，顶部两层各宽 3 格。\n• 环境　20～40 ℃，气压至少 150 g。\n• 供养　每生长周期用 {0} kg 污染水和 {1} kg 沙子。\n• 人工栽培　主干第 10 周期成熟，第 16 周期首次结果，之后每 6 周期一串。\n• 野生　主干第 40 周期成熟，第 64 周期首次结果，之后每 24 周期一串。\n• 采收　熟果 1 周期后掉落。挖除成熟树干可得 300 kg 木材。"
 
+msgctxt "PUDDING.76DBF3CB497ED75F63E7"
+msgid "• Suitable for buildings that accept Metal Ore or Refined Metal.\n• Each [BionicIV] requires 200 kg.\n• Ranching    Build an [AdvancedDish] or [Nursery].\n• Royal Spaceflight unlocks these rocket modules.\n• Royal Spacefarer Module    1,500 kg of alloy and 200 kg of Glass.\n• Solid Oxidizer Tank    500 kg of alloy plus 100 kg of [GelCeramic] or Insulation.\n• Reinforced Large Cargo Bay    1,000 kg of alloy.\n• Orbital Cargo Bay, Royal Basic Nosecone and Drillcone    400 kg of alloy each.\n• Stardust Engine    3,000 kg of alloy."
+msgstr "• 可用于需要金属矿石或精炼金属的建筑。\n• 组装一台[BionicIV]需要 200 kg。\n• 养殖　建造[AdvancedDish]和[Nursery]。\n• 皇家航天技术解锁后，可建造以下火箭舱件。\n• 皇家太空员舱　1,500 kg 合金和 200 kg 玻璃。\n• 固态氧化剂舱　500 kg 合金，另选 100 kg [GelCeramic]或隔热质。\n• 强化大型货舱　1,000 kg 合金。\n• 环轨货舱、皇家基础前锥、钻头前锥　各 400 kg 合金。\n• 星尘引擎　3,000 kg 合金。"
+
 msgctxt "PUDDING.5730255797E39A46C7AC"
 msgid "• Suitable for buildings that accept Metal or Refined Metal.\n• Recipes that specify Steel still require Steel.\n• Thermal conductivity 40, specific heat capacity 0.52, melting point 1,800 °C.\n• Using Memory Steel as the primary material raises a building’s overheat temperature by 225 °C and Decor by 10%.\n• After 10 seconds without further damage, the building recovers 1% of its maximum durability per second.\n• A fully broken building cannot repair itself."
 msgstr "• 可用于要求金属或精炼金属的建筑。\n• 指定使用钢的配方仍需钢。导热率 40，比热容 0.52，熔点 1,800 ℃。\n• 以记忆钢为主材的建筑，过热温度提高 225 ℃，装饰度提高 10%。\n• 连续 10 秒未再受损后，建筑每秒恢复最大耐久度的 1%。\n• 完全损坏后无法自行修复。"
@@ -7299,9 +8511,21 @@ msgctxt "PUDDING.73AE62D32AEB0A8BD10F"
 msgid "• Supply 4 kg of Slime per farmed plant per cycle.\n• Harvest 1 {0} every 7.5 cycles.\n• Harvesting extinguishes the light. Leave some ripe caps intact for continuous lighting."
 msgstr "• 施肥　人工种植每株每周期用 4 kg 菌泥。\n• 采收　每 7.5 周期长出 1 份{0}。\n• 照明　采收后熄灭。保留部分成熟菌伞即可持续照明。"
 
+msgctxt "PUDDING.F79517B97C221A8CCDA0"
+msgid "• Supply Nitrogen at the upper inlet and Hydrogen below in a 14:3 mass ratio. The Gas Reactor consumes 500 g of Iron per 100 kg of ammonia and returns 500 g of Rust.\n• Select gas for the upper outlet or liquid for the lower one. Liquid Ammonia requires coolant below {0:0.##} °C. Insufficient cooling slows or stops production without switching to gas."
+msgstr "• 气体反应釜上口接氮气，下口接氢气，按 14∶3 的质量比合成氨。每产出 100 kg 氨消耗 500 g 精炼铁，留下 500 g 铁锈。\n• 选择氨气走上方气口，选择液氨走下方液口。液氨要求冷却液低于 {0:0.##} ℃，冷量不足会减速或暂停，不会改出氨气。"
+
 msgctxt "PUDDING.00BB6AD37B1478D846C4"
 msgid "• The [QueenSlime] produces 1 Core (10 kg) every 5 active cycles while free to move, with over 85% energy and at least 10 Happiness.\n• Members of the royal family also leave 1 Rainbow Core (10 kg) each on death."
 msgstr "• [QueenSlime]能自由活动、储能超过 85% 且幸福度至少为 10 时，每累计 5 周期产出 1 枚（10 kg）。\n• 皇族成员死亡时也会留下 1 枚（10 kg）。"
+
+msgctxt "PUDDING.721E19717035B7FFBE97"
+msgid "• The upper left inlet takes Water or Ethanol. The middle left inlet takes Dirty Gel.\n• Solids require delivery. Liquids can be delivered when their inlet is disconnected.\n• Send liquids through the lower right outlet or select bottles in Config.\n• Flocculant, Fertilizer, Soldering Flux, Packaged Gunpowder and TNT drop as solids."
+msgstr "• 左上白口接清水或乙醇，左侧中间白口接污浊凝胶。\n• 固体原料通过搬运配送。液体原料未接管时可人工配送。\n• 右下绿口排出液体，也可在「配置」中选择瓶装。\n• 絮凝剂、肥料、助焊剂、封装火药和 TNT 直接落地。"
+
+msgctxt "PUDDING.71C8B4993CE03D8A0DE6"
+msgid "• The {0} produces 50 kg of Packaged Gunpowder in 20 s.\n• Recover {1} from Industrial Sludge in a Rock Crusher. Each batch also needs 1 kg of {2} for packaging.\n• One batch supplies enough for 90 kg of {3}. Uncharged Creeper Slimes can also eat it directly for 50 kcal/kg and excrete an equal mass of Sand."
+msgstr "• {0}每批耗时 20 秒，产出 50 kg 封装火药。\n• {1}由碎石机处理工业污泥获得。每批另需 1 kg {2}作包装。\n• 一批成品可用于制作 90 kg {3}。也可直接喂普通苦力怕史莱姆，每千克提供 50 千卡，产出 1 kg 沙子。"
 
 msgctxt "PUDDING.C9911EE080E82160C227"
 msgid "• Tier I–III extracts made with {0} freeze into this waste at {1} °C.\n• At {2} °C it melts into an equal mass of {3}.\n• The essence is inactive. Distillation can no longer recover slurry or solvent."
@@ -7319,13 +8543,29 @@ msgctxt "PUDDING.AB46B0BBCBF6BB168C00"
 msgid "• Unlock    Royal Biotechnology. Requires 960 W and supports automation.\n• Operation    Requires Critter Ranching I and uses Operating priority. Husbandry affects speed. Lighting the work tile adds 15% efficiency.\n\nBasic recipes\nSame inputs and yields as a [Dish] in half the time.\n• Mutation feed (30 s)    All four recipes yield five servings each.\n• [LightningSlimeCrystal] (300 s)    1 [FossilEgg] + 50 kg of [SlimeGel] + 100 kg of [Water].\n\nExclusive recipes (one Crystal per batch)\n• [PuddingSlimeCrystal] (150 s)    1 [PlainCustard] + 1 [RainbowCore] (10 kg).\n• Ultimate Crystals (300 s)    100 kg of [RoyalGel] and one matching Core (10 kg).\n• [StarlightCore] → [StarlightSlimeCrystal].\n• [ExperimentCore] → [ExperimentSlimeCrystal]."
 msgstr "• 解锁　皇家生物技术。用电 960 W，可接自动化。\n• 操作　需要小动物养殖 I，按操作优先级派工。畜牧属性影响工时，工作格照明可提效 15%。\n\n基础配方\n用料和产量与[Dish]相同，工时减半。\n• 诱变饲料（30 秒）　四种配方每批均产出 5 份。\n• [LightningSlimeCrystal]（300 秒）　1 枚[FossilEgg] ＋ 50 kg [SlimeGel] ＋ 100 kg [Water]。\n\n专属配方（每批 1 枚）\n• [PuddingSlimeCrystal]（150 秒）　1 份[PlainCustard] ＋ 1 枚[RainbowCore]（10 kg）。\n• 究极阶晶体（300 秒）　100 kg [RoyalGel] 加 1 枚对应核心（10 kg）。\n• [StarlightCore] → [StarlightSlimeCrystal]。\n• [ExperimentCore] → [ExperimentSlimeCrystal]。"
 
+msgctxt "PUDDING.7768073FA15FC94C204F"
+msgid "• Unlocked by Blast Power.\n• Requires 100 kg of any High-Strength Alloy and 100 kg of Obsidian.\n• Collects energy in a 3×3 area.\n• Stores up to 1,200 kJ and supplies 2 kW.\n• Produces 8 kDTU/s while generating. Base overheat temperature is 275 °C."
+msgstr "• 研究「爆震发电」后解锁。\n• 建造需要 100 kg 任意高强度合金和 100 kg 黑曜石。\n• 收集范围 3×3 格。\n• 储能上限 1,200 kJ，发电功率 2 kW。\n• 发电时产热 8 kDTU/s，基础过热温度 275 ℃。"
+
+msgctxt "PUDDING.2E3FAE3DEEBD863E6773"
+msgid "• Unlocked by Blast Power. Uses 200 kg of Obsidian and occupies 1×1 tile.\n• Holds 200 kg of TNT. Duplicants and Auto-Sweepers can load it. The arm must reach both the TNT and the dispenser.\n• Each red-to-green signal fires once and draws 120 W for one second. No idle power draw.\n• Flip to change direction. Choose a distance of 1–3 tiles in the side panel. Defaults to one tile.\n• Select 1–20 TNT charges per launch, 10 kg each. The default is 1. The rising edge locks the count. If stock is short, refill and trigger again.\n• The five-second timer begins at launch. Holding green does not repeat a shot.\n• The power and automation wires use separate layers on the same tile."
+msgstr "• 研究「爆震发电」后解锁。占地 1×1 格，需要 200 kg 黑曜石。\n• 最多存放 200 kg TNT。可由复制人或自动清扫器装填。清扫器需同时够到 TNT 和发射器。\n• 自动化信号由红转绿时发射一次，耗电 120 W，持续 1 秒。待机不耗电。\n• 翻转建筑可改变方向。侧栏可选水平距离 1～3 格，默认 1 格。\n• 单次发射 1～20 枚 TNT，默认 1 枚，每枚 10 kg。红转绿时锁定数量。库存不足时不发射，补足后需重新触发。\n• 离开发射器后开始 5 秒倒计时。保持绿信号不会重复发射。\n• 电力和发射信号接在同一格的不同线路层。"
+
+msgctxt "PUDDING.1F6C689D195EB3E73E21"
+msgid "• Unlocked by Royal Metallurgy.\n• Requires 200 kg of [RoyalAlloy] and 200 kg of Obsidian.\n• Collects twice the energy in a 5×5 area.\n• Stores up to 4,800 kJ and supplies 8 kW.\n• Produces 32 kDTU/s while generating. Base overheat temperature is 475 °C."
+msgstr "• 研究「皇家冶金」后解锁。\n• 建造需要 200 kg [RoyalAlloy]和 200 kg 黑曜石。\n• 收集范围 5×5 格，收集量翻倍。\n• 储能上限 4,800 kJ，发电功率 8 kW。\n• 发电时产热 32 kDTU/s，基础过热温度 475 ℃。"
+
 msgctxt "PUDDING.60D8C0467F532D298332"
 msgid "• Use as a raw mineral for buildings and pipes.\n• Grants +20% Decor and +250 °C overheat temperature.\n• A Solid Oxidizer Tank requires 500 kg of [RoyalAlloy].\n• Insulate it with 100 kg of Gel-Glazed Ceramic or 100 kg of Insulite."
 msgstr "• 可作为矿物原料建造建筑和管道，装饰 +20%，过热温度 +250 °C。\n• 建造一座固态氧化剂舱需要 500 kg [RoyalAlloy]。\n• 隔热层可用 100 kg 凝釉瓷或 100 kg 隔热质。"
 
-msgctxt "PUDDING.5B9EB638F858ABDE60C7"
-msgid "• Weave 1 mesh from 10 kg of {0} at a Crafting Station.\n• The Settling Tank requests and fits one mesh for all recipes.\n• Each successful 100 kg batch uses 2% durability. A mesh lasts 50 batches (5,000 kg).\n• A spent mesh disappears. The tank can drain the current batch but needs a new mesh to start another.\n• Removed meshes retain durability. Only unused meshes stack."
-msgstr "• 工作台　10 kg {0}织成 1 张滤网。\n• 安装　沉降桶自动请求并安装滤网，所有配方共用。\n• 耐久　每完成 100 kg 消耗 2%，可用 50 批（5,000 kg）。\n• 更换　耗尽后滤网消失。本批可排料，下一批等待新网。\n• 拆下保留耐久，只有全新滤网可堆叠。"
+msgctxt "PUDDING.A2615745DFD113D76FC2"
+msgid "• Use in buildings that accept Metal, Refined Metal or High-Strength Alloy.\n• As a primary material, it raises the overheat temperature by {0} °C. A building that normally overheats at 75 °C can reach {1} °C.\n• Thermal conductivity is only {2}. Machinery that generates heat still needs cooling."
+msgstr "• 可用于需要金属、精炼金属或高强度合金的建筑。\n• 用作主材时，建筑过热温度提高 {0} ℃。基础过热温度为 75 ℃ 的设备可提高到 {1} ℃。\n• 导热率仅为 {2}。持续发热的设备仍需冷却。"
+
+msgctxt "PUDDING.4A3830F3541851F15ABB"
+msgid "• Weave 10 kg of {1} into one mesh at the {0} in 20 s.\n• The {2} requests a mesh automatically. All recipes share it. Switching recipes preserves wear.\n• Each completed 100 kg batch uses 2% durability. A new mesh treats 50 batches (5,000 kg).\n• A spent mesh disappears. The last batch can drain, but the next needs a replacement. Removed meshes retain their durability. Only unused meshes stack."
+msgstr "• 制作　在{0}用 10 kg {1}编织 20 秒，得到 1 张滤网。\n• 安装　{2}自动请求配送。所有配方共用同一张滤网，切换配方不会恢复耐久。\n• 耐久　每处理完 100 kg 原液消耗 2%。全新滤网可处理 50 批，共 5,000 kg。\n• 更换　耗尽后滤网消失，最后一批仍可排料。下一批须等新网送到。拆下的滤网保留剩余耐久，只有全新滤网可以堆叠。"
 
 msgctxt "PUDDING.8BF4ED01FBD930BB447C"
 msgid "• Wild only　Harvest {0} once. It neither regrows nor leaves a seed.\n• Each serving provides {1} kcal and never spoils. Duplicants and all six basic Slimes can eat it raw."
@@ -7335,9 +8575,9 @@ msgctxt "PUDDING.65631B56A4A9D056B597"
 msgid "• Wine > 50 °C　1 kg of {0} → 1 kg of {1}.\n• Only the wine’s own temperature counts. Exactly 50 °C is safe.\n• Spoilage permanently removes age and grade. Cooling cannot undo it."
 msgstr "• 酒温 > 50 ℃　1 kg {0} → 1 kg {1}。\n• 只看酒本身的温度。恰好 50 ℃ 不变质。\n• 变质后失去酒龄和窖藏等级，冷却无法复原。"
 
-msgctxt "PUDDING.88A09B6DB86A849727C3"
-msgid "• [BionicI] uses 1 cell, [BionicII] uses 2 and [BionicIII] uses 3.\n• Installed cells recharge at a [BionicStation]."
-msgstr "• [BionicI]用 1 节，[BionicII]用 2 节，[BionicIII]用 3 节。\n• 装机后，机体会在[BionicStation]充电。"
+msgctxt "PUDDING.F95BE7D689E8079F9F08"
+msgid "• [BionicI] uses 1 cell, [BionicII] uses 2, [BionicIII] uses 3, and [BionicIV] uses 4.\n• Installed cells recharge at a [BionicStation].\n• Each discharge from a [LightningRod] fills the nearest available empty cell within 4 tiles, on the ground or in storage. Each batch of [NeutronAlloy] at a [PulseReactor] needs 3 charged cells."
+msgstr "• [BionicI]用 1 节，[BionicII]用 2 节，[BionicIII]用 3 节，[BionicIV]用 4 节。\n• 装机后，机体会在[BionicStation]充电。\n• [LightningRod]每次放电会充满 4 格内最近的一节可用空电池。可放在地面或储物箱中。[PulseReactor]冶炼一批[NeutronAlloy]需要 3 节满电池。"
 
 msgctxt "PUDDING.E52CC06D46E612186C48"
 msgid "• [Gelstone] lines the pools and forms seams in the soil.\n• Use it for construction and look for veins of [TinOre] in larger deposits.\n• For desserts, collect the [SlimeGel] left behind after Slimes eat."
@@ -7354,6 +8594,30 @@ msgstr "• {0}萃取液　{2} ℃ 冻结为{1}，{3} ℃ 分解。"
 msgctxt "PUDDING.D17901DB29F755030F58"
 msgid "• {0}, 20 s　1 kg of {1} + 1 kg of {2} → 2 kg of Soldering Flux.\n• At the {3}, each {4} uses 0.5 kg and each {5} uses 10 kg.\n• Make Composite Flux separately for smelting Memory Steel and Tungsten Steel."
 msgstr "• {0}，20 秒　1 kg {1} + 1 kg {2} → 2 kg 助焊剂。\n• {3}用量　每枚{4}消耗 0.5 kg，每节{5}消耗 10 kg。\n• 冶炼记忆钢和钨钢合金需另制复合熔剂。"
+
+msgctxt "PUDDING.1CB525F47674E960EA0F"
+msgid "• {0}, {2} s    {3} kg of {1} + {4} kg of Sand → {5} kg of TNT.\n• Drops on the floor and can be moved by Conveyor Rail."
+msgstr "• {0}，{2} 秒　{3} kg {1} + {4} kg 沙子 → {5} kg TNT。\n• 成品直接落地，可通过运输轨道运送。"
+
+msgctxt "PUDDING.0C4449954223A3674A9C"
+msgid "• {14}, 40 s　2 kg of {0} + 38 kg of {1} + 60 kg of {2} → 100 kg of Plant Blend.\n• Select Plant Blend in the {15}. Fit a {3} and wait 300 s. No flocculant needed.\n• Lower right (green)　25 kg of {4}. Lower left (blue)　60 kg of {5}. Then 15 kg of {6} drops.\n• Cooling to {7} °C yields {8} kg of {9}. Heating to {10} °C yields {8} kg of {11}.\n• Either phase change leaves {12} kg of {13} per 100 kg. Neither recovers oil."
+msgstr "• {14}，40 秒　2 kg {0} + 38 kg {1} + 60 kg {2} → 100 kg 植物混合液。\n• {15}　选择「植物混合液」，装好{3}，静置 300 秒。无需絮凝剂。\n• 出料　右下绿口排出 25 kg {4}，左下蓝口排出 60 kg {5}，最后落下 15 kg {6}。\n• 降至 {7} ℃ 得 {8} kg {9}。升至 {10} ℃ 得 {8} kg {11}。\n• 两种相变每 100 kg 都留下 {12} kg {13}，无法取得精油。"
+
+msgctxt "PUDDING.F90AD0FA34081421D19A"
+msgid "• {2}　1 {0} → 1 serving of {1} + 1 Coconut Shell.\n• Each shell weighs 2 kg and can be stored separately."
+msgstr "• {2}　1 颗{0} → 1 份{1} + 1 个椰壳。\n• 每个椰壳重 2 kg，可单独储存。"
+
+msgctxt "PUDDING.33E30D6E64C23189A021"
+msgid "• {3}, 30 s　10 kg of {0} + 40 kg of {1} + one charged Bio Battery → 50 kg of Royal Solvent and one empty Bio Battery.\n• Adding a {2} raises the base extraction yield from 80% to 100%."
+msgstr "• {3}，30 秒　10 kg {0} + 40 kg {1} + 1 节满生物电池 → 50 kg 皇家溶剂 + 1 节空生物电池。\n• 基础萃取率为 80%。装入{2}可提高到 100%。"
+
+msgctxt "PUDDING.62F5F6969377195A761B"
+msgid "• {4}　1 {0} → 1 {1} + 200 g of Lemon Peel.\n• {5}　Peels from 10 lemons + 38 kg of {2} + 60 kg of Water → 100 kg of {3}."
+msgstr "• {4}　1 颗{0} → 1 颗{1} + 200 g 柠檬皮。\n• {5}　10 颗的果皮 + 38 kg {2} + 60 kg 清水 → 100 kg {3}。"
+
+msgctxt "PUDDING.62D732371B04528CEB4E"
+msgid "• {4}　100 kg of {0} yields 25 kg of Plant Oil.\n• Base extraction yield as a solvent is 55%.\n• In a {3}, combine 40 kg of Plant Oil, 10 kg of {1} and one charged Bio Battery to produce 50 kg of {2}."
+msgstr "• {4}　100 kg {0} → 25 kg 植物精油。\n• 用作萃取剂时，基础萃取率为 55%。\n• 在{3}中用 40 kg 植物精油、10 kg {1}和 1 节满生物电池制成 50 kg {2}。"
 
 msgctxt "PUDDING.C509E360753E246E1C2B"
 msgid "＋ Install"

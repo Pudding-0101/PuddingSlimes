@@ -169,10 +169,12 @@ public class Db{
  public Db AttributeConverters=>this;
  public Db SkillPerks=>this;
  public class Perk{public string Id;}
+ public Perk CanDeepFry=new Perk{Id="fry"},CanSushiBar=new Perk{Id="sushi"};
+ public Perk CanElectricGrill=new Perk{Id="grill"},CanGasRange=new Perk{Id="range"};
  public Perk CanCraftElectronics=new Perk{Id="CanCraftElectronics"},CanMakeMissiles=new Perk{Id="CanMakeMissiles"};
  public class Rate{public float multiplier,baseValue;public Rate(float factor){multiplier=factor;}}
  public Rate SeedHarvestChance=new Rate(.033f),DiggingSpeed=new Rate(.25f),ConstructionSpeed=new Rate(.25f),HarvestSpeed=new Rate(.05f),
-  PlantTendSpeed=new Rate(.025f),MachinerySpeed=new Rate(.1f);
+  PlantTendSpeed=new Rate(.025f),MachinerySpeed=new Rate(.1f),CookingSpeed=new Rate(.05f);
 }
 namespace TUNING{
  public class DUPLICANTSTATS{
@@ -281,6 +283,7 @@ public class Harvestable:Workable{
  public void Harvest(){chance=GetComponent<SeedProducer>()?.seedDropChances??0;count++;CanBeHarvested=false;chore=null;}
 }
 public class Chore{
+ public Workable target;
  public static PrioritySetting DefaultPrioritySetting=new PrioritySetting(PriorityScreen.PriorityClass.basic,5);
  public ChoreType choreType=new ChoreType();public int priorityMod,id;
  public PrioritySetting masterPriority=DefaultPrioritySetting;
@@ -307,7 +310,38 @@ public class Chore{
  public bool Available(){var ctx=new Precondition.Context();foreach(var e in conditions)if(!e.gate.fn(ref ctx,e.data))return false;return true;}
 public object driver;public bool cancelled;public void Cancel(string why){cancelled=true;} public bool IsValid()=>true;}
 public class Automatable:Component{public bool only=true;public bool GetAutomationOnly()=>only;}
+public class StandardChoreBase:Chore{
+ public Action<Chore> onCleanup,onComplete;
+ public void Succeed(string reason){if(cancelled)throw new Exception("cancelled order");cancelled=true;onComplete?.Invoke(this);onCleanup?.Invoke(this);}
+}
+public class Edible:Component{public float Calories=1000000;}
+public class KBatchedAnimController:Component{public void SetPositionPercent(float p){}}
+public class PartyCakeWorkable:Workable{}
+public class FoodSmokerWorkableEmpty:Workable{}
+public class SpiceGrinder{
+ public class Option{}
+ public Option SelectedOption=new Option();
+ public Edible CurrentFood=new Edible();
+ public bool ready=true;public int batches;
+ public bool CanSpice(float calories)=>ready;
+ public void UpdateFoodSymbol(){}
+ public void SpiceFood(){batches++;}
+}
+public class SpiceGrinderWorkable:Workable{
+ public SpiceGrinder Grinder=new SpiceGrinder();
+ public float GetTotalSpeedModifier()=>1;
+}
+namespace Pudding.Slimes.Chemistry{
+ public class KegFinish:Workable{
+  public int batches;public bool enabled=true;
+  public bool ReadyForSlime(Chore task)=>enabled;
+  public void StartSlimeVent(){}
+  public void StopSlimeVent(){}
+  public void FinishForSlime(Chore task){batches++;}
+ }
+}
 public class Storage:FarmStore{
+ public bool IsEmpty()=>amount<=0;
  public Action released;
  public GameObject Drop(GameObject o){
   if(items.Remove(o)){o.GetComponent<Pickupable>().storage=null;released?.Invoke();}
@@ -364,6 +398,7 @@ public class Workable:Component{
  public bool lightEfficiencyBonus=true;
  public float minimumAttributeMultiplier=.5f,boost,WorkTimeRemaining,workTime=1;
  public float GetTotalEfficiencyBoost()=>boost;
+ public float GetPercentComplete()=>1-WorkTimeRemaining/workTime;
  public virtual float GetWorkTime()=>workTime;
  public object worker;public object GetWorker()=>worker;
  public virtual bool WorkTick(object worker,float dt)=>false;
@@ -385,7 +420,7 @@ public class PlantablePlot:SingleEntityReceptacle{public bool AcceptsFertilizer=
 public class ComplexRecipe{public float time;public struct Part{public Tag material;public float amount;} public Part[] ingredients;}
 public class ComplexFabricator:Component{
  public bool duplicantOperated=true;public bool HasWorker,WaitingForWorker;public Chore chore;public ComplexRecipe CurrentWorkingOrder;public Workable Workable;
- public Storage inStorage;public ComplexRecipe recipe;public int batches=1,completed;
+ public Storage inStorage,outStorage;public ComplexRecipe recipe;public int batches=1,completed;
  public List<FetchList2> DebugFetchLists=new List<FetchList2>();
  public ComplexRecipe[] GetRecipes()=>new[]{recipe};
  public int GetRecipePrefetchCount(ComplexRecipe r)=>batches;
@@ -427,7 +462,13 @@ public class Pickupable:Component{
 }
 namespace Pudding.Slimes{
  public class SlimeText{internal static string Fmt(string zh,string en,params object[] args)=>string.Format(zh,args);public static string Pick(string a,string b)=>a;}
- public class BionicSlots:Component{public int[] bonus=new int[5];public int FixedBonus(int i)=>bonus[i];}
+ public class BionicSlots:Component{public int[] bonus=new int[6];public int FixedBonus(int i)=>bonus[i];
+  public int Assigned(int i)=>bonus[i];
+  public int FreePoints;
+  public bool AdjustPool(int i,int delta){
+   if(delta>FreePoints || bonus[i]+delta<0)return false;
+   bonus[i]+=delta;FreePoints-=delta;return true;
+  }}
  public static class Goods{public const string Coconut="PuddingCoconut";}
  public static class ValeRules{public const string Berry="PuddingBubbleberryPlant";}
  public static class PuddingPuffpodConfig{public const string PlantId="PuddingPuffpod";}
@@ -435,6 +476,17 @@ namespace Pudding.Slimes{
  public static class LemonRules{public const string Branch="PuddingLemonTreeBranch";}
  public sealed class LemonBranchCut:Uprootable{}
  public sealed partial class BionicLeash {
+    // Native DLC adapters are tested against Assembly-CSharp by ApiTests.
+    Chore royalTask; int researchRank=3; LiquidPumpingStation pump;
+    readonly Dictionary<Workable,Chore> royalTasks=new Dictionary<Workable,Chore>();
+    bool RoyalReady(Workable site,Chore task)=>false;
+    void StopRoyal(){} void StopPump(){} void PlanRoyal(){} void WorkRoyal(float dt){}
+    bool RoyalMachine(ComplexFabricator machine)=>false;
+    bool ResearchJob(Component c)=>false;
+    bool PumpReady(LiquidPumpingStation well,Pickupable p,int at)=>false;
+    void IndexPump(GameObject o,int c){} bool DrawLiquid(float dt)=>false;
+    bool PilotTick(float dt)=>false;
+    bool piloting=>false;
   internal static bool TestSowable(Pickupable p)=>Sowable(p);
   internal static void TestHarvest(Harvestable p,int level)=>HarvestCrop(p,level);
  }
@@ -637,6 +689,17 @@ namespace Pudding.Slimes{
     if(tier<3)Check(!u.AddPoint(4) && u.Points==10,"locked skills");
     for(int i=0;i<10;i++)Check(u.AddPoint(0),"spend one point");
     Check(!u.AddPoint(1) && u.Skill(0)==strength+10 && u.Points==0 && u.Level==10,"no eleventh point");
+    var pool=u.GetComponent<BionicSlots>();
+    pool.FreePoints=tier*10;
+    int cap=(tier+1)*10;
+    u.SetAllocation(0,"999");
+    Check(u.Allocation(0)==cap && u.Points==0 && pool.bonus[0]==tier*10,"joint cap");
+    u.SetAllocation(0,"0");u.SetAllocation(5,"999");
+    Check(u.Allocation(5)==(tier==1?0:cap) && u.Points==(tier==1?cap:0),"refund and reassign to unlocked cooking");
+    if(tier>1){
+     u.SetAllocation(5,"7");
+     Check(u.Points==cap-7 && pool.FreePoints==tier*10 && u.Skill(5)==BionicRules.Initial(tier,5)+7,"refund chip points first");
+    }
    }
    BionicParts.TestTier=3;
    var pct=NewUnit(h);
@@ -702,11 +765,11 @@ namespace Pudding.Slimes{
    }
    var unit=Load(null,null);
    var ranks=(int[])ranksField.GetValue(unit);var spent=(int[])spentField.GetValue(unit);
-   Check(ranks.Length==5 && ranks[0]==3 && ranks[4]==3 && spent.Length==5 && spent[0]==0 && spent[4]==0,"null arrays reset");
+   Check(ranks.Length==6 && ranks[0]==3 && ranks[4]==3 && spent.Length==6 && spent[0]==0 && spent[4]==0,"null arrays reset");
    Check(unit.Learned(0)==BionicRules.Initial(3,0) && unit.Points==0 && unit.Priority(0)==3,"null arrays usable");
    unit=Load(new[]{5,5},new[]{1},2);
    ranks=(int[])ranksField.GetValue(unit);spent=(int[])spentField.GetValue(unit);
-   Check(ranks.Length==5 && ranks[0]==5 && ranks[1]==5 && ranks[4]==3 && spent.Length==5 && spent[0]==1 && spent[4]==0 && unit.Points==1,"short arrays preserve existing values");
+   Check(ranks.Length==6 && ranks[0]==5 && ranks[1]==5 && ranks[4]==3 && spent.Length==6 && spent[0]==1 && spent[4]==0 && unit.Points==1,"short arrays preserve existing values");
    unit=Load(new[]{2,0,4,5,1,3},new[]{1,0,2,0,1,6},5);
    Check(unit.Priority(0)==2 && unit.Priority(4)==1 && unit.Points==1,"extra fields ignored without erasing progress");
    unit=Load(new[]{-1,6,0,5,2},new[]{-3,99,10,11,4},10);
@@ -716,7 +779,7 @@ namespace Pudding.Slimes{
    Check(unit.Learned(0)==BionicRules.Initial(3,0) && unit.Priority(1)==5 && unit.Points==0,"clamped arrays usable");
    unit=Load(new[]{3,2,1,0,5},new[]{1,0,2,0,0},3);
    ranks=(int[])ranksField.GetValue(unit);spent=(int[])spentField.GetValue(unit);
-   Check(ranks[0]==3 && ranks[4]==5 && spent[0]==1 && spent[2]==2,"valid arrays kept");
+   Check(ranks[0]==3 && ranks[4]==5 && spent[0]==1 && spent[2]==2 && unit.Priority(5)==3 && spent[5]==0,"valid arrays kept, cooking defaults added");
    Check(unit.Learned(0)==BionicRules.Initial(3,0)+1 && unit.Priority(4)==5,"valid progress kept");
    BionicParts.TestTier=1;
   }
@@ -1118,6 +1181,91 @@ namespace Pudding.Slimes{
     u.Assign(null);Grid.Objects[tile,layer]=null;Grid.Objects[top,0]=null;
     if(name=="BinBuilder")Grid.Objects[top,1]=null;
     for(int j=0;j<4;j++)Grid.HasLadder[h-6+j*64]=false;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void SpecialCooking(int h){
+   foreach(int grade in new[]{1,2,3})foreach(string id in new[]{"Smoker","SpiceGrinder","PuddingFermentationKeg","PartyCake"}){
+    BionicParts.TestTier=grade;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var u=NewUnit(h);u.Assign(post);
+    var o=Grid.Objects[h+1,1]=new GameObject{cell=h+1,id=id};
+    var power=o.Add<Operational>();power.IsOperational=id!="Smoker";
+    Workable work;
+    if(id=="Smoker"){
+     work=o.Add<FoodSmokerWorkableEmpty>();
+     var oven=o.Add<ComplexFabricator>();oven.duplicantOperated=false;oven.outStorage=o.Add<Storage>();oven.outStorage.amount=1;
+    }else if(id=="SpiceGrinder")work=o.Add<SpiceGrinderWorkable>();
+    else if(id=="PartyCake")work=o.Add<PartyCakeWorkable>();
+    else work=o.Add<Pudding.Slimes.Chemistry.KegFinish>();
+    int batches=0;
+    var task=new StandardChoreBase{target=work,onComplete=_=>batches++};
+    BionicKitchen.Register(task);
+    work.workTime=3;
+    work.worker=new object();u.Sim200ms(.2f);
+    Check(task.Available(),"never steal native cook");
+    work.worker=null;
+    for(int j=0;j<15 && task.Available();j++)u.Sim200ms(.2f);
+    Check(task.Available()==(grade==1),"special kitchen grade "+grade+" "+id);
+    if(grade>1){
+     u.ShiftPriority(5,-5);u.Sim200ms(.2f);
+     Check(task.Available() && batches==0,"release special cooking job");
+     var previous=task;
+     task=new StandardChoreBase{target=work,onComplete=_=>batches++};
+     BionicKitchen.Register(task);
+     previous.onCleanup(previous);
+     Check(BionicKitchen.Find(o).Task==task,"old cleanup cannot remove replacement");
+     if(work is SpiceGrinderWorkable grinder){
+      grinder.Grinder.ready=false;
+      Check(!BionicKitchen.Find(o).Ready(),"cannot season without ingredients");
+      grinder.Grinder.ready=true;
+     }
+     if(work is Pudding.Slimes.Chemistry.KegFinish finishing){
+      finishing.enabled=false;
+      Check(!BionicKitchen.Find(o).Ready(),"cancelled keg request");
+      finishing.enabled=true;
+     }
+     if(id=="Smoker"){
+      var tray=o.GetComponent<ComplexFabricator>().outStorage;
+      tray.amount=0;
+      Check(!BionicKitchen.Find(o).Ready(),"empty smoker");
+      tray.amount=1;
+     }
+     u.ShiftPriority(5,3);
+     for(int j=0;j<60;j++)u.Sim200ms(.2f);
+     Check(batches==1 && BionicKitchen.Find(o)==null,"complete once "+id);
+     if(work is SpiceGrinderWorkable spice)Check(spice.Grinder.batches==1 && !power.active,"one spice batch");
+     if(work is Pudding.Slimes.Chemistry.KegFinish keg)Check(keg.batches==1,"one keg finish");
+    }
+    u.Assign(null);Grid.Objects[h+1,1]=null;
+   }
+   BionicParts.TestTier=1;
+  }
+  static void CookingTest(int h){
+   foreach(int grade in new[]{1,2,3})foreach(string id in new[]{"MicrobeMusher","EggCracker","CookingStation","GourmetCookingStation","PuddingPrepTable","Deepfryer","SushiBar","GammaRayOven","PuddingFermentationKeg","Unknown"}){
+    BionicParts.TestTier=grade;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var u=NewUnit(h);u.Assign(post);
+    var o=Grid.Objects[h+1,1]=new GameObject{cell=h+1,id=id};
+    var f=o.Add<ComplexFabricator>();f.Workable=o.Add<Workable>();f.Workable.AttributeConverter=Db.Get().CookingSpeed;
+    var power=o.Add<Operational>();power.IsOperational=true;
+    var b=o.Add<Building>();
+    b.Def.RequiredSkillPerkID=f.Workable.requiredSkillPerk=(id=="CookingStation" || id=="PuddingFermentationKeg")?"grill":id=="GourmetCookingStation"?"range":id=="SushiBar"?"sushi":id=="Deepfryer"?"fry":null;
+    f.WaitingForWorker=true;f.CurrentWorkingOrder=new ComplexRecipe{time=3};f.Workable.workTime=3;f.chore=new Chore();
+    u.ShiftPriority(4,-5);
+    u.Sim200ms(.2f);
+    if(grade==1 || id=="Unknown")Check(!power.active && f.OrderProgress==0,"locked kitchen "+id);
+    else{
+     Check(power.active && f.OrderProgress>0 && BionicLeash.Staffed(f),"cook with operating disabled "+id);
+     Check(Math.Abs(BionicLeash.WorkRate(f,4,h)-1.2f)<.0001f,"uses cooking speed");
+     float done=f.OrderProgress;
+     u.ShiftPriority(5,-5);u.Sim200ms(.2f);
+     Check(!power.active && f.OrderProgress==done,"disabled cooking releases order");
+     u.ShiftPriority(5,3);
+     for(int i=0;i<35 && f.completed==0;i++)u.Sim200ms(.2f);
+     Check(f.completed==1 && !power.active,"cook completes once "+id);
+    }
+    u.Assign(null);Grid.Objects[h+1,1]=null;
    }
    BionicParts.TestTier=1;
   }
@@ -2135,7 +2283,7 @@ namespace Pudding.Slimes{
    int h=288;
    for(int x=0;x<64;x++)Grid.Solid[192+x]=true;
    AutoCollectTest(h);IdleParking(h);IdleSearchThrottle(h);ChargeHandoff(h);MultiStop(h);
-   BaseRangeTest();UprootTest(h);GrowthTest(h);SaveNormalizationTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);MachineRules(h);SkilledMachines(h);
+   BaseRangeTest();UprootTest(h);GrowthTest(h);SaveNormalizationTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);CookingTest(h);SpecialCooking(h);MachineRules(h);SkilledMachines(h);
    PriorityTest(h);PressAlertTest(h);DockAlertTest(h);ShutdownTest(h);QueueTest(h);IndependentDockTest(h);
    Check(BionicRules.Face(false,1,true)=="queue_loop" && BionicRules.Face(false,0,true)=="sleep_loop","queue keeps display awake only with power");
    Check(BionicRules.Transition("queue_loop","charging_loop")=="charge_pre" && BionicRules.Transition("queue_loop","idle_loop")==null,"queue hands off directly");
