@@ -92,7 +92,7 @@ namespace Pudding.Slimes
         void TakeLiquid(int cell,float dt,bool moss)
         {
             var e=Grid.Element[cell];
-            float perKg=500000f/Species.PlasticMealKg(e.id==SimHashes.PhytoOil);
+            float perKg=Species.ResinCaloriesPerKg(e.id==SimHashes.PhytoOil);
             float room=moss ? 200-water : (energy.GetMax()-energy.value)/perKg;
             float mass=Math.Min(Grid.Mass[cell],Math.Min(4f*dt,room));
             if(mass<=0) return;

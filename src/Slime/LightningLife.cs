@@ -158,7 +158,7 @@ namespace Pudding.Slimes
         private bool Eligible(bool night)
         {
             if(!FreeForPower || GameClock.Instance.IsNighttime()!=night)return false;
-            if(night)return !toppedUp && energy.value<species.Capacity*1000f &&
+            if(night)return !toppedUp && energy.value<species.CapacityFor(baby)*1000f &&
                 (baby || gameObject.GetSMI<RanchableMonitor.Instance>()?.States?.IsRunning()!=true);
             return (rodTask ? !baby && StaticFull : CanPressButton) && !OtherWorkReady();
         }
@@ -281,13 +281,13 @@ namespace Pudding.Slimes
         {
             if(!powerActive || !nightTask || c!=occupied || !FreeForPower || Grid.PosToCell(gameObject)!=c ||
                 !GameClock.Instance.IsNighttime() || !OpenWire(c))return 0;
-            return VoltRules.Demand(energy.value,species.Capacity*1000f);
+            return VoltRules.Demand(energy.value,species.CapacityFor(baby)*1000f);
         }
         internal void CreditCharge(float watts)
         {
             if(watts<=0)return;
             energy.ApplyDelta(VoltRules.Calories(watts));
-            if(energy.value>=species.Capacity*1000f)toppedUp=true;
+            if(energy.value>=species.CapacityFor(baby)*1000f)toppedUp=true;
         }
         private void TickLightning(float dt)
         {
@@ -295,8 +295,8 @@ namespace Pudding.Slimes
             bool night=clock.IsNighttime();
             // Avoid repeatedly interrupting another task over one metabolic tick
             // after reaching full charge. An egg immediately reopens charging.
-            if(!night || energy.value<species.Capacity*990f)toppedUp=false;
-            LightningDay.Update(night,clock.GetCycle(),energy.value,species.Capacity*1000f,ref lightningDay,ref grumpy);
+            if(!night || energy.value<species.CapacityFor(baby)*990f)toppedUp=false;
+            LightningDay.Update(night,clock.GetCycle(),energy.value,species.CapacityFor(baby)*1000f,ref lightningDay,ref grumpy);
             staticPresses=StaticCharge.Clamp(staticPresses);
             bool full=StaticFull,low=grumpy && !full;
             if(low!=(sulkStatus!=Guid.Empty)){

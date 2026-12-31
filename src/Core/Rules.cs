@@ -151,11 +151,12 @@ namespace Pudding.Slimes
 
     public static class Rules
     {
-        public const float Cycle = 600, Capacity = 5000, FirstMeal = 4500;
+        public const int ReserveCycles = 5;
+        public const float Cycle = 600, Capacity = DailyIntake * ReserveCycles, FirstMeal = Capacity * .9f;
         public const int TenderGelKg=40, TenderKcal=3000, TenderQuality=3, TenderDays=30;
         public const float GelThreshold = 500, DailyIntake = 500;
         public const float BabyAge = 5, InitialLifespan = 50, EggMass = 10;
-        public const float EggCost = Capacity / 2;
+        public const float EggCost = 2000;
         public const float RawEggKg = 2f, EggGelKg = EggMass - RawEggKg;
 
         // Viability can expire on a stack. Use its actual mass, not a rounded egg count.
@@ -285,7 +286,8 @@ namespace Pudding.Slimes
 
     public static class UltimateRules
     {
-        public const int StarCapacity=10000, MinLux=20000, SkyReserve=8500;
+        // Keep the 1,500 kcal headroom for one full night of summoning.
+        public const int StarCapacity=NightKcal*Rules.ReserveCycles, MinLux=20000, SkyReserve=StarCapacity-1500;
         public const int DaySeconds=525, NightSeconds=75, SunKcal=2, NightKcal=1000;
         public const double NightRate=(double)NightKcal/NightSeconds;
         public const double FullProgress=.1d;
@@ -447,14 +449,22 @@ namespace Pudding.Slimes
             id != null && ById.TryGetValue(id, out var match) ? match : null;
         // Liquid mass for 500 kcal. Only phyto oil has reduced energy density.
         public static float PlasticMealKg(bool phytoOil) => phytoOil ? 120f : 60f;
+        public static float ResinCaloriesPerKg(bool oil) => Rules.DailyIntake*1000f/PlasticMealKg(oil);
+        public static float ResinLiquidKg(float kcal,bool oil) => kcal*1000f/ResinCaloriesPerKg(oil);
+        public static string ResinDietHint() => SlimeText.Fmt(
+            "基础代谢每周期用量（任选一种）\n成体　植物润滑油 {0:0.##} kg，或花蜜、树脂 {1:0.##} kg。\n幼体　植物润滑油 {2:0.##} kg，或花蜜、树脂 {3:0.##} kg。\n每产一枚晶体额外消耗 {4:N0} 千卡，补回这些热量需 {5:0.##} kg 油，或 {6:0.##} kg 花蜜、树脂。\n每秒最多吸食 4 kg，每轮最多 12 秒。实际用量取决于缺少的热量、代谢和液面供给。不能吸食树液。",
+            "Base intake per cycle (choose one liquid)\nAdult    {0:0.##} kg Phyto Oil or {1:0.##} kg Nectar or Resin.\nHatchling    {2:0.##} kg Phyto Oil or {3:0.##} kg Nectar or Resin.\nEach Crystal costs another {4:N0} kcal. Replacing that energy takes {5:0.##} kg of oil or {6:0.##} kg of Nectar or Resin.\nDrinks up to 4 kg/s for up to 12 s at a time. Actual intake depends on missing calories, metabolism and available liquid. Cannot drink Sap.",
+            ResinLiquidKg(Rules.DailyKcal(false),true),ResinLiquidKg(Rules.DailyKcal(false),false),
+            ResinLiquidKg(Rules.DailyKcal(true),true),ResinLiquidKg(Rules.DailyKcal(true),false),
+            Rules.EggCost,ResinLiquidKg(Rules.EggCost,true),ResinLiquidKg(Rules.EggCost,false));
         public bool Lightning=>Key=="Lightning";
         public bool SplitsAtOldAge=>true;
         public bool Star => Key=="Starlight";
         internal string NightInfo()
         {
             string condition=SlimeText.Pick(
-                "成年后，热量需高于 4,250 千卡，幸福度需高于 −10。被捕获、收纳或正在分裂时，夜间能力暂停。\n",
-                "Adults need more than 4,250 kcal and Happiness above −10. They must be free, outside storage and not splitting. ");
+                "成年后，热量需高于 2,125 千卡，幸福度需高于 −10。被捕获、收纳或正在分裂时，夜间能力暂停。\n",
+                "Adults need more than 2,125 kcal and Happiness above −10. They must be free, outside storage and not splitting. ");
             if(Key=="Firefly")return condition+SlimeText.Pick(
                 "白天至少 90% 的时间光照达到 1,000 勒克斯，夜晚就会发出 10,000 勒克斯的光。\n吃下偏爱的浆果糕或虫果果酱后，在这份热量耗尽前，亮度会提高到 12,000 勒克斯。",
                 "With at least 1,000 lux for 90% or more of the day, they glow at 10,000 lux at night.\nThey shine at 12,000 lux while they still have calories from their favorites, Berry Sludge or Grubfruit Preserve.");
@@ -478,9 +488,11 @@ namespace Pudding.Slimes
         public int Life => Ultimate ? 150 : Key=="Mossy" || Key=="Smooth" || Key=="Firefly" || IsCat ? 75 :
             Key=="Gamma" || Key=="Resin" || Key=="BlazingSteel" || Creeper || Lightning || IsPudding ? 100 : 50;
         public bool IsPudding => Key=="Pudding";
-        public float Capacity => Star ? UltimateRules.StarCapacity : IsPudding ? 10000 : Rules.Capacity;
+        // Starlight spends its nightly budget directly, without a second metabolism modifier.
+        public float CapacityFor(bool baby) => Star ? UltimateRules.StarCapacity : DailyKcal(baby)*Rules.ReserveCycles;
+        public float Capacity => CapacityFor(false);
         public float FirstMeal => Capacity*.9f;
-        public float EggCost => Capacity*.5f;
+        public float EggCost => Rules.EggCost;
         public float DailyKcal(bool baby) => Star ? 0 : Rules.DailyKcal(baby)*(IsPudding ? 2 : 1);
         public const float CreeperKcalPerKg = 50f;
         public float GelForFood(float kcal) => IsPudding ? kcal/200f : Basic ? Rules.GelKg(kcal) : 0;

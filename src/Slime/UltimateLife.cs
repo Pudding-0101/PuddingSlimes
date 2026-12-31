@@ -43,11 +43,15 @@ namespace Pudding.Slimes
             if(!ultimateStarted)
             {
                 ultimateStarted=true;
-                starEnergy=species.Capacity*.9d;
+                starEnergy=species.CapacityFor(baby)*.9d;
                 energy.value=(float)starEnergy*1000;
             }
             GetComponent<ChoreConsumer>().AddBehaviourPrecondition(UltimateActivity.WorkTag,
                 o=>((SlimeLife)o).Activity!=Task.Free,this);
+            if(species.Star){
+                starEnergy=Math.Min(starEnergy,UltimateRules.StarCapacity);
+                energy.value=(float)starEnergy*1000f;
+            }
             if(species.Experiment) Swell();
         }
         void InheritUltimate(SlimeLife child)

@@ -15,8 +15,8 @@ namespace Pudding.Slimes
             "绒苔史莱姆需要喝清水。含水量低于 180 kg 时会主动寻找可到达的清水，每秒最多吸水 4 kg。",
             "Mossy Slimes need clean Water. Below 180 kg, they seek a reachable pool of Water and drink up to 4 kg/s.");
         static string Fleece => SlimeText.Pick(
-            "成体长出绒毛需要含水量高于 170 kg、热量高于 4,250 千卡且幸福度高于 -10。被捕获、收纳或分裂时暂停生长。",
-            "Adults grow fleece when water exceeds 170 kg, calories exceed 4,250 kcal and Happiness is above -10. Growth pauses while trapped, bagged, stored or splitting.");
+            "成体长出绒毛需要含水量高于 170 kg、热量高于 2,125 千卡且幸福度高于 -10。被捕获、收纳或分裂时暂停生长。",
+            "Adults grow fleece when water exceeds 170 kg, calories exceed 2,125 kcal and Happiness is above -10. Growth pauses while trapped, bagged, stored or splitting.");
         internal static string Hint(bool baby) => Drinking+"\n"+(baby
             ? SlimeText.Pick("幼体正常活动时每周期消耗 2 kg 清水，成年后才会长出绒毛。",
                 "Hatchlings use 2 kg of Water per active cycle and grow fleece only after maturing.")

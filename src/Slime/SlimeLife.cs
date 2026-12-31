@@ -83,7 +83,7 @@ namespace Pudding.Slimes
         internal bool EligibleForJoy => species.CanHug && !baby && !Wild && !Splitting && !Held && !deathStarted && !paid;
         internal float Happiness => mood==null ? 0 : mood.GetTotalValue();
         internal bool WantsMeal(float kcal) => Rules.WantsFood(kcal,Waiting,Splitting,
-            (species??Species.Lookup(gameObject.PrefabID().Name))?.FirstMeal??Rules.FirstMeal);
+            (species??Species.Lookup(gameObject.PrefabID().Name))?.CapacityFor(baby)*.9f??Rules.FirstMeal);
         internal bool NeedsMeal => !IsElectric && energy!=null && WantsMeal(energy.value/1000f);
         private bool SplitConfined => gameObject.HasTag(GameTags.Creatures.Confined);
 
@@ -120,8 +120,8 @@ namespace Pudding.Slimes
         private string Details()
         {
             if(species==null)return "";
-            if(species.Lightning)return (baby?"":SplitOutlook()+"\n\n")+SlimeBook.LightningCharge+"\n"+SlimeText.Pick("储能 ","Stored energy ")+(energy.value/1000f).ToString("0")+" / "+species.Capacity+SlimeText.Pick(" 千卡。"," kcal.")+
-                (baby?"":SlimeText.Pick("产蛋消耗 2,500 千卡。"," Laying costs 2,500 kcal.")+
+            if(species.Lightning)return (baby?"":SplitOutlook()+"\n\n")+SlimeBook.LightningCharge+"\n"+SlimeText.Pick("储能 ","Stored energy ")+(energy.value/1000f).ToString("0")+" / "+species.CapacityFor(baby)+SlimeText.Pick(" 千卡。"," kcal.")+
+                (baby?"":SlimeText.Fmt("产蛋消耗 {0:N0} 千卡。"," Laying costs {0:N0} kcal.",species.EggCost)+
                     SlimeText.Fmt("\n踩踏电荷　{0} / {1} 次","\nStatic charge    {0} / {1} presses",staticPresses,StaticCharge.Capacity)+
                     (RanchBusy?SlimeText.Pick("（照料优先）"," (ranching takes priority)"):
                     StaticFull ? (rod ? SlimeText.Pick("（正在给引雷针充能）"," (charging the rod)") :
@@ -155,12 +155,12 @@ namespace Pudding.Slimes
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 outlook.resolveTooltipCallback=(_,data)=>((SlimeLife)data).Details();
                 waitForNutrition=new StatusItem("PuddingSlimeFoodNeeded",SlimeText.Pick("营养不足，等待繁殖","Breeding on Hold"),
-                    SlimeText.Pick("至少需要胃容量一半的热量才可产出晶体。进食后将继续繁殖。","Needs at least half a stomach of calories to produce a Crystal. Breeding resumes after feeding."),"",
+                    SlimeText.Fmt("至少需要 {0:N0} 千卡才可产出晶体。进食后将继续繁殖。","Needs at least {0:N0} kcal to produce a Crystal. Breeding resumes after feeding.",Rules.EggCost),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
             }
             if(species.Lightning && electricOutlook==null){
                 waitForCharge=new StatusItem("PuddingLightningEggCharge",SlimeText.Pick("储能不足，等待产蛋","Waiting for Egg Energy"),
-                    SlimeText.Pick("储能达到 2,500 千卡后可继续产蛋。","Egg laying resumes at 2,500 kcal."),"",
+                    SlimeText.Fmt("储能达到 {0:N0} 千卡后可继续产蛋。","Egg laying resumes at {0:N0} kcal.",Rules.EggCost),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 electricOutlook=new StatusItem("PuddingElectricLife",SlimeText.Pick("储能、产蛋与分裂","Charge, Eggs and Splitting"),"","",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
@@ -206,12 +206,16 @@ namespace Pudding.Slimes
                 if(waterMeter!=null) waterMeter.value=water;
             }
             energy=a.Calories.Lookup(gameObject);
+            // Clamp excess saved reserves before subscriptions. Do not grant a free refill.
+            float limit=species.CapacityFor(baby)*1000f;
+            if(energy.value>limit)energy.value=limit;
             energy.OnDelta+=OnEnergyDelta;
             wild=a.Wildness.Lookup(gameObject);
             lastAge=age.value;
             mood=gameObject.GetAttributes().Add(Db.Get().CritterAttributes.Happiness);
             anim=GetComponent<KBatchedAnimController>();
             stomach=gameObject.GetSMI<CreatureCalorieMonitor.Instance>();
+            FinishChargeMeal();
             SlimeDigestion.Clean(stomach?.stomach);
             PreferredMeal.Sync(gameObject,preferredKcal);
             string comfortName=species.Key=="Mossy" ? SlimeText.Pick("叶绿素","Chlorophyll") :

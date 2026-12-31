@@ -44,15 +44,15 @@ static class BalanceTests
         double feed=growth+span*cat.DailyKcal(false)+lays*cat.EggCost+recovered*growth;
         int gel=parent.Gel+recovered*offspring.Gel;
         int cans=gel/Rules.TenderGelKg;
-        Near(feed,76750,"ranch feed");
+        Near(feed,69250,"ranch feed");
         Near(gel,1670,"ranch gel");
         Near(cans,41,"whole cans");
         Near(cans*Rules.TenderKcal,123000,"total canned kcal");
         double surplus=cans*Rules.TenderKcal-feed;
-        Near(surplus,46250,"net kcal");
-        Near(surplus/cat.Life,616.666667,"net per breeder cycle");
+        Near(surplus,53750,"net kcal");
+        Near(surplus/cat.Life,716.666667,"net per breeder cycle");
         // Budget 24 cycles per recovered offspring, including growth and starvation.
-        Near(surplus/(cat.Life+24d*recovered),91.222880,"net per head cycle");
+        Near(surplus/(cat.Life+24d*recovered),106.015779,"net per head cycle");
         Near(Rules.TenderDays,30,"shelf life");
         Near(Rules.TenderQuality,3,"can quality");
         for(int eggs=13;eggs<=15;eggs++){
@@ -63,7 +63,7 @@ static class BalanceTests
                 throw new Exception("negative cat ranch balance");
         }
         double[] happiness={0,8,10,13};
-        double[] target={11.67,41.67,49.17,60.42};
+        double[] target={11.33,35.33,41.33,50.33};
         for(int i=0;i<happiness.Length;i++)
         {
             double rate=(1+2.25*happiness[i])/30;
@@ -72,7 +72,7 @@ static class BalanceTests
         }
         Near(Rules.RawEggKg,2,"raw egg per crystal");
         Near(Rules.EggGelKg,8,"gel per crystal");
-        Near(Rules.RawEggKg*1600-Rules.EggCost,700,"raw egg net");
+        Near(Rules.RawEggKg*1600-Rules.EggCost,1200,"raw egg net");
         foreach(float mass in new[]{0f,2.5f,10f,30f,1000f})
         {
             Rules.SplitEgg(mass,out float rawEgg,out float eggGel);
@@ -85,7 +85,7 @@ static class BalanceTests
         Near(100*.1/1.1,9.09,"first morph share",.005);
         Near(100*.9-4*.375,88.5,"steel yield");
         Near(100*.9+4,88.5+4*1.375,"steel mass");
-        Near((1000+5000*(1+2.25*13)/60)*.005,17.60,"pudding",.005);
+        Near((1000+Species.Lookup("PuddingPuddingSlime").EggCost*(1+2.25*13)/60)*.005,10.04,"pudding",.005);
         Near(6000*.005/5,6,"caramel servings");
         Near(525*2-1000,50,"day surplus");
         Near(1000/75.0*75,1000,"night budget");

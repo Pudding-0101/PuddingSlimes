@@ -30,11 +30,12 @@ namespace Pudding.Slimes
 
             // Use the same kcal amount that SlimeLife.OnLaid deducts for a successful lay.
             string kcal=species.EggCost.ToString("#,0.##",CultureInfo.InvariantCulture);
+            string percent=(100f*species.EggCost/species.Capacity).ToString("0.##",CultureInfo.InvariantCulture);
             string line=species.Lightning
-                ? SlimeText.Fmt("每次繁殖消耗 {0} 千卡，相当于储能上限的一半。",
-                      "Each breeding costs {0} kcal, half the maximum stored energy.",kcal)
-                : SlimeText.Fmt("每次繁殖消耗 {0} 千卡，相当于胃容量的一半。",
-                      "Each breeding costs {0} kcal, half the stomach capacity.",kcal);
+                ? SlimeText.Fmt("每次繁殖消耗 {0} 千卡，相当于储能上限的 {1}%。",
+                      "Each breeding costs {0} kcal, {1}% of the maximum stored energy.",kcal,percent)
+                : SlimeText.Fmt("每次繁殖消耗 {0} 千卡，相当于胃容量的 {1}%。",
+                      "Each breeding costs {0} kcal, {1}% of the stomach capacity.",kcal,percent);
             return string.IsNullOrEmpty(text)?line:text+"\n\n"+line;
         }
     }

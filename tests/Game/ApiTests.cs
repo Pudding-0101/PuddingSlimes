@@ -451,6 +451,15 @@ static class ApiTests
     }
     static void CheckPopAppearance(Assembly mod)
     {
+        var lifeType=mod.GetType("Pudding.Slimes.SlimeLife",true);
+        const BindingFlags hidden=BindingFlags.Instance|BindingFlags.NonPublic;
+        var transfer=lifeType.GetMethod("InheritCharge",hidden);
+        var waitingLife=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(lifeType);
+        var oldMeal=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(transfer.GetParameters()[1].ParameterType);
+        transfer.Invoke(waitingLife,new object[]{37.5f,oldMeal});
+        Check(Convert.ToDouble(lifeType.GetField("lastAge",hidden).GetValue(waitingLife))==37.5 &&
+            lifeType.GetField("age",hidden).GetValue(waitingLife)==null,"charged replacement before OnSpawn uses source age");
+        Check(ReferenceEquals(lifeType.GetField("incomingChargeMeal",hidden).GetValue(waitingLife),oldMeal),"defer pending sand until target monitor spawns");
         var resize=mod.GetType("Pudding.Slimes.PopTurn",true).GetMethod("SetWorldSize",BindingFlags.Static|BindingFlags.NonPublic);
         var controller=resize.GetParameters()[0].ParameterType;
         var body=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(controller);
@@ -1394,7 +1403,7 @@ static class ApiTests
             string tip=(string)Call("MossWater","Hint",baby);
             Check(tip.Contains(english?"need clean Water":"需要喝清水") && tip.Contains("180 kg") &&
                 tip.Contains("4 kg") && tip.Contains(baby?"2 kg":"20 kg"),"Mossy drinking hint "+baby);
-            Check(tip.Contains("170 kg")==!baby && tip.Contains("4,250")==!baby,"adult fleece conditions "+baby);
+            Check(tip.Contains("170 kg")==!baby && tip.Contains("2,125")==!baby,"adult fleece conditions "+baby);
         }
         for(int tier=1;tier<=3;tier++)for(int stat=0;stat<6;stat++){
             int initial=(int)Call("BionicRules","Initial",tier,stat);
@@ -1428,10 +1437,10 @@ static class ApiTests
                 Check(tip==baseTip,"no hidden fertility hint "+key);
                 continue;
             }
-            string kcal=key=="Pudding"?"5,000":"2,500";
+            string kcal="2,000";
             string store=key=="Lightning"?(english?"stored energy":"储能上限"):(english?"stomach capacity":"胃容量");
             Check(tip.StartsWith(baseTip+"\n\n") && tip.Split('\n').Length==5,"one extra breeding paragraph "+key);
-            Check(tip.Contains(kcal+(english?" kcal":" 千卡")) && tip.Contains(english?"half":"一半") &&
+            Check(tip.Contains(kcal+(english?" kcal":" 千卡")) && tip.Contains(key=="Pudding"?"40%":"80%") &&
                 tip.Contains(store),"actual localized breeding cost "+key);
         }
         foreach(string id in new[]{"Hatch","Pacu","PuddingQueenSlime","PuddingPrincessSlime","PuddingBionicSlime",""})
@@ -1486,7 +1495,7 @@ static class ApiTests
             if(key=="Firefly" || key=="Gamma"){
                 string help=(string)kind.GetType().GetMethod("NightInfo",flags).Invoke(kind,null);
                 Text(help,"night conditions "+key);
-                Check(help.Contains("4,250") && help.Contains("−10"),"adult health gates "+key);
+                Check(help.Contains("2,125") && help.Contains("−10"),"adult health gates "+key);
                 if(key=="Firefly")Check(help.Contains("90%") && help.Contains("1,000") && help.Contains("10,000") &&
                     help.Contains("12,000") && help.Contains(english?"Berry Sludge":"浆果糕") &&
                     help.Contains(english?"Grubfruit Preserve":"虫果果酱"),"firefly light and food bonus");
@@ -1661,20 +1670,20 @@ static class ApiTests
                         && charging.Contains("85%"),"nighttime charge and morning threshold");
                     Check((float)Get("VoltRules","Watts")==480 && (float)Get("VoltRules","JPerKcal")==10 &&
                         (float)Get("VoltRules","Output")==400 && (float)Get("VoltRules","Period")==2,"charging and button ratings");
-                    float Request(float cal)=>(float)Call("VoltRules","Demand",cal,5000000f);
+                    float Request(float cal)=>(float)Call("VoltRules","Demand",cal,2500000f);
                     float Credit(float watts)=>(float)Call("VoltRules","Calories",watts);
                     Check(Request(0)==480 && Credit(480)==9600 && Credit(0)==0,"200 ms powered and unpowered charge");
-                    Check(Request(5000000)==0 && Request(5000001)==0 && Request(4999000)==50 &&
-                        Credit(Request(4999000))==1000,"limit final charge to remaining capacity");
-                    float energyCal=2000000f,joules=0;
-                    for(int tick=0;tick<312;tick++){
+                    Check(Request(2500000)==0 && Request(2500001)==0 && Request(2499000)==50 &&
+                        Credit(Request(2499000))==1000,"limit final charge to remaining capacity");
+                    float energyCal=104800f,joules=0;
+                    for(int tick=0;tick<249;tick++){
                         float draw=Request(energyCal);
                         joules+=draw*.2f;
                         energyCal+=Credit(draw);
                     }
-                    Check(energyCal==4995200 && Request(energyCal)==240,"half tick remaining after 62.4 seconds");
+                    Check(energyCal==2495200 && Request(energyCal)==240,"half tick remaining after 49.8 seconds");
                     float tail=Request(energyCal);
-                    Check(energyCal+Credit(tail)==5000000 && joules+tail*.2f==30000,"recover 3000 kcal for 30 kJ");
+                    Check(energyCal+Credit(tail)==2500000 && joules+tail*.2f==23952,"recover 2395.2 kcal for 23.952 kJ");
                 }
             }
             foreach(string royal in new[]{"Princess","Queen"}){
@@ -3713,6 +3722,14 @@ static class ApiTests
             }
         }
         var hashes=new HashSet<string>(Enum.GetNames(game.GetType("SimHashes",true)));
+        var resinDietText=(string)speciesType.GetMethod("ResinDietHint").Invoke(null,null);
+        foreach(string amount in new[]{"120 kg","60 kg","12 kg","6 kg","480 kg","240 kg","2,000"})
+            Check(resinDietText.Contains(amount),"resin codex "+amount);
+        var resinSetup=mod.GetType("Pudding.Slimes.Variants",true).GetMethod("Configure");
+        var resinRows=(System.Collections.IList)Activator.CreateInstance(resinSetup.GetParameters()[3].ParameterType);
+        var resinKind=speciesType.GetMethod("Lookup").Invoke(null,new object[]{"PuddingResinSlime"});
+        resinSetup.Invoke(null,new object[]{null,resinKind,true,resinRows});
+        Check(resinRows.Count==3,"three liquid energy densities");
         foreach(string liquid in new[]{"PhytoOil","SugarWater","NaturalResin"})
         {
             Check(hashes.Contains(liquid),"plastic feed element "+liquid);
@@ -3728,6 +3745,12 @@ static class ApiTests
             float mass=(float)diet.GetMethod("ConvertCaloriesToConsumptionMass").Invoke(row,new object[]{500000f});
             Check(Math.Abs(calories-(oil?250000f:500000f))<.1f,"calories per 60kg "+liquid);
             Check(Math.Abs(mass-(oil?120f:60f))<.001f,"kg per 500kcal "+liquid);
+            var liveRow=resinRows.Cast<object>().Single(r=>((System.Collections.IEnumerable)diet.GetProperty("consumedTags").GetValue(r)).Cast<object>().Single().ToString()==liquid);
+            foreach(float kcal in new[]{50f,500f,2000f}){
+                float actual=(float)diet.GetMethod("ConvertCaloriesToConsumptionMass").Invoke(liveRow,new object[]{kcal*1000f});
+                float book=(float)speciesType.GetMethod("ResinLiquidKg").Invoke(null,new object[]{kcal,oil});
+                Check(Math.Abs(actual-book)<.001f && Math.Abs(book-kcal*(oil?.24f:.12f))<.001f,"resin registered kcal and kg "+liquid);
+            }
             samples++;
         }
         foreach(object spec in (Array)speciesType.GetField("All").GetValue(null))

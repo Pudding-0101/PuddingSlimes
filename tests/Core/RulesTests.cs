@@ -48,7 +48,7 @@ static class RulesTests
         var star=Species.Lookup("PuddingStarlightSlime");
         var tree=Species.Lookup("PuddingExperimentSlime");
         Assert(star.Star && tree.Experiment && tree.Space==24 && star.Space==24 && star.Life==150 && tree.Life==150,"ultimate species");
-        Assert(star.Capacity==10000 && tree.Size(false)==2 && tree.Size(true)==1 && star.Size(false)==1,"ultimate size");
+        Assert(star.Capacity==5000 && tree.Size(false)==2 && tree.Size(true)==1 && star.Size(false)==1,"ultimate size");
         foreach(bool wild in new[]{true,false}) {
             foreach(var form in new[]{star,tree})
             {
@@ -76,7 +76,7 @@ static class RulesTests
         Assert(UltimateRules.ExposeCore(200,99999,400)==200 && UltimateRules.ExposeCore(200,100000,400)==600,"core sunlight");
         Assert(UltimateRules.RateText(UltimateRules.StarRate(false,false,20000,3999))=="+2 千卡/秒","day readout");
         Assert(UltimateRules.RateText(UltimateRules.StarRate(false,true,100000,3999))=="-13.33 千卡/秒","night readout");
-        Assert(UltimateRules.StarRate(false,false,19999,3999)==0 && UltimateRules.StarRate(false,false,30000,10000)==0 &&
+        Assert(UltimateRules.StarRate(false,false,19999,3999)==0 && UltimateRules.StarRate(false,false,30000,5000)==0 &&
             UltimateRules.StarRate(false,true,0,0)==0 && UltimateRules.StarRate(true,false,40000,3000)==0,"no false gains");
         foreach(bool night in new[]{false,true})
         foreach(int light in new[]{0,19999,20000,100000})
@@ -88,19 +88,19 @@ static class RulesTests
         }
         Assert(UltimateRules.SunKcal*500==UltimateRules.NightKcal && UltimateRules.DaySeconds*UltimateRules.SunKcal-UltimateRules.NightKcal==50,"star energy break-even");
         Assert(star.DailyKcal(false)==0 && star.DailyKcal(true)==0,"no second metabolism");
-        double e=8900,day=0,pct=0;
+        double e=3900,day=0,pct=0;
         void Step(bool night,bool adult,bool clear,int lux,double dt) => UltimateRules.SkyStep(night,adult,clear,lux,dt,ref e,ref day,ref pct);
         Step(false,true,true,19999,525);
-        Assert(e==8900 && day==0,"dim daylight");
+        Assert(e==3900 && day==0,"dim daylight");
         Step(false,true,true,20000,525);Step(true,true,true,100000,75);
-        Assert(Math.Abs(pct-.1)<1e-8 && e==8950,"daily budget");
-        pct=0;day=262.5;e=10000;Step(true,true,true,0,75);
+        Assert(Math.Abs(pct-.1)<1e-8 && e==3950,"daily budget");
+        pct=0;day=262.5;e=5000;Step(true,true,true,0,75);
         Assert(Math.Abs(pct-.05)<1e-8,"half day");
-        pct=0;e=8600;day=525;Step(true,true,true,0,75);
-        Assert(Math.Abs(pct-.01)<1e-8 && e==7600,"threshold crossing");
-        pct=0;e=10000;Step(true,true,false,0,75);Step(true,false,true,0,75);
-        Assert(pct==0 && e==8000,"no reward when covered or young");
-        e=9000;
+        pct=0;e=3600;day=525;Step(true,true,true,0,75);
+        Assert(Math.Abs(pct-.01)<1e-8 && e==2600,"threshold crossing");
+        pct=0;e=5000;Step(true,true,false,0,75);Step(true,false,true,0,75);
+        Assert(pct==0 && e==3000,"no reward when covered or young");
+        e=4000;
         for(int d=0;d<10;d++){
             day=0;
             for(int i=0;i<2625;i++)Step(false,true,true,30000,.2);
@@ -224,9 +224,9 @@ static class RulesTests
         Assert(spark.SplitsAtOldAge && spark.Egg=="PuddingLightningSlimeCrystal","lightning uses existing hatchable egg");
         foreach(int sparkPercent in new[]{0,49,50,89,90,100}){
             int sparkEggs=0;
-            var sparkPhase=Rules.Advance(Phase.Growing,99,100,false,1,94*600*sparkPercent/100,4500,false,ref sparkEggs,spark.FirstMeal);
+            var sparkPhase=Rules.Advance(Phase.Growing,99,100,false,1,94*600*sparkPercent/100,2250,false,ref sparkEggs,spark.FirstMeal);
             Assert(sparkPhase==Phase.Waiting && sparkEggs==(sparkPercent>=90?4:sparkPercent>=50?3:2),"charge boundary and happiness "+sparkPercent);
-            sparkPhase=Rules.Advance(sparkPhase,99.9,100,false,1,0,4501,false,ref sparkEggs,spark.FirstMeal);
+            sparkPhase=Rules.Advance(sparkPhase,99.9,100,false,1,0,2251,false,ref sparkEggs,spark.FirstMeal);
             var sparkLoot=Rules.Drops(false,false,true,sparkPhase,sparkEggs);
             Assert(sparkPhase==Phase.Splitting && sparkLoot.Eggs==sparkEggs && sparkLoot.Gel+10*sparkEggs==90 && sparkLoot.Core==10,"lightning mass "+sparkPercent);
             Assert(Rules.Drops(false,false,false,sparkPhase,sparkEggs).Eggs==0,"early death leaves no lightning sparkEggs");
@@ -275,15 +275,15 @@ static class RulesTests
         var dessert=Species.Lookup("PuddingPuddingSlimeCrystal");
         Assert(dessert!=null && dessert.IsPudding && !dessert.Basic && dessert.Core==null && dessert.Life==100,"dessert identity");
         Assert(dessert.Anim=="pudding_pudding_slime" && dessert.Targets.Length==0,"dessert asset and breeding");
-        Assert(dessert.DailyKcal(true)==100 && dessert.DailyKcal(false)==1000 && dessert.Capacity==10000,"pudding nutrition");
-        Assert(dessert.FirstMeal==9000 && dessert.EggCost==5000 && dessert.GelForFood(6000)==30 && dessert.GelForFood(5000)==25,"pudding gel");
-        Assert(!Rules.WantsFood(9000,false,false,dessert.FirstMeal)&&Rules.WantsFood(8999,false,false,dessert.FirstMeal),"dessert hunger");
+        Assert(dessert.DailyKcal(true)==100 && dessert.DailyKcal(false)==1000 && dessert.Capacity==5000,"pudding nutrition");
+        Assert(dessert.FirstMeal==4500 && dessert.EggCost==2000 && dessert.GelForFood(6000)==30 && dessert.GelForFood(5000)==25,"pudding gel");
+        Assert(!Rules.WantsFood(4500,false,false,dessert.FirstMeal)&&Rules.WantsFood(4499,false,false,dessert.FirstMeal),"dessert hunger");
         Assert(Species.CoolDessert(273.15f)&&Species.CoolDessert(278.15f)&&!Species.CoolDessert(272.15f)&&!Species.CoolDessert(279.15f),"cool dessert");
         Assert(dessert.Edible("PuddingPlainCustard")&&dessert.Edible("PuddingCaramelCustard")&&dessert.Edible("BerryPie")&&!dessert.Eats("Dirt"),"desserts only");
         int frozen=0;
-        var step=Rules.Advance(Phase.Growing,99,100,false,5,0,9000,false,ref frozen,dessert.FirstMeal);
+        var step=Rules.Advance(Phase.Growing,99,100,false,5,0,4500,false,ref frozen,dessert.FirstMeal);
         Assert(step==Phase.Waiting&&frozen==2,"dessert split threshold");
-        Assert(Rules.Advance(step,99.1,100,false,5,0,9001,false,ref frozen,dessert.FirstMeal)==Phase.Splitting,"dessert split start");
+        Assert(Rules.Advance(step,99.1,100,false,5,0,4501,false,ref frozen,dessert.FirstMeal)==Phase.Splitting,"dessert split start");
         foreach(var s in Species.All)
         {
             foreach(string key in s.Targets)
@@ -368,10 +368,24 @@ static class RulesTests
             Assert(offset==(s.IsPudding||!s.CanHug||s.Lightning||s.IsCat?0:100),"gift pool total");
         }
         Assert(Species.All[0].Eats("PrickleFruit") && !Species.All[1].Eats("PrickleFruit"), "crop restriction");
-        Assert(!Rules.WantsFood(4500,false,false) && Rules.WantsFood(4500,true,false),"90% boundary");
-        Assert(!Rules.WantsFood(1,true,true) && !Rules.WantsFood(4501,true,false),"no extra food");
+        Assert(!Rules.WantsFood(2250,false,false) && Rules.WantsFood(2250,true,false),"90% boundary");
+        Assert(!Rules.WantsFood(1,true,true) && !Rules.WantsFood(2251,true,false),"no extra food");
         Assert(Rules.GelKg(300+400)==14 && Rules.GelKg(500)==10,"gel per kcal");
         Assert(Rules.DailyKcal(true)*10==Rules.DailyKcal(false),"young metabolism");
+        foreach(var kind in Species.Creatures){
+            foreach(bool baby in new[]{false,true}){
+                float day=kind.Star ? UltimateRules.NightKcal : kind.DailyKcal(baby);
+                Assert(kind.CapacityFor(baby)==5*day,"five cycles "+kind.Key+" baby="+baby);
+            }
+            if(kind.Ultimate)continue;
+            Assert(kind.EggCost==2000 && kind.Capacity>=kind.EggCost,"fixed egg debit "+kind.Key);
+            int locked=0;
+            float spent=kind.Capacity-kind.EggCost;
+            var phase=Rules.Advance(Phase.Growing,kind.Life-1,kind.Life,false,1,0,spent,false,ref locked,kind.FirstMeal);
+            Assert(phase==Phase.Waiting,"no split without refill after lay "+kind.Key);
+            Assert(Rules.Advance(phase,kind.Life-.5,kind.Life,false,1,0,kind.FirstMeal,false,ref locked,kind.FirstMeal)==Phase.Waiting,"strict 90% "+kind.Key);
+            Assert(Rules.Advance(phase,kind.Life-.5,kind.Life,false,1,0,kind.FirstMeal+1,false,ref locked,kind.FirstMeal)==Phase.Splitting,"replenished "+kind.Key);
+        }
         Assert(CoreExchange.Amount(1,1)==1 && CoreExchange.Amount(10,10)==10,"equal mass core conversion");
         Assert(CoreExchange.Amount(.99f,.99f)==0 && CoreExchange.Amount(10,.9f)==0,"one kg minimum");
         Assert(CoreExchange.Amount(10,6.5f)==6.5f && CoreExchange.Amount(2,3)==2,"no reserved mass");
@@ -384,10 +398,10 @@ static class RulesTests
             Assert(Rules.Count(false,t*.9-.01,years)==3 && Rules.Count(false,t*.9,years)==4,"90%");
             Assert(!Rules.Reproduces(years-1,years,false,8) && !Rules.Reproduces(12,years,true,13),"window");
             Assert(Rules.Reproduces(5,years,false,-9) && !Rules.Reproduces(5,years,false,-10),"misery");
-            var phase=Rules.Advance(Phase.Growing,years-1,years,false,1,t*.5,4500,false,ref n);
+            var phase=Rules.Advance(Phase.Growing,years-1,years,false,1,t*.5,2250,false,ref n);
             Assert(phase==Phase.Waiting && n==3,"exactly 90% waits");
             Assert(Rules.Advance(phase,years,years,false,9,t,5000,false,ref n)==Phase.Waiting,"late meal");
-            phase=Rules.Advance(phase,years-.8,years,false,-9,t,4500.1f,false,ref n);
+            phase=Rules.Advance(phase,years-.8,years,false,-9,t,2250.1f,false,ref n);
             Assert(phase==Phase.Splitting && n==3,"snapshot");
             Assert(Rules.Drops(false,false,false,phase,n).Eggs==0,"attack cancels eggs");
             phase=Rules.Advance(Phase.Growing,years-1,years,false,0,t,5000,false,ref n);

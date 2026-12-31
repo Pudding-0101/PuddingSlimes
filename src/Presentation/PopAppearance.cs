@@ -5,6 +5,22 @@ namespace Pudding.Slimes
 {
     public sealed partial class SlimeLife
     {
+        // SetActive can return before this component's OnSpawn on Moono. Keep the
+        // source's unsettled diet entries until the target calorie monitor is ready.
+        private CreatureCalorieMonitor.Stomach incomingChargeMeal;
+        private void InheritCharge(float sourceAge,CreatureCalorieMonitor.Stomach meal)
+        {
+            lastAge=sourceAge;
+            incomingChargeMeal=meal;
+            FinishChargeMeal();
+        }
+        private void FinishChargeMeal()
+        {
+            if(incomingChargeMeal==null || stomach?.stomach?.diet==null)return;
+            SlimeDigestion.Mature(incomingChargeMeal,stomach.stomach,charging:true);
+            incomingChargeMeal=null;
+        }
+
         // Like maturation, create the actual target prefab so saves, filters and the
         // creature index agree. Do not dispatch a death or a growth event.
         private bool ReplaceChargedPop()
@@ -32,8 +48,7 @@ namespace Pudding.Slimes
                 var target=amount.amount.Lookup(next);
                 if(target!=null)target.value=amount.value;
             }
-            life.lastAge=life.age.value;
-            SlimeDigestion.Mature(stomach?.stomach,life.stomach?.stomach,charging:true);
+            life.InheritCharge(age.value,stomach?.stomach);
             next.GetComponent<Effects>().CopyEffects(GetComponent<Effects>());
             var name=GetComponent<UserNameable>()?.savedName;
             if(!string.IsNullOrEmpty(name))next.GetComponent<UserNameable>()?.SetName(name);

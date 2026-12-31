@@ -328,6 +328,13 @@ namespace Pudding.Slimes
                     "• 每次成功踩下[BigButton]积攒 1 次电荷，跨周期保留。\n• 攒满 100 次后会气鼓鼓，停止踩踏。照料和夜间充电照常。\n• 白天前往最近能到达且未满的[LightningRod]。充能 2 秒后，踩踏计数归零，无需等待引雷针放电。夜间储能不受影响。",
                     "• Each successful press of a [BigButton] adds one static charge. It carries over between cycles.\n• After 100 presses the Slime sulks and stops pressing. It can still be groomed and recharge at night.\n• By day it seeks the nearest reachable [LightningRod] with room. The 2 s transfer resets its counter without draining food energy. It can leave before the rod fires.")));
             }
+            if(s?.Key=="Resin")
+                rows.Add(Section(SlimeText.Pick("液体用量","Liquid Intake"),Species.ResinDietHint()));
+            if(s!=null && !s.Ultimate)
+                rows.Add(Section(SlimeText.Pick("代谢与繁殖","Metabolism and Breeding"),SlimeText.Fmt(
+                    "成体每周期基础消耗 {0:N0} 千卡，上限 {1:N0} 千卡。幼体每周期基础消耗 {2:N0} 千卡，上限 {3:N0} 千卡。\n每次产蛋消耗 {4:N0} 千卡。驯养个体进入最后 1 周期时需快乐，且剩余热量超过上限的 90% 才能开始寿终分裂。",
+                    "Adults use {0:N0} kcal per cycle and store {1:N0} kcal. Hatchlings use {2:N0} kcal per cycle and store {3:N0} kcal.\nEach egg costs {4:N0} kcal. Tame adults must be happy at the start of the last cycle and above 90% energy to begin splitting.",
+                    s.DailyKcal(false),s.Capacity,s.DailyKcal(true),s.CapacityFor(true),s.EggCost)));
             if(s?.Creeper==true || s?.Key=="Lightning")
                 rows.Add(Section(SlimeText.Pick("爆炸免疫","Blast Immunity"),BlastGuide.Immunity));
             if(s?.Creeper==true)

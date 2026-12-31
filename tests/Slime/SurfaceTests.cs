@@ -180,11 +180,11 @@ public class SimMessages {
 }
 namespace Pudding.Slimes {
  
- public class Energy {public float value=4050000; public float GetMax()=>5000000;}
+ public class Energy {public float value=2050000; public float GetMax()=>2500000;}
  public sealed partial class SlimeLife:KMonoBehaviour{
  public bool paid,deathStarted,Splitting,Held,pending,RanchBusy;
  public Energy energy=new Energy();public float water=160;public Species species=Species.Lookup("PuddingResinSlime"); public float moistFor;public void WetTick(float dt)=>TickMoisture(dt);
- public bool NeedsMeal=>energy.value<4500000;
+ public bool NeedsMeal=>energy.value<2250000;
  public void Tick()=>TickLiquid(Grid.PosToCell(gameObject),.2f,species.Key=="Mossy");
  public bool Source(int c)=>LiquidSource(c,out _);
  }
@@ -294,9 +294,9 @@ public class Verify {
    Game.Instance.massConsumedCallbackManager.Complete(.3f);
    l.Tick();Check(!l.pending&&SimMessages.count==before+1,"no more oil during ranching");
    l.RanchBusy=false;
-   Check(!l.pending && l.energy.value==4051250f && g.events==1,"actual 300g oil credits 1250 cal once");
+   Check(!l.pending && l.energy.value==2051250f && g.events==1,"actual 300g oil credits 1250 cal once");
    l.Tick();Game.Instance.massConsumedCallbackManager.Complete(0);
-   Check(l.energy.value==4051250f && g.events==1,"zero delivery");
+   Check(l.energy.value==2051250f && g.events==1,"zero delivery");
    foreach(var liquid in new[]{SimHashes.SugarWater,SimHashes.NaturalResin}){
     Grid.Element[18].id=liquid;float prev=l.energy.value;l.Tick();Game.Instance.massConsumedCallbackManager.Complete(.3f);
     Check(l.energy.value-prev==2500,"nectar / natural resin give twice the calories per kg of oil");
@@ -305,17 +305,67 @@ public class Verify {
     Grid.Element[18].id=wrong;l.Tick();Check(!l.CanSip&&!l.pending,"wrong liquid ignored");
    }
    Grid.Element[18].id=SimHashes.PhytoOil;
-   l.energy.value=4999900;l.Tick();
+   l.energy.value=2499900;l.Tick();
    float oilToFull=SimMessages.mass;
    Check(Math.Abs(oilToFull-.024f)<.0001f,"oil intake limited to remaining 100 cal");
    Game.Instance.massConsumedCallbackManager.Complete(oilToFull);
-   Check(!l.CanSip && l.energy.value==5000000,"full stop on oil");
+   Check(!l.CanSip && l.energy.value==2500000,"full stop on oil");
    Grid.Element[18].id=SimHashes.SugarWater;
-   l.energy.value=4999900;l.Tick();
+   l.energy.value=2499900;l.Tick();
    Check(l.pending && Math.Abs(2f*SimMessages.mass-oilToFull)<.00001f,"same deficit needs twice as much oil as nectar");
    Game.Instance.massConsumedCallbackManager.Complete(SimMessages.mass);
-   Check(!l.CanSip && !l.CanSeekLiquid && l.energy.value==5000000,"full stop");
-   l.EndLiquid(); l.energy.value=4250000;
+   Check(!l.CanSip && !l.CanSeekLiquid && l.energy.value==2500000,"full stop");
+   l.EndLiquid();
+   // Simulate the draw state independently of animation frame count and render FPS.
+   // Only the simulation callback is allowed to credit calories.
+   foreach(var pool in new[]{SimHashes.SugarWater,SimHashes.NaturalResin,SimHashes.PhytoOil}){
+    Grid.Element[18].id=pool;
+    foreach(int ticks in new[]{1,30,60}){
+     foreach(int latency in new[]{1,2}){
+      l.energy.value=1500000;
+      for(int k=0;k<8;k++)l.Tick();
+      l.BeginLiquid();int oldCount=SimMessages.count;
+      for(int k=0;k<5;k++)l.Tick();
+      Check(SimMessages.count==oldCount,"no pre-animation mass");
+      float total=0;
+      l.Sip(true);
+      for(int k=0;k<ticks;k++){
+       l.Tick();
+       Check(l.pending && SimMessages.mass<=.80001f,"single bounded 200 ms request");
+       if((k+1)%latency==0){
+        total+=SimMessages.mass;
+        Game.Instance.massConsumedCallbackManager.Complete(SimMessages.mass);
+       }
+      }
+      l.Sip(false);l.EndLiquid();
+      if(l.pending){
+       total+=SimMessages.mass;
+       Game.Instance.massConsumedCallbackManager.Complete(SimMessages.mass);
+      }
+      int stopped=SimMessages.count;
+      for(int k=0;k<6;k++)l.Tick();
+      Check(SimMessages.count==stopped && stopped-oldCount==(ticks+latency-1)/latency,"no swallow debit or duplicate");
+      Check(Math.Abs(total-.8f*(stopped-oldCount))<.0001f,"drink by simulation seconds");
+      float expected=total*(pool==SimHashes.PhytoOil ? 250000f : 500000f)/60f;
+      Check(Math.Abs(l.energy.value-1500000-expected)<10,"same calories per kg at any callback delay");
+      if(ticks==60)Console.WriteLine("DRINK "+pool+" 12s interval="+(latency*.2f)+"s mass="+total.ToString("0.0")+"kg");
+     }
+    }
+    // A partially filled stomach or a nearly exhausted pool can end a sip mid-tick.
+    l.energy.value=1500000;
+    Grid.Mass[18]=25f;g.transform.pos=Grid.CellToPosCBC(18);
+    for(int k=0;k<8;k++)l.Tick();
+    l.BeginLiquid();l.Sip(true);int requests=0;
+    while(l.CanSip && requests<60){
+     l.Tick();Check(l.pending && SimMessages.mass<=.80001f,"no one-step 25 kg draw");
+     Grid.Mass[18]-=SimMessages.mass;
+     Game.Instance.massConsumedCallbackManager.Complete(SimMessages.mass);
+     ++requests;
+    }
+    Check(requests==32 && Grid.Mass[18]==0,"25 kg via 31 full draws and a remainder");
+    l.Sip(false);l.EndLiquid();Grid.Mass[18]=798.3f;g.transform.pos=Grid.CellToPosCBC(30);
+   }
+   l.energy.value=2125000;
    Fill(30,20,800);Grid.Element[30].id=SimHashes.Resin;Check(!l.Source(30),"no piercing sap");
    Fill(30,0,800);Fill(18,7,800);Fill(30,3,800);g.transform.pos=Grid.CellToPosCBC(18);Step(s);
    Check(Grid.PosToCell(g)==30 && !Grid.IsNavigatableLiquid(30),"thin bottom covered by liquid");

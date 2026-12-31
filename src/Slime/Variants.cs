@@ -24,7 +24,9 @@ namespace Pudding.Slimes
                 case "Lightning": case "Cat": case "Experiment": case "Starlight": case "Pudding": break;
                 case "Mossy": Feed("Dirt",20); Feed("PuddingPlasticFeed",1); break;
                 case "Resin":
-                    foreach(string liquid in s.Crops) Feed(liquid,Species.PlasticMealKg(liquid==nameof(SimHashes.PhytoOil)));
+                    foreach(string liquid in s.Crops)
+                        diet.Add(new Diet.Info(new HashSet<Tag>{liquid},Tag.Invalid,
+                            Species.ResinCaloriesPerKg(liquid==nameof(SimHashes.PhytoOil)),0f));
                     break;
                 case "Smooth":
                     string[] ores={"Cuprite","IronOre","GoldAmalgam","AluminumOre","Cobaltite","NickelOre","ZincOre","Wolframite","Galena","Cinnabar",SlimeField.TinOre,SlimeField.TitaniumOre};
@@ -182,7 +184,7 @@ namespace Pudding.Slimes
                 { r.emitRads=rate; r.SetEmitting(rate>0); if(rate>0) r.Refresh(); }
             }
         }
-        internal bool Thriving => energy!=null && energy.value>4250000 && Happiness > -10 && !Held && !Splitting;
+        internal bool Thriving => energy!=null && energy.value>energy.GetMax()*.85f && Happiness > -10 && !Held && !Splitting;
         internal bool Grows => Thriving && (species.Key!="Mossy" || water>170);
         void Absorb(int cell,float dt,bool moss)
         {

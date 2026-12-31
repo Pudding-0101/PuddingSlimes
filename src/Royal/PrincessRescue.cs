@@ -68,8 +68,9 @@ namespace Pudding.Slimes
 
             var a=Db.Get().Amounts;
             var trait=Db.Get().CreateTrait(traitId,name,description,null,false,null,true,true);
-            trait.Add(new AttributeModifier(a.Calories.maxAttribute.Id,queen?40000000f:10000000f,name));
-            trait.Add(new AttributeModifier(a.Calories.deltaAttribute.Id,-(queen?4000000f:1000000f)/600f,name));
+            float dailyCalories=queen?4000000f:1000000f;
+            trait.Add(new AttributeModifier(a.Calories.maxAttribute.Id,dailyCalories*Rules.ReserveCycles,name));
+            trait.Add(new AttributeModifier(a.Calories.deltaAttribute.Id,-dailyCalories/Rules.Cycle,name));
             trait.Add(new AttributeModifier(a.HitPoints.maxAttribute.Id,queen?100:25,name));
             // ONI measures calories per kg in cal, conversion by consumed mass.
             float calories=jelly.CaloriesPerUnit;
@@ -151,6 +152,7 @@ namespace Pudding.Slimes
             base.OnSpawn();
             if (origin == Origin.Unknown) origin = Origin.Sandbox;
             calories=Db.Get().Amounts.Calories.Lookup(gameObject);
+            if(calories.value>calories.GetMax())calories.value=calories.GetMax();
             mood=gameObject.GetAttributes().Add(Db.Get().CritterAttributes.Happiness);
             hunger=new AttributeModifier(mood.Id,-10f,SlimeText.Pick("饥饿","Hungry"));
             calories.OnDelta+=SpendMeal;

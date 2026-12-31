@@ -174,7 +174,7 @@ public class Anim:Obj {
     public void Play(string name,KAnim.PlayMode mode=KAnim.PlayMode.Once)=>CurrentAnim.name=name;
     public void Queue(string name,KAnim.PlayMode mode){}
 }
-public class Cal {public float value=5000000;public void ApplyDelta(float cal)=>value+=cal;}
+public class Cal {public float value=2500000;public void ApplyDelta(float cal)=>value+=cal;}
 namespace Pudding.Slimes {
     public sealed partial class SlimeLife:KMonoBehaviour {
         Species species;
@@ -259,20 +259,20 @@ namespace Pudding.Slimes {
             Check(pad.contacts==100 && a.staticPresses==100 && !a.CanPressButton && tick>=992 && tick<=995,"exactly 100 real contacts");
             op.IsOperational=otherOp.IsOperational=false;a.TickLightning(4);
             Check(!a.PlanPower(false)&&a.staticStatus!=Guid.Empty,"no rod means sulking");
-            clock.night=true;a.energy.value=2000000;
+            clock.night=true;a.energy.value=104800;
             Check(a.YieldHug && a.BlocksHug,"a live wire takes priority over waiting for a hug");
             a.chores.egg=o.milk=o.condo=a.joy.Seek=true;
             a.Start(true);Check(a.Goal==6 && a.wire.WattsUsed==480 && a.staticPresses==100,"night power first");
             var grid=Game.Instance.circuitManager;
             Check(grid.loads.Count==1 && grid.loads.Contains(a.wire) && a.wire.PowerCell==6 &&
                 a.wire.WattsNeededWhenActive==480,"one native 480 W load at sleep cell");
-            for(int i=0;i<312;i++)a.wire.SetConnectionStatus(CircuitManager.ConnectionStatus.Powered);
+            for(int i=0;i<249;i++)a.wire.SetConnectionStatus(CircuitManager.ConnectionStatus.Powered);
             Check(a.wire.WattsUsed==240,"partial last tick");a.wire.SetConnectionStatus(CircuitManager.ConnectionStatus.Powered);
-            Check(!a.RunPower(.2f) && a.energy.value==5000000,"full yields");a.StopPower();
+            Check(!a.RunPower(.2f) && a.energy.value==2500000,"full yields");a.StopPower();
             Check(grid.loads.Count==0 && a.wire.WattsNeededWhenActive==0 && a.wire.WattsUsed==0,"full disconnect clears both loads");
             Check(!a.wire.IsConnected && !a.PlanPower(false),"no power or passive sleep over milk");
             a.chores.egg=o.milk=o.condo=a.joy.Seek=false;
-            Check(a.PlanPower(false),"rest when full");a.energy.value=2500000;
+            Check(a.PlanPower(false),"rest when full");a.energy.value=1250000;
             Game.Instance.circuitManager.live=false;a.TickLightning(4);
             Check(!a.PlanPower(true) && a.PlanPower(false),"no wire fallback");
             Check(!a.YieldHug && !a.BlocksHug,"no live wire permits a hug");
@@ -282,10 +282,10 @@ namespace Pudding.Slimes {
             a.wire.SetConnectionStatus(CircuitManager.ConnectionStatus.Off);
             a.anim.Play("sleep_loop");
             Check(a.RunPower(2.2f) && grid.loads.Count==1 && !a.wire.IsPowered &&
-                a.wire.WattsNeededWhenActive==480 && a.energy.value==2500000,"idle source sees demand without granting energy");
+                a.wire.WattsNeededWhenActive==480 && a.energy.value==1250000,"idle source sees demand without granting energy");
             grid.live=true;
             a.wire.SetConnectionStatus(CircuitManager.ConnectionStatus.Powered);
-            Check(a.energy.value==2509600 && grid.loads.Count==1,"same load resumes after power returns");
+            Check(a.energy.value==1259600 && grid.loads.Count==1,"same load resumes after power returns");
             Check(a.RunPower(.2f) && a.anim.CurrentAnim.name=="power_sleep_loop","draw shows intake");
             a.wire.SetConnectionStatus(CircuitManager.ConnectionStatus.Off);
             Check(a.RunPower(.2f) && a.anim.CurrentAnim.name=="sleep_loop","no sparks on idle wire");
@@ -324,7 +324,7 @@ namespace Pudding.Slimes {
                 Grid.Objects[6,(int)layer]=null;
             }
             grid.standby=false;
-            a.energy.value=5000000;clock.night=false;clock.cycle++;
+            a.energy.value=2500000;clock.night=false;clock.cycle++;
             op.IsOperational=otherOp.IsOperational=true;a.Start();
             Check(a.Goal==8 && a.staticPresses==100 && display.CurrentAnim.name=="charge" && !a.grumpy,"nearest rod, persistent charge");
             var b=new SlimeLife(presses:100);b.Start();Check(b.Goal==14,"second critter respects reservation");b.StopPower();
@@ -345,7 +345,7 @@ namespace Pudding.Slimes {
             Check(rod.LastConverted==-1 && rod.Stored==0,"empty pulse discarded");
             a.Start();Check(a.RunPower(1.99f) && !a.RunPower(.02f),"single handoff at two seconds");a.StopPower();
             Check(!nearby.PopCharged && !babyPop.PopCharged && rod.Stored==1 && rod.LastConverted==-1 &&
-                !rod.TryStore() && a.staticPresses==0 && a.energy.value==5000000,"transfer without releasing or duplicating");
+                !rod.TryStore() && a.staticPresses==0 && a.energy.value==2500000,"transfer without releasing or duplicating");
             a.TickLightning(4);Check(a.staticStatus==Guid.Empty && a.CanPressButton && a.PlanPower(false),"resume before trigger");
             input.Set(1);rod.Sim200ms(.2f);
             Check(rod.Stored==1 && LightningEffects.adults+LightningEffects.babies==0,"held high while charging");

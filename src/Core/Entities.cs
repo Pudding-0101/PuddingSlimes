@@ -141,7 +141,7 @@ namespace Pudding.Slimes
             if(nocturnal) go.AddOrGetDef<CreatureSleepMonitor.Def>();
             var trait = Db.Get().CreateTrait(traitId,name,desc,null,false,null,true,true);
             var a = Db.Get().Amounts;
-            trait.Add(new AttributeModifier(a.Calories.maxAttribute.Id, s.Capacity*1000f, name));
+            trait.Add(new AttributeModifier(a.Calories.maxAttribute.Id, s.CapacityFor(baby)*1000f, name));
             trait.Add(new AttributeModifier(a.Calories.deltaAttribute.Id, -s.DailyKcal(baby)*1000f/Rules.Cycle, name));
             trait.Add(new AttributeModifier(a.HitPoints.maxAttribute.Id,s.Key=="Smooth" ? 200 : s.Key=="BlazingSteel" ? 300 : 25,name));
             trait.Add(new AttributeModifier(a.Age.maxAttribute.Id,s.Life,name));
