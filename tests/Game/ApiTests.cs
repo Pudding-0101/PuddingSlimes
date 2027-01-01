@@ -1886,7 +1886,7 @@ static class ApiTests
             Check(((string)Call("ResearchHints","Summary","PuddingWineCask")).Contains(english?"Cellar Reserve":"珍品窖藏"),"cask purpose");
             string caskInfo=(string)T("Chemistry.CellarBuildings").GetProperty("CaskInfo",flags).GetValue(null);
             Check(caskInfo.Contains(english?"50 cycles":"50 周期") && caskInfo.Contains(english?"Cellar Reserve":"珍品窖藏"),"cask inspection retains aging period");
-            foreach(var kind in species){
+            foreach(var kind in (Array)Get("Species","Creatures")){
                 string key=Field(kind,"Key");
                 int b=Array.IndexOf(starts,key);
                 string detail=(string)Call("SlimeBook","Introduction","Pudding"+key+"Slime");
@@ -1900,24 +1900,32 @@ static class ApiTests
                 string last=(string)Call("SlimeBook","DeathProducts","Pudding"+key+"Slime");
                 Text(last,"drops "+key);
                 ValidateLinks(last);
-                Check(!detail.Contains(" kg ") && last.Contains("10 kg") && last.Contains(key=="Bubble"?"40 kg":key=="Pudding"?"100 kg":"90 kg"),"separate mass breakdown "+key);
+                var linesOfLoot=last.Split('\n');
+                int total=key=="Bubble"?50:100;
                 string gel=key=="Bubble"?"FoamGel":key=="Cat"?"TenderGel":key=="Pudding"?"CaramelGel":key=="BlazingSteel"?"RefinedGel":"SlimeGel";
                 string core=(string)kind.GetType().GetProperty("Core").GetValue(kind);
-                Check(last.Contains("["+gel+"]") && (core==null ? key=="Pudding" && !last.Contains("Core]") :
-                    last.Contains("["+core.Substring("Pudding".Length)+"]")),"death product links "+key);
+                string eggKey=key=="ChargedPop"?"Pop":key;
+                Check(!detail.Contains(" kg ") && linesOfLoot.Length==3 && linesOfLoot[0].StartsWith(english?"Hatchling":"幼崽") &&
+                    linesOfLoot[0].Contains("10 kg") && linesOfLoot[0].Contains("["+gel+"]") && !linesOfLoot[0].Contains("Core]"),
+                    "compact hatchling drops "+key);
+                Check(linesOfLoot[1].StartsWith(english?"Adult":"成体") && linesOfLoot[1].Contains(total+" kg") &&
+                    (core==null ? key=="Pudding" && linesOfLoot[1].Contains(english?"no core":"无核心") && !last.Contains("Core]") :
+                    linesOfLoot[1].Contains("["+core.Substring("Pudding".Length)+"]") && linesOfLoot[1].Contains("10 kg")),"adult total and core "+key);
                 string split=(string)Call("SlimeBook","SplitProducts",kind);
-                ValidateLinks(split);
+                Check(linesOfLoot[2]==split && split.Contains("["+eggKey+"SlimeCrystal]") && split.Contains("10 kg") &&
+                    split.Contains("["+gel+"]") && split.Contains(english?"split":"分裂"),"one conditional split and remaining gel "+key);
                 int cases=(key=="Experiment" || key=="Starlight")?1:4;
-                string[] results=split.Split(new[]{'\n'},StringSplitOptions.RemoveEmptyEntries);
-                Check(results.Length==cases,"available split counts "+key);
-                for(int i=1;i<=cases;i++){
-                    var line=results[i-1];
-                    int egg=i*10,gelKg=(key=="Bubble"?50:100)-egg-(core==null?0:10);
-                    Check(line.StartsWith(i+" ") && line.Contains(egg+" kg") && line.Contains(gelKg+" kg") && line.Contains("["+gel+"]"),
-                        "crystal count, total crystal and gel masses "+key+" "+i);
+                var remains=kind.GetType().GetMethod("Remains");
+                var phaseType=remains.GetParameters()[2].ParameterType;
+                for(int i=-1;i<=cases;i++){
+                    var loot=remains.Invoke(kind,new object[]{i<0,i>0,Enum.Parse(phaseType,i>0?"Splitting":"Growing"),Math.Max(i,0)});
+                    int Kg(string field)=>(int)loot.GetType().GetField(field).GetValue(loot);
+                    Check(Kg("Eggs")==Math.Max(i,0) && Kg("Core")==(i<0 || core==null?0:10) &&
+                        Kg("Eggs")*10+Kg("Core")+Kg("Gel")==(i<0?10:total),"drop accounting "+key+" "+i);
                 }
                 if(key=="Lightning"){
-                    Check(split.Contains(english?"Lightning Slime Egg":"闪电史莱姆蛋") && !split.Contains(english?"Crystal":"晶体") && ((string)Call("SlimeEggGuide","Source",kind)).Contains(english?"split":"分裂"),"lightning egg source");
+                    Check(((string)Call("SlimeEggGuide","Name",kind)).Contains(english?"Lightning Slime Egg":"闪电史莱姆蛋") &&
+                        ((string)Call("SlimeEggGuide","Source",kind)).Contains(english?"split":"分裂"),"lightning egg source");
                     var charging=(string)Call("SlimeBook","Special",kind);
                     Check(charging.Contains(english?"480 W":"480 瓦") && charging.Contains(english?"48 kcal/s":"48 千卡")
                         && charging.Contains("85%"),"nighttime charge and morning threshold");
@@ -1945,7 +1953,7 @@ static class ApiTests
                 ValidateLinks(detail);
                 string last=(string)Call("SlimeBook","DeathProducts","Pudding"+royal+"Slime");
                 ValidateLinks(last);
-                Check(last.Contains((royal=="Queen"?"390":"90")+(english?" kg of ":" kg ")+"[RoyalGel]") && last.Contains("[RainbowCore]") &&
+                Check(last.Contains(royal=="Queen"?"400 kg":"100 kg") && last.Contains((royal=="Queen"?"390":"90")+(english?" kg of ":" kg ")+"[RoyalGel]") && last.Contains("[RainbowCore]") &&
                     !detail.Contains(starterLine) && last.Contains("10 kg") && !last.Contains(english?"split":"分裂"),"royal loot without fission "+royal);
             }
             foreach(string other in new[]{"Hatch","PuddingBlueSlimeBaby","PuddingBlueSlimeCrystal"})

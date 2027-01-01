@@ -12,7 +12,7 @@ msgctxt "PUDDING.2F1106F8AED859D74031"
 msgid "\n\nDay ≥ {0:N0} lux   +{1} kcal/s\n"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:416
+#: src/Codex/SlimeCodex.cs:379
 msgctxt "PUDDING.7DF318FAAFDEE2CAB691"
 msgid "\nA [PuddingSlime] can also eat this food."
 msgstr ""
@@ -52,12 +52,12 @@ msgctxt "PUDDING.5B46EE4BD8BA96848A3A"
 msgid "\nCurrent point "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:151
+#: src/Slime/SlimeLife.cs:139
 msgctxt "PUDDING.E397D96170ED8B3F096C"
 msgid "\nFoam reserve  {0:0.#}/100"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:154
+#: src/Slime/SlimeLife.cs:142
 msgctxt "PUDDING.BB684C7F65D3AD3055B2"
 msgid "\nFood target  "
 msgstr ""
@@ -122,12 +122,12 @@ msgctxt "PUDDING.08EB70FD33913DDC7AC0"
 msgid "\nOnly adults can summon meteors."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:153
+#: src/Slime/SlimeLife.cs:141
 msgctxt "PUDDING.938AF995D8F674D1106A"
 msgid "\nPermanently charged. Its crystals do not inherit the charge."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:144
+#: src/Slime/SlimeLife.cs:132
 msgctxt "PUDDING.B35C2DC680D170519C05"
 msgid "\nPrefers "
 msgstr ""
@@ -142,7 +142,7 @@ msgctxt "PUDDING.30BBDCD25C93EA8F9A8A"
 msgid "\nRainbow Jelly bonus remaining for {0:N1} kcal."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:145
+#: src/Slime/SlimeLife.cs:133
 msgctxt "PUDDING.EC1C57AB4EF1C7218953"
 msgid "\nRefined metal calories left "
 msgstr ""
@@ -157,17 +157,17 @@ msgctxt "PUDDING.84A12B1DAE210B183B11"
 msgid "\nShift-click the Core to check the time left on each 1 kg portion. A full Core weighs 10 kg."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:62
+#: src/Slime/SlimeLife.cs:64
 msgctxt "PUDDING.45C9CE8F7B54D6B1950B"
 msgid "\nSplitting. About "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:132
+#: src/Slime/SlimeLife.cs:120
 msgctxt "PUDDING.BA619E82A901F7964763"
 msgid "\nStatic charge    {0} / {1} presses"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:148
+#: src/Slime/SlimeLife.cs:136
 msgctxt "PUDDING.C459CA3531D732D25DFD"
 msgid "\nSteel production "
 msgstr ""
@@ -182,7 +182,7 @@ msgctxt "PUDDING.6A40E3CDC3F2DD7B1132"
 msgid "\nThe left tile supplies power and accepts the enable signal. The battery on the right displays stored blast energy and outputs its charge signal. A full grid still consumes stored energy."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:147
+#: src/Slime/SlimeLife.cs:135
 msgctxt "PUDDING.48734B905F9AE93DF29E"
 msgid "\nTime in adequate light "
 msgstr ""
@@ -192,7 +192,7 @@ msgctxt "PUDDING.C093F83C36F6B7FCC448"
 msgid "\nTitanium Vapor chance {0}% ({1}/5)\nEach tuner adds 12 percentage points and 20% output. Rolled at eruption start."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:146
+#: src/Slime/SlimeLife.cs:134
 msgctxt "PUDDING.168BA50598E1F88D667F"
 msgid "\nUranium Ore / Enriched Uranium remaining "
 msgstr ""
@@ -222,7 +222,7 @@ msgctxt "PUDDING.20CC1D8880AD25CFB480"
 msgid "\n• Digs up to hardness {0} and jumps across one-tile gaps.\n• Load cost {1} · [Biochip] slots {2}."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:361
+#: src/Codex/SlimeCodex.cs:324
 msgctxt "PUDDING.C877C6F0E7BA97CDA93B"
 msgid "\n• Each kilogram supplies 50 kcal and yields 1 kg of Sand. At normal metabolism, adults eat 10 kg per cycle and young eat 1 kg.\n• TNT is a favorite. It grants +2 Happiness until its calories are spent. More TNT extends the effect."
 msgstr ""
@@ -242,7 +242,7 @@ msgctxt "PUDDING.CA3ECB060542CBD4B715"
 msgid "\n• Harvest　10% base chance of 1 extra spore."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:341
+#: src/Codex/SlimeCodex.cs:304
 msgctxt "PUDDING.02B1CBAA5F6F39C73538"
 msgid "\n• Hatchlings hop on the ground until age 5. Lifespan is 100 cycles. Comfortable at 10–45 °C."
 msgstr ""
@@ -327,7 +327,7 @@ msgctxt "PUDDING.4FD11CF6BFDA9903595D"
 msgid " (+10 kg per extra Strength)"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:134
+#: src/Slime/SlimeLife.cs:122
 msgctxt "PUDDING.A0183E842CD508D23915"
 msgid " (charging the rod)"
 msgstr ""
@@ -337,12 +337,12 @@ msgctxt "PUDDING.29D85709818F944082FA"
 msgid " (frozen form "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:133
+#: src/Slime/SlimeLife.cs:121
 msgctxt "PUDDING.7D5039622FC14209F38F"
 msgid " (ranching takes priority)"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:135
+#: src/Slime/SlimeLife.cs:123
 msgctxt "PUDDING.E3C56658AE251F74CD84"
 msgid " (waiting for a free Lightning Rod)"
 msgstr ""
@@ -352,7 +352,7 @@ msgctxt "PUDDING.6577E3E10583C62C688D"
 msgid " ({0} stops left)"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:246
+#: src/Slime/SlimeLife.cs:234
 msgctxt "PUDDING.CC80AD716CBEBA7D21BC"
 msgid " +1 Happiness."
 msgstr ""
@@ -367,7 +367,7 @@ msgctxt "PUDDING.B3532862D6842F1CFABE"
 msgid " / 600 s. Alternatively, feed this Core to Experiment 52B for an Experiment Core."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:412
+#: src/Codex/SlimeCodex.cs:375
 msgctxt "PUDDING.A4A3A6CB71837A5EF379"
 msgid " A [RockCrusher] turns 100 kg of [FrostRock] into 5 kg of Sucrose and 95 kg of Sand."
 msgstr ""
@@ -392,19 +392,9 @@ msgctxt "PUDDING.A3570DFB269BD6376856"
 msgid " Crystal"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:87
-msgctxt "PUDDING.52622274C70568609ED5"
-msgid " Crystal of its own kind."
-msgstr ""
-
 #: src/Content/DishConfig.cs:214
 msgctxt "PUDDING.B88093C92A8B3F92962D"
 msgid " Crystal. A tame hatchling will emerge after 30 cycles."
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:124 src/Slime/SlimeLife.cs:82 src/Slime/SlimeLife.cs:87
-msgctxt "PUDDING.41B6098848C4581EBFCF"
-msgid " Crystals of its own kind."
 msgstr ""
 
 #: src/Codex/SlimeEggGuide.cs:21
@@ -477,7 +467,7 @@ msgctxt "PUDDING.8C9F204BCCB743A90F39"
 msgid " Juicing starts automatically once all ingredients arrive."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:131
+#: src/Slime/SlimeLife.cs:119
 msgctxt "PUDDING.A5EAAB4A054DEF91E1F1"
 msgid " Laying costs {0:N0} kcal."
 msgstr ""
@@ -517,7 +507,7 @@ msgctxt "PUDDING.75F8878F0D6E0B2FEDA9"
 msgid " and "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:144
+#: src/Slime/SlimeLife.cs:132
 msgctxt "PUDDING.40DFDE574E5EB5C28731"
 msgid " and Grubfruit Preserve"
 msgstr ""
@@ -547,17 +537,17 @@ msgctxt "PUDDING.CF2D1D1860E99D13CE01"
 msgid " cycles ("
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:145 src/Slime/SlimeLife.cs:146
+#: src/Slime/SlimeLife.cs:133 src/Slime/SlimeLife.cs:134
 msgctxt "PUDDING.0F7E2E2C5E056FF1D408"
 msgid " kcal"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:144
+#: src/Slime/SlimeLife.cs:132
 msgctxt "PUDDING.0A11F4A33DA7FB50E501"
 msgid " kcal of favorite food."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:130
+#: src/Slime/SlimeLife.cs:118
 msgctxt "PUDDING.70D0DFB4D135BC47B3FD"
 msgid " kcal."
 msgstr ""
@@ -647,22 +637,17 @@ msgctxt "PUDDING.41948627CEB568737DEA"
 msgid " rads/cycle"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:147 src/Slime/SplitBubble.cs:77
+#: src/Slime/SlimeLife.cs:135 src/Slime/SplitBubble.cs:77
 msgctxt "PUDDING.ACE17C0FCA3DFA488B1A"
 msgid " s"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:82
-msgctxt "PUDDING.A4F7EB7621E761D5ECEC"
-msgid " s this Slime will leave "
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:62
+#: src/Slime/SlimeLife.cs:64
 msgctxt "PUDDING.01AD8F97CB836F15BD99"
 msgid " s until a Crystal remains."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:380
+#: src/Slime/SlimeLife.cs:368
 msgctxt "PUDDING.BB10B8268FE568A192C2"
 msgid " s."
 msgstr ""
@@ -717,7 +702,7 @@ msgctxt "PUDDING.8CE904FA7B1A963B7B59"
 msgid " · Paused"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:150
+#: src/Slime/SlimeLife.cs:138
 msgctxt "PUDDING.978956AA17819460D6D3"
 msgid " · Paused until Oxygen exceeds 200 °C"
 msgstr ""
@@ -732,7 +717,7 @@ msgctxt "PUDDING.8A4D03CD75F246FF2CC3"
 msgid " · Piped wine"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:150
+#: src/Slime/SlimeLife.cs:138
 msgctxt "PUDDING.7F3BF0A299954D354007"
 msgid " · Ready to pour"
 msgstr ""
@@ -742,7 +727,7 @@ msgctxt "PUDDING.517C2D2E2BA2FA79D3F4"
 msgid " · Return "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:149
+#: src/Slime/SlimeLife.cs:137
 msgctxt "PUDDING.2BA0B5958F60039EC752"
 msgid " · Seeking hot Oxygen"
 msgstr ""
@@ -792,11 +777,6 @@ msgctxt "PUDDING.1D6000AA2F2C01A08AF8"
 msgid "%)"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:87
-msgctxt "PUDDING.9B3ABD19126D3C6BA991"
-msgid "%. If this holds and the Slime stays eligible, it will leave "
-msgstr ""
-
 #: src/Codex/CellarBook.cs:110
 msgctxt "PUDDING.89D1A37E549C41E38376"
 msgid ")"
@@ -817,11 +797,6 @@ msgctxt "PUDDING.4FC1D39A95B6907DD3FF"
 msgid ", active mass "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:103
-msgctxt "PUDDING.55363AA1BBE75677BED9"
-msgid ", {0} {1} kg"
-msgstr ""
-
 #: src/Codex/SlimeHabitatGuide.cs:75 src/Royal/RoyalCall.cs:69 src/Slime/FadingCore.cs:159 src/Slime/UltimateLife.cs:72
 msgctxt "PUDDING.91C1C02D38CB93EE0849"
 msgid "."
@@ -832,22 +807,12 @@ msgctxt "PUDDING.EF1032E5DC0963A76A0E"
 msgid ".\n"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:83
-msgctxt "PUDDING.4CD9C255BA1E0A879957"
-msgid ". "
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:144
+#: src/Slime/SlimeLife.cs:132
 msgctxt "PUDDING.CEE4B4F3CD2F1C09AFCF"
 msgid ". +2 Happiness for the next "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:124
-msgctxt "PUDDING.0CD4D19C2A9C81398CB6"
-msgid ". Cannot start splitting until this clears. If all conditions are met before death, the Slime can leave "
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:383
+#: src/Slime/SlimeLife.cs:371
 msgctxt "PUDDING.D70E790A146554FC234F"
 msgid ". Contact grants 1 Happiness for 1 cycle."
 msgstr ""
@@ -855,11 +820,6 @@ msgstr ""
 #: src/Royal/RoyalCall.cs:69
 msgctxt "PUDDING.B60CC47F1A96E335554B"
 msgid ". Eating 1 kg will increase Affinity by "
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:289
-msgctxt "PUDDING.64973D3B60B8C7C64EA1"
-msgid "1 Crystal ({0} kg) + {1} kg of {2}"
 msgstr ""
 
 #: src/Codex/CellarBook.cs:104
@@ -927,11 +887,6 @@ msgctxt "PUDDING.C420F5A88EBE7F927B9B"
 msgid "150 kg of Mixed Effluent per batch. No Flocculant."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:92
-msgctxt "PUDDING.20446008C84315613DED"
-msgid "150 kg of Mixed Effluent settles in 300 s into 125 kg of Polluted Water and 25 kg of Industrial Sludge without Flocculant. Other recipes take 100 kg per batch. During processing and discharge, the inlet can hold one more batch from pipes or bottles. After 50 batches, a replacement is requested automatically.\nWhen enabled, each batch requires 1 kg of Flocculant and waits if short. Below {2} kg, delivery is requested up to {3} kg, even during processing. Changes apply to the next batch.\n\n• Water- or ethanol-based Diluted Gel    Settles in {0} s into 80 kg of nutrient solution and 20 kg of sediment.\n• Faster settling    Add 1 kg of Flocculant to cut the time to {1} s and increase sediment to 21 kg.\n• Sulfurous Seawater    Requires 1 kg of Flocculant. Yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge.\n• Plant Blend    Settles in 300 s without Flocculant. Yields 25 kg of Plant Oil, 60 kg of Polluted Water and 15 kg of Gel Sediment."
-msgstr ""
-
 #: src/Vale/LocalTrial.cs:32
 msgctxt "PUDDING.07C85743DECCE6C62672"
 msgid "15–35 °C. Uses {0} kg of Sulfurous Seawater per cycle when farmed. Yields 40 kg of Plant Fiber every 4 cycles."
@@ -967,12 +922,12 @@ msgctxt "PUDDING.855F2848F62258A25F46"
 msgid "3,000 kcal per serving, quality +2, base shelf life of 12 cycles.\nCook one [SlimeJelly] with one [Bubbleberry] cluster on an Electric Grill. Use the result in [RainbowJelly] at a Gas Range."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:383
+#: src/Slime/SlimeLife.cs:371
 msgctxt "PUDDING.7EF5065583C222C86F47"
 msgid "350 kg of Water"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:383
+#: src/Slime/SlimeLife.cs:371
 msgctxt "PUDDING.6E8639673B532E8757DE"
 msgid "385 kg of Salt Water"
 msgstr ""
@@ -1075,6 +1030,16 @@ msgstr ""
 #: src/Content/SuperGrid.cs:38
 msgctxt "PUDDING.0FA7A0A47FCFCE512A1E"
 msgid "A Titanium Nitride core carries heavy loads through walls."
+msgstr ""
+
+#: src/Codex/SlimeGuide.cs:47
+msgctxt "PUDDING.916E7A3EB001410E9B11"
+msgid "A [CatSlime] hatchling drops 10 kg.\nAdults drop 100 kg including 1 [MidCore] (10 kg). Each crystal from a successful split weighs 10 kg. The rest is Tender Gel."
+msgstr ""
+
+#: src/Codex/SlimeElementGuide.cs:28
+msgctxt "PUDDING.4EC8500C87844B1E9801"
+msgid "A [PulseReactor] makes 100 kg in 40 s from 77 kg of [Titanium], 23 kg of bottled [Nitrogen] and 1 charged Bio Battery.\n\nWiring    One batch covers 10 tiles of [SuperWire] or 5 [SuperBridge] units. A [SuperTransformer] takes two batches. Add 1 kg of Rubber or Plastic per 10 kg.\nBlast resistance    As the primary material, protects buildings from TNT and Creeper Slime explosions."
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:177
@@ -1312,6 +1277,11 @@ msgctxt "PUDDING.A91F059347FC8FA5FE61"
 msgid "A rare core left by advanced Slimes. Even one formed from a spent Nuclear Core no longer emits radiation."
 msgstr ""
 
+#: src/Codex/SlimeGuide.cs:57
+msgctxt "PUDDING.A3A519178DD22D279A19"
+msgid "A raw mineral for buildings and pipes. Adds 20% Decor and 250 °C to the overheat limit.\nA Solid Oxidizer Tank uses 500 kg of [RoyalAlloy] plus 100 kg of Gel Ceramic or Insulation."
+msgstr ""
+
 #: src/Content/FieldMinerals.cs:17
 msgctxt "PUDDING.339EDB6F98EBC2C25BD2"
 msgid "A raw mineral with blue-violet crystal facets."
@@ -1422,19 +1392,9 @@ msgctxt "PUDDING.73780FD765546A18CF03"
 msgid "A starter Slime in the Swamp biome."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:305
-msgctxt "PUDDING.A53BD9C65802BA35B18E"
-msgid "A successful split leaves 1 Crystal of the same species."
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:77
-msgctxt "PUDDING.BC5103CD6084394E1408"
-msgid "A successful wild split leaves 1 Lightning Slime Egg."
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:302
-msgctxt "PUDDING.97C8DDDC81493E468D68"
-msgid "A successful wild split leaves 1 Lightning Slime Egg. Tame adults must be happy when the last cycle begins and exceed 90% charge before death. They leave 2 eggs below 50% adult happiness time, 3 at 50% and 4 at 90%.\nTrussed, confined or miserable Slimes cannot start splitting. Splitting stops electrical work. Early death leaves no eggs. Adults also leave 1 Lightning Core (10 kg)."
+#: src/Codex/SlimeCodex.cs:274
+msgctxt "PUDDING.2DB006706C4B6E99FB93"
+msgid "A successful split yields 1 {0} ({1} kg). The rest is {2}."
 msgstr ""
 
 #: src/Space/RoyalModuleConfig.cs:101
@@ -1482,11 +1442,6 @@ msgctxt "PUDDING.A9A991FDB90D4ABBB0F8"
 msgid "A whole Coconut is a cooking ingredient. Plant it or crack it at a Kitchen Prep Table. Eat the flesh or press it into Coconut Juice for wine."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:84
-msgctxt "PUDDING.560B3198FF7BE94739C9"
-msgid "A wild Slime splits only at the end of its natural lifespan, leaving 1 Crystal of its own kind."
-msgstr ""
-
 #: src/Worldgen/SlimeDebugTemplates.cs:58
 msgctxt "PUDDING.3EEC8057C767105960C2"
 msgid "Abandoned Launch Site"
@@ -1507,7 +1462,7 @@ msgctxt "PUDDING.26815E99495092494743"
 msgid "Above 50 °C, 1 kg of any of the following converts to 1 kg of Polluted Water.\n"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:234
+#: src/Slime/SlimeLife.cs:222
 msgctxt "PUDDING.35247964FED824020985"
 msgid "Abundant Radiation"
 msgstr ""
@@ -1552,7 +1507,7 @@ msgctxt "PUDDING.88B72CA807B0A3A86D79"
 msgid "Activity"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:332
+#: src/Codex/SlimeCodex.cs:295
 msgctxt "PUDDING.453160B187B0C52B20BE"
 msgid "Activity Priorities"
 msgstr ""
@@ -1583,8 +1538,13 @@ msgid "Adjust the output limit up to 100 kW."
 msgstr ""
 
 #: src/Codex/SlimeCodex.cs:262
-msgctxt "PUDDING.72AF1F8DCA989221E192"
-msgid "Adult    {0} kg of {1}"
+msgctxt "PUDDING.59FF87E6CD815F34B168"
+msgid "Adult    {0} kg total, including 1 {1} ({2} kg)."
+msgstr ""
+
+#: src/Codex/SlimeCodex.cs:263
+msgctxt "PUDDING.85D88B61797B4FC0CB7F"
+msgid "Adult    {0} kg total, no core."
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:104
@@ -1607,14 +1567,9 @@ msgctxt "PUDDING.3191F080C2E46685C67B"
 msgid "Adult and young Creeper Slimes and Lightning Slimes take no damage from TNT or Slime blasts. A Creeper Slime still dies when it self-destructs."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:261
-msgctxt "PUDDING.B869E43E6561C7157705"
-msgid "Adult without a split    {0} kg of {1}"
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:264
-msgctxt "PUDDING.7F6018863DCE9654DF53"
-msgid "Adults always drop 1 additional {0} ({1} kg)."
+#: src/Codex/SlimeCodex.cs:330
+msgctxt "PUDDING.B992AD8B8823ED072DFB"
+msgid "Adults burst while Happiness is positive. At 5, 10 and 12 Happiness the interval is 204, 132 and 120 s. It stops shortening at 12 and pauses at zero or below.\n\nWith 8 s left, the Slime seeks reachable standard or Royal Blast Generators. It favors more intact units, then greater energy collection, then the shortest path. If late, it bursts on arrival.\nWithout a generator it picks a nearby spot and bursts wherever it is when time runs out. Escape takes priority over bursts, which interrupt grooming, eating and rest.\n\nNormal    100 kJ and 5 damage within 1 tile.\nCharged    300 kJ and 10 damage within 2 tiles.\nJoyful bursts spare the Slime and the terrain."
 msgstr ""
 
 #: src/Core/Entities.cs:128
@@ -1647,11 +1602,6 @@ msgctxt "PUDDING.FF7CE9A5D54A584128D6"
 msgid "Adults use 20 kg of Water per active cycle."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:350
-msgctxt "PUDDING.36D4380ED2A4BAD58B62"
-msgid "Adults use {0:N0} kcal per cycle and store {1:N0} kcal. Hatchlings use {2:N0} kcal per cycle and store {3:N0} kcal.\nEach egg costs {4:N0} kcal. Tame adults must be happy at the start of the last cycle and above 90% energy to begin splitting."
-msgstr ""
-
 #: src/Chemistry/AdvancedChemicalStation.cs:97
 msgctxt "PUDDING.B0A3C9BC0B31D9D8FD62"
 msgid "Advanced Chemical Station"
@@ -1677,7 +1627,7 @@ msgctxt "PUDDING.DFB58C2C6C8B9DA63D86"
 msgid "Advanced Farm Station"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:372
+#: src/Slime/SlimeLife.cs:360
 msgctxt "PUDDING.7A558F6E95EE3B98CD94"
 msgid "Advanced Hydration"
 msgstr ""
@@ -1742,7 +1692,7 @@ msgctxt "PUDDING.31D652A002061E6F8BC4"
 msgid "Agitated · {0:0.0} s left"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:370
+#: src/Codex/SlimeCodex.cs:333
 msgctxt "PUDDING.41435DB177EDFB070D72"
 msgid "Agitation"
 msgstr ""
@@ -1957,9 +1907,14 @@ msgctxt "PUDDING.01015BA3CBEC969BD9D0"
 msgid "As refreshing as a little bowl of chilled pudding."
 msgstr ""
 
+#: src/Codex/SlimeGuide.cs:93
+msgctxt "PUDDING.EACEB4DA319D2B8631A8"
+msgid "As the primary material, adds 225 °C to the overheat limit and 10% Decor.\nAfter 10 s without damage, restores 1% of maximum durability per second. Broken buildings cannot self-repair.\n\nUse as Metal or Refined Metal. Recipes that specify Steel still need Steel.\nConductivity 40, specific heat capacity 0.52, melting point 1,800 °C."
+msgstr ""
+
 #: src/Codex/SlimeGuide.cs:21
-msgctxt "PUDDING.A40882AB2837DF6E9C7E"
-msgid "Assemble in 240 s at a [SlimeAssembler] or repaired [DerelictAssembler] using 600 kg [Titanium], 200 kg [RoyalAlloy], 200 kg Plastic, 100 kg [RoyalGel], 40 kg Glass, 4 [BioBattery] and one [RainbowCore] (10 kg)."
+msgctxt "PUDDING.7B83BC40865E77F698F9"
+msgid "Assemble at a [SlimeAssembler] or repaired [DerelictAssembler] in 240 s.\n• 1 [RainbowCore] (10 kg) and 4 [BioBattery] units.\n• 600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass."
 msgstr ""
 
 #: src/Worldgen/SlimeDebugTemplates.cs:64
@@ -2022,17 +1977,17 @@ msgctxt "PUDDING.D73F1A9C8F155C71CF95"
 msgid "At a [PrepTable], a Duplicant mixes 2.4 kg of [CoconutJuice] and 1.6 kg of [LemonPulp] with one [CoconutShell] for four edible servings. Deliver both liquids in bottles. Serve in the coconut shell."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:242
+#: src/Slime/SlimeLife.cs:230
 msgctxt "PUDDING.4C03410AF65125992967"
 msgid "At least 1,500 lux during daytime."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:241
+#: src/Slime/SlimeLife.cs:229
 msgctxt "PUDDING.0DCC9B9A3B8720EDC227"
 msgid "At least 200 lux."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:243
+#: src/Slime/SlimeLife.cs:231
 msgctxt "PUDDING.F6C187FC7426171066C5"
 msgid "At least 500 rads per cycle."
 msgstr ""
@@ -2202,7 +2157,7 @@ msgctxt "PUDDING.D19D7076CA9380D1E4B9"
 msgid "Basic Chemistry"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:371
+#: src/Slime/SlimeLife.cs:359
 msgctxt "PUDDING.BFBE19CB5D093056324E"
 msgid "Basic Hydration"
 msgstr ""
@@ -2232,7 +2187,7 @@ msgctxt "PUDDING.96D128F78119E8338F6E"
 msgid "Basic nutrient"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:233
+#: src/Slime/SlimeLife.cs:221
 msgctxt "PUDDING.1A8A034B4303C7BD1238"
 msgid "Basking in Light"
 msgstr ""
@@ -2240,6 +2195,11 @@ msgstr ""
 #: src/Chemistry/KegStatus.cs:24
 msgctxt "PUDDING.823B6B885D24B92E8CCB"
 msgid "Batch inoculated"
+msgstr ""
+
+#: src/Codex/SlimeCodex.cs:305
+msgctxt "PUDDING.3A1E8576404E550943A4"
+msgid "Bath    Provide at least 423.5 kg (35% of a tile) of concentrated nutrient solution. Young and adults bathe at or below the surface without using liquid.\nEffect    +2 Happiness for 1 cycle after leaving. Bathing again refreshes the timer.\nRefill    Below 28 foam, adults seek a bath after landing. Food and rest also restore foam."
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:239
@@ -2352,7 +2312,7 @@ msgctxt "PUDDING.CBBB1749D00FED143AC6"
 msgid "Blast Generator"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:355
+#: src/Codex/SlimeCodex.cs:318
 msgctxt "PUDDING.8E9BD99CA20456DA2B75"
 msgid "Blast Immunity"
 msgstr ""
@@ -2487,7 +2447,7 @@ msgctxt "PUDDING.F165F3B459C163B9515A"
 msgid "Bottling · No pipe"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:166
+#: src/Slime/SlimeLife.cs:154
 msgctxt "PUDDING.E65A6C6D140AE089BACD"
 msgid "Breeding on Hold"
 msgstr ""
@@ -2517,7 +2477,7 @@ msgctxt "PUDDING.5A195681AED7CD8A0681"
 msgid "Broad leaves shade the berries. Growth is fastest in darkness. Dim light folds the leaves and halves growth. Bright light causes wilting."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:342 src/Slime/SlimeLife.cs:231 src/Slime/SlimeLife.cs:362
+#: src/Slime/SlimeLife.cs:219 src/Slime/SlimeLife.cs:350
 msgctxt "PUDDING.B054ED16C72ECBFE834D"
 msgid "Bubble Bath"
 msgstr ""
@@ -2525,11 +2485,6 @@ msgstr ""
 #: src/Core/Rules.cs:436
 msgctxt "PUDDING.630C241EB79E0EC2D35E"
 msgid "Bubble Slime"
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:101
-msgctxt "PUDDING.1ECC1BFEC33C6FE1022A"
-msgid "Bubble Slime Eggs {0} kg total, {1} {2} kg"
 msgstr ""
 
 #: src/Codex/ProcessGuide.cs:133
@@ -2642,7 +2597,7 @@ msgctxt "PUDDING.2F394CEF9A29B9DC8E3F"
 msgid "Bypassing"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:244
+#: src/Slime/SlimeLife.cs:232
 msgctxt "PUDDING.9A164CA466A53190D536"
 msgid "Calories from refined metals remain."
 msgstr ""
@@ -2832,7 +2787,7 @@ msgctxt "PUDDING.6055175D937FFE9CC083"
 msgid "Charge threshold"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:174
+#: src/Slime/SlimeLife.cs:162
 msgctxt "PUDDING.CD3EC5314187C7CBB113"
 msgid "Charge, Eggs and Splitting"
 msgstr ""
@@ -2902,7 +2857,7 @@ msgctxt "PUDDING.896FB5186BD1817BCC95"
 msgid "Chewy enough to keep a rocket crew busy for a few hexes."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:235
+#: src/Slime/SlimeLife.cs:223
 msgctxt "PUDDING.29884885F466811BB925"
 msgid "Chilled to Perfection"
 msgstr ""
@@ -2917,7 +2872,7 @@ msgctxt "PUDDING.DA7E067B21F5576BBD0C"
 msgid "Chips "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:231
+#: src/Slime/SlimeLife.cs:219
 msgctxt "PUDDING.BBD4EF8641065891A11A"
 msgid "Chlorophyll"
 msgstr ""
@@ -3112,7 +3067,7 @@ msgctxt "PUDDING.87A1184F0898045681A5"
 msgid "Combined average output  "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:235
+#: src/Slime/SlimeLife.cs:223
 msgctxt "PUDDING.FCD1C80DCBA3AD36C768"
 msgid "Comfortably Cold"
 msgstr ""
@@ -3212,12 +3167,17 @@ msgctxt "PUDDING.7892230E5D867295C1EA"
 msgid "Condense [TitaniumGas] or melt [TitaniumOre] or [Titanium] to obtain molten titanium. It solidifies into titanium when cooled."
 msgstr ""
 
+#: src/Codex/SlimeElementGuide.cs:20
+msgctxt "PUDDING.F3D741564FCC88C151ED"
+msgid "Condense to [MoltenTitanium], then cool to [Titanium].\nUntuned vents emit titanium vapor at 4,300 K 30% of the time and [Nitrogen] otherwise.\nEach of up to 5 tuners uses 80 kg of Abyssalite and adds 12 percentage points to the chance, 20% to output and 100 °C to temperature."
+msgstr ""
+
 #: src/Chemistry/WetControls.cs:22
 msgctxt "PUDDING.071170108D967850F6B7"
 msgid "Condensing"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:120
+#: src/Slime/SlimeLife.cs:110
 msgctxt "PUDDING.9C08C287714E07658311"
 msgid "Confined"
 msgstr ""
@@ -3277,6 +3237,11 @@ msgctxt "PUDDING.FAC04005CCE69B88D6E6"
 msgid "Connected, waiting for incoming liquid"
 msgstr ""
 
+#: src/Codex/SlimeHabitatGuide.cs:125
+msgctxt "PUDDING.250C6022140C70336E73"
+msgid "Connects [SuperWire] at either end without joining the wire beneath.\nRated for 100 kW. The weakest wire or bridge limits the circuit.\nBuild with 20 kg of [TitaniumNitride] and 2 kg of Rubber or Plastic."
+msgstr ""
+
 #: src/Bionic/BionicPilot.cs:214 src/Bionic/BionicStations.cs:19
 msgctxt "PUDDING.517DDE723E4E1ABD42C9"
 msgid "Construction"
@@ -3322,12 +3287,17 @@ msgctxt "PUDDING.897CADA23F4BC20CC31D"
 msgid "Cooking"
 msgstr ""
 
+#: src/Codex/SlimeGuide.cs:53
+msgctxt "PUDDING.380E15E4F6716CC19E4B"
+msgid "Cooking    Add Water at a Microbe Musher for [SlimeJelly] or Sucrose at an Electric Grill for [SlimeGummy].\nNutrients    Mix 40 kg of gel with 60 kg of Water at either chemical station. Settle for 80 kg of basic nutrient solution.\nIndustry    Fire [GelCeramic] or mix 1 kg each of gel and refined Tin at the advanced station for 2 kg of [Flux].\n\nAssembly    [BionicI], [BionicII] and [BionicIII] need 50, 100 and 200 kg respectively. [BionicIV] uses 100 kg of [RoyalGel].\nRevival    50 kg per [FossilEgg].\nHeat    At 70 °C, loose gel becomes an equal mass of Mucin."
+msgstr ""
+
 #: src/Codex/CellarBook.cs:78
 msgctxt "PUDDING.3FA861D4093EF1608339"
 msgid "Cooking and Drinks"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:418
+#: src/Codex/SlimeCodex.cs:381
 msgctxt "PUDDING.5C43F56370CF5CD2D719"
 msgid "Cooking and Feeding"
 msgstr ""
@@ -3582,11 +3552,6 @@ msgctxt "PUDDING.707D379E7A6E69DB934C"
 msgid "Crystal unavailable"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:101
-msgctxt "PUDDING.AE37FCDE3A33409C1EC6"
-msgid "Crystals {0} kg total, {1} {2} kg"
-msgstr ""
-
 #: src/Codex/ValePlantCodex.cs:75
 msgctxt "PUDDING.5C76ED3AA4CC8F1936A8"
 msgid "Cultivation and Harvest"
@@ -3642,7 +3607,7 @@ msgctxt "PUDDING.B46A89460421C73B705E"
 msgid "Culturing"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:497
+#: src/Codex/SlimeCodex.cs:460
 msgctxt "PUDDING.89416DEA9A15179C3D96"
 msgid "Culturing"
 msgstr ""
@@ -3650,21 +3615,6 @@ msgstr ""
 #: src/Worldgen/TitaniumVent.cs:225
 msgctxt "PUDDING.CFE6D332E4EA10FF4F44"
 msgid "Current selection"
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:124
-msgctxt "PUDDING.6F64F3C3CA9A111E1A69"
-msgid "Currently "
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:123
-msgctxt "PUDDING.6E458847AEA7D8F10D6C"
-msgid "Currently {0}. If all conditions are met before death, the split can yield {1} Lightning Slime Egg(s)."
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:122
-msgctxt "PUDDING.9ABB8D8CAF9712903680"
-msgid "Currently {0}. Splitting is on hold."
 msgstr ""
 
 #: src/Codex/BlastGuide.cs:13
@@ -3797,7 +3747,7 @@ msgctxt "PUDDING.53EF6FFE698738156A5B"
 msgid "Diamond"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:361
+#: src/Codex/SlimeCodex.cs:324
 msgctxt "PUDDING.15CE853603CC3A681B19"
 msgid "Diet and Preference"
 msgstr ""
@@ -3882,6 +3832,11 @@ msgctxt "PUDDING.CC17F6683302654B3D37"
 msgid "Distill at a lower temperature to recover Ethanol. Unsuitable for irrigating Bubbleberries."
 msgstr ""
 
+#: src/Chemistry/WetDeviceConfigs.cs:96
+msgctxt "PUDDING.5F5A843C657A5C1948B0"
+msgid "Distill nutrient solution, essence extract or aqueous ammonia. For ammonia recovery, gas exits at top center and Water at bottom right.\n\nOutput    Up to 5 kg/s excluding coolant. Pipes drain continuously. Bottles drop by batch.\nPower    Heating draws up to 2,000 W at 1.2 kDTU/s per watt. The machine emits 24 kDTU/s while active. Contents stay insulated.\nCooling    Coolant circulates while powered and enabled without heating at idle. Low flow slows production. A blocked return pauses it."
+msgstr ""
+
 #: src/Chemistry/WetControls.cs:14
 msgctxt "PUDDING.61992C91757516DE5198"
 msgid "Distillate and other products total up to 5 kg/s, excluding coolant. Water-based feed boils at 105 °C and ethanol-based feed at 84 °C. Concentrate leaves hot, while the vapor condenses to recover solvent. Pipes drain continuously, bottles drop in full lots, and recipe changes return leftovers. Settlers drain after settling."
@@ -3905,11 +3860,6 @@ msgstr ""
 #: src/Codex/ProcessGuide.cs:162
 msgctxt "PUDDING.256FA04CD25E96D06A9C"
 msgid "Distilling 100 kg of extract yields 10 kg of matching slurry, 45 kg of the original solvent at outlet 2 and 45 kg of separately bottled Raffinate.\n• Recover 20 kg of Ammonia Gas and 80 kg of Water from 100 kg of solution at 80 °C. Connect the top center gas outlet, bottom right water outlet and coolant loop."
-msgstr ""
-
-#: src/Chemistry/WetDeviceConfigs.cs:96
-msgctxt "PUDDING.E134D9400C2FE770A3B6"
-msgid "Distills nutrients, essence extract or aqueous ammonia. Recovery uses the top center gas outlet and bottom right water outlet. Stored materials are insulated from the machine and its surroundings.\n• Output    Up to 5 kg/s excluding coolant. Pipes drain continuously. Bottles drop in full batches.\n• Power    Draws up to 2,000 W as needed, supplying 1.2 kDTU/s per watt. The machine generates 24 kDTU/s while running.\n• Cooling    Coolant circulates while enabled and powered. It passes through unheated when idle. Limited cooling slows production. A blocked return stops it."
 msgstr ""
 
 #: src/Bionic/BionicCharger.cs:179
@@ -3962,7 +3912,7 @@ msgctxt "PUDDING.118595DDB38836F92A2A"
 msgid "Draws in up to 4 kg/s at the liquid surface."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:140
+#: src/Slime/SlimeLife.cs:128
 msgctxt "PUDDING.CB2C457A742DDD5454D9"
 msgid "Drinking "
 msgstr ""
@@ -3997,7 +3947,7 @@ msgctxt "PUDDING.7ABEDD27BC2E0D8D1BC0"
 msgid "Drops solid supplies onto a planetoid from orbit."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:370 src/Slime/SlimeLife.cs:381
+#: src/Slime/SlimeLife.cs:358 src/Slime/SlimeLife.cs:369
 msgctxt "PUDDING.9797A8AA4CF219545459"
 msgid "Dry"
 msgstr ""
@@ -4042,6 +3992,11 @@ msgctxt "PUDDING.F276AA59F439C2478B10"
 msgid "Each 50 kg batch of {0} requires an additional 1 kg of {1} for packaging."
 msgstr ""
 
+#: src/Codex/SlimeCodex.cs:298
+msgctxt "PUDDING.5B0045D9DBE88DF0C26C"
+msgid "Each [BigButton] press adds 1 charge across cycles. At 100, pressing stops but grooming and night charging continue.\nDuring the day, the Slime charges the nearest reachable [LightningRod] with space. After 2 s the count resets and pressing resumes without using stored energy."
+msgstr ""
+
 #: src/Content/DishConfig.cs:188
 msgctxt "PUDDING.6800812DAC212E8F6404"
 msgid "Each batch produces 3,000 kg of Royal Alloy. Key ingredients include 300 kg of Composite Flux, 10 Tempered Cores (100 kg) and 1 Rainbow Core (10 kg)."
@@ -4077,12 +4032,12 @@ msgctxt "PUDDING.83B9F32CD51B876BD369"
 msgid "Each chip adds 10 points to the same pool as level rewards."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:189
+#: src/Slime/SlimeLife.cs:177
 msgctxt "PUDDING.9C626F3F18F07C665936"
 msgid "Each joyful burst as an adult releases 100 kJ. A nearby Lightning Rod discharge grants permanent charge."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:187
+#: src/Slime/SlimeLife.cs:175
 msgctxt "PUDDING.DF7B8E70141EB2F108AC"
 msgid "Each joyful burst as an adult releases 300 kJ. Offspring do not inherit the charge."
 msgstr ""
@@ -4217,7 +4172,7 @@ msgctxt "PUDDING.8D16F54042D73B68CC0C"
 msgid "Effluent settling · {0:0.0} s remaining"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:172
+#: src/Slime/SlimeLife.cs:160
 msgctxt "PUDDING.2079405DDA270D1D07D5"
 msgid "Egg laying resumes at {0:N0} kcal."
 msgstr ""
@@ -4275,11 +4230,6 @@ msgstr ""
 #: src/Bionic/BionicSkillScreen.cs:354
 msgctxt "PUDDING.E34957BA33B82F0AF537"
 msgid "End"
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:300
-msgctxt "PUDDING.9730C5E5505352FFA11A"
-msgid "End-of-Life Splitting"
 msgstr ""
 
 #: src/Slime/StarCalories.cs:68
@@ -4457,21 +4407,6 @@ msgctxt "PUDDING.53B3E2025EA7C72A2B0D"
 msgid "Existing order ×"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:83
-msgctxt "PUDDING.426A3500592B2B410EAC"
-msgid "Expected Crystals  "
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:113
-msgctxt "PUDDING.28D15E6FBCBFD3AAA698"
-msgid "Expected drops    "
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:75
-msgctxt "PUDDING.00F3A143A4CF162AE751"
-msgid "Expected to leave {0}. "
-msgstr ""
-
 #: src/Codex/SlimeGuide.cs:134 src/Content/Goods.cs:78
 msgctxt "PUDDING.CDEE8924A33B3E925FE5"
 msgid "Experiment Core"
@@ -4560,11 +4495,6 @@ msgstr ""
 #: src/Chemistry/LocalBeds.cs:33
 msgctxt "PUDDING.3E88CAF112F965E1FBA2"
 msgid "Feed solution at top left and solvent at top right. Green outlet 1 at bottom left carries extract. Blue outlet 2 at bottom right carries raffinate. Hover over an outlet in the Plumbing Overlay for details."
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:83
-msgctxt "PUDDING.A9FDED3BE919AA271A9E"
-msgid "Feed this Slime until it is more than 90% full."
 msgstr ""
 
 #: src/Content/DishConfig.cs:204
@@ -4757,6 +4687,11 @@ msgctxt "PUDDING.EC38D02CE2E2C6E0162E"
 msgid "Filter durability "
 msgstr ""
 
+#: src/Codex/SlimeHabitatGuide.cs:131
+msgctxt "PUDDING.82747DCC3E0332B3AC4F"
+msgid "Find [GlowcapSeed] in [Grotto]. Allow 1×2 tiles per plant.\nClimate    15–30 °C and at least 150 g of Oxygen, Polluted Oxygen or Carbon Dioxide.\nFarming    Supply 4 kg of [SlimeMold] per cycle for 1 [GlowcapCrown] every 7.5 cycles.\nLight    Mature plants emit 200 lux within 2 tiles until harvested or wilted."
+msgstr ""
+
 #: src/Worldgen/Dewdrop.cs:87
 msgctxt "PUDDING.458A2903288564FC00FC"
 msgid "Find food and materials in Slime Vale or send a rocket to the ore fields."
@@ -4872,11 +4807,6 @@ msgctxt "PUDDING.CF09F63BA2161A74B885"
 msgid "Foam Reserve  {0:0.#}/100"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:343
-msgctxt "PUDDING.949ECE81310366AE67B8"
-msgid "Foam cloud"
-msgstr ""
-
 #: src/Vale/ValeResponses.cs:89
 msgctxt "PUDDING.537A2FED2353D09B5975"
 msgid "Folded leaves"
@@ -4920,6 +4850,11 @@ msgstr ""
 #: src/Codex/SlimeHabitatGuide.cs:332
 msgctxt "PUDDING.A63BAB6C4358F33A663E"
 msgid "Found on [Dewdrop]. "
+msgstr ""
+
+#: src/Codex/SlimeElementGuide.cs:17
+msgctxt "PUDDING.A5AA6B83391A4C2E64F9"
+msgid "Found on the Titanium Asteroid and in the Titanium-Rich and Mixed Slime Ore Fields.\nAn untuned Titanium-Nitrogen Vent emits Nitrogen at 2,700 K (70%) or [TitaniumGas] (30%).\nCondense into [LiquidNitrogen]. Each [Biochip] needs 1 kg of bottled Nitrogen."
 msgstr ""
 
 #: src/Worldgen/TitanEscape.cs:47
@@ -5262,7 +5197,7 @@ msgctxt "PUDDING.E2733A7AAB3B7A8F575B"
 msgid "Get  "
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:499
+#: src/Codex/SlimeCodex.cs:462
 msgctxt "PUDDING.01670AF9BDD04A0E3A08"
 msgid "Gifts for the Princess"
 msgstr ""
@@ -5452,22 +5387,22 @@ msgctxt "PUDDING.8AC9AE22C42EE07A4940"
 msgid "Handles advanced chassis tasks, chemistry, research and rocket piloting."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:373
+#: src/Slime/SlimeLife.cs:361
 msgctxt "PUDDING.20400C8E15A215C25A1B"
 msgid "Happiness +1. Basic Hydration lasts another {0} s."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:380
+#: src/Slime/SlimeLife.cs:368
 msgctxt "PUDDING.14CA7380C47E9DF9F66C"
 msgid "Happiness +1. Remaining after leaving water  "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:374
+#: src/Slime/SlimeLife.cs:362
 msgctxt "PUDDING.E58D4897FEE9DFB70486"
 msgid "Happiness +2. Advanced Hydration lasts another {0} s."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:364
+#: src/Slime/SlimeLife.cs:352
 msgctxt "PUDDING.9383FA7658C1731F4594"
 msgid "Happiness +2. Bubble Bath lasts another {0} s."
 msgstr ""
@@ -5507,7 +5442,7 @@ msgctxt "PUDDING.0B6D4220FCA79B91AACA"
 msgid "Harvesting"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:417
+#: src/Codex/SlimeCodex.cs:380
 msgctxt "PUDDING.4CA7B22E6887A917FE19"
 msgid "Harvesting and Cooking"
 msgstr ""
@@ -5522,7 +5457,7 @@ msgctxt "PUDDING.23ADE795381AC1E01AE3"
 msgid "Hatches into one "
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:376
+#: src/Codex/SlimeCodex.cs:339
 msgctxt "PUDDING.DABFBA60052488933656"
 msgid "Hatching Guide"
 msgstr ""
@@ -5532,9 +5467,14 @@ msgctxt "PUDDING.A14DDBA510E46D58882D"
 msgid "Hatching and Growth"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:259
+#: src/Codex/SlimeCodex.cs:260
 msgctxt "PUDDING.4E2AC9DA4A1FA7CBAE4A"
 msgid "Hatchling    {0} kg of {1}"
+msgstr ""
+
+#: src/Codex/SlimeCodex.cs:313
+msgctxt "PUDDING.4A904A8ACDC9409B6660"
+msgid "Hatchling    {2:N0} kcal per cycle, capacity {3:N0} kcal.\nAdult    {0:N0} kcal per cycle, capacity {1:N0} kcal. Laying an egg costs {4:N0} kcal.\nTame adults must be happy when the last cycle starts and exceed 90% energy to split."
 msgstr ""
 
 #: src/Core/Entities.cs:128
@@ -5697,12 +5637,12 @@ msgctxt "PUDDING.E5409D91208B93133586"
 msgid "Hungry"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:235 src/Slime/SlimeLife.cs:378
+#: src/Slime/SlimeLife.cs:223 src/Slime/SlimeLife.cs:366
 msgctxt "PUDDING.80C3127E50C9A37F8996"
 msgid "Hydrated"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:347
+#: src/Codex/SlimeCodex.cs:310
 msgctxt "PUDDING.172FBBA416DF31E4D9A9"
 msgid "Hydration and Mutation"
 msgstr ""
@@ -5730,6 +5670,11 @@ msgstr ""
 #: src/Bionic/BionicPilot.cs:194
 msgctxt "PUDDING.153E5F347742EED48AB7"
 msgid "Idle at station"
+msgstr ""
+
+#: src/Slime/SlimeLife.cs:104
+msgctxt "PUDDING.2A9B8B0C936B4AA68078"
+msgid "If split    "
 msgstr ""
 
 #: src/Bionic/BionicCharger.cs:217
@@ -5972,7 +5917,7 @@ msgctxt "PUDDING.8072BCBCE1C94FE58A9B"
 msgid "Jobs use urgency, personal priority, building priority (1–9), chore type and travel cost. Yellow Alert (!!) preserves charging and queue positions. During Red Alert, a powered-on unit with any charge leaves the dock or queue for an eligible, reachable job, even below 20%. Disabled work stays disabled."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:367
+#: src/Codex/SlimeCodex.cs:330
 msgctxt "PUDDING.E3CE0FBD1A723BF7D3E2"
 msgid "Joyful Bursts"
 msgstr ""
@@ -6197,11 +6142,6 @@ msgctxt "PUDDING.46379CB36287B3B4769C"
 msgid "Lightning Slime"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:101
-msgctxt "PUDDING.B517F76BC743F07C9473"
-msgid "Lightning Slime Eggs {0} kg total, {1} {2} kg"
-msgstr ""
-
 #: src/Content/SuperGrid.cs:49
 msgctxt "PUDDING.8D46499A88F218B27FAF"
 msgid "Limit output to 0.1–100 kW. Defaults to 2 kW. Supply and demand determine the actual output. Generates heat only while delivering power downstream. Parallel sources add together."
@@ -6227,7 +6167,7 @@ msgctxt "PUDDING.9EFBB762B55A54148799"
 msgid "Liquid Ammonia boils readily. Keep it cold in transit or chill it further to form Solid Ammonia. Only the gas provides a sterile atmosphere for food."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:346
+#: src/Codex/SlimeCodex.cs:309
 msgctxt "PUDDING.E38385E3512B60C2F7FB"
 msgid "Liquid Intake"
 msgstr ""
@@ -6407,6 +6347,11 @@ msgctxt "PUDDING.840E04E2538C2B5A4C6F"
 msgid "Mass    {0:0} kg each\nNatural incubation    {1} cycles\nHatchling    A young {2} matures in {3:0} cycles."
 msgstr ""
 
+#: src/Codex/SlimeHabitatGuide.cs:196
+msgctxt "PUDDING.B2F478F7EAE1A4254BD9"
+msgid "Match channels on two planetoids. Freight is independent of personnel gates. Both ends send and receive simultaneously, from white to green.\nConnect gas above, liquid in the middle and rail below. Each sending end shares 2 kW plus 0.5 kW per starmap hex across all three lines.\nBlockages pause only the affected line. Loss of power or pairing leaves cargo in place."
+msgstr ""
+
 #: src/Space/StarGateConfig.cs:84
 msgctxt "PUDDING.04FDD1649FC9EAC18F25"
 msgid "Match freight channels on different asteroids. Each sending end draws 2 kW plus 0.5 kW per starmap hex, shared by all three lines. Both ends need power. Gas above, liquid in the middle, rail below. Each route works independently in both directions. Blocked packets stay at the inlet. No live passengers."
@@ -6482,7 +6427,7 @@ msgctxt "PUDDING.807DD8F958D2EA3C4DED"
 msgid "Meow~ Hand over the fish fillets!\nMrrp… Since you brought sashimi, you can have my hat. Meow…"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:350
+#: src/Codex/SlimeCodex.cs:313
 msgctxt "PUDDING.00703F053C53E94FBE90"
 msgid "Metabolism and Breeding"
 msgstr ""
@@ -6497,7 +6442,7 @@ msgctxt "PUDDING.D5A6C1756DFA77E38380"
 msgid "Metallic Core"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:232
+#: src/Slime/SlimeLife.cs:220
 msgctxt "PUDDING.11CCDC2D6223E6314B2D"
 msgid "Metallic Treat"
 msgstr ""
@@ -6517,7 +6462,7 @@ msgctxt "PUDDING.EE096EDC77A24FC62DB4"
 msgid "Mining and Transport"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:120
+#: src/Slime/SlimeLife.cs:110
 msgctxt "PUDDING.DB4EB079F0C61BBF105D"
 msgid "Miserable"
 msgstr ""
@@ -6692,7 +6637,7 @@ msgctxt "PUDDING.1B042A376A689CA97386"
 msgid "Mud Slimes love Bog Jelly. For swamp dwellers, they’re remarkably fussy about keeping clean."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:340
+#: src/Codex/SlimeCodex.cs:303
 msgctxt "PUDDING.B71BC16CFCACE36706E7"
 msgid "Mutation Source"
 msgstr ""
@@ -6722,7 +6667,7 @@ msgctxt "PUDDING.B771A4B0ED0BC434059F"
 msgid "Needs ammonia gas"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:167
+#: src/Slime/SlimeLife.cs:155
 msgctxt "PUDDING.2CE3FF658F35DFD87487"
 msgid "Needs at least {0:N0} kcal to produce a Crystal. Breeding resumes after feeding."
 msgstr ""
@@ -6787,7 +6732,7 @@ msgctxt "PUDDING.1FAAB4B290D4BB83CE2A"
 msgid "Nightglow Spice is active at night."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:331
+#: src/Codex/SlimeCodex.cs:294
 msgctxt "PUDDING.D809333F3098EB2F222B"
 msgid "Nighttime Charging"
 msgstr ""
@@ -6852,7 +6797,7 @@ msgctxt "PUDDING.F0117538FB3C7D92827A"
 msgid "None"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:138
+#: src/Slime/SlimeLife.cs:126
 msgctxt "PUDDING.2C0A0ADFD68BEE289397"
 msgid "None selected"
 msgstr ""
@@ -6917,6 +6862,11 @@ msgctxt "PUDDING.E08DA283CA854D3D4BE6"
 msgid "On a red-to-green transition, spend one charge to permanently charge all uncharged Creeper Slimes in reach. Holding green does not repeat."
 msgstr ""
 
+#: src/Codex/SlimeCodex.cs:276
+msgctxt "PUDDING.CC7078EA6FE5C042A582"
+msgid "On a successful split, each {0} weighs {1} kg. The rest is {2}."
+msgstr ""
+
 #: src/Presentation/ResearchHints.cs:59 src/Vale/ValeStatue.cs:31
 msgctxt "PUDDING.E9005C2E0E5EA61455CD"
 msgid "Once carved, the sculpture makes nearby Dewbells bloom."
@@ -6962,7 +6912,7 @@ msgctxt "PUDDING.316F5FE1B788186F7D2D"
 msgid "One branch may bloom while another bears a ripe {0}. A Kitchen Prep Table yields an edible {1}."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:497
+#: src/Codex/SlimeCodex.cs:460
 msgctxt "PUDDING.D4B55E7CD57E6BD2A28C"
 msgid "One full Core (10 kg) makes 5 servings of mutagenic food. Each serving weighs 1 kg and provides 500 kcal. A batch takes 60 seconds in a [Dish] or 30 seconds in an [AdvancedDish]."
 msgstr ""
@@ -7112,6 +7062,11 @@ msgctxt "PUDDING.B7A304FCDA594925ABDE"
 msgid "Pair portals on two asteroids using the same channel. Each end charges for 5 s at 4 kW plus 1 kW per starmap hex. Assign a Duplicant or select allowed types in Critters and turn on Enable Animal Transport. Both ends share a 60 s cooldown after each transfer. No freight."
 msgstr ""
 
+#: src/Codex/SlimeHabitatGuide.cs:193
+msgctxt "PUDDING.1F19666174DC7710E194"
+msgid "Pairing    Use the same channel (1–99) on two planetoids. Channel 0 disables a gate. A third gate on the channel pauses the group. Provide a safe landing with floor and headroom.\nPower    Each end charges for 5 s at 4 kW plus 1 kW per starmap hex. Both share a 60 s cooldown after each trip and can recharge during it.\n\nDuplicants    Assign travelers to call them. They go first.\nCritters    Select species in Critters and enable transport. It starts off and sends one at a time. An empty filter sends none.\n\nReturn trips    An arrival cannot return until it leaves and re-enters the 5×4 gate area. This persists across saves.\nFor one-way travel, disable critter transport or clear the species at the receiving gate."
+msgstr ""
+
 #: src/Content/AmmoniaMatter.cs:77
 msgctxt "PUDDING.2F7C33E62DF544CF64F4"
 msgid "Pale blue crystals formed by freezing Liquid Ammonia. They melt back into liquid when warmed."
@@ -7237,6 +7192,11 @@ msgctxt "PUDDING.86DC591343E979CC7AAB"
 msgid "Per eruption"
 msgstr ""
 
+#: src/Codex/SlimeHabitatGuide.cs:122
+msgctxt "PUDDING.5B6C7E0568386BBA5D55"
+msgid "Per tile, use 10 kg of [TitaniumNitride] and 1 kg of Rubber or Plastic.\nRated for 100 kW at room temperature. Runs through walls without a Decor penalty.\nCross wires with a [SuperBridge]. Protect lower-rated branches with a [SuperTransformer]."
+msgstr ""
+
 #: src/Chemistry/ValeGoods.cs:13
 msgctxt "PUDDING.DAA476FFBBBA83BCFBA6"
 msgid "Perfect"
@@ -7272,12 +7232,12 @@ msgctxt "PUDDING.C594B150A3C38B1CB272"
 msgid "Periodically erupts molten tin at 2,700 K. Cool it to recover Tin for canned food and Metallic Cores. At four or more tuners, the eruption temperature exceeds the boiling point of tin (2,875 K)."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:364
+#: src/Codex/SlimeCodex.cs:327
 msgctxt "PUDDING.7B6E8D3821E975F55CBA"
 msgid "Permanent Charge"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:185
+#: src/Slime/SlimeLife.cs:173
 msgctxt "PUDDING.84A70F951183FFBD709A"
 msgid "Permanently Charged"
 msgstr ""
@@ -7295,11 +7255,6 @@ msgstr ""
 #: src/Chemistry/AlgaeScreen.cs:34 src/Slime/StarCalories.cs:45
 msgctxt "PUDDING.82DB3CA7064191451396"
 msgid "Photosynthesis"
-msgstr ""
-
-#: src/Chemistry/AlgaeReactor.cs:26
-msgctxt "PUDDING.C6174AD11C6EEDA1E148"
-msgid "Photosynthesis uses 500 g Algae, 20 g Foam Gel and 500 g Carbon Dioxide per second for 800 g Oxygen and 220 g Gel Sediment.\nDenitrification uses about 2.667 kg Algae and 106.7 g Foam Gel per second for 400 g Nitrogen and about 2.373 kg Gel Sediment. No carbon dioxide required.\nBoth modes draw 600 W. Average light across the four top cells raises throughput linearly from 100% to 125% at 8,000 lux. Peak output is 1 kg/s Oxygen or 500 g/s Nitrogen.\nKeep the reactor at 10–60 °C. Rails can supply solids. Sediment drops if no output rail is connected. Clear the shared gas outlet when switching modes."
 msgstr ""
 
 #: src/Codex/ValePlantCodex.cs:83
@@ -7497,6 +7452,11 @@ msgctxt "PUDDING.676DEAAB279ED5FE8F11"
 msgid "Power"
 msgstr ""
 
+#: src/Codex/SlimeHabitatGuide.cs:128
+msgctxt "PUDDING.500CAFC55DAB73C68825"
+msgid "Power enters at the top and exits below. Set 1 kW for regular Wire.\nAdjust each unit from 0.1 to 100 kW in 0.1 kW steps. Default is 2 kW. Parallel outputs add up.\nBuild with 200 kg of [TitaniumNitride] and 20 kg of Rubber or Plastic."
+msgstr ""
+
 #: src/Royal/RoyalTree.cs:54
 msgctxt "PUDDING.7A8E51A5F95A169C869B"
 msgid "Power rockets with Stardust.\nExpand cargo, mining and living space."
@@ -7507,7 +7467,7 @@ msgctxt "PUDDING.D966F81717DD75AF7459"
 msgid "Powered Off"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:418
+#: src/Codex/SlimeCodex.cs:381
 msgctxt "PUDDING.C712BCA209DC621F207A"
 msgid "Preparation and Storage"
 msgstr ""
@@ -7522,7 +7482,7 @@ msgctxt "PUDDING.B98541C972C31959A913"
 msgid "Preparing"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:140
+#: src/Slime/SlimeLife.cs:128
 msgctxt "PUDDING.F14BCA1836944A6ED4D7"
 msgid "Preparing to drink "
 msgstr ""
@@ -7640,11 +7600,6 @@ msgstr ""
 #: src/Slime/StarCalories.cs:80
 msgctxt "PUDDING.7FF66B949AEB0A100AF7"
 msgid "Progress = {0:0}% × daylight fraction × eligible kcal ÷ {1:N0} kcal"
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:69
-msgctxt "PUDDING.2D6324347D2FDA676506"
-msgid "Projected natural split"
 msgstr ""
 
 #: src/Trade/BottledCluster.cs:22
@@ -7767,7 +7722,7 @@ msgctxt "PUDDING.89909B477BC3EA9A12D6"
 msgid "Ranchers can use the Cores left behind by adult Slimes to raise new varieties."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:341
+#: src/Codex/SlimeCodex.cs:304
 msgctxt "PUDDING.F2BCF3BCC66E559443D9"
 msgid "Ranching and products"
 msgstr ""
@@ -7870,6 +7825,16 @@ msgstr ""
 #: src/Content/DishConfig.cs:176
 msgctxt "PUDDING.C76DDB9536DD659F6351"
 msgid "Refine 50 kg of Steel, 40 kg of Refined Alloy Gel and 10 kg of Composite Flux into 60 kg of Memory Steel. Processing loss is 40 kg."
+msgstr ""
+
+#: src/Codex/SlimeElementGuide.cs:22
+msgctxt "PUDDING.73C01B2CF90AB8138773"
+msgid "Refine [TinOre] or cool [MoltenTin]. Avoid hot areas due to its low melting point.\nUse 1 kg per [TenderCan] or use as the metal in [MetalFeed].\nA [SmoothSlime] converts half the mass into [RefinedGel]."
+msgstr ""
+
+#: src/Codex/SlimeElementGuide.cs:18
+msgctxt "PUDDING.E4FD3423F3E243A273C2"
+msgid "Refine [TitaniumOre] or cool [MoltenTitanium].\n\n[SlimeAssembler] requirements per unit\n• [BionicI] 100 kg, [BionicII] 200 kg.\n• [BionicIII] 400 kg, [BionicIV] 600 kg.\nAllow 0.75 kg per [Biochip] and 20 kg per [BioBattery].\n\nAlso used in [MetalFeed]. A [SmoothSlime] converts half the mass into [RefinedGel]."
 msgstr ""
 
 #: src/Content/FieldMinerals.cs:17
@@ -8008,8 +7973,8 @@ msgid "Remnant Titanium Vent"
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:178
-msgctxt "PUDDING.9D9E30525039196A0613"
-msgid "Repair the [DerelictAssembler] to recover the plans under Animal Control. Connect 480 W and prepare a [BionicStation]. Duplicants follow Operating priority. A [BionicIV] can also take orders with Operating enabled. Machinery affects speed. Lighting the work tile adds 15% efficiency.\n\nEach chassis uses one matching core (10 kg). No [Biochip] required.\n• [BionicI] — 1 [BasicCore], 1 [BioBattery] · 60 s · 1 load point.\n• [BionicII] — 1 [MidCore], 2 batteries · 120 s · 2 load points.\n• [BionicIII] — 1 [HighCore], 3 batteries · 180 s · 3 load points.\n• [BionicIV] — 1 [RainbowCore], 4 batteries · 240 s · 6 load points.\n\nMk I also needs 100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these four amounts for Mk II and quadruple them for Mk III.\nFor the Royal chassis, add 600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass. No ordinary Slime Gel is needed.\nAll worlds share 20 load points. Orders reserve points immediately. Cancel an order or dismantle a unit to free them."
+msgctxt "PUDDING.7CB4DDF1E87D0BD21EFB"
+msgid "Repair [DerelictAssembler] for the Animal Control blueprint. Build a [BionicStation] and supply 480 W.\nDuplicants and [BionicIV] with Operate enabled follow Operating priority. Machinery affects speed. Lighting adds 15%.\n\nEach unit needs 1 core (10 kg) and no [Biochip]. Orders reserve part of the cluster’s 20 load points. Cancellation or dismantling frees them.\n• [BionicI]    [BasicCore], 1 [BioBattery], 60 s, 1 point.\n• [BionicII]    [MidCore], 2 batteries, 120 s, 2 points.\n• [BionicIII]    [HighCore], 3 batteries, 180 s, 3 points.\n• [BionicIV]    [RainbowCore], 4 batteries, 240 s, 6 points.\n\nAdditional materials\nTier I    100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these for tier II or quadruple for tier III.\nRoyal    600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass."
 msgstr ""
 
 #: src/Content/DishConfig.cs:56
@@ -8102,14 +8067,49 @@ msgctxt "PUDDING.967BB1AC552608C12AAE"
 msgid "Research"
 msgstr ""
 
+#: src/Codex/SlimeHabitatGuide.cs:190
+msgctxt "PUDDING.04F99BCF65E3235455B1"
+msgid "Research Acoustics and choose a trade in Config. Each transaction takes 3 s at 120 W and pauses during outages.\n\nDelivery\nPipe slurry and wine to the top left. Send crystals, collectibles and food to the top right rail. Duplicants supply disconnected inputs.\n\nSales\n• Sell once to keep surplus stock. Repeat orders take the same item and quality until cancelled.\n• Sell collectibles individually and mod dishes of quality +3 or higher per serving. Bring back rare finds in an Artifact Transport Module.\n• Sell slurry, crystals and wine in 10 kg lots. Use one wine and grade per lot. After 50 sealed cycles, Cellar Reserve sells for triple the base price.\n\nShop\n• Credits are shared across the cluster. Research the building on the card to unlock an item. Construction is optional.\n• Enter a quantity to see total mass and price. Max checks funds and stack size. Click Buy to receive goods beside the post.\n• Buy [BottledCluster] from Collection once per cluster. Delivery unlocks Buy the Whole Universe!\n\nBarter\n• Each cycle offers 3 deals each for seeds, materials and Slime eggs. Fill each once per cluster by hand or rail. Cancelled or expired deals return cargo.\n• Swap seeds within a group or eggs within a tier one for one. Discover all crystals in a tier to unlock it. Tier I opens by cycle 25. Pudding is Ultimate.\n• Research the Rock Crusher for basic ores and mod minerals, and the Metal Refinery for refined metals and rare ores. With the Uranium Centrifuge and Steel discovered, offers may trade 1,000 kg of Steel for 100 kg of Uranium Ore in either direction."
+msgstr ""
+
 #: src/Codex/SlimeHabitatGuide.cs:181
-msgctxt "PUDDING.5269B5A74A6B35A1AE9B"
-msgid "Research Acoustics to build this station. On the Titanium Remnant, a Duplicant can recover the plans early from the Emergency Research Archive.\n\nHow do I assign units?\n• Select units built at a [SlimeAssembler] or its repaired counterpart in Config. Each station supports 3 units. Each unit needs one assigned station to work.\n• The left bay charges units. The right locker stores cargo. Keep the base accessible and leave one tile clear on each side for the queue.\n\nHow far can they go?\nMeasure from the lower-left bay. Its base is row 0 and the top is row +1.\n• [BionicI] — 15 tiles each way horizontally, 2 up and down.\n• [BionicII] — 20 tiles each way horizontally, 5 up and down.\n• [BionicIII] — 20 tiles each way horizontally, 10 up and down.\n• [BionicIV] — 40 tiles each way horizontally, 20 up and down.\n\nHow do I collect items?\n• Select items in Storage. Units collect reachable loose items in range, including crops and seeds, at their Supply priority. Clearing a selection keeps existing stock.\n• Capacity is 10,000 kg. Full units normally return to unload. They can unload without power and charge with a full locker.\n• If a whole load won't fit and the unit needs no charge, it sleeps nearby until Duplicants or Auto-Sweepers make room.\n\nWhen do they recharge?\n• Units return below 20% charge or when idle below 90%. The station charges one at a time at 1,200 W. It draws no power when full or idle.\n• Waiting units tap their feet and draw idle power. Mk I, Mk II, Mk III and Royal units draw 2, 2.4, 3 and 3.6 W, respectively.\n• Yellow Alert (!!) leaves charging and queues intact. During Red Alert, powered-on units with any charge leave for reachable, enabled jobs even below 20%."
+msgctxt "PUDDING.637E8300508533D476D0"
+msgid "Research Acoustics or read the Emergency Research Archive on the Titanium Remnant for early access.\n\nAssignment    Build units at a [SlimeAssembler] and assign them in Config. Each station takes 3 units. Each unit needs one station to work. Leave the bottom row and one tile on either side clear. Charging is on the left, storage on the right.\n\nRange from the lower left base tile, in each direction\n• [BionicI]    15 tiles horizontally, 2 vertically.\n• [BionicII]    20 horizontally, 5 vertically.\n• [BionicIII]    20 horizontally, 10 vertically.\n• [BionicIV]    40 horizontally, 20 vertically.\n\nCollection    Choose floor items in Storage. Units follow Supply priority and return when full. Clearing a filter keeps the stock. Capacity is 10,000 kg. Unloading works without power. If a load will not fit, charged units wait beside the station.\n\nCharging    Units return below 20%, or below 90% when idle. Even with full storage, one unit can charge at 1,200 W. Queued units draw idle power of 2, 2.4, 3 or 3.6 W by tier.\nYellow Alert preserves the queue and charging. Red Alert sends active units with any charge to reachable, enabled jobs."
+msgstr ""
+
+#: src/Codex/SlimeHabitatGuide.cs:199
+msgctxt "PUDDING.1F6B202255CD39EAA3EC"
+msgid "Research Animal Control. The booth counts as ranching equipment in a stable.\n\nRescue    Inspect the crashed satellite. Rescue and tame the Princess.\nFeeding    Offer [RainbowJelly] and leave cores within reach. She eats 1 kg per bite, up to 10 kg per cycle, and refuses Lightning Cores.\nCall    At 100 affection the story Princess visits the booth. Supply 120 W. A rancher with Critter Ranching I takes the 40 s job at Ranching priority.\nAfter the Queen arrives, inspect the inactive satellite."
 msgstr ""
 
 #: src/Worldgen/SlimeDebugTemplates.cs:62
 msgctxt "PUDDING.ECE25E781910AD9A5465"
 msgid "Research Archive"
+msgstr ""
+
+#: src/Codex/BlastGuide.cs:46
+msgctxt "PUDDING.D8096097C42B1F6F7F23"
+msgid "Research Blast Power and supply 480 W. Power loss or a red automation signal pauses work.\n\nElectric synthesis\n[TitaniumNitride], Royal Solvent and [NeutronAlloy] use 1, 1 and 3 charged batteries respectively. Each returns the same number of [BioBattery] units.\nFor 1000 kg of Neutron Alloy, process 700 kg of [TungstenSteel], 200 kg of [Katairite] and 100 kg of [Diamond] for 300 s.\n\nCreeper Crystal culture\n• Set a count or repeat. Each attempt consumes 1 [BlazingSteelSlimeCrystal] and {0} kg of [TNT] after {1} s.\n• Success starts at 2%. Each failure adds 2 percentage points and retries automatically. Success yields 1 [PopSlimeCrystal].\n• Refill TNT to resume. Cancelling returns the crystal and unused materials and keeps the failure count. Internal blasts generate no power."
+msgstr ""
+
+#: src/Codex/BlastGuide.cs:52
+msgctxt "PUDDING.E55A3FBE647030A04E7F"
+msgid "Research Blast Power. Build on 1×1 tile with 200 kg of Obsidian. Connect power and automation on that tile.\n\nLoading    Holds 200 kg. Below 100 kg or one shot, Duplicants or Auto-Sweepers within reach of both ends refill it.\nAim    Flip for direction. Set 1–3 tiles and 1–20 charges of 10 kg each. Defaults are 1 tile and 1 charge.\nSignal    Each red-to-green change locks the count and fires once at 120 W for 1 s. Idle draw is zero. If short, refill and trigger again.\n\nFuse    Detonates 5 s after launch, even in midair. A charge can chain only after horizontal flight ends and it lands on a solid tile. Stored TNT can also detonate."
+msgstr ""
+
+#: src/Codex/SlimeHabitatGuide.cs:163
+msgctxt "PUDDING.B35DED8BC4F7B6ED702F"
+msgid "Research Ranching. Connect a load or a battery with room to charge.\nIdle adult [LightningSlime]s generate up to 400 W for 2 s per daytime press. Rancher calls take priority.\nAfter 100 presses they need a [LightningRod] with space. Below 85% charge at dawn they skip the day and recharge on powered wires at night."
+msgstr ""
+
+#: src/Codex/SlimeHabitatGuide.cs:166
+msgctxt "PUDDING.B631544627A0BD54C6D2"
+msgid "Research Ranching. No power required. Select to see range and charges.\n\nCharging    After 100 presses on a [BigButton], a [LightningSlime] visits the nearest reachable rod with room during the day. Charging takes 2 s. Interruptions preserve the charge. The top output is green at 10 charges and red otherwise.\n\nDischarge    Each change from red to green at the bottom input spends 1 charge, even without a target. A steady green signal never repeats. Empty rods ignore signals.\n• Charges all ordinary [PopSlime]s within 4 tiles without damage. Walls block the pulse. Young keep the charge as adults but cannot pass it on.\n• Also refills the nearest unreserved [BioBattery] within 4 tiles, on the floor or in storage."
+msgstr ""
+
+#: src/Codex/SlimeHabitatGuide.cs:184
+msgctxt "PUDDING.EB6C5D5FE49D881227C4"
+msgid "Research Royal Biotechnology. Place outside the stable as stored eggs still count toward crowding.\nPrime with 100 kg of [RoyalGel], supply 480 W and select up to 100 eggs or crystals.\nOperation pauses incubation and viability loss. Normal storage rules resume when power or automation shuts it off."
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:214
@@ -8118,8 +8118,13 @@ msgid "Research Royal Spaceflight. Size "
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:175
-msgctxt "PUDDING.CDBDF22ABD5BBF890AAF"
-msgid "Research Smelting and connect 120 W. Duplicants follow Operating priority. A [BionicIV] can also take orders with Operating enabled. Machinery affects speed. Lighting the work tile adds 15% efficiency.\n\n[Biochip] · 15 s each\n• 0.75 kg of [Titanium], 0.25 kg of [TungstenSteel], 0.5 kg of [Flux] and 1 kg of bottled [Nitrogen].\n• Flux removes oxides and nitrogen protects the joint. Duplicants and units of Mk II or higher can deliver bottles. Pipes and ambient gas cannot supply the bench.\n• Each chip grants 10 points. Speed and job access stay fixed.\n\n[BioBattery] · 20 s each\n• 20 kg of Titanium, 1 [LightningCore] (10 kg) and 10 kg of [Flux]. No nitrogen required."
+msgctxt "PUDDING.534DC4C38AEC8E50BDCC"
+msgid "Research Smelting and supply 120 W. Duplicants and [BionicIV] with Operate enabled follow Operating priority. Machinery affects speed. Lighting adds 15%.\n\n[Biochip] (15 s)\n0.75 kg of [Titanium], 0.25 kg of [TungstenSteel], 0.5 kg of [Flux] and 1 kg of bottled [Nitrogen].\nDuplicants or tier II and higher units deliver bottles. No gas pipes. Each chip grants 10 attribute points without changing speed or job access.\n\n[BioBattery] (20 s)\n20 kg of Titanium, 1 [LightningCore] (10 kg) and 10 kg of [Flux]. No Nitrogen required."
+msgstr ""
+
+#: src/Codex/SlimeHabitatGuide.cs:146
+msgctxt "PUDDING.F960F8494B7A5BD85F89"
+msgid "Research Smelting. Each batch takes 40 s.\nFlux    Mix 10 kg of Lime with 10 kg of [RefinedGel] or 30 kg of [PoorGel] for 10 kg of [MetalAdhesive].\n\nAdd 10 kg of [MetalAdhesive] to each alloy batch.\n• 60 kg of [MemorySteel]    50 kg of Steel and 40 kg of Refined Alloy Gel.\n• 100 kg of [TungstenSteel]    40 kg each of Steel and Tungsten, plus 20 kg of [RefinedGel]."
 msgstr ""
 
 #: src/Bionic/BionicPilot.cs:188
@@ -8200,6 +8205,11 @@ msgstr ""
 #: src/Bionic/BionicPilot.cs:193
 msgctxt "PUDDING.8DE629E6DAFB6BE7CF47"
 msgid "Returning with cargo"
+msgstr ""
+
+#: src/Codex/SlimeHabitatGuide.cs:187
+msgctxt "PUDDING.3C5B4067726F224FA9E0"
+msgid "Reunite the Princess and Queen, supply 480 W and select a technology that needs Royal Research.\nAssign a Duplicant with Advanced Research or set [BionicIV] Research priority to 1 or higher.\nEach point takes 60 s and 5 kg of [RoyalGel]. Feed [RainbowJelly] to royalty for more gel."
 msgstr ""
 
 #: src/Royal/RoyalTree.cs:55
@@ -8467,12 +8477,12 @@ msgctxt "PUDDING.44DB7B797693A32DA310"
 msgid "Seeking hot Oxygen"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:383
+#: src/Slime/SlimeLife.cs:371
 msgctxt "PUDDING.572D763B27E98B32027E"
 msgid "Seeks a nearby tile containing more than "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:367
+#: src/Slime/SlimeLife.cs:355
 msgctxt "PUDDING.6CBEE73E072E57CA4F1E"
 msgid "Seeks a tile at least 35% full of Concentrated Nutrient Solution. Bathing grants +2 Happiness for 1 cycle."
 msgstr ""
@@ -8500,6 +8510,11 @@ msgstr ""
 #: src/Chemistry/WineSelectionScreen.cs:66
 msgctxt "PUDDING.CC999F1D69ADA0F23D1B"
 msgid "Select a wine, then click Allow deliveries."
+msgstr ""
+
+#: src/Codex/SlimeCodex.cs:306
+msgctxt "PUDDING.4855C74B3884F6B62217"
+msgid "Select an adult, choose Assign Flight and pick a platform or liquid surface on the same world. Adults fly through gas or vacuum. Walls and liquids block flight.\nRange    Up to 24 tiles across and 5 up or down. Hatchlings cannot fly.\n\nCheck Foam Reserve. Takeoff requires at least 28 points and enough for the full trip.\nCost    5 to take off, 1 per second in flight and 20 held for landing.\nRecovery    5 per kg of Plastic eaten or 0.2 per second at rest, up to 100.\nPlay bubbles cost nothing and offer no protection."
 msgstr ""
 
 #: src/Space/StarPassenger.cs:27
@@ -8757,7 +8772,7 @@ msgctxt "PUDDING.D9DC339BE754206B4321"
 msgid "Slime Gel"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:163
+#: src/Slime/SlimeLife.cs:151
 msgctxt "PUDDING.CE750850C6980FD4DB8E"
 msgid "Slime Growth and Splitting"
 msgstr ""
@@ -8772,7 +8787,7 @@ msgctxt "PUDDING.3E9DFFAB3B4B4C300E7D"
 msgid "Slime Jelly"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:525
+#: src/Codex/SlimeCodex.cs:488
 msgctxt "PUDDING.A6D2D9B737FF0B385026"
 msgid "Slime Materials"
 msgstr ""
@@ -8922,7 +8937,7 @@ msgctxt "PUDDING.EA69277E04B1C1DE734E"
 msgid "Source Plant"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:494 src/Codex/SlimeEggGuide.cs:157
+#: src/Codex/SlimeCodex.cs:457 src/Codex/SlimeEggGuide.cs:157
 msgctxt "PUDDING.FF9D387F707B8527C858"
 msgid "Sources"
 msgstr ""
@@ -8977,12 +8992,17 @@ msgctxt "PUDDING.55D6890A12773948D75B"
 msgid "Spent liquid with no remaining essence. Freezing or boiling separates out 10% Industrial Sludge."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:58
-msgctxt "PUDDING.3794ADEBA0A2AAE1F63E"
-msgid "Split interrupted. No Lightning Slime Eggs will remain."
+#: src/Slime/SlimeLife.cs:60
+msgctxt "PUDDING.1B4AD2060F219F59462A"
+msgid "Split interrupted. No crystals."
 msgstr ""
 
-#: src/Core/Entities.cs:224 src/Slime/SlimeLife.cs:69
+#: src/Slime/SlimeLife.cs:59
+msgctxt "PUDDING.AB2069AF85C517E45C0A"
+msgid "Split interrupted. No eggs."
+msgstr ""
+
+#: src/Core/Entities.cs:224
 msgctxt "PUDDING.6D1A2AB3E9199A954CCB"
 msgid "Splitting"
 msgstr ""
@@ -8992,24 +9012,14 @@ msgctxt "PUDDING.174BF132DAD920296E00"
 msgid "Splitting complete."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:58
-msgctxt "PUDDING.D8B54709151C307C7209"
-msgid "Splitting was interrupted. No Crystal will remain."
-msgstr ""
-
 #: src/Slime/SplitBubble.cs:77
 msgctxt "PUDDING.FFF1FDC463867AB7176F"
 msgid "Splitting, remaining time  "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:82
-msgctxt "PUDDING.72D7DB5DC8419F9BC675"
-msgid "Splitting. In about "
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:74
-msgctxt "PUDDING.5396CFF1ED569A24A15B"
-msgid "Splitting. In about {0} s this Slime will leave {1}."
+#: src/Slime/SlimeLife.cs:69
+msgctxt "PUDDING.31EBD68C194FE289EF53"
+msgid "Splitting. About {0} s left."
 msgstr ""
 
 #: src/Slime/FadingCore.cs:148
@@ -9067,7 +9077,7 @@ msgctxt "PUDDING.5B5DB4790D5CA59C5508"
 msgid "Starlight Slime"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:335
+#: src/Codex/SlimeCodex.cs:298
 msgctxt "PUDDING.3625E005AF29DC127D50"
 msgid "Static Charge"
 msgstr ""
@@ -9132,7 +9142,7 @@ msgctxt "PUDDING.393AFEA0C6D5E02575D7"
 msgid "Stored"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:130
+#: src/Slime/SlimeLife.cs:118
 msgctxt "PUDDING.B5724D9152FFC4AB43A8"
 msgid "Stored energy "
 msgstr ""
@@ -9322,9 +9332,19 @@ msgctxt "PUDDING.D7D1181A76F3CEE51E71"
 msgid "Supply"
 msgstr ""
 
+#: src/Chemistry/AlgaeReactor.cs:26
+msgctxt "PUDDING.433EE5C12E5D503443E6"
+msgid "Supply 600 W and keep the reactor at 10–60 °C. Rails can deliver inputs. Sediment drops on the floor without an output rail. Clear the shared gas pipe before switching.\n\nRates per second\n• Photosynthesis    500 g of Algae, 20 g of Foam Gel and 500 g of Carbon Dioxide yield 800 g of Oxygen and 220 g of Gel Sediment.\n• Denitrification    About 2.667 kg of Algae and 106.7 g of Foam Gel yield 400 g of Nitrogen and about 2.373 kg of Gel Sediment. No Carbon Dioxide needed.\n\nAs average light across the top four tiles rises from 0 to 8,000 lux, speed rises linearly from 100% to 125%. Maximum output is 1 kg of Oxygen or 500 g of Nitrogen per second."
+msgstr ""
+
 #: src/Bionic/BionicCapture.cs:113
 msgctxt "PUDDING.44B669950E8DC8B223A4"
 msgid "Supply Sources"
+msgstr ""
+
+#: src/Chemistry/WetDeviceConfigs.cs:92
+msgctxt "PUDDING.86229F8DFB7A44FF45E7"
+msgid "Supply by pipe or bottle, including during processing and discharge. Each filter handles 50 batches across all recipes and is reordered automatically.\n\nBatch yields\n• 150 kg Mixed Effluent    After 300 s, 125 kg of Polluted Water and 25 kg of Industrial Sludge. No flocculant.\n• 100 kg diluted gel, water or alcohol based    After {0} s, 80 kg of nutrient solution and 20 kg of sediment. Add 1 kg of flocculant for {1} s and 21 kg of sediment.\n• 100 kg sulfur seawater    Requires 1 kg of flocculant. Yields 85 kg of Polluted Water, 10 kg of Sulfur and 6 kg of Industrial Sludge.\n• 100 kg plant blend    After 300 s, 25 kg of plant oil, 60 kg of Polluted Water and 15 kg of Gel Sediment. No flocculant.\n\nFlocculant changes apply next batch. Shortages pause work. Below {2} kg, delivery refills to {3} kg even during operation."
 msgstr ""
 
 #: src/Bionic/BionicPilot.cs:214
@@ -9677,6 +9697,11 @@ msgctxt "PUDDING.01F7F69AD4411F18D9BA"
 msgid "The passenger has been rescued. The satellite now holds an empty pod."
 msgstr ""
 
+#: src/Codex/SlimeCodex.cs:264
+msgctxt "PUDDING.70CA4433FB70BF811DED"
+msgid "The rest is {0}."
+msgstr ""
+
 #: src/Content/DishConfig.cs:55
 msgctxt "PUDDING.E0E2DC064113A55AEEAE"
 msgid "The titanium supports are still intact."
@@ -9762,7 +9787,7 @@ msgctxt "PUDDING.0DEF07FF93E64837EC19"
 msgid "This gel contains less metal. It takes a few extra buckets to make the same amount of flux."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:65
+#: src/Slime/SlimeLife.cs:67
 msgctxt "PUDDING.5A6A3B46A66D73E275D5"
 msgid "This hatchling will mature at 5 cycles."
 msgstr ""
@@ -9797,19 +9822,19 @@ msgctxt "PUDDING.E17913EACBFDE1989561"
 msgid "Tier"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:79
-msgctxt "PUDDING.E1A0E46D3E510D3153CE"
-msgid "Time happy as an adult {0}%. A successful split is projected to leave {1}."
+#: src/Codex/SlimeGuide.cs:51
+msgctxt "PUDDING.EB4B0533F11E6CD74AD7"
+msgid "Tier I Slimes yield 10 kg per 500 kcal eaten. Some Slimes also drop gel on death.\nEach nonviable or cracked egg or crystal gives {0} kg of Raw Egg and {1} kg of Slime Gel. Cracking takes 5 s. Pudding crystals give Caramel Gel instead."
+msgstr ""
+
+#: src/Slime/SlimeLife.cs:77
+msgctxt "PUDDING.2873FBC37D3E42F6282F"
+msgid "Time happy as an adult    {0}%"
 msgstr ""
 
 #: src/Slime/FadingCore.cs:153
 msgctxt "PUDDING.A524DEE90E005E14C6E9"
 msgid "Time left "
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:86
-msgctxt "PUDDING.29DB1598F3A36AC6B652"
-msgid "Time spent happy as an adult  "
 msgstr ""
 
 #: src/Content/FieldMinerals.cs:15
@@ -10047,7 +10072,7 @@ msgctxt "PUDDING.2544C890AD3FFD199349"
 msgid "Unavailable in this save"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:185
+#: src/Slime/SlimeLife.cs:173
 msgctxt "PUDDING.264AA9047B5788AD65AA"
 msgid "Uncharged"
 msgstr ""
@@ -10057,9 +10082,9 @@ msgctxt "PUDDING.0791471EA209159B9C59"
 msgid "Under construction"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:66
-msgctxt "PUDDING.172077F8EF1671AB92A6"
-msgid "Unhappy when preparations began. This Slime will not split at the end of its life."
+#: src/Slime/SlimeLife.cs:68
+msgctxt "PUDDING.A90BD873D4406928084F"
+msgid "Unhappy at the start of preparation. No split."
 msgstr ""
 
 #: src/Royal/PrincessFlight.cs:216 src/Royal/PrincessFlight.cs:241
@@ -10177,6 +10202,11 @@ msgctxt "PUDDING.7F94E2B570ABEDB36E76"
 msgid "Use an electric pulse to react Titanium with bottled Nitrogen and produce Titanium Nitride."
 msgstr ""
 
+#: src/Codex/SlimeGuide.cs:87
+msgctxt "PUDDING.D0A0AF9168EDC8346C09"
+msgid "Use as Metal, Refined Metal or a High-Strength Alloy.\nAs the primary material it raises the overheat limit by {0} °C, from 75 °C to {1} °C on standard equipment.\nConductivity is only {2}. Cool equipment that generates heat continuously."
+msgstr ""
+
 #: src/Chemistry/PulseReactor.cs:24
 msgctxt "PUDDING.1F688E4E9D96CDE065B1"
 msgid "Use less Royal Gel to make enough solvent for one extraction."
@@ -10212,7 +10242,7 @@ msgctxt "PUDDING.6839E662DB18A28DE9FE"
 msgid "Used in royal buildings and rocket modules. Hardness 240, conductivity 250, specific heat capacity 0.8, melting point 4,000 °C."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:495
+#: src/Codex/SlimeCodex.cs:458
 msgctxt "PUDDING.78F083542B8A23191A73"
 msgid "Uses"
 msgstr ""
@@ -10292,7 +10322,7 @@ msgctxt "PUDDING.15CA41D90BFD5E4F14E1"
 msgid "Wait for {0} kg of ingredients and {1} g of yeast. {2:0.##} cycles at full speed. A batch already under way is unaffected."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:171
+#: src/Slime/SlimeLife.cs:159
 msgctxt "PUDDING.2FDC91E6ED045AF255DE"
 msgid "Waiting for Egg Energy"
 msgstr ""
@@ -10357,9 +10387,9 @@ msgctxt "PUDDING.3A042866DC75DF722B38"
 msgid "Waiting for delivery · 1 kg required"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:69
-msgctxt "PUDDING.E5FD714EEBE7D07D7B55"
-msgid "Waiting for food or release"
+#: src/Slime/SlimeLife.cs:73
+msgctxt "PUDDING.734331BF0C08A969F74B"
+msgid "Waiting for food. Fullness must exceed 90%."
 msgstr ""
 
 #: src/Chemistry/LocalBeds.cs:181
@@ -10377,9 +10407,9 @@ msgctxt "PUDDING.DECE913CC2050CBD42BB"
 msgid "Waiting for night"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:76
+#: src/Slime/SlimeLife.cs:72
 msgctxt "PUDDING.0E1B126EDFCA6711F01D"
-msgid "Waiting for nighttime charging above 90%."
+msgid "Waiting for night charging above 90%."
 msgstr ""
 
 #: src/Space/StarLink.cs:132
@@ -10407,12 +10437,7 @@ msgctxt "PUDDING.76A311449299B832C9EE"
 msgid "Waiting for reachable food on the ground or in a Critter Feeder."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:83
-msgctxt "PUDDING.CA7133A7EE0860875D35"
-msgid "Waiting for release before splitting."
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:76
+#: src/Slime/SlimeLife.cs:71
 msgctxt "PUDDING.839FC62A1FE28A2A0BCD"
 msgid "Waiting for release."
 msgstr ""
@@ -10432,7 +10457,7 @@ msgctxt "PUDDING.0CF63F2A522E393F4FF5"
 msgid "Wake Up"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:365
+#: src/Slime/SlimeLife.cs:353
 msgctxt "PUDDING.F42AA41E048CEF23E75B"
 msgid "Wants a Bubble Bath"
 msgstr ""
@@ -10522,6 +10547,11 @@ msgctxt "PUDDING.9ACE458B81BF8DDDD6C7"
 msgid "White Liquid Inlet and Slime Recipes"
 msgstr ""
 
+#: src/Chemistry/WetDeviceConfigs.cs:101
+msgctxt "PUDDING.6EC491EBF722BAD239A7"
+msgid "White ports take inputs, green ports discharge products and blue returns coolant. A red signal pauses synthesis. Coolant still circulates with power.\n\nAmmonia\nConnect Nitrogen above and Hydrogen below. Each 100 kg of ammonia converts 500 g of refined Iron to Rust.\nGas output is 250 g/s or aqueous output 1.25 kg/s. Insufficient cooling slows or pauses work without changing the output selection.\n\nUrea\nSupply 8.5 kg of Ammonia above and 11 kg of Carbon Dioxide below. No catalyst or coolant needed.\nReach 180 °C and 15 MPa at up to 2,000 W, then run at 240 W for 60 s. Each batch yields 15 kg of Urea and 4.5 kg of Water at the green liquid port."
+msgstr ""
+
 #: src/Codex/SlimeCodex.cs:182
 msgctxt "PUDDING.C72235185037130CE8F7"
 msgid "Who could resist such a soft, scrumptious little pudding?"
@@ -10537,19 +10567,14 @@ msgctxt "PUDDING.712622885277B6AF0C68"
 msgid "Wild Jinglepaws live in the snowy reaches of [Frosting]. "
 msgstr ""
 
+#: src/Slime/SlimeLife.cs:75
+msgctxt "PUDDING.DAA4787B04CC8EDB5D57"
+msgid "Wild Slimes split only at the end of their natural lifespan."
+msgstr ""
+
 #: src/Codex/SlimeHabitatGuide.cs:357
 msgctxt "PUDDING.F84DB2A9850B2CA6F4FB"
 msgid "Wild Sources"
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:306
-msgctxt "PUDDING.63D63435D210E2CCBF0D"
-msgid "Wild adults leave 1 Crystal of their species. Tame adults leave 2–4, depending on time spent happy as adults."
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:301
-msgctxt "PUDDING.8BDCFCADE3113377AADE"
-msgid "Wild adults leave 1 egg. Tame adults leave 2–4 according to time spent happy."
 msgstr ""
 
 #: src/Codex/SlimeBiomeCards.cs:194
@@ -10655,6 +10680,21 @@ msgstr ""
 #: src/Space/StarGateConfig.cs:77
 msgctxt "PUDDING.703B1DA666C9D6FBADFD"
 msgid "Zero disables the link. Match two devices of the same type on different asteroids."
+msgstr ""
+
+#: src/Codex/SlimeGuide.cs:85
+msgctxt "PUDDING.5F9C5FD2CC3A30943FEC"
+msgid "[PulseReactor] yields 1000 kg of Neutron Alloy in 300 s.\nInputs    700 kg of [TungstenSteel], 200 kg of [Katairite] and 100 kg of [Diamond].\nPower    3 [ChargedBioBattery] units (3 BE). Returns 3 [BioBattery] units."
+msgstr ""
+
+#: src/Codex/SlimeGuide.cs:66
+msgctxt "PUDDING.E0E70D1F75342EB6C933"
+msgid "[RoyalLab] and each batch of [SteelFeed] require 50 kg each.\nMetal Refinery quantities per batch    [MemorySteel] 40 kg, [TungstenSteel] 20 kg, [MetalAdhesive] 10 kg."
+msgstr ""
+
+#: src/Codex/SlimeGuide.cs:78
+msgctxt "PUDDING.7DE5024148A7BD3853AE"
+msgid "[RoyalLab] uses 5 kg per Royal Research point.\nAllow 100 kg each to build [BionicIV], prime [Nursery] or culture an Ultimate crystal."
 msgstr ""
 
 #: src/Codex/SlimeBiomeCards.cs:194
@@ -10802,11 +10842,6 @@ msgctxt "PUDDING.15A3362A6E4759FC5D5A"
 msgid "{0}    {1} + 1 {2} → 4 {3}"
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:290
-msgctxt "PUDDING.9AB44F4967567F9E977E"
-msgid "{0} Crystals ({1} kg) + {2} kg of {3}"
-msgstr ""
-
 #: src/Space/StarLink.cs:137
 msgctxt "PUDDING.F9928BCE99CDFF2C42EA"
 msgid "{0} hexes · {1} kW · "
@@ -10817,14 +10852,14 @@ msgctxt "PUDDING.5DD785805402A9FA8E36"
 msgid "{0} kcal per serving, quality +{1}. Keeps for {2} cycles.\n{3} Base time is {4} s."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:251
-msgctxt "PUDDING.FAD7DF64A3D0A775E304"
-msgid "{0} kg of [RoyalGel]\n1 [RainbowCore] ({1} kg)"
-msgstr ""
-
 #: src/Chemistry/KegBatch.cs:35
 msgctxt "PUDDING.64CE1E4F78C3D00285B2"
 msgid "{0} kg of ingredients plus {1} g of Active Yeast. Ferments in {2:0.##} cycles at full speed, venting {1} g of CO₂. Bottle or pipe the wine. Spoils above 50 °C."
+msgstr ""
+
+#: src/Codex/SlimeCodex.cs:250
+msgctxt "PUDDING.810AA456A4DB94B7A1FC"
+msgid "{0} kg total, including 1 [RainbowCore] ({1} kg) and {2} kg of [RoyalGel]."
 msgstr ""
 
 #: src/Slime/StarCalories.cs:72
@@ -10832,29 +10867,14 @@ msgctxt "PUDDING.08C1FF7D85F1CB6A587B"
 msgid "{0} s of light offsets a full night's energy use.\nDaylight time counts even at full charge. Light at night provides no energy."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:279
-msgctxt "PUDDING.B2AD7869DF5224DA1648"
-msgid "{0} x Bubble Slime Egg ({1} kg) + {2} kg of {3}"
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:73
-msgctxt "PUDDING.20BAF8171913916DE0B6"
-msgid "{0} x Lightning Slime Egg"
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:283
-msgctxt "PUDDING.394DF73613FCD442BA92"
-msgid "{0} x Lightning Slime Egg ({1} kg) + {2} kg of {3}"
+#: src/Slime/SlimeLife.cs:92
+msgctxt "PUDDING.8B9B931B9869526D5674"
+msgid "{0} {1} kg, "
 msgstr ""
 
 #: src/Codex/ValeChemBook.cs:291
 msgctxt "PUDDING.E3F30947C8C693ED61BB"
 msgid "{0} · Yield · Slurry per Batch"
-msgstr ""
-
-#: src/Slime/SlimeLife.cs:70
-msgctxt "PUDDING.59FEE1DE8BAE11D03807"
-msgid "{0} · {1} Bubble Slime Egg(s)"
 msgstr ""
 
 #: src/Trade/TradeQuantity.cs:118
@@ -10867,9 +10887,19 @@ msgctxt "PUDDING.E2E0FE4536A6D2DC943B"
 msgid "{0} · {1} · Ultimate\n{2}Ultimate Slimes do not breed normally.\n"
 msgstr ""
 
+#: src/Slime/SlimeLife.cs:93
+msgctxt "PUDDING.2B4ED52343F4C79BB66C"
+msgid "{0} × {1} ({2} kg), {3} {4} kg"
+msgstr ""
+
 #: src/Worldgen/TitaniumVent.cs:221
 msgctxt "PUDDING.7830F69EF492692A3B89"
 msgid "{0}% Nitrogen / {1}% Titanium Vapor"
+msgstr ""
+
+#: src/Slime/SlimeLife.cs:111
+msgctxt "PUDDING.5B0A56537A1D7F90E8F9"
+msgid "{0}. Splitting is on hold."
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:217
@@ -10890,11 +10920,6 @@ msgstr ""
 #: src/Codex/SlimeGuide.cs:60
 msgctxt "PUDDING.E1D8EECE24F0E669F8EF"
 msgid "• A [PuddingSlime] produces 5 kg per 1,000 kcal eaten and leaves Caramel Gel on death.\n• Its Crystal yields {0} kg of Raw Egg and {1} kg of Caramel Gel when it loses viability or is processed in an Egg Cracker (5 s)."
-msgstr ""
-
-#: src/Codex/SlimeElementGuide.cs:28
-msgctxt "PUDDING.6D2608F3F4ECB133201A"
-msgid "• A [PulseReactor] converts 77 kg of [Titanium] and 23 kg of bottled [Nitrogen] into 100 kg of Titanium Nitride in 40 s using one charged Bio Battery.\n• One batch supplies 10 tiles of [SuperWire] or 5 units of [SuperBridge]. A [SuperTransformer] takes two batches. Add 1 kg of Rubber or Plastic per 10 kg of Titanium Nitride.\n• Buildings made primarily of Titanium Nitride resist TNT and Creeper Slime blasts."
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:65
@@ -10927,17 +10952,12 @@ msgctxt "PUDDING.326B5DDF8371B5D1E8F7"
 msgid "• A tame [PrincessSlime] gains +{0} Affinity per {1} kg eaten.\n• All gifts share a limit of {2} kg per cycle, the weight of one full Core.\n• Gifts provide no calories."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:342
+#: src/Codex/SlimeCodex.cs:305
 msgctxt "PUDDING.0F01C6AC3B0B02EBD2EE"
 msgid "• Adults and hatchlings seek Concentrated Nutrient Solution. They can bathe in or on a tile at least 35% full (423.5 kg) without consuming any liquid.\n• Bathing grants +2 Happiness for 1 cycle after leaving. Contact refreshes the duration without stacking.\n• Below 28 Foam, grounded adults seek a bath for an instant refill even while the bonus is active. Without a suitable pool they can still eat or rest to recover. Hatchlings cannot fly."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:367
-msgctxt "PUDDING.8B86128A24044482CA83"
-msgid "• Adults burst every 204, 132 or 120 s at 5, 10 or 12 Happiness respectively. Happiness above 12 counts as 12. The timer pauses at zero or below.\n• Emergencies such as fleeing take priority. Burst preparation interrupts grooming, feeding and rest.\n• With 8 s left, the Slime seeks a reachable standard or Royal Blast Generator. It covers as many intact generators as possible, breaking ties by total energy they can store, then by shortest path. If still traveling when ready, it bursts on arrival.\n• If none is reachable, it picks a random nearby spot and bursts wherever it is when the timer runs out.\n• An ordinary burst releases 100 kJ and deals 5 damage to creatures within 1 tile.\n• A charged burst releases 300 kJ and deals 10 damage to creatures within 2 tiles.\n• The Slime and surrounding terrain are unharmed."
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:343
+#: src/Codex/SlimeCodex.cs:306
 msgctxt "PUDDING.83DD91BB4BF119F953BA"
 msgid "• Adults fly in gas or vacuum. Select an adult, choose Fly To and pick a platform or liquid surface in the same world, even beyond walking range. Hatchlings cannot fly.\n• A flight covers up to 24 horizontal tiles and stays within 5 tiles above or below takeoff. Walls and liquids block flight.\n• Check Foam Reserve before flying. Takeoff requires at least 28 Foam and enough for the entire trip.\n• Foam caps at 100. Restore 5 per kg of Plastic or 0.2 per second at rest. Takeoff costs 5, flight costs 1 per second, and 20 are reserved for landing.\n• Play bubbles cost nothing and provide no protection."
 msgstr ""
@@ -10952,12 +10972,7 @@ msgctxt "PUDDING.65047637D5E274855FD9"
 msgid "• Allow 1×3 tiles and supply {0} kg of {1} per cycle.\n• Harvest 40 kg of Plant Fiber every 4 cycles. Leaves keep growing.\n• Weave the fiber into a {2}.\n• Pulverize it with Lemon Peel and Water to make {3}. Settle the blend for {4}."
 msgstr ""
 
-#: src/Chemistry/WetDeviceConfigs.cs:101
-msgctxt "PUDDING.5CF134869A057AD2EF41"
-msgid "• Ammonia　Nitrogen above, Hydrogen below. Each 100 kg uses 500 g of Iron and yields the same mass of Rust.\n• Rated output is 250 g/s for gas or 1.25 kg/s for solution. Insufficient cooling slows or stops production without changing the selected phase.\n• Urea    Supply 8.5 kg ammonia gas above and 11 kg carbon dioxide below. Heat to 180 °C and compress to 15 MPa (up to 2,000 W), then run at 240 W for 60 s to produce 15 kg Urea and 4.5 kg Water at the liquid outlet. No catalyst or coolant required.\n• White ports take inputs, green ports deliver product and blue returns coolant. A red signal stops synthesis but permits powered circulation."
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:370
+#: src/Codex/SlimeCodex.cs:333
 msgctxt "PUDDING.22AB891CDA94F21BA08F"
 msgid "• An adult self-destructs if its Happiness stays below −9 for more than 30 s.\n• Raising Happiness to −9 or higher resets the timer.\n• An ordinary blast deals 10 damage to Duplicants and critters within 3 tiles. A charged blast deals 50 damage within 5 tiles."
 msgstr ""
@@ -10992,11 +11007,6 @@ msgctxt "PUDDING.9B5091F0F73EF5BEE935"
 msgid "• Base capacity is {0} kg. Each extra point of Strength adds 10 kg.\n• Orders with the same job type, priority and material can share a trip. Each stop gets what it needs. Leftovers return to the station.\n• It unloads when full or when another whole stack won't fit."
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:51
-msgctxt "PUDDING.2D5C4A5EB52D06745396"
-msgid "• Basic Slimes produce 10 kg per 500 kcal eaten.\n• Some Slimes also drop Gel on death.\n• A Slime Egg or Crystal yields {0} kg of Raw Egg and {1} kg of Slime Gel when it loses viability or is processed in an Egg Cracker (5 s).\n• Pudding Slime Crystals yield Caramel Gel instead."
-msgstr ""
-
 #: src/Codex/ValeChemBook.cs:138
 msgctxt "PUDDING.0C2A5D6051ABA795E49F"
 msgid "• Basic or Advanced Chemical Station　40 kg of {0} + 60 kg of Water → 100 kg of {1}.\n• Fit a filter mesh and select water mode. Each batch yields 80 kg of Basic Nutrient Solution for irrigating {2} and {4}.\n• Use 1 kg to isolate yeast or 700 g to propagate it in either Culture Dish.\n• Continuous distillation at full speed processes 100 kg every 20 s into 95 kg of Water and 5 kg of {3}. Concentrate exits at 105 °C.\n• Internal condensation　Coolant temperature, flow and specific heat set both outlet temperatures.\n• Freezes at −3 °C. Direct heating to 105 °C releases the water as Steam."
@@ -11012,11 +11022,6 @@ msgctxt "PUDDING.F92354CA21B5062DA8D5"
 msgid "• Building a Stardust Engine takes 10 kg of Stardust and 2 [RainbowCore] units (20 kg).\n• Filling the internal tank takes another 10 kg of Stardust.\n• Each hex costs 200 g of Stardust and 5 kg of Solid Oxygen supplied by a Solid Oxidizer Tank.\n• Growing a Starlight Slime requires a [StarlightCore]."
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:66
-msgctxt "PUDDING.A24D7F2FFEEF8D8DBCD1"
-msgid "• Building a [RoyalLab] takes 50 kg.\n• One batch of [SteelFeed] takes 50 kg.\n• The Metal Refinery uses 40 kg per batch of [MemorySteel], 20 kg per batch of [TungstenSteel] and 10 kg per batch of [MetalAdhesive]."
-msgstr ""
-
 #: src/Codex/CellarBook.cs:120
 msgctxt "PUDDING.9159AAF80E732621A3EA"
 msgid "• Capacity　100 kg. Set the seal level from 1% to 100% (default 100%).\n• Seals at the target level. With regular wine inside, use Seal and Age to seal early.\n• Sealing stops both inputs and starts aging. Later adjustments affect the next batch.\n• Draw 2 kg bottles plus any remainder. Early draws sell at base price. Wine left inside keeps aging.\n• Empty the cask before refilling. Each batch starts at zero."
@@ -11027,11 +11032,6 @@ msgctxt "PUDDING.A2FC4CACF48EF8A31280"
 msgid "• Chemical Station　1 kg of {0} + 4 kg of Sand → 5 kg of Flocculant.\n• {2} uses 1 kg per 100 kg of {1} or {3} when enabled. It waits if short. Disable for natural settling.\n• Below {4} kg, request a refill to {5} kg, even while processing or draining.\n• Each 100 kg of Sulfurous Seawater requires 1 kg of Flocculant."
 msgstr ""
 
-#: src/Codex/SlimeHabitatGuide.cs:131
-msgctxt "PUDDING.2FA23313A8D9745C742A"
-msgid "• Collect [GlowcapSeed] in [Grotto].\n• Allow 1×2 tiles per plant at 15–30 °C with at least 150 g of Oxygen, Polluted Oxygen or Carbon Dioxide per tile.\n• A farmed plant uses 4 kg of [SlimeMold] per cycle and yields one [GlowcapCrown] every 7.5 cycles.\n• A ripe cap provides 200 lux within two tiles until it wilts or is harvested."
-msgstr ""
-
 #: src/Codex/SlimeGuide.cs:92
 msgctxt "PUDDING.C3F24F5B32D563A38567"
 msgid "• Combine 50 kg of Steel, 40 kg of [RefinedGel] and 10 kg of [MetalAdhesive] at a Metal Refinery.\n• Each 40-second batch yields 60 kg.\n• Processing consumes the remaining 40 kg."
@@ -11040,11 +11040,6 @@ msgstr ""
 #: src/Codex/SlimeHabitatGuide.cs:225
 msgctxt "PUDDING.5EF0E53F37A8F029DAE3"
 msgid "• Construction does not fill the fuel tank.\n• Load another 10 kg of [StarDust] and 250 kg of Solid Oxygen in a Solid Oxidizer Tank for 50 hexes.\n• Keep the heated 3 × 9 area below the engine clear for launch and landing."
-msgstr ""
-
-#: src/Codex/SlimeGuide.cs:53
-msgctxt "PUDDING.F7DD9CBCD4ED149BA203"
-msgid "• Cooking    Mix with Water at a Microbe Musher for [SlimeJelly] or with Sucrose at an Electric Grill for [SlimeGummy].\n• Nutrients    Mix 40 kg of Slime Gel with 60 kg of Water at either Chemical Station. Settling the 100 kg of Diluted Gel yields 80 kg of Basic Nutrient Solution.\n• Industry    Fire [GelCeramic] or mix 1 kg of Gel with 1 kg of Tin at the Advanced Chemical Station to make 2 kg of [Flux].\n• Assembly    [BionicI], [BionicII] and [BionicIII] require 50, 100 and 200 kg, respectively. [BionicIV] uses 100 kg of [RoyalGel] instead.\n• Revival    Each [FossilEgg] takes 50 kg.\n• Heating    Loose Gel on the ground converts to an equal mass of Mucin at 70 °C."
 msgstr ""
 
 #: src/Codex/ValeChemBook.cs:210
@@ -11077,7 +11072,7 @@ msgctxt "PUDDING.12F5F58B1DCF088D2F41"
 msgid "• Duplicants peel and crack fruit. All four juicing orders run automatically once supplied.\n• Water enters at the lower right. Disconnect for bottled deliveries.\n• The lower left outlet drains juice in order. Disconnect it for bottled output.\n• A blockage holds the remainder. Juicing resumes once it drains."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:332
+#: src/Codex/SlimeCodex.cs:295
 msgctxt "PUDDING.445EF32873EC6E52B284"
 msgid "• During the day, grooming comes first, then laying eggs, drinking milk, visiting a Critter Condo and seeking hugs.\n• Charging a rod or pressing a button takes precedence only over idling.\n• At night, charging comes first. Other activities resume when full or when no live wire is reachable."
 msgstr ""
@@ -11085,11 +11080,6 @@ msgstr ""
 #: src/Codex/CellarBook.cs:58
 msgctxt "PUDDING.AB84E11164D993B93A67"
 msgid "• Each 100 kg of {0} yields {1} kg of {2}.\n• At {5}, the remaining {3} kg becomes {4}.\n• At {7}, the remainder becomes {6}.\n• Thawing or condensation recovers only {8}, not the original ingredient."
-msgstr ""
-
-#: src/Codex/SlimeGuide.cs:78
-msgctxt "PUDDING.E21B47750942C7085560"
-msgid "• Each [BionicIV] requires 100 kg.\n• A [RoyalLab] consumes 5 kg per Royal Research point. The [Nursery] needs a one-time charge of 100 kg. Growing an Ultimate Slime also costs 100 kg per batch."
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:133
@@ -11132,27 +11122,12 @@ msgctxt "PUDDING.EAF16EAB587905E9B4B0"
 msgid "• Each batch takes 40 seconds. Process 100 kg of [Fluorite] for 5 kg of [FluoritePowder], or 100 kg of [FrostRock] for 5 kg of [Sucrose].\n• Each batch also yields 95 kg of [Sand]."
 msgstr ""
 
-#: src/Codex/SlimeHabitatGuide.cs:122
-msgctxt "PUDDING.9737BE79C2799A555418"
-msgid "• Each segment takes 10 kg of [TitaniumNitride] and 1 kg of Rubber or Plastic. Runs through walls without a Decor penalty.\n• Rated for 100 kW at room temperature. Cross circuits with a [SuperBridge]. Use a [SuperTransformer] to isolate lower-rated branches."
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:335
-msgctxt "PUDDING.DA2713F5070757F697A6"
-msgid "• Each successful press of a [BigButton] adds one static charge. It carries over between cycles.\n• After 100 presses the Slime sulks and stops pressing. It can still be groomed and recharge at night.\n• By day it seeks the nearest reachable [LightningRod] with room. The 2 s transfer resets its counter without draining food energy. It can leave before the rod fires."
-msgstr ""
-
-#: src/Codex/SlimeElementGuide.cs:20
-msgctxt "PUDDING.8F25736916ACAEB51D0E"
-msgid "• Each untuned eruption has a 30% chance to emit titanium vapor at 4,300 K.\n• Other eruptions emit [Nitrogen]. Each tuner uses 80 kg of abyssalite and adds 12 percentage points to the vapor chance, 20% output and 100 °C.\n• Up to 5 tuners can be used. Condense it into [MoltenTitanium], then cool it into [Titanium]."
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:360
+#: src/Codex/SlimeCodex.cs:323
 msgctxt "PUDDING.03F37B6E6D2D03E86F3F"
 msgid "• Eats Packaged Gunpowder or [TNT]. Once charged, it eats only TNT."
 msgstr ""
 
-#: src/Codex/SlimeCodex.cs:359
+#: src/Codex/SlimeCodex.cs:322
 msgctxt "PUDDING.6BA80594E8A6A53FDF68"
 msgid "• Eats only [TNT]. It no longer accepts Packaged Gunpowder."
 msgstr ""
@@ -11185,11 +11160,6 @@ msgstr ""
 #: src/Codex/ValeChemBook.cs:218
 msgctxt "PUDDING.3F42A21778394E1BC32E"
 msgid "• Extract {0}, then select the matching tier and solvent on the Distiller.\n• Slurry keeps its core tier. Yield depends on the extraction rate.\n• Tier {1} slurry contains {2} fractions. Keep it in a separate Liquid Reservoir.\n• Freezes into {3} at {4} °C. Thawing preserves the tier.\n• At {5} °C, each 100 kg breaks down irreversibly into 90 kg of {6} and 10 kg of {7}."
-msgstr ""
-
-#: src/Codex/SlimeElementGuide.cs:17
-msgctxt "PUDDING.EFB87FB57D8EDD7223C5"
-msgid "• Find nitrogen on the Titanium Asteroid and in the Titanium-Rich and Mixed Slime Ore Fields.\n• Each untuned Titanium-Nitrogen Vent eruption has a 70% chance to emit nitrogen at 2,700 K and a 30% chance to emit [TitaniumGas].\n• Cool nitrogen to obtain [LiquidNitrogen].\n• Each [Biochip] requires 1 kg of bottled nitrogen."
 msgstr ""
 
 #: src/Codex/CellarBook.cs:100
@@ -11262,12 +11232,7 @@ msgctxt "PUDDING.7F1AAA84C7E93EACC040"
 msgid "• It checks urgency first, then personal priority, building priority (1–9), job type and travel cost.\n• Deliveries use the destination’s priority. Disabled jobs stay off even during alerts.\n• In Bionic Skills, left-click Chip delivery priority to raise it or right-click to lower it (1–9, default 5). Existing deliveries update immediately."
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:47
-msgctxt "PUDDING.49D4AE197EB74AD78860"
-msgid "• Left by [CatSlime] on death. Hatchlings yield 10 kg.\n• Starved adults leave 90 kg of gel and 1 [MidCore] (10 kg).\n• Each Crystal produced at old age reduces the gel by 10 kg."
-msgstr ""
-
-#: src/Codex/SlimeCodex.cs:364
+#: src/Codex/SlimeCodex.cs:327
 msgctxt "PUDDING.6B268A9E820FECBB6B16"
 msgid "• Let a [LightningSlime] charge the [LightningRod]. Switch from red to green when this critter is within 4 tiles. Walls block the harmless discharge.\n• Charged hatchlings stay charged as adults. The crystals they produce or leave behind are uncharged."
 msgstr ""
@@ -11280,11 +11245,6 @@ msgstr ""
 #: src/Codex/CellarBook.cs:82
 msgctxt "PUDDING.766B90EC42F28DB1991A"
 msgid "• Load 10–50 kg including sugar, plus 1% Active Yeast. A cook inoculates the batch at the target mass.\n• Full speed　0.08 cycles/kg. Batches of 10, 25 and 50 kg take 0.8, 2 and 4 cycles.\n• Heat, cold or excess pressure slows fermentation.\n• Heat　{0} DTU/s at full speed, {1} DTU/s at half speed. None while paused, waiting to drain or aging.\n• Choose 2 kg bottles or the lower right outlet. Pipe mode holds wine if disconnected or blocked.\n• Recipes below use 10 kg of main ingredients."
-msgstr ""
-
-#: src/Codex/SlimeGuide.cs:85
-msgctxt "PUDDING.71BCA0973633A4386FB7"
-msgid "• Load a [PulseReactor] with 700 kg of [TungstenSteel], 200 kg of [Katairite] and 100 kg of [Diamond].\n• Supply 3 [ChargedBioBattery] units (3 BE). After 300 s, collect 1000 kg of Neutron Alloy and 3 [BioBattery] units."
 msgstr ""
 
 #: src/Codex/CellarBook.cs:97
@@ -11300,16 +11260,6 @@ msgstr ""
 #: src/Codex/CellarBook.cs:113
 msgctxt "PUDDING.D96DC953E9B9724B0D28"
 msgid "• Lower left inlet　Only needed {0}, {1}, {2} or {3} enters. Other liquid stays in the pipe.\n• For Berry Lemon Wine, feed equal masses of both pulps through the same inlet in sequence.\n• Disconnect the inlet for bottles. Always deliver {4} and {5} separately.\n• Set the lower right outlet mode independently."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:193
-msgctxt "PUDDING.E516814B925539B8C5EE"
-msgid "• Match channels 1–99 on two asteroids. Zero disables a portal. A third portal on that channel pauses the group.\n• Each end charges for 5 s at 4 kW plus 1 kW per starmap hex. Assigned Duplicants walk here and have priority.\n• Enable Animal Transport is off by default. Select outgoing types in Critters, then enable transport to send one eligible critter at a time. An empty selection sends none.\n• After each Duplicant or critter transfer, both ends share a 60 s cooldown. Charging continues during cooldown. Provide a clear exit, flooring and a safe environment.\n• Return protection tracks each arriving critter individually and persists through saves. While the critter stays inside the receiving portal’s 5×4 area, it cannot be sent back, even after cooldown. Others of the same type are unaffected.\n• A critter that leaves and re-enters can be sent back if it matches the filter. For one-way travel, disable animal transport at the receiving end or uncheck that type there."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:196
-msgctxt "PUDDING.2E46F075280BD6FA0120"
-msgid "• Match channels on two asteroids. Freight channels are independent of passenger portals. Each sending end draws 2 kW plus 0.5 kW per starmap hex, shared by all three lines.\n• Gas above, liquid in the middle, rail below. White inputs feed green outputs at the far end. Both ends can send and receive together.\n• A blockage pauses only its own line. Packets remain in place if power or pairing is lost."
 msgstr ""
 
 #: src/Codex/SlimeElementGuide.cs:26
@@ -11382,44 +11332,9 @@ msgctxt "PUDDING.4D6B6A550D10F2D980F6"
 msgid "• Refine 40 kg of Steel, 40 kg of Tungsten, 10 kg of [MetalAdhesive] and 20 kg of [RefinedGel] into 100 kg of Tungsten Steel at a Metal Refinery.\n• Each batch takes 40 seconds and consumes 10 kg in processing losses."
 msgstr ""
 
-#: src/Codex/SlimeElementGuide.cs:22
-msgctxt "PUDDING.0B4759F90A57358333AD"
-msgid "• Refine [TinOre] at a Metal Refinery or cool [MoltenTin].\n• Tin melts at a low temperature, so check the surroundings before building with it.\n• Each [TenderCan] requires 1 kg of tin.\n• A [SmoothSlime] converts half the mass of tin eaten into [RefinedGel].\n• It can also supply the refined metal for [MetalFeed]."
-msgstr ""
-
-#: src/Codex/SlimeElementGuide.cs:18
-msgctxt "PUDDING.9D15CE10B2A0D32B672B"
-msgid "• Refine [TitaniumOre] at a Metal Refinery or cool [MoltenTitanium].\n• A [SlimeAssembler] uses 100, 200, 400 or 600 kg for [BionicI], [BionicII], [BionicIII] or [BionicIV], respectively.\n• Each [Biochip] takes 0.75 kg and each [BioBattery] takes 20 kg.\n• A [SmoothSlime] converts half the mass of titanium eaten into [RefinedGel].\n• It can also supply the refined metal for [MetalFeed]."
-msgstr ""
-
 #: src/Codex/CellarBook.cs:128
 msgctxt "PUDDING.4FA66ABA02E7788A6173"
 msgid "• Regular wine　+2 Morale for 1 cycle.\n• Cellar Reserve　+4 Morale for 3 cycles.\n• Each Duplicant must wait for the finish and the wine’s special effect to end before drinking again."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:125
-msgctxt "PUDDING.69F4FB41F4F644763351"
-msgid "• Requires 20 kg of [TitaniumNitride] and 2 kg of Rubber or Plastic.\n• Connects [SuperWire] at both ends and skips the middle tile. Rated for 100 kW. The weakest wire or bridge limits the whole circuit."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:128
-msgctxt "PUDDING.04652E4BF4CF9750FDDB"
-msgid "• Requires 200 kg of [TitaniumNitride] and 20 kg of Rubber or Plastic. Input at the top, output at the bottom.\n• Set each limit in 0.1 kW steps from 0.1 to 100 kW. Defaults to 2 kW.\n• Use 1 kW for a standard Wire branch. Multiple sources can exceed the branch rating."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:190
-msgctxt "PUDDING.AB52AFC4FA06F8EC95F0"
-msgid "• Research Acoustics and choose a trade in Config.\n• Slurry and wine enter through the top left pipe and crystals, collectibles and food through the top right rail.\n• Duplicants supply disconnected inputs.\n• Repeat sales request the same item and quality until cancelled.\n• Collectibles sell individually. A Santa Hat earns 100 credits and an Office Mug earns 300.\n• Only finished dishes from this mod with quality +3 or higher are accepted. Prices are per serving.\n• Caramel Pudding 60, Plain Pudding 36, Rainbow Jelly 80, Canned Tender Gel 30.\n• Amber Berries 24, Caramel Coconut Cup 32, Lemon Coconut Dew 4, Fruit Punch 6.\n• Sell once to keep the rest of your stock.\n• Bring rare collectibles back from Slime ore fields in an Artifact Transport Module.\n• Slime Figurines sell for 360 credits, Engraved Crystal Goblets for 480, Royal Gel Pendants for 800 and Vintage Wine Gift Boxes for 600.\n• Slurry and crystals sell in 10 kg lots.\n• Grade I, II and III slurry earns 60, 120 and 240 credits respectively.\n• In ascending quality order, Slime Crystals earn 20, 30, 45 or 65 credits and Royal Crystals earn 50, 75, 110 or 160.\n• Sell 10 kg of a single wine and grade.\n• Early draws sell at base price. After 50 sealed cycles, Cellar Reserve sells for three times the base price.\n• See each wine entry for its price.\n• All posts share credits. The shop stocks 17 goods.\n• Research the building on a locked card to buy that item.\n• Construction is optional.\n• Supplies per lot include Sand 100 kg / 50 credits, Algae 50 kg / 100 credits, Coal 100 kg / 100 credits, Phosphorite 50 kg / 100 credits.\n• Ores come in 100 kg lots. The Rock Crusher unlocks Copper, Cobalt and Tin Ores at 120 credits each, Iron Ore at 200, and Gold Amalgam and Aluminum Ore at 600.\n• The Metal Refinery unlocks Wolframite and Titanium Ore at 800 credits each.\n• Drag the scrollbar or use the mouse wheel to browse.\n• Industrial goods per lot include Glass 25 kg / 250 credits, Refined Carbon 20 kg / 200 credits, Lime 10 kg / 400 credits, Bleach Stone 10 kg / 150 credits, Diamond 10 kg / 500 credits.\n• Glass requires the Glass Forge and Diamond requires the Diamond Press.\n• Enter a lot count to see total mass and price.\n• Max uses your balance and the stack limit. Click Buy to order.\n• Orders are unlimited and goods drop beside the post.\n• Each cycle brings 9 deals, 3 each for seeds, materials and Slime eggs. Each deal can be filled once per cluster.\n• Deliver by rail or by hand. Cancellation or expiry returns delivered cargo.\n• Seeds within a group and Slime eggs within a tier trade one for one.\n• Discover every crystal in a tier to unlock it.\n• The first tier also opens on cycle 25.\n• Pudding is in the ultimate tier.\n• The Rock Crusher unlocks basic ores and mod minerals.\n• The Metal Refinery unlocks refined metals and rare ores.\n• Basic ore and metal lots are 500 kg for copper, cobalt or tin, 300 kg for iron and 100 kg for gold or aluminum.\n• Uranium Ore also requires the Uranium Centrifuge.\n• Discover Steel and research both machines for a chance to exchange 1,000 kg of Steel for 100 kg of Uranium Ore or vice versa.\n• Shop → Collection offers [BottledCluster] once per cluster.\n• Delivery unlocks Buy the Whole Universe!\n• Settlement takes 3 seconds at 120 W and pauses without power."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:199
-msgctxt "PUDDING.6C0E1BB6FED59D80B81B"
-msgid "• Research Animal Control. The booth counts as a ranching building in a Stable.\n• Inspect the crashed satellite, rescue the Princess and tame her.\n• Feed her [RainbowJelly] and leave cores on reachable ground.\n• She eats 1 kg per bite, up to 10 kg per cycle, the weight of one full Core.\n• She does not accept Lightning Cores.\n• At 100 Affinity the story Princess seeks a powered booth. Supply 120 W.\n• A Duplicant with Critter Ranching I takes the call according to Ranching priority.\n• The call takes 40 s at base speed.\n• Once the Queen arrives, send a Duplicant to inspect the derelict satellite."
-msgstr ""
-
-#: src/Codex/BlastGuide.cs:46
-msgctxt "PUDDING.D1C34D3B07EFC0BB5E74"
-msgid "• Research Blast Power and connect 480 W. Automation is optional.\n• [TitaniumNitride] and Royal Solvent each require one charged cell. [NeutronAlloy] requires three. All recipes return [BioBattery] units.\n• Combine 700 kg of [TungstenSteel], 200 kg of [Katairite] and 100 kg of [Diamond] to produce 1000 kg of Neutron Alloy in 300 s.\n• Select Culture Creeper Crystal in the recipe list and set a quantity or choose continuous production. Load one [BlazingSteelSlimeCrystal] and {0} kg of [TNT].\n• Each attempt takes {1} s and consumes the charge on completion. Starts at 2% and automatically retries with 2 more percentage points per failure.\n• Losing power or receiving red pauses the job. Canceling returns the crystal and unused materials without losing failed attempts.\n• Every success drops one [PopSlimeCrystal] and counts toward the order. Production pauses until enough TNT arrives. Internal blasts do not charge generators."
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:143
@@ -11440,31 +11355,6 @@ msgstr ""
 #: src/Codex/SlimeHabitatGuide.cs:161
 msgctxt "PUDDING.E7C27E0154CECBC1F9D4"
 msgid "• Research Meal Preparation. Cracking a Slime Egg or Crystal takes 5 s and yields {0} kg of Raw Egg and {1} kg of [SlimeGel].\n• A [PuddingSlimeCrystal] yields [CaramelGel] instead of regular gel.\n• Loss of viability yields the same products.\n• Store eggs reserved for breeding in a [Nursery]."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:163
-msgctxt "PUDDING.B34F46CF967D91A23D7D"
-msgid "• Research Ranching and connect a load or a partially charged battery.\n• During the day an adult [LightningSlime] supplies 400 W for up to 2 seconds per press. A Rancher's call takes priority.\n• After 100 presses it must transfer its charge to a [LightningRod] with room before pressing again.\n• Below 85% charge at dawn, it skips the day. Leave a live wire within reach for overnight charging."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:166
-msgctxt "PUDDING.FDF6150235858E63D6E5"
-msgid "• Research Ranching to unlock. No power required. The bottom input triggers discharge. The top output sends green at 10 charges and red below 10.\n\nStorage\n• After 100 presses of a [BigButton], a [LightningSlime] seeks the nearest reachable rod with space during the day.\n• Each 2 s transfer lights one of 10 indicators. An interrupted Slime keeps its charge.\n\nDischarge\n• Switching from red to green spends one charge. Holding green does not repeat. Empty rods discard signals.\n• All ordinary [PopSlime]s within 4 tiles turn into Lightning Creeper Slimes. Walls block the harmless discharge.\n• The same pulse fills the nearest [BioBattery] within 4 tiles, on the ground or in storage. Reserved cells are skipped.\n• A pulse uses one charge even without targets. Select the rod to check its range and remaining charges.\n• Charged hatchlings keep their charge as adults. Offspring do not inherit it."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:184
-msgctxt "PUDDING.F3BCB2794885F6A926C4"
-msgid "• Research Royal Biotechnology. Supply an initial 100 kg of [RoyalGel] and 480 W, then use the storage filter to select up to 100 eggs or crystals.\n• Operation pauses incubation and viability loss.\n• Loss of power or an Automation shutdown restores normal storage penalties.\n• Eggs still count toward crowding, so place the nursery outside the Stable."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:146
-msgctxt "PUDDING.01D612FD5C6858260A1F"
-msgid "• Research Smelting. Each recipe takes 40 s.\n• For 10 kg of [MetalAdhesive], combine 10 kg of Lime with either 10 kg of [RefinedGel] or 30 kg of [PoorGel].\n• Both recipes produce the same flux.\n• Both alloys require 10 kg of [MetalAdhesive] per batch.\n• Add 50 kg of Steel and 40 kg of refined gel for 60 kg of [MemorySteel], or 40 kg of Steel, 40 kg of Tungsten and 20 kg of [RefinedGel] for 100 kg of [TungstenSteel]."
-msgstr ""
-
-#: src/Codex/SlimeHabitatGuide.cs:187
-msgctxt "PUDDING.54EA700933A993DD006D"
-msgid "• Reuniting the Princess and Queen unlocks Royal Knowledge and this station.\n• Select a technology that needs Royal Research, supply 480 W and assign a Duplicant with Advanced Research or a [BionicIV] with research priority set to 1 or higher.\n• Each point costs 5 kg of [RoyalGel] and takes 60 s at base speed.\n• Feed [RainbowJelly] to the royal family to obtain more gel."
 msgstr ""
 
 #: src/Codex/ValeChemBook.cs:124
@@ -11537,11 +11427,6 @@ msgctxt "PUDDING.76DBF3CB497ED75F63E7"
 msgid "• Suitable for buildings that accept Metal Ore or Refined Metal.\n• Each [BionicIV] requires 200 kg.\n• Ranching    Build an [AdvancedDish] or [Nursery].\n• Royal Spaceflight unlocks these rocket modules.\n• Royal Spacefarer Module    1,500 kg of alloy and 200 kg of Glass.\n• Solid Oxidizer Tank    500 kg of alloy plus 100 kg of [GelCeramic] or Insulation.\n• Reinforced Large Cargo Bay    1,000 kg of alloy.\n• Orbital Cargo Bay, Royal Basic Nosecone and Drillcone    400 kg of alloy each.\n• Stardust Engine    3,000 kg of alloy."
 msgstr ""
 
-#: src/Codex/SlimeGuide.cs:93
-msgctxt "PUDDING.5730255797E39A46C7AC"
-msgid "• Suitable for buildings that accept Metal or Refined Metal.\n• Recipes that specify Steel still require Steel.\n• Thermal conductivity 40, specific heat capacity 0.52, melting point 1,800 °C.\n• Using Memory Steel as the primary material raises a building’s overheat temperature by 225 °C and Decor by 10%.\n• After 10 seconds without further damage, the building recovers 1% of its maximum durability per second.\n• A fully broken building cannot repair itself."
-msgstr ""
-
 #: src/Codex/ValePlantCodex.cs:97
 msgctxt "PUDDING.73AE62D32AEB0A8BD10F"
 msgid "• Supply 4 kg of Slime per farmed plant per cycle.\n• Harvest 1 {0} every 7.5 cycles.\n• Harvesting extinguishes the light. Leave some ripe caps intact for continuous lighting."
@@ -11558,8 +11443,8 @@ msgid "• The upper left inlet takes Water, Ethanol or Aqueous Ammonia. The mid
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:152
-msgctxt "PUDDING.5DDF79910F3AEFDB3A62"
-msgid "• The white inlet at the bottom right is optional. Connect a pipe to supply Water or Mucin as ordered. Duplicants stop delivering both liquids until the pipe is disconnected.\n• Unneeded liquids stay in the pipe. If flow stops, check that the liquid at the inlet matches the order.\n• Press 40 kg of [SlimeGel] and 5 kg of [Water] into one [SlimeJelly] in 15 s.\n• Combine 40 kg of [TenderGel], 1 kg of [Tin] and 5 kg of [Water] for one [TenderCan] in 30 s."
+msgctxt "PUDDING.38EAEF3671A0CCB4B797"
+msgid "• The white inlet at bottom right accepts Water or Mucin for the current order. Disconnect the pipe to resume manual liquid delivery.\n• If flow stops, check that the liquid at the inlet matches the order.\n\nEach serving needs 5 kg of [Water] plus the following ingredients.\n• [SlimeJelly] (15 s)    40 kg of [SlimeGel].\n• [TenderCan] (30 s)    40 kg of [TenderGel] and 1 kg of [Tin]."
 msgstr ""
 
 #: src/Codex/ValeChemBook.cs:101
@@ -11592,11 +11477,6 @@ msgctxt "PUDDING.B1C77E4E4CF8D5DCBCED"
 msgid "• Unlocked by Blast Power.\n• Requires 100 kg of any High-Strength Alloy and 100 kg of Obsidian.\n• Base collection area 3×3, up to 11×11 for TNT.\n• Stores up to 1,200 kJ and supplies 2 kW.\n• Produces 8 kDTU/s while generating. Base overheat temperature is 275 °C."
 msgstr ""
 
-#: src/Codex/BlastGuide.cs:52
-msgctxt "PUDDING.5D58951366A9F545A185"
-msgid "• Unlocked by Blast Power. Uses 200 kg of Obsidian and occupies 1×1 tile.\n• Holds 200 kg of TNT. Requests a refill below 100 kg or when fewer than one full launch remains. Duplicants and Auto-Sweepers can load it. The arm must reach both the TNT and the dispenser.\n• Each red-to-green signal fires once and draws 120 W for one second. No idle power draw.\n• Flip to change direction. Choose a distance of 1–3 tiles in the side panel. Defaults to one tile.\n• Select 1–20 TNT charges per launch, 10 kg each. The default is 1. The rising edge locks the count. If stock is short, refill and trigger again.\n• The five-second fuse starts at launch and can expire in midair. Holding green does not repeat a shot.\n• Other blasts can trigger a shot only after it finishes moving horizontally and lands on a solid tile. TNT stored in the dispenser can still be triggered.\n• The power and automation wires use separate layers on the same tile."
-msgstr ""
-
 #: src/Codex/BlastGuide.cs:63
 msgctxt "PUDDING.159A4A1C6FD5B92DC029"
 msgid "• Unlocked by Royal Metallurgy.\n• Requires 200 kg of [RoyalAlloy] and 200 kg of Obsidian.\n• Collects double energy. Base area 5×5, up to 13×13 for TNT.\n• Stores up to 4,800 kJ and supplies 8 kW.\n• Produces 32 kDTU/s while generating. Base overheat temperature is 475 °C."
@@ -11605,16 +11485,6 @@ msgstr ""
 #: src/Codex/ProcessGuide.cs:140
 msgctxt "PUDDING.ABBB180B0C0CFF48EEE5"
 msgid "• Urea    Supply 8.5 kg ammonia gas above and 11 kg carbon dioxide below. Heat to 180 °C and compress to 15 MPa (up to 2,000 W), then run at 240 W for 60 s to produce 15 kg Urea and 4.5 kg Water at the liquid outlet. No catalyst or coolant required.\n• Ammonia    Supply Nitrogen above Hydrogen in a 14:3 mass ratio. Each 100 kg of ammonia uses 500 g Iron and yields 500 g Rust.\n• The upper outlet delivers gas. For aqueous ammonia, supply 4 kg Water per kg of ammonia above the coolant inlet for 5 kg of solution at the lower outlet. Coolant circulates separately.\n• Distill 100 kg of solution into 20 kg of Ammonia Gas and 80 kg of Water, or mix 50 kg with 100 kg of Raffinate at the Advanced Chemical Station."
-msgstr ""
-
-#: src/Codex/SlimeGuide.cs:57
-msgctxt "PUDDING.60D8C0467F532D298332"
-msgid "• Use as a raw mineral for buildings and pipes.\n• Grants +20% Decor and +250 °C overheat temperature.\n• A Solid Oxidizer Tank requires 500 kg of [RoyalAlloy].\n• Insulate it with 100 kg of Gel-Glazed Ceramic or 100 kg of Insulite."
-msgstr ""
-
-#: src/Codex/SlimeGuide.cs:87
-msgctxt "PUDDING.A2615745DFD113D76FC2"
-msgid "• Use in buildings that accept Metal, Refined Metal or High-Strength Alloy.\n• As a primary material, it raises the overheat temperature by {0} °C. A building that normally overheats at 75 °C can reach {1} °C.\n• Thermal conductivity is only {2}. Machinery that generates heat still needs cooling."
 msgstr ""
 
 #: src/Codex/FiberGuide.cs:18

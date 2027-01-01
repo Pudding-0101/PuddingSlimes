@@ -24,10 +24,11 @@ class Regression(unittest.TestCase):
         return validate(s,'0.8.1',WORKSHOP,{EXP},**kw)
 
     def test_bubble_roster(self):
-        for version in ('0.8.2', '0.8.3', '0.8.4'):
+        for version in ('0.8.2', '0.8.3', '0.8.4', '0.8.5'):
             old = OK.replace('0.8.1 loaded',version+' loaded')
             updated = old.replace('registered 19 ', 'registered 20 ')
             self.assertEqual(validate(updated,version,WORKSHOP,{EXP}),[])
+            self.assertIn('initialization',validate(updated.replace(version+' loaded','0.8.1 loaded'),version,WORKSHOP,{EXP}))
             for kind in ('adults','babies'):
                 missing = updated.replace('20 '+kind,'19 '+kind)
                 self.assertIn('initialization',validate(missing,version,WORKSHOP,{EXP}))

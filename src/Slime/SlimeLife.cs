@@ -55,7 +55,9 @@ namespace Pudding.Slimes
         internal string Preview()
         {
             if (Splitting && paid) return SlimeText.Pick("分裂已结束。","Splitting complete.");
-            if (Splitting && deathStarted && !pendingNatural) return species.Lightning?SlimeText.Pick("分裂已中断，无法留下闪电史莱姆蛋。","Split interrupted. No Lightning Slime Eggs will remain."):SlimeText.Pick("分裂已中断，无法留下晶体。","Splitting was interrupted. No Crystal will remain.");
+            if (Splitting && deathStarted && !pendingNatural)
+                return species.Lightning || species.Bubble ? SlimeText.Pick("分裂中断，不留蛋。","Split interrupted. No eggs.")
+                    : SlimeText.Pick("分裂中断，不留晶体。","Split interrupted. No crystals.");
             if(species.Ultimate)
             {
                 string summary=species.UltimateSummary(gameObject.HasTag(GameTags.Creatures.Wild),baby);
@@ -63,28 +65,17 @@ namespace Pudding.Slimes
                 return summary;
             }
             if (baby) return SlimeText.Pick("幼体将在 5 周期时长大。","This hatchling will mature at 5 cycles.");
-            if (phase==Phase.Failed) return SlimeText.Pick("准备期开始时不快乐，本次寿终不分裂。","Unhappy when preparations began. This Slime will not split at the end of its life.");
-            int n=phase==Phase.Growing ? Rules.ProjectedCount(Wild,happySeconds,age.value,species.Life) : locked;
-            if(species.Bubble){
-                string state=Splitting?SlimeText.Pick("分裂中","Splitting"):Waiting?SlimeText.Pick("等待进食或获释","Waiting for food or release"):SlimeText.Pick("预计自然寿终分裂","Projected natural split");
-                return SlimeText.Fmt("{0} · {1} 枚泡泡史莱姆蛋","{0} · {1} Bubble Slime Egg(s)",state,n);
+            if (phase==Phase.Failed) return SlimeText.Pick("准备期开始时不快乐，无法分裂。","Unhappy at the start of preparation. No split.");
+            if (Splitting) return SlimeText.Fmt("分裂中，约剩 {0} 秒。","Splitting. About {0} s left.",SplitSecondsLeft());
+            if (Waiting) {
+                if(Held)return SlimeText.Pick("等待松绑。","Waiting for release.");
+                return species.Lightning?SlimeText.Pick("等待夜间充电，储能须超过 90%。","Waiting for night charging above 90%.")
+                    :SlimeText.Pick("等待进食，饱食度须超过 90%。","Waiting for food. Fullness must exceed 90%.");
             }
-            if(species.Lightning){
-                string eggs=SlimeText.Fmt("{0} 枚闪电史莱姆蛋","{0} x Lightning Slime Egg",n);
-                if(Splitting)return SlimeText.Fmt("正在分裂，约 {0} 秒后留下 {1}。","Splitting. In about {0} s this Slime will leave {1}.",SplitSecondsLeft(),eggs);
-                if(Waiting)return SlimeText.Fmt("预计留下 {0}。","Expected to leave {0}. ",eggs)+(Held?
-                    SlimeText.Pick("等待获释。","Waiting for release."):SlimeText.Pick("等待夜间充电，储能须超过 90%。","Waiting for nighttime charging above 90%."));
-                if(Wild)return SlimeText.Pick("野生个体自然寿终分裂时留下 1 枚闪电史莱姆蛋。","A successful wild split leaves 1 Lightning Slime Egg.");
-                float elapsed=Mathf.Clamp(age.value-5,0,species.Life-6)*600;
-                return SlimeText.Fmt("成年快乐率 {0}%。若满足寿终分裂条件，预计留下 {1}。","Time happy as an adult {0}%. A successful split is projected to leave {1}.",
-                    elapsed>0?Math.Min(100,happySeconds*100/elapsed).ToString("0.0"):"0",eggs);
-            }
-            if (Splitting) return SlimeText.Pick("正在分裂，条件已满足。约 ","Splitting. In about ")+SplitSecondsLeft()+SlimeText.Pick(" 秒后留下 "," s this Slime will leave ")+n+SlimeText.Pick(" 枚同种晶体。"," Crystals of its own kind.");
-            if (Waiting) return SlimeText.Pick("预计 ","Expected Crystals  ")+n+SlimeText.Pick(" 枚，条件未满足。",". ")+(Held ? SlimeText.Pick("分裂前等待获释。","Waiting for release before splitting.") : SlimeText.Pick("等待补食，饱食度须超过 90%。","Feed this Slime until it is more than 90% full."));
-            if (Wild) return SlimeText.Pick("野生个体仅在自然寿终分裂，预计留下 1 枚同种晶体。","A wild Slime splits only at the end of its natural lifespan, leaving 1 Crystal of its own kind.");
+            if (Wild) return SlimeText.Pick("野生个体只在自然寿终时分裂。","Wild Slimes split only at the end of their natural lifespan.");
             float span=Mathf.Clamp(age.value-5,0,species.Life-6)*600;
-            return SlimeText.Pick("成年快乐率 ","Time spent happy as an adult  ")+(span>0 ? Math.Min(100,happySeconds*100/span).ToString("0.0") : "0")+
-                SlimeText.Pick("%。若保持该比例且寿终资格达标，预计留下 ","%. If this holds and the Slime stays eligible, it will leave ")+n+(n==1 ? SlimeText.Pick(" 枚同种晶体。"," Crystal of its own kind.") : SlimeText.Pick(" 枚同种晶体。"," Crystals of its own kind."));
+            return SlimeText.Fmt("成年快乐率 {0}%","Time happy as an adult    {0}%",
+                span>0 ? Math.Min(100,happySeconds*100/span).ToString("0.0") : "0");
         }
         internal bool EligibleForJoy => species.CanHug && !baby && !Wild && !Splitting && !Held && !deathStarted && !paid;
         internal float Happiness => mood==null ? 0 : mood.GetTotalValue();
@@ -98,9 +89,9 @@ namespace Pudding.Slimes
             if(kind==null || !kind.SplitsAtOldAge || count<1 || count>(kind.Ultimate?1:4))return "";
             var drops=kind.Remains(false,true,Rules.Phase.Splitting,count);
             string Name(string id)=>STRINGS.UI.StripLinkFormatting(TagManager.GetProperName(new Tag(id)));
-            var results=kind.Bubble?SlimeText.Fmt("泡泡史莱姆蛋共 {0} kg，{1} {2} kg","Bubble Slime Eggs {0} kg total, {1} {2} kg",drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel):kind.Lightning?SlimeText.Fmt("闪电史莱姆蛋共 {0} kg，{1} {2} kg","Lightning Slime Eggs {0} kg total, {1} {2} kg",drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel):SlimeText.Fmt("晶体共 {0} kg，{1} {2} kg","Crystals {0} kg total, {1} {2} kg",
-                drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel);
-            if(drops.Core>0)results+=SlimeText.Fmt("，{0} {1} kg",", {0} {1} kg",Name(kind.Core),drops.Core);
+            var results=drops.Core>0 ? SlimeText.Fmt("{0} {1} kg，","{0} {1} kg, ",Name(kind.Core),drops.Core) : "";
+            results+=SlimeText.Fmt("{0} × {1}（{2} kg），{3} {4} kg","{0} × {1} ({2} kg), {3} {4} kg",
+                SlimeEggGuide.Name(kind),drops.Eggs,drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel);
             return results;
         }
 
@@ -108,21 +99,18 @@ namespace Pudding.Slimes
         {
             string text=SplitCondition();
             if(baby || paid || phase==Phase.Failed || !species.SplitsAtOldAge || (deathStarted && !pendingNatural))return text;
-            int count=phase==Phase.Growing?Rules.ProjectedCount(Wild,happySeconds,age.value,species.Life):locked;
+            int count=phase==Phase.Growing?(species.Ultimate?1:Rules.ProjectedCount(Wild,happySeconds,age.value,species.Life)):locked;
             string masses=SplitMasses(species,count);
-            return masses==""?text:text+"\n"+SlimeText.Pick("预计产物　","Expected drops    ")+masses;
+            return masses==""?text:text+"\n"+SlimeText.Pick("若分裂　","If split    ")+masses;
         }
-
 
         private string SplitCondition()
         {
             if(!Waiting) return Preview();
             string reason=SplitConfined ? SlimeText.Pick("封闭","Confined") : Happiness<=-10f ? SlimeText.Pick("痛苦","Miserable") : null;
-            if(reason==null) return Preview();
-            if(species.Bubble)return SlimeText.Fmt("当前处于{0}状态，暂不能分裂。","Currently {0}. Splitting is on hold.",reason);
-            if(species.Lightning)return SlimeText.Fmt("当前处于{0}状态。寿终前解除并满足其他条件后，可留下 {1} 枚闪电史莱姆蛋。","Currently {0}. If all conditions are met before death, the split can yield {1} Lightning Slime Egg(s).",reason,locked);
-            return SlimeText.Pick("当前处于","Currently ")+reason+SlimeText.Pick("状态，暂不能开始分裂。寿终前解除并满足其余条件后，可留下 ",". Cannot start splitting until this clears. If all conditions are met before death, the Slime can leave ")+locked+SlimeText.Pick(" 枚同种晶体。"," Crystals of its own kind.");
+            return reason==null?Preview():SlimeText.Fmt("{0}，暂时无法分裂。","{0}. Splitting is on hold.",reason);
         }
+
 
         private string Details()
         {

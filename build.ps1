@@ -7,6 +7,13 @@ param(
 )
 $ErrorActionPreference='Stop'
 if ($OfflineChecks -and $CodeOnly) { throw 'Choose either OfflineChecks or CodeOnly.' }
+# A stale startup marker invalidates every game test, even if the menu loads.
+$modInfo=Get-Content -LiteralPath "$PSScriptRoot/mod/mod_info.yaml" -Raw -Encoding utf8
+$entrySource=Get-Content -LiteralPath "$PSScriptRoot/src/Core/Entities.cs" -Raw -Encoding utf8
+$modVersion=[regex]::Match($modInfo,'(?m)^version:\s*(\S+)').Groups[1].Value
+if (!$modVersion -or !$entrySource.Contains("Debug.Log(`"[PuddingSlimes] $modVersion loaded`");")) {
+  throw "Startup version in src/Core/Entities.cs must match mod/mod_info.yaml ($modVersion)."
+}
 $dotnet=Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet\dotnet.exe'
 if (!(Test-Path -LiteralPath $dotnet)) { $dotnet=(Get-Command dotnet).Source }
 $sdkVersion=(& $dotnet --version).Trim()

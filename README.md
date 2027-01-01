@@ -1,7 +1,9 @@
 # 史莱姆 · PuddingSlimes
 
+**[0.8.5 · 史莱姆掉落与使用说明精简](docs/updates/0.8.5.md)**
+[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.5/PuddingSlimes-0.8.5.zip) · [安装说明](mod/INSTALL.txt)
+
 **[0.8.4 · 仿生史莱姆新任务与酿酒建筑选材](docs/updates/0.8.4.md)**
-[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.4/PuddingSlimes-0.8.4.zip) · [安装说明](mod/INSTALL.txt)
 
 **[0.8.3 · 泡泡史莱姆与藻类光合反应器](docs/updates/0.8.3.md)**
 

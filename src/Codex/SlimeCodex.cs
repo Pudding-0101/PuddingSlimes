@@ -241,78 +241,41 @@ namespace Pudding.Slimes
 
         private static string Token(string id)=>"["+id.Substring("Pudding".Length)+"]";
 
-        // Generate the same masses as FinishDeath and the royal death handler.
-        // The Core is independent of the number of Crystals and is listed only once.
+        // The split redistributes the adult's mass. Its core is included in the total.
         internal static string DeathProducts(string id)
         {
             if(id==QueenConfig.ID || id==PrincessConfig.ID)
             {
                 var royal=Rules.RoyalDrops(id==QueenConfig.ID);
-                return SlimeText.Fmt("{0} kg [RoyalGel]\n1 枚[RainbowCore]（{1} kg）",
-                    "{0} kg of [RoyalGel]\n1 [RainbowCore] ({1} kg)",royal.Gel,royal.Core);
+                return SlimeText.Fmt("共 {0} kg，含 1 枚[RainbowCore]（{1} kg）和 {2} kg [RoyalGel]。",
+                    "{0} kg total, including 1 [RainbowCore] ({1} kg) and {2} kg of [RoyalGel].",
+                    royal.Core+royal.Gel,royal.Core,royal.Gel);
             }
             var s=Species.Lookup(id);
             if(s==null || s.Id!=id)return "";
-            var young=Rules.Drops(true,s.IsPudding,false,Rules.Phase.Growing,0);
+            var young=s.Remains(true,false,Rules.Phase.Growing,0);
             var adult=s.Remains(false,false,Rules.Phase.Growing,0);
+            int total=adult.Gel+adult.Core;
             string gel=Token(Goods.DeathGel(s));
-            string text=SlimeText.Fmt("幼体　{0} kg {1}","Hatchling    {0} kg of {1}",young.Gel,gel);
-            text+="\n"+(s.SplitsAtOldAge
-                ?SlimeText.Fmt("成体未分裂　{0} kg {1}","Adult without a split    {0} kg of {1}",adult.Gel,gel)
-                :SlimeText.Fmt("成体　{0} kg {1}","Adult    {0} kg of {1}",adult.Gel,gel));
-            if(adult.Core>0)
-                text+="\n"+SlimeText.Fmt("成体另掉落 1 枚{0}（{1} kg）。","Adults always drop 1 additional {0} ({1} kg).",Token(s.Core),adult.Core);
-            return text;
+            string hatchling=SlimeText.Fmt("幼崽　{0} kg {1}","Hatchling    {0} kg of {1}",young.Gel,gel);
+            string grown=adult.Core>0
+                ?SlimeText.Fmt("成体　共 {0} kg，含 1 枚{1}（{2} kg）。","Adult    {0} kg total, including 1 {1} ({2} kg).",total,Token(s.Core),adult.Core)
+                :SlimeText.Fmt("成体　共 {0} kg，无核心。","Adult    {0} kg total, no core.",total);
+            var rest=s.SplitsAtOldAge?SplitProducts(s):SlimeText.Fmt("其余为{0}。","The rest is {0}.",gel);
+            return hatchling+"\n"+grown+"\n"+rest;
         }
 
         internal static string SplitProducts(Species s)
         {
             if(s==null || !s.SplitsAtOldAge)return "";
-            var lines=new List<string>();
-            int last=s.Ultimate?1:4;
-            for(int count=1;count<=last;count++)
-            {
-                var drops=s.Remains(false,true,Rules.Phase.Splitting,count);
-                string gel=Token(Goods.DeathGel(s));
-                float kg=drops.Eggs*Rules.EggMass;
-                if(s.Bubble){
-                    lines.Add(SlimeText.Fmt("{0} 枚泡泡史莱姆蛋（{1} kg）＋ {2} kg {3}","{0} x Bubble Slime Egg ({1} kg) + {2} kg of {3}",count,kg,drops.Gel,gel));
-                    continue;
-                }
-                if(s.Lightning){
-                    lines.Add(SlimeText.Fmt("{0} 枚闪电史莱姆蛋（{1} kg）＋ {2} kg {3}",
-                        "{0} x Lightning Slime Egg ({1} kg) + {2} kg of {3}",
-                        count,kg,drops.Gel,gel));
-                    continue;
-                }
-                lines.Add(count==1
-                    ?SlimeText.Fmt("1 枚晶体（{0} kg）＋ {1} kg {2}","1 Crystal ({0} kg) + {1} kg of {2}",kg,drops.Gel,gel)
-                    :SlimeText.Fmt("{0} 枚晶体（{1} kg）＋ {2} kg {3}","{0} Crystals ({1} kg) + {2} kg of {3}",drops.Eggs,kg,drops.Gel,gel));
-            }
-            return string.Join("\n",lines);
+            var egg=Token(s.Egg);
+            var gel=Token(Goods.DeathGel(s));
+            return s.Ultimate
+                ?SlimeText.Fmt("满足分裂条件时，1 枚{0}占 {1} kg。其余为{2}。",
+                    "A successful split yields 1 {0} ({1} kg). The rest is {2}.",egg,Rules.EggMass,gel)
+                :SlimeText.Fmt("满足分裂条件时，每枚{0}占 {1} kg。其余为{2}。",
+                    "On a successful split, each {0} weighs {1} kg. The rest is {2}.",egg,Rules.EggMass,gel);
         }
-
-        private static void AddProducts(string id,Species s,List<ContentContainer> rows)
-        {
-            // Follow the native creature page: short introduction, then labeled groups.
-            rows.Add(Section(STRINGS.CODEX.HEADERS.CRITTERDROPS,DeathProducts(id)));
-            if(s==null || !s.SplitsAtOldAge)return;
-            var heading=SlimeText.Pick("寿终分裂","End-of-Life Splitting");
-            var note=s.Bubble?SlimeText.Pick("野生个体成功分裂留下 1 枚蛋，驯养个体按成年快乐时长留下 2～4 枚。","Wild adults leave 1 egg. Tame adults leave 2–4 according to time spent happy."):s.Lightning
-                ?SlimeText.Pick("野生个体成功分裂会留下 1 枚闪电史莱姆蛋。驯养个体在进入最后 1 周期时必须快乐，寿终前储能须超过 90%。成年快乐率不足 50%、达到 50%、达到 90% 时分别留下 2、3、4 枚蛋。\n捆绑、封闭或痛苦时无法开始分裂。分裂开始后停止充放电，提前死亡不留蛋。成体另留 1 枚闪电核心（10 kg）。",
-                    "A successful wild split leaves 1 Lightning Slime Egg. Tame adults must be happy when the last cycle begins and exceed 90% charge before death. They leave 2 eggs below 50% adult happiness time, 3 at 50% and 4 at 90%.\nTrussed, confined or miserable Slimes cannot start splitting. Splitting stops electrical work. Early death leaves no eggs. Adults also leave 1 Lightning Core (10 kg).")
-                :s.Ultimate
-                ?SlimeText.Pick("成功分裂时留下 1 枚同种晶体。","A successful split leaves 1 Crystal of the same species.")
-                :SlimeText.Pick("野生个体留下 1 枚同种晶体。驯养个体根据成年后的快乐时长留下 2～4 枚。","Wild adults leave 1 Crystal of their species. Tame adults leave 2–4, depending on time spent happy as adults.");
-            var egg=Assets.TryGetPrefab(s.Egg);
-            var group=new List<ICodexWidget>{new CodexSpacer(),new CodexText(heading,CodexTextStyle.Subtitle),new CodexText(note)};
-            if(egg!=null)
-                group.Add(new CodexIndentedLabelWithIcon(STRINGS.UI.FormatAsLink(SlimeEggGuide.Name(s),CodexCache.FormatLinkID(s.Egg)),
-                    CodexTextStyle.Body,Def.GetUISprite(egg)));
-            group.Add(new CodexText(Expand(SplitProducts(s))));
-            rows.Add(new ContentContainer(group,ContentContainer.ContentLayout.Vertical));
-        }
-
 
         internal static void Creature(string id,List<ContentContainer> rows)
         {
@@ -333,14 +296,14 @@ namespace Pudding.Slimes
                     "• 白天依次优先照料、产蛋、直饮器、小动物公寓和雀跃拥抱。\n• 空闲时才会给引雷针充能或踩按钮，最后才是闲逛。\n• 夜间优先吸电。充满或找不到可用电线时，才安排其他日常活动。",
                     "• During the day, grooming comes first, then laying eggs, drinking milk, visiting a Critter Condo and seeking hugs.\n• Charging a rod or pressing a button takes precedence only over idling.\n• At night, charging comes first. Other activities resume when full or when no live wire is reachable.")));
                 rows.Add(Section(SlimeText.Pick("踩踏与充能","Static Charge"),SlimeText.Pick(
-                    "• 每次成功踩下[BigButton]积攒 1 次电荷，跨周期保留。\n• 攒满 100 次后会气鼓鼓，停止踩踏。照料和夜间充电照常。\n• 白天前往最近能到达且未满的[LightningRod]。充能 2 秒后，踩踏计数归零，无需等待引雷针放电。夜间储能不受影响。",
-                    "• Each successful press of a [BigButton] adds one static charge. It carries over between cycles.\n• After 100 presses the Slime sulks and stops pressing. It can still be groomed and recharge at night.\n• By day it seeks the nearest reachable [LightningRod] with room. The 2 s transfer resets its counter without draining food energy. It can leave before the rod fires.")));
+                    "踩 1 次[BigButton]积 1 次电荷，跨周期保留。满 100 次后停踩，照料和夜间充电照常。\n白天找最近可达的未满[LightningRod]充能。2 秒后计数归零，可立即继续踩踏，不消耗夜间储能。",
+                    "Each [BigButton] press adds 1 charge across cycles. At 100, pressing stops but grooming and night charging continue.\nDuring the day, the Slime charges the nearest reachable [LightningRod] with space. After 2 s the count resets and pressing resumes without using stored energy.")));
             }
             if(s?.Bubble==true){
                 rows.Add(Section(SlimeText.Pick("变异来源","Mutation Source"),SlimeEggGuide.BubbleHint));
                 rows.Add(Section(SlimeText.Pick("饲养与产物","Ranching and products"),Special(s)+SlimeText.Pick("\n• 幼体只在地面弹跳，满 5 周期长大。成体寿命 100 周期，舒适温度 10～45 °C。","\n• Hatchlings hop on the ground until age 5. Lifespan is 100 cycles. Comfortable at 10–45 °C.")));
-                rows.Add(Section(SlimeText.Pick("泡泡浴","Bubble Bath"),SlimeText.Pick("• 成体和幼体都会主动寻找浓缩营养液。单格达到满格质量的 35%（423.5 kg）即可在液面或液中泡澡，不消耗液体。\n• 泡澡使幸福度 +2，离开后持续 1 周期。再次接触只刷新时间，效果不叠加。\n• 成体泡沫低于 28 点时，即使泡泡浴效果仍在，也会在落地后主动找池子补满泡沫。找不到合适的池子时，仍可通过进食或休息恢复。幼体不会飞。","• Adults and hatchlings seek Concentrated Nutrient Solution. They can bathe in or on a tile at least 35% full (423.5 kg) without consuming any liquid.\n• Bathing grants +2 Happiness for 1 cycle after leaving. Contact refreshes the duration without stacking.\n• Below 28 Foam, grounded adults seek a bath for an instant refill even while the bonus is active. Without a suitable pool they can still eat or rest to recover. Hatchlings cannot fly.")));
-                rows.Add(Section(SlimeText.Pick("泡沫云垫","Foam cloud"),SlimeText.Pick("• 成体可在气体或真空中飞行。选中成体，点击「指定飞行」，选择同一世界内的平台或液面，可飞到步行无法到达的地方。幼体不会飞。\n• 单次飞行水平最多 24 格，最高升至起点上方 5 格，落点最多低于起点 5 格。不能穿墙或潜入液体。\n• 查看「泡沫储量」了解余量。起飞至少需要 28 点，且须足够飞完全程。\n• 泡沫上限 100。每吃 1 kg 塑料恢复 5 点，休息时每秒恢复 0.2 点。起飞消耗 5 点，飞行每秒消耗 1 点，预留 20 点降落。\n• 偶尔在原地吹泡玩耍，不消耗泡沫，也不能抵挡伤害。","• Adults fly in gas or vacuum. Select an adult, choose Fly To and pick a platform or liquid surface in the same world, even beyond walking range. Hatchlings cannot fly.\n• A flight covers up to 24 horizontal tiles and stays within 5 tiles above or below takeoff. Walls and liquids block flight.\n• Check Foam Reserve before flying. Takeoff requires at least 28 Foam and enough for the entire trip.\n• Foam caps at 100. Restore 5 per kg of Plastic or 0.2 per second at rest. Takeoff costs 5, flight costs 1 per second, and 20 are reserved for landing.\n• Play bubbles cost nothing and provide no protection.")));
+                rows.Add(Section(SlimeText.Pick("浴池　每格浓缩营养液至少 423.5 kg（35%）。幼崽和成体均可在水面或液中泡澡，不消耗液体。\n效果　幸福度 +2，离开后持续 1 周期。重复泡澡只刷新时间。\n补充　成体泡沫低于 28 点时，落地后主动找池补满。没有浴池也可进食或休息恢复。","Bath    Provide at least 423.5 kg (35% of a tile) of concentrated nutrient solution. Young and adults bathe at or below the surface without using liquid.\nEffect    +2 Happiness for 1 cycle after leaving. Bathing again refreshes the timer.\nRefill    Below 28 foam, adults seek a bath after landing. Food and rest also restore foam."),SlimeText.Pick("• 成体和幼体都会主动寻找浓缩营养液。单格达到满格质量的 35%（423.5 kg）即可在液面或液中泡澡，不消耗液体。\n• 泡澡使幸福度 +2，离开后持续 1 周期。再次接触只刷新时间，效果不叠加。\n• 成体泡沫低于 28 点时，即使泡泡浴效果仍在，也会在落地后主动找池子补满泡沫。找不到合适的池子时，仍可通过进食或休息恢复。幼体不会飞。","• Adults and hatchlings seek Concentrated Nutrient Solution. They can bathe in or on a tile at least 35% full (423.5 kg) without consuming any liquid.\n• Bathing grants +2 Happiness for 1 cycle after leaving. Contact refreshes the duration without stacking.\n• Below 28 Foam, grounded adults seek a bath for an instant refill even while the bonus is active. Without a suitable pool they can still eat or rest to recover. Hatchlings cannot fly.")));
+                rows.Add(Section(SlimeText.Pick("选中成体，点击「指定飞行」，选择同一星球的平台或液面。可在气体或真空中飞行，不能穿墙或潜水。\n航程　水平最多 24 格，上下各 5 格。幼崽不会飞。\n\n查看「泡沫储量」确认余量。至少 28 点且足够飞完全程才能起飞。\n消耗　起飞 5 点，飞行每秒 1 点，预留 20 点降落。\n恢复　每吃 1 kg 塑料恢复 5 点，休息每秒恢复 0.2 点。上限 100 点。\n原地吹泡不消耗泡沫，也不能抵挡伤害。","Select an adult, choose Assign Flight and pick a platform or liquid surface on the same world. Adults fly through gas or vacuum. Walls and liquids block flight.\nRange    Up to 24 tiles across and 5 up or down. Hatchlings cannot fly.\n\nCheck Foam Reserve. Takeoff requires at least 28 points and enough for the full trip.\nCost    5 to take off, 1 per second in flight and 20 held for landing.\nRecovery    5 per kg of Plastic eaten or 0.2 per second at rest, up to 100.\nPlay bubbles cost nothing and offer no protection."),SlimeText.Pick("• 成体可在气体或真空中飞行。选中成体，点击「指定飞行」，选择同一世界内的平台或液面，可飞到步行无法到达的地方。幼体不会飞。\n• 单次飞行水平最多 24 格，最高升至起点上方 5 格，落点最多低于起点 5 格。不能穿墙或潜入液体。\n• 查看「泡沫储量」了解余量。起飞至少需要 28 点，且须足够飞完全程。\n• 泡沫上限 100。每吃 1 kg 塑料恢复 5 点，休息时每秒恢复 0.2 点。起飞消耗 5 点，飞行每秒消耗 1 点，预留 20 点降落。\n• 偶尔在原地吹泡玩耍，不消耗泡沫，也不能抵挡伤害。","• Adults fly in gas or vacuum. Select an adult, choose Fly To and pick a platform or liquid surface in the same world, even beyond walking range. Hatchlings cannot fly.\n• A flight covers up to 24 horizontal tiles and stays within 5 tiles above or below takeoff. Walls and liquids block flight.\n• Check Foam Reserve before flying. Takeoff requires at least 28 Foam and enough for the entire trip.\n• Foam caps at 100. Restore 5 per kg of Plastic or 0.2 per second at rest. Takeoff costs 5, flight costs 1 per second, and 20 are reserved for landing.\n• Play bubbles cost nothing and provide no protection.")));
             }
             if(s?.Key=="Resin"){
                 rows.Add(Section(SlimeText.Pick("液体用量","Liquid Intake"),Species.ResinDietHint()));
@@ -348,8 +311,8 @@ namespace Pudding.Slimes
             }
             if(s!=null && !s.Ultimate)
                 rows.Add(Section(SlimeText.Pick("代谢与繁殖","Metabolism and Breeding"),SlimeText.Fmt(
-                    "成体每周期基础消耗 {0:N0} 千卡，上限 {1:N0} 千卡。幼体每周期基础消耗 {2:N0} 千卡，上限 {3:N0} 千卡。\n每次产蛋消耗 {4:N0} 千卡。驯养个体进入最后 1 周期时需快乐，且剩余热量超过上限的 90% 才能开始寿终分裂。",
-                    "Adults use {0:N0} kcal per cycle and store {1:N0} kcal. Hatchlings use {2:N0} kcal per cycle and store {3:N0} kcal.\nEach egg costs {4:N0} kcal. Tame adults must be happy at the start of the last cycle and above 90% energy to begin splitting.",
+                    "幼崽　每周期消耗 {2:N0} 千卡，上限 {3:N0} 千卡。\n成体　每周期消耗 {0:N0} 千卡，上限 {1:N0} 千卡。每次产蛋消耗 {4:N0} 千卡。\n驯养个体进入最后 1 周期时须快乐，储能超过 90% 才能开始分裂。",
+                    "Hatchling    {2:N0} kcal per cycle, capacity {3:N0} kcal.\nAdult    {0:N0} kcal per cycle, capacity {1:N0} kcal. Laying an egg costs {4:N0} kcal.\nTame adults must be happy when the last cycle starts and exceed 90% energy to split.",
                     s.DailyKcal(false),s.Capacity,s.DailyKcal(true),s.CapacityFor(true),s.EggCost)));
             if(s?.Creeper==true || s?.Key=="Lightning")
                 rows.Add(Section(SlimeText.Pick("爆炸免疫","Blast Immunity"),BlastGuide.Immunity));
@@ -365,13 +328,13 @@ namespace Pudding.Slimes
                     "• 先让[LightningSlime]给[LightningRod]充能。等它进入半径 4 格内，再把自动化信号由红变绿。放电无伤害，无法穿墙。\n• 幼体长大后仍然带电，繁殖和分裂产生的晶体不会带电。",
                     "• Let a [LightningSlime] charge the [LightningRod]. Switch from red to green when this critter is within 4 tiles. Walls block the harmless discharge.\n• Charged hatchlings stay charged as adults. The crystals they produce or leave behind are uncharged.")));
                 rows.Add(Section(SlimeText.Pick("喜悦爆炸","Joyful Bursts"),SlimeText.Pick(
-                    "• 成体幸福度为正时定时爆炸。幸福度为 5、10、12 时，间隔分别为 204、132、120 秒。超过 12 按 12 计，降至 0 或以下暂停计时。\n• 逃生等紧急行动优先。准备爆炸时会中断照料、进食和休息。\n• 提前 8 秒寻找可达的爆震发电机或皇家爆震发电机。优先覆盖最多台完好的发电机，台数相同时优先选择可收能总量更高的位置，再按路程就近选择。到点仍在路上时，抵达后引爆。\n• 没有可达的发电机时，在附近随机选点，到点在当前位置引爆。\n• 普通形态释放 100 kJ 爆震能，对周围 1 格内的生物造成 5 点伤害。\n• 带电形态释放 300 kJ 爆震能，对周围 2 格内的生物造成 10 点伤害。\n• 喜悦爆炸不会伤及自身，也不会破坏地形。",
-                    "• Adults burst every 204, 132 or 120 s at 5, 10 or 12 Happiness respectively. Happiness above 12 counts as 12. The timer pauses at zero or below.\n• Emergencies such as fleeing take priority. Burst preparation interrupts grooming, feeding and rest.\n• With 8 s left, the Slime seeks a reachable standard or Royal Blast Generator. It covers as many intact generators as possible, breaking ties by total energy they can store, then by shortest path. If still traveling when ready, it bursts on arrival.\n• If none is reachable, it picks a random nearby spot and bursts wherever it is when the timer runs out.\n• An ordinary burst releases 100 kJ and deals 5 damage to creatures within 1 tile.\n• A charged burst releases 300 kJ and deals 10 damage to creatures within 2 tiles.\n• The Slime and surrounding terrain are unharmed.")));
+                    "成体幸福度大于 0 时定时爆炸。幸福度为 5、10、12 时，间隔分别为 204、132、120 秒。超过 12 按 12 计，降至 0 或以下时暂停。\n\n爆炸前 8 秒寻找可达的普通或皇家爆震发电机。优先覆盖更多完好设备，其次看总收能量，最后选最近的位置。超时则抵达后引爆。\n找不到发电机时在附近随机选点，到时就地引爆。逃生优先，照料、进食和休息会中断。\n\n普通　100 kJ，周围 1 格内生物受 5 点伤害。\n带电　300 kJ，周围 2 格内生物受 10 点伤害。\n喜悦爆炸不伤自身，也不破坏地形。",
+                    "Adults burst while Happiness is positive. At 5, 10 and 12 Happiness the interval is 204, 132 and 120 s. It stops shortening at 12 and pauses at zero or below.\n\nWith 8 s left, the Slime seeks reachable standard or Royal Blast Generators. It favors more intact units, then greater energy collection, then the shortest path. If late, it bursts on arrival.\nWithout a generator it picks a nearby spot and bursts wherever it is when time runs out. Escape takes priority over bursts, which interrupt grooming, eating and rest.\n\nNormal    100 kJ and 5 damage within 1 tile.\nCharged    300 kJ and 10 damage within 2 tiles.\nJoyful bursts spare the Slime and the terrain.")));
                 rows.Add(Section(SlimeText.Pick("暴躁","Agitation"),SlimeText.Pick(
                     "• 成体的幸福度连续低于 −9 超过 30 秒就会自爆。\n• 及时将幸福度恢复到 −9 或以上即可重置计时。\n• 普通型对半径 3 格内的复制人和小动物造成 10 点伤害，带电型对半径 5 格内的目标造成 50 点伤害。",
                     "• An adult self-destructs if its Happiness stays below −9 for more than 30 s.\n• Raising Happiness to −9 or higher resets the timer.\n• An ordinary blast deals 10 damage to Duplicants and critters within 3 tiles. A charged blast deals 50 damage within 5 tiles.")+"\n• "+BlastGuide.Destruction+"\n• "+BlastGuide.AlloyProtection));
             }
-            AddProducts(id,s,rows);
+            rows.Add(Section(STRINGS.CODEX.HEADERS.CRITTERDROPS,DeathProducts(id)));
             if(s!=null && !s.SplitsAtOldAge && Assets.TryGetPrefab(s.Egg)!=null)
                 rows.Add(Section(SlimeText.Pick("孵化指南","Hatching Guide"),
                     STRINGS.UI.FormatAsLink(SlimeEggGuide.Name(s),CodexCache.FormatLinkID(s.Egg))));
