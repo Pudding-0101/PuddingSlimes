@@ -167,6 +167,7 @@ public class ChoreType{
 }
 public class Db{
  public Db ChoreTypes=>this;
+ public ChoreType Deconstruct=new ChoreType(),FlipCompost=new ChoreType();
  public ChoreType Uproot=new ChoreType(),BuildUproot=new ChoreType();
  public ChoreType TopPriority=new ChoreType{interruptPriority=100};
  static readonly Db instance=new Db();
@@ -307,6 +308,7 @@ public class Harvestable:Workable{
  public void Harvest(){chance=GetComponent<SeedProducer>()?.seedDropChances??0;count++;CanBeHarvested=false;chore=null;}
 }
 public class Chore{
+ public bool isComplete=>cancelled;
  public Workable target;
  public static PrioritySetting DefaultPrioritySetting=new PrioritySetting(PriorityScreen.PriorityClass.basic,5);
  public ChoreType choreType=new ChoreType();public int priorityMod,id;
@@ -441,6 +443,16 @@ public class Diggable:Workable{
  public Chore chore=new Chore();public bool WillDigTile()=>true;
  public int ticks;public float delta;
  public override bool WorkTick(object w,float dt){delta=dt;ticks++;if(ticks==3)Grid.Solid[gameObject.cell]=false;return false;}
+}
+public class ManuallySetRemoteWorkTargetComponent:Component{public Chore RemoteDockChore;}
+public class CompostWorkable:Workable{
+ public override bool WorkTick(object worker,float dt)=>(WorkTimeRemaining-=dt)<0;
+}
+public class Deconstructable:Workable{
+ public bool allowDeconstruction=true;public Chore chore;public int refunds;
+ public bool IsMarkedForDeconstruction()=>chore!=null;
+ public override bool WorkTick(object worker,float dt)=>(WorkTimeRemaining-=dt)<0;
+ public void OnCompleteWork(object worker){if(chore==null || !allowDeconstruction)throw new Exception("invalid refund");refunds++;chore=null;}
 }
 public class Constructable:Workable{public FetchList2 fetchList;public Chore buildChore;public int completed;
  public float delta;public override bool WorkTick(object w,float dt){delta=dt;return true;} public void OnCompleteWork(object x){buildChore=null;completed++;}}
@@ -584,6 +596,7 @@ namespace Pudding.Slimes{
  }
  public class BionicActions{public static float Duration(int dx,int dy)=>Math.Abs(dy)==2?.8f:Math.Abs(dx)==2?.64f:.4f;public const float StepTime=.4f;}
  public class BionicMotion:Component{
+  public float HatchTravel=>0f;
   public bool Moving,Busy;
   public void StopAction(bool a){Busy=Moving=false;}
   public bool pickupLeft;
@@ -2405,12 +2418,56 @@ namespace Pudding.Slimes{
    bot.Assign(null);map.red=map.yellow=false;Grid.Objects[h+5,1]=null;
    BionicParts.TestTier=1;
   }
+  static void ServiceTest(int h){
+   foreach(bool flip in new[]{false,true})foreach(int tier in new[]{1,2,3,4})
+   foreach(string mode in new[]{"run","off","none","busy","perk","cancel","blocked","wrong","driver","replace","wire"}){
+    if(flip && mode=="wire")continue;
+    BionicParts.TestTier=tier;
+    var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+    var unit=NewUnit(h);unit.Assign(post);unit.GetComponent<BionicCharge>().j=36000;
+    if(mode=="off")unit.ShiftPriority(flip?4:2,-5);
+    int tile=h+1,layer=(int)(mode=="wire"?ObjectLayer.Wire:ObjectLayer.Building);
+    var obj=Grid.Objects[tile,layer]=new GameObject{cell=tile};
+    var d=obj.Add<Deconstructable>();
+    var heap=obj.Add<CompostWorkable>();
+    var remote=obj.Add<ManuallySetRemoteWorkTargetComponent>();
+    var op=obj.Add<Operational>();op.IsOperational=mode!="blocked";
+    Workable target=flip?(Workable)heap:d;target.WorkTimeRemaining=target.workTime=2;
+    int flips=0;
+    var order=new StandardChoreBase{target=target,choreType=flip?Db.Get().FlipCompost:Db.Get().Deconstruct,
+       onComplete=_=>{flips++;remote.RemoteDockChore=null;}};
+    if(mode=="busy")target.worker=new object();
+    if(mode=="driver")order.driver=new object();
+    if(mode=="perk")target.requiredSkillPerk="Special";
+    if(mode=="blocked")d.allowDeconstruction=false;
+    if(mode=="wrong")order.choreType=new ChoreType();
+    if(mode!="none"){if(flip)remote.RemoteDockChore=order;else d.chore=order;}
+    bool allowed=tier>=(flip?3:2);
+    void Run(int n){for(int i=0;i<n;i++)unit.Sim200ms(.2f);}
+    if(mode=="cancel" || mode=="replace"){
+     Run(2);
+     if(allowed)Check(!order.Available(),"service reserved");
+     if(flip)remote.RemoteDockChore=null;else d.chore=null;
+     if(mode=="replace"){
+      var next=new StandardChoreBase{target=target,choreType=order.choreType,driver=new object()};
+      if(flip)remote.RemoteDockChore=next;else d.chore=next;
+     }
+    }
+    Run(40);
+    bool done=allowed && (mode=="run" || mode=="wire");
+    Check(flips==(done && flip?1:0) && d.refunds==(done && !flip?1:0),"native service "+tier+" "+flip+" "+mode);
+    Check(order.Available(),"released service "+mode);
+    unit.Assign(null);Grid.Objects[tile,layer]=null;
+   }
+   BionicParts.TestTier=1;
+   Console.WriteLine("PASS 84 native service scenarios");
+  }
   static void Main(){
    for(int r=0;r<=5;r++)for(int old=0;old<=5;old++)for(int a=0;a<20;a++)for(int b=0;b<20;b++)
     Check(BionicSchedule.Better(BionicSchedule.Score(null,r,a),BionicSchedule.Score(null,old,b))==(r!=0 && (r*100-a>old*100-b)),"ranking");
    int h=288;
    for(int x=0;x<64;x++)Grid.Solid[192+x]=true;
-   SkillWarningTest(h);AutoCollectTest(h);IdleParking(h);IdleSearchThrottle(h);ChargeHandoff(h);MultiStop(h);
+   ServiceTest(h);SkillWarningTest(h);AutoCollectTest(h);IdleParking(h);IdleSearchThrottle(h);ChargeHandoff(h);MultiStop(h);
    BaseRangeTest();UprootTest(h);GrowthTest(h);SaveNormalizationTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);CookingTest(h);SpecialCooking(h);MachineRules(h);SkilledMachines(h);
    PriorityTest(h);PressAlertTest(h);DockAlertTest(h);ShutdownTest(h);QueueTest(h);IndependentDockTest(h);
    Check(BionicRules.Face(false,1,true)=="queue_loop" && BionicRules.Face(false,0,true)=="sleep_loop","queue keeps display awake only with power");

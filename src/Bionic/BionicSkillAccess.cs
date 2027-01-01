@@ -21,7 +21,7 @@ namespace Pudding.Slimes
             "FossilExcavationWorkable","FossilMineWorkable","MajorDigSiteWorkable","MinorDigSiteWorkable"
         };
         static readonly HashSet<string> industrialJobs=new HashSet<string>{
-            "CrystalHarvest","OilRefinery","OilWellCap","IceKettleWorkable","CompostWorkable",
+            "CrystalHarvest","OilRefinery","OilWellCap","IceKettleWorkable",
             "FoodDehydratorWorkableEmpty","EmptyConduitWorkable","EmptySolidConduitWorkable",
             "EmptyMilkSeparatorWorkable"
         };
@@ -30,12 +30,14 @@ namespace Pudding.Slimes
         internal static bool RoyalMachineId(string id)=>royalMachines.Contains(id);
 
         // Both the scheduler and the skill indicator use the same job sets.
-        internal static bool HasBionicJob(Workable w)=>ResearchJob(w) || industrialJobs.Contains(w.GetType().Name) ||
+        internal static bool HasBionicJob(Workable w)=>w is CompostWorkable || w is Deconstructable || ResearchJob(w) || industrialJobs.Contains(w.GetType().Name) ||
             w is TinkerStation || w is Tinkerable || w is KegFinish || w is FoodSmokerWorkableEmpty ||
             w is SpiceGrinderWorkable || w.GetComponent<ComplexFabricator>()!=null;
 
         bool QualifiedFor(Workable work)
         {
+            if(work is CompostWorkable)return tier>=3 && Priority(4)>0 && CanStaff(work);
+            if(work is Deconstructable d)return tier>=2 && Priority(2)>0 && d.allowDeconstruction && CanStaff(d);
             if(ResearchJob(work))return tier==4 && researchRank>0;
             if(industrialJobs.Contains(work.GetType().Name))return tier==4 && Priority(4)>0;
             if(work is KegFinish || work is FoodSmokerWorkableEmpty || work is SpiceGrinderWorkable)

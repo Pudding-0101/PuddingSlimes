@@ -42,8 +42,8 @@ namespace Pudding.Slimes
                                "Each point increases digging speed by {0}.\nChassis tier sets the hardness limit at {1}.",each,limit);
                     break;
                 case 2:
-                    effect=SlimeText.Fmt("每点提高建造速度 {0}。运送建材的速度不变。",
-                               "Each point increases construction speed by {0}. Delivery speed is unchanged.",each);
+                    effect=SlimeText.Fmt("每点提高建造和拆除速度 {0}。运送建材的速度不变。",
+                               "Each point increases construction and deconstruction speed by {0}. Delivery speed is unchanged.",each);
                     break;
                 case 3:
                     effect=SlimeText.Fmt("每点提高收割、拔除和制作微肥的速度 {0}，提高播种、施肥和作物照料速度 {1}，并延长照料效果 10%。",
@@ -61,8 +61,8 @@ namespace Pudding.Slimes
                     break;
                 default:
                     int weld=BionicRules.SolderingSkill,blast=BionicRules.BlastshotSkill,power=BionicRules.PowerSkill;
-                    effect=SlimeText.Fmt("每点提高操作速度 {0}，延长发电机调校效果 2.5%。\n原版焊接台需 {1} 点，爆破弹组装机需 {2} 点，电控站与发电机调校需 {3} 点。钛金焊接台、仿生史莱姆组构仪和修复后的遗迹组构仪可由复制人或皇家机体操作。",
-                               "Each point increases operating speed by {0} and extends generator tune-ups by 2.5%.\nSoldering Station {1} · Blastshot Maker {2} · Power Control Station and tune-ups {3}. Duplicants and Royal units can operate the Titanium Welding Station, Bionic Slime Assembler and repaired Derelict Assembler.",each,weld,blast,power);
+                    effect=SlimeText.Fmt("每点提高操作速度 {0}，延长发电机调校效果 2.5%。高级和皇家机体也能翻搅堆肥堆。\n原版焊接台需 {1} 点，爆破弹组装机需 {2} 点，电控站与发电机调校需 {3} 点。钛金焊接台、仿生史莱姆组构仪和修复后的遗迹组构仪可由复制人或皇家机体操作。",
+                               "Each point increases operating speed by {0} and extends generator tune-ups by 2.5%. Advanced and Royal units can also turn compost.\nSoldering Station {1} · Blastshot Maker {2} · Power Control Station and tune-ups {3}. Duplicants and Royal units can operate the Titanium Welding Station, Bionic Slime Assembler and repaired Derelict Assembler.",each,weld,blast,power);
                     break;
             }
             if(locked){

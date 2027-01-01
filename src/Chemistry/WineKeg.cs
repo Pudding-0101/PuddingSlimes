@@ -129,11 +129,21 @@ namespace Pudding.Slimes.Chemistry
             heatDtuPerSecond=1000f*heat/dt;
         }
         int VentCell=>Grid.OffsetCell(Grid.PosToCell(this),0,2);
+        // Grid.Solid is also true for walkable airflow and mesh tiles. The
+        // simulation element and gas barrier determine whether CO2 can enter.
+        internal static bool VentOpen(bool gasOrVacuum,byte properties)
+            =>gasOrVacuum && (properties & (byte)Sim.Cell.Properties.GasImpermeable)==0;
+        static bool CanVentInto(int cell)
+        {
+            if(!Grid.IsValidCell(cell))return false;
+            var e=Grid.Element[cell];
+            return VentOpen(e.IsGas || e.id==SimHashes.Vacuum,Grid.Properties[cell]);
+        }
         void Vent(PrimaryElement p,double kg)
         {
             if(!(kg>0))return;
             int cell=VentCell;
-            if(!Grid.IsValidCell(cell)||Grid.Solid[cell])cell=Grid.PosToCell(this);
+            if(!CanVentInto(cell))cell=Grid.PosToCell(this);
             float actual=Math.Min((float)kg,p.Mass);
             SimMessages.AddRemoveSubstance(cell,SimHashes.CarbonDioxide,CellEventLogger.Instance.ElementEmitted,
                 actual,p.Temperature,byte.MaxValue,0);
@@ -163,7 +173,7 @@ namespace Pudding.Slimes.Chemistry
             if(netKg<=0)netKg=Math.Max(0,p.Mass-(1-progress)*GasBudget-gas);
             if(!popped){
                 int cell=VentCell;
-                bool block=!Grid.IsValidCell(cell)||Grid.Solid[cell]||Grid.Element[cell].IsLiquid;
+                bool block=!CanVentInto(cell);
                 double rate=FermentRule.VentFactor(block,block?3:Grid.Mass[cell]);
                 double before=progress;
                 double loss=FermentRule.Tick(Days,GasBudget,p.Temperature,dt,rate,ref progress,ref gas,out bool pop);

@@ -60,7 +60,8 @@ namespace Pudding.Slimes
                 frame.GetComponent<Movable>().tagRequiredForMove=GameTags.Creatures.Bagged;
                 frame.GetComponent<Pickupable>().absorbable=false;
                 frame.AddOrGet<UserNameable>();
-                Prioritizable.AddRef(frame);
+                // AddRef(GameObject) silently skips frames without a Prioritizable.
+                frame.AddOrGet<Prioritizable>().AddRef();
                 var s=frame.AddOrGet<Storage>();
                 s.storageFilters=new List<Tag>{BoostTag};
                 s.fetchCategory=Storage.FetchCategory.GeneralStorage;

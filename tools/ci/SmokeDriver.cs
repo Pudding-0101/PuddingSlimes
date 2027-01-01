@@ -97,6 +97,7 @@ namespace SlimeCI {
                        !ClusterManager.Instance || ClusterManager.Instance.WorldContainers.Count==0)
                         throw new InvalidOperationException("World unloaded");
                     CheckPlanOwners();
+                    if(mode=="load")BionicAndCellarChecks.Run();
                     Mark("PASS "+mode+" cells="+Grid.CellCount+" worlds="+ClusterManager.Instance.WorldContainers.Count);
                     enabled=false;
                 }
@@ -104,6 +105,80 @@ namespace SlimeCI {
                 UnityEngine.Debug.LogError("[SlimeCI] FAIL "+e);
                 enabled=false;
             }
+        }
+    }
+
+    static class BionicAndCellarChecks {
+        const BindingFlags Flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static;
+        static void Need(bool pass,string why) {
+            if(!pass)throw new InvalidOperationException("Feedback check: "+why);
+        }
+        static void Evidence(string message) => UnityEngine.Debug.Log("[SlimeFeedback] "+message);
+
+        static void Cost(string id,float wood,float metal) {
+            BuildingDef def=Assets.GetBuildingDef(id);
+            Need(def!=null,id+" missing");
+            string[] tags=def.MaterialCategory;
+            float[] cost=def.Mass;
+            Need(tags!=null && tags.Length==2 && tags[0]==GameTags.BuildingWood.ToString() && tags[1]=="RefinedMetal",
+                 id+" expected BuildingWood / RefinedMetal, received "+(tags==null?"null":string.Join("/",tags)));
+            Need(cost!=null && cost.Length==2 && cost[0]==wood && cost[1]==metal,id+" wrong ingredient masses");
+            Evidence(id+" "+tags[0]+"="+cost[0]+"kg "+tags[1]+"="+cost[1]+"kg");
+        }
+        static void MatchWood(string id,bool accepted) {
+            var e=ElementLoader.FindElementByTag(new Tag(id));
+            Need(e!=null && e.IsSolid && e.HasTag(GameTags.BuildingWood)==accepted,id+" wood tag mismatch");
+            Evidence(id+" BuildingWood="+accepted);
+        }
+        static void Callback(Type t,string field,Type owner,string name,Type arg) {
+            var callback=t.GetField(field,Flags)?.GetValue(null) as MethodInfo;
+            Need(callback!=null && callback.DeclaringType==owner && callback.Name==name &&
+                 !callback.IsStatic && callback.ReturnType==typeof(void) && callback.GetParameters().Length==1 &&
+                 callback.GetParameters()[0].ParameterType==arg,field+" binding mismatch");
+            Evidence(field+" "+owner.Name+"."+name+"("+arg.Name+")");
+        }
+        internal static void Run() {
+            Cost("PuddingFermentationKeg",150,50);
+            Cost("PuddingWineCask",100,25);
+            Cost("PuddingTavern",50,25);
+            MatchWood("WoodLog",true);
+            MatchWood("FabricatedWood",true);
+            MatchWood("PalmWood",true);
+            MatchWood("SandStone",false);
+
+            var frame=Assets.GetPrefab(new Tag("PuddingBionicIII"));
+            Need(frame!=null,"BionicIII missing");
+            var leash=frame.GetComponent("BionicLeash");
+            Need(leash!=null,"missing chassis BionicLeash");
+            var t=leash.GetType();
+            var screen=t.Assembly.GetType("Pudding.Slimes.BionicSkillScreen",true);
+            var rank=screen.GetMethod("ChipRank",Flags);
+            Need(rank!=null && screen.GetMethod("ChangeChipPriority",Flags)!=null,"priority controls missing");
+            int checks=0;
+            for(int current=1;current<=9;current++)
+                for(int delta=-1;delta<=1;delta++){
+                    int value=(int)rank.Invoke(null,new object[]{current,delta});
+                    Need(value==Math.Min(9,Math.Max(1,current+delta)),"ChipRank "+current+"/"+delta);
+                    checks++;
+                }
+            foreach(string tier in new[]{"I","II","III","IV"}) {
+                var prefab=Assets.GetPrefab(new Tag("PuddingBionic"+tier));
+                Need(prefab!=null && prefab.GetComponent(t)!=null,"chassis "+tier);
+                var priority=prefab.GetComponent<Prioritizable>();
+                Need(priority!=null && priority.GetMasterPriority().priority_value==5 && priority.IsPrioritizable(),"chassis priority "+tier);
+                Evidence("Chassis "+tier+" prefab priority="+priority.GetMasterPriority().priority_value);
+            }
+            Evidence("ChipRank checks="+checks+" at 1..9, steps -1/0/+1");
+            Callback(t,"dismantle",typeof(Deconstructable),"OnCompleteWork",typeof(WorkerBase));
+            Callback(t,"flipSuccess",typeof(StandardChoreBase),"Succeed",typeof(string));
+            Need(t.GetMethod("ServiceOrder",Flags)!=null && Db.Get().ChoreTypes.FlipCompost!=null && Db.Get().ChoreTypes.Deconstruct!=null,"chore types missing");
+            var heap=Assets.GetPrefab(new Tag("Compost"));
+            Need(heap != null,"missing compost");
+            var work=heap.GetComponent<CompostWorkable>();
+            var remove=heap.GetComponent<Deconstructable>();
+            Need(work != null && remove != null,"compost work components");
+            Evidence("Compost operational="+(heap.GetComponent<Operational>()!=null)+" dock="+(heap.GetComponent<ManuallySetRemoteWorkTargetComponent>()!=null)+" minion="+work.requireMinionToWork+" skill="+work.requiredSkillPerk+" removal minion="+remove.requireMinionToWork+" skill="+remove.requiredSkillPerk);
+            Evidence("PASS wood slots, wood tags, chip controls and service bindings");
         }
     }
 }

@@ -40,7 +40,7 @@ namespace Pudding.Slimes.Chemistry
         internal static BuildingDef Def(string id,string bank,int width,float wood,float metal)
         {
             var def=BuildingTemplates.CreateBuildingDef(id,width,2,"pudding_"+bank+"_kanim",30,20,
-                new[]{wood,metal},new[]{"WoodLog","RefinedMetal"},1600,BuildLocationRule.OnFloor,
+                new[]{wood,metal},new[]{MATERIALS.WOOD,"RefinedMetal"},1600,BuildLocationRule.OnFloor,
                 noise:NOISE_POLLUTION.NONE,decor:BUILDINGS.DECOR.NONE);
             def.DefaultAnimState="idle";def.Overheatable=false;
             def.AddSearchTerms(STRINGS.SEARCH_TERMS.FOOD);

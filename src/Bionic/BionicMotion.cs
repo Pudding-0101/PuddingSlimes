@@ -50,6 +50,8 @@ namespace Pudding.Slimes
         private Vector3 origin,baseOffset;
         private bool oldFlip;
         internal bool Moving=>moving;
+        // Only count time actually advancing through a horizontal hatch, never waiting for it.
+        internal float HatchTravel=>moving && dx==0 && (dy==2 || dy==-2) ? elapsed : 0f;
         internal bool Busy=>moving || falling || landing>0 || work!=null;
         private bool AwakeForAction=>battery!=null && battery.CanAnimate && anim!=null &&
             anim.TintColour.a!=0 && !gameObject.HasTag(GameTags.Stored);

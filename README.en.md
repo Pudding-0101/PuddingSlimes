@@ -1,7 +1,9 @@
 # slime
 
+**[0.8.4 · Bionic Slime jobs and wood options for brewing](docs/updates/0.8.4.en.md)**
+[Download for Windows](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.4/PuddingSlimes-0.8.4.zip) · [Installation](mod/INSTALL.txt)
+
 **[0.8.3 · Bubble Slimes and the Algae Photobioreactor](docs/updates/0.8.3.en.md)**
-[Download for Windows](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.3/PuddingSlimes-0.8.3.zip) · [Installation](mod/INSTALL.txt)
 
 **[0.8.2 · Gas release, TNT flight protection and startup improvements](docs/updates/0.8.2.en.md)**
 

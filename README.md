@@ -1,7 +1,9 @@
 # 史莱姆 · PuddingSlimes
 
+**[0.8.4 · 仿生史莱姆新任务与酿酒建筑选材](docs/updates/0.8.4.md)**
+[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.4/PuddingSlimes-0.8.4.zip) · [安装说明](mod/INSTALL.txt)
+
 **[0.8.3 · 泡泡史莱姆与藻类光合反应器](docs/updates/0.8.3.md)**
-[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.3/PuddingSlimes-0.8.3.zip) · [安装说明](mod/INSTALL.txt)
 
 **[0.8.2 · 气态相变、TNT 发射保护与启动优化](docs/updates/0.8.2.md)**
 
@@ -41,8 +43,8 @@
 | 用途 | 获取方式 |
 |---|---|
 | 参与开发 | 浏览 [C# 源码](src)、[测试](tests) 和 [构建说明](BUILD.md)，或克隆本仓库的 `main` 分支 |
-| 下载 0.8.3 源码 | [PuddingSlimes-0.8.3-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.3/PuddingSlimes-0.8.3-Source.zip) |
-| 直接安装 0.8.3 | [PuddingSlimes-0.8.3.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.3/PuddingSlimes-0.8.3.zip) · [安装指南](mod/INSTALL.txt) |
+| 下载 0.8.4 源码 | [PuddingSlimes-0.8.4-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.4/PuddingSlimes-0.8.4-Source.zip) |
+| 直接安装 0.8.4 | [PuddingSlimes-0.8.4.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.4/PuddingSlimes-0.8.4.zip) · [安装指南](mod/INSTALL.txt) |
 
 ## 协作与自动检查
 

@@ -71,6 +71,16 @@ namespace Pudding.Slimes
         RectTransform scienceRow,pilotRow,lowerPanel;
         LayoutElement layout;
         Image scienceArrow,shipButton,commandButton;
+        const int ChipDelivery=Command+1;
+        TextMeshProUGUI chipDeliveryLabel;
+        // BionicParts already adds a serialized Prioritizable (basic 5) to every frame.
+        // FilteredStorage's active FetchChores subscribe to its priority change event.
+        internal static int ChipRank(int value,int delta) =>
+            Mathf.Clamp(Mathf.Clamp(value,1,9)+delta,1,9);
+        internal static void ChangeChipPriority(Prioritizable target,int delta){
+            int rank=ChipRank(target.GetMasterPriority().priority_value,delta);
+            target.SetMasterPriority(new PrioritySetting(PriorityScreen.PriorityClass.basic,rank));
+        }
         TextMeshProUGUI rate,shipLabel,commandLabel;
         RoyalPilot pilot;
         RocketControlStation selected;
@@ -117,7 +127,8 @@ namespace Pudding.Slimes
         {
             if(unit==null || !isActiveAndEnabled || i<0)return;
             const int n=BionicRules.AttributeCount;
-            if(i>=Science){
+            if(i==ChipDelivery)ChangeChipPriority(unit.GetComponent<Prioritizable>(),delta);
+            else if(i>=Science){
                 if(pilot==null)return;
                 if(i==Science)unit.ShiftResearch(delta);
                 else if(i==SelectShip)selected=pilot.NextStation(selected);
@@ -155,6 +166,8 @@ namespace Pudding.Slimes
             if(pilot!=null)RefreshRoyal();
             lastPoints=p;
             int count=slots.Installed;
+            int delivery=ChipRank(unit.GetComponent<Prioritizable>().GetMasterPriority().priority_value,0);
+            chipDeliveryLabel.text=Pick("芯片配送优先级  ","Chip delivery priority  ")+delivery+" / 9";
             chipTitle.text=Pick("芯片 ","Chips ")+count+"/"+(int)slots.MaxCapacity+
                 Pick("    可用属性点 ","    Points left ")+p+"/"+(unit.GrowthPoints+count*Pudding.Design.Biochip.Rules.Points);
             for(int i=0;i<BionicRules.MaxSlots;i++){
@@ -165,8 +178,8 @@ namespace Pudding.Slimes
                 var socket=chipButtons[i].rectTransform;
                 socket.anchorMin=new Vector2(i/columns,1);
                 socket.anchorMax=new Vector2((i+1)/columns,1);
-                socket.offsetMin=new Vector2(4,-360);
-                socket.offsetMax=new Vector2(-4,-295);
+                socket.offsetMin=new Vector2(4,-386);
+                socket.offsetMax=new Vector2(-4,-321);
                 chipLabels[i].enableAutoSizing=true;
                 chipLabels[i].fontSizeMin=8;chipLabels[i].fontSizeMax=12;
                 bool installed=slots.At(i)!=null,ordered=slots.Ordered(i);
@@ -183,7 +196,7 @@ namespace Pudding.Slimes
                     // Allow refunds when a chip from a royal unit is reused on a lower tier.
                     var row=(RectTransform)more[i].transform.parent;
                     row.gameObject.SetActive(open || value>0);
-                    if(open || value>0)row.anchoredPosition=new Vector2(0,-573-32*extra++);
+                    if(open || value>0)row.anchoredPosition=new Vector2(0,-599-32*extra++);
                 }
                 bool editable=value>0 || (open && p>0);
                 if(!editable && editing==input)CancelEdit();
@@ -192,7 +205,7 @@ namespace Pudding.Slimes
                 Enable(more[i],open && p>0);
                 Enable(less[i],value>0);
             }
-            int height=588+32*extra;
+            int height=614+32*extra;
             chipHelp.anchoredPosition=new Vector2(0,16-height);
             lowerPanel.offsetMin=new Vector2(0,panelShift-height);
             layout.preferredHeight=layout.minHeight=height-panelShift;
@@ -368,7 +381,7 @@ namespace Pudding.Slimes
             if(sample!=null)font=sample.font;
             for(int j=0;j<6;j++)sprites[j]=Assets.GetSprite(icons[j]);
             layout=gameObject.AddComponent<LayoutElement>();
-            layout.preferredHeight=layout.minHeight=588;
+            layout.preferredHeight=layout.minHeight=614;
             layout.flexibleWidth=1;
             gameObject.AddComponent<Image>().color=new Color(.89f,.89f,.91f);
             points=Label(Child(transform,"Points",9,-6,2,30,true),"",13,TextAlignmentOptions.MidlineLeft);
@@ -383,19 +396,23 @@ namespace Pudding.Slimes
                 arrows[i].preserveAspect=true;
             }
             RoyalRows();
-            lowerPanel=Child(transform,"ChipsAndStats",0,0,0,588,true);
+            lowerPanel=Child(transform,"ChipsAndStats",0,0,0,614,true);
             Label(Child(lowerPanel,"Help",3,-3,241,27,true),Pick("优先级  左键提高 · 右键降低","Priority   Left +   Right −"),13,TextAlignmentOptions.Center);
-            var tab=Child(lowerPanel,"Chip",5,-5,269,24,true);
+            var delivery=Control(Child(lowerPanel,"ChipDelivery",5,-5,269,24,true),ChipDelivery,true);
+            delivery.color=new Color(.35f,.43f,.53f);
+            chipDeliveryLabel=Label(delivery.rectTransform,"",13,TextAlignmentOptions.Center);
+            chipDeliveryLabel.color=Color.white;
+            var tab=Child(lowerPanel,"Chip",5,-5,295,24,true);
             tab.gameObject.AddComponent<Image>().color=new Color(.51f,.25f,.37f);
             chipTitle=Label(Child(tab,"Total",0,0,0,24,true),"",13,TextAlignmentOptions.Center);
             chipTitle.color=Color.white;
             var sprite=Def.GetUISprite(BionicParts.Chip).first;
             for(int i=0;i<BionicRules.MaxSlots;i++){
-                var socket=Child(lowerPanel,"ChipSlot"+i,0,0,295,65);
+                var socket=Child(lowerPanel,"ChipSlot"+i,0,0,321,65);
                 socket.anchorMin=new Vector2(i/(float)BionicRules.MaxSlots,1);
                 socket.anchorMax=new Vector2((i+1)/(float)BionicRules.MaxSlots,1);
-                socket.offsetMin=new Vector2(4,-360);
-                socket.offsetMax=new Vector2(-4,-295);
+                socket.offsetMin=new Vector2(4,-386);
+                socket.offsetMax=new Vector2(-4,-321);
                 chipButtons[i]=Control(socket,3*BionicRules.AttributeCount+i,false);
                 var icon=Child(socket,"Icon",0,0,2,40,true).gameObject.AddComponent<Image>();
                 icon.sprite=sprite;icon.preserveAspect=true;icon.raycastTarget=false;
@@ -403,7 +420,7 @@ namespace Pudding.Slimes
                 chipLabels[i]=Label(Child(socket,"State",0,0,42,21,true),"",12,TextAlignmentOptions.Center);
             }
             for(int i=0;i<BionicRules.AttributeCount;i++){
-                var row=Child(lowerPanel,"Allocation"+i,5,-5,366+i*32,30,true);
+                var row=Child(lowerPanel,"Allocation"+i,5,-5,392+i*32,30,true);
                 row.gameObject.AddComponent<Image>().color=Color.clear;
                 StatTip(row,i,true);
                 Label(Child(row,"Stat",6,-112,0,30,true),BionicParts.Label(i),13,TextAlignmentOptions.MidlineLeft);
@@ -413,7 +430,7 @@ namespace Pudding.Slimes
                 Label(Child(less[i].transform,"Minus",0,0,0,28,true),"−",20,TextAlignmentOptions.Center).color=Color.white;
                 Label(Child(more[i].transform,"Plus",0,0,0,28,true),"+",20,TextAlignmentOptions.Center).color=Color.white;
             }
-            chipHelp=Child(lowerPanel,"ChipHelp",3,-3,560,24,true);
+            chipHelp=Child(lowerPanel,"ChipHelp",3,-3,586,24,true);
             Label(chipHelp,Pick("成长与芯片共用点数，点击数字分配","Shared points. Type to allocate."),12,TextAlignmentOptions.Center);
         }
     }

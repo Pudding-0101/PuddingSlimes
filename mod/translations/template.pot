@@ -307,7 +307,7 @@ msgctxt "PUDDING.4FFBC382617E0A6E44AC"
 msgid "\n• Uses bottlers and Pitcher Pumps and resupplies the TNT dispenser."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:159
+#: src/Bionic/BionicSkillScreen.cs:172
 msgctxt "PUDDING.7A08066D87CC2F587636"
 msgid "    Points left "
 msgstr ""
@@ -322,7 +322,7 @@ msgctxt "PUDDING.100306E452AD3B27C693"
 msgid "  ·  Locked"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:151
+#: src/Bionic/BionicStations.cs:152
 msgctxt "PUDDING.4FD11CF6BFDA9903595D"
 msgid " (+10 kg per extra Strength)"
 msgstr ""
@@ -2167,7 +2167,7 @@ msgctxt "PUDDING.4EEA66526131ACDA678F"
 msgid "Base  {0:0} W\nCompression  {1:0} W\nHeating  {2:0} W\nMaximum  2,000 W"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:280
+#: src/Bionic/BionicStations.cs:281
 msgctxt "PUDDING.CC1E73F2AA3E8FC53C42"
 msgid "Base attributes and allocated points."
 msgstr ""
@@ -2292,27 +2292,27 @@ msgctxt "PUDDING.43592EC3CC78D2364B45"
 msgid "Bionic Assignments"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:399
+#: src/Bionic/BionicStations.cs:400
 msgctxt "PUDDING.C896241CCCBD990ABBD4"
 msgid "Bionic Load"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:402
+#: src/Bionic/BionicStations.cs:403
 msgctxt "PUDDING.BF65217CEAB3F6DDC43F"
 msgid "Bionic Load "
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:405
+#: src/Bionic/BionicStations.cs:406
 msgctxt "PUDDING.BD93B4FF8B90BAC88DAD"
 msgid "Bionic Load Full"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:408
+#: src/Bionic/BionicStations.cs:409
 msgctxt "PUDDING.E9C5297D69B7475FB3B0"
 msgid "Bionic Load Full "
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:98
+#: src/Bionic/BionicSkillScreen.cs:108
 msgctxt "PUDDING.9A071E40D5B97C099F3C"
 msgid "Bionic Skills"
 msgstr ""
@@ -2432,7 +2432,7 @@ msgctxt "PUDDING.D0AF445C0992B468745D"
 msgid "Blue-green Gelstone lines the freshwater pools."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:341
+#: src/Bionic/BionicSkillScreen.cs:354
 msgctxt "PUDDING.47FA2E7186642629087E"
 msgid "Board"
 msgstr ""
@@ -2862,12 +2862,12 @@ msgctxt "PUDDING.6FC19F5F5C023EEFFBC3"
 msgid "Charging {0}%"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:279
+#: src/Bionic/BionicStations.cs:280
 msgctxt "PUDDING.4E1038224C19A0F929EA"
 msgid "Chassis Attributes"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:142
+#: src/Bionic/BionicStations.cs:143
 msgctxt "PUDDING.D45EA3437FFC3C5E71EC"
 msgid "Chassis movement speed is fixed. Piloting increases rocket flight speed only."
 msgstr ""
@@ -2907,7 +2907,12 @@ msgctxt "PUDDING.29884885F466811BB925"
 msgid "Chilled to Perfection"
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:158
+#: src/Bionic/BionicSkillScreen.cs:170
+msgctxt "PUDDING.2494D9FA7524EBEE8453"
+msgid "Chip delivery priority  "
+msgstr ""
+
+#: src/Bionic/BionicSkillScreen.cs:171
 msgctxt "PUDDING.DA7E067B21F5576BBD0C"
 msgid "Chips "
 msgstr ""
@@ -2957,7 +2962,7 @@ msgctxt "PUDDING.C01AB5111FDD54D35AA3"
 msgid "Clearing other gas"
 msgstr ""
 
-#: src/Bionic/BionicMotion.cs:86
+#: src/Bionic/BionicMotion.cs:88
 msgctxt "PUDDING.8EE25E27E405AFC0EBF9"
 msgid "Click to cycle through work clips. No materials consumed. Requires a charged, undocked unit."
 msgstr ""
@@ -4108,8 +4113,8 @@ msgid "Each of the five branches flowers and fruits separately. Harvest picks le
 msgstr ""
 
 #: src/Bionic/BionicSkillHints.cs:45
-msgctxt "PUDDING.BE2EBEFF51E7D467AFFE"
-msgid "Each point increases construction speed by {0}. Delivery speed is unchanged."
+msgctxt "PUDDING.7D6C57D3AF2A9A94A2D6"
+msgid "Each point increases construction and deconstruction speed by {0}. Delivery speed is unchanged."
 msgstr ""
 
 #: src/Bionic/BionicSkillHints.cs:59
@@ -4123,8 +4128,8 @@ msgid "Each point increases digging speed by {0}.\nChassis tier sets the hardnes
 msgstr ""
 
 #: src/Bionic/BionicSkillHints.cs:64
-msgctxt "PUDDING.7D64C85F066B8A4F3EEC"
-msgid "Each point increases operating speed by {0} and extends generator tune-ups by 2.5%.\nSoldering Station {1} · Blastshot Maker {2} · Power Control Station and tune-ups {3}. Duplicants and Royal units can operate the Titanium Welding Station, Bionic Slime Assembler and repaired Derelict Assembler."
+msgctxt "PUDDING.11D7CC20A3501EE3D1CE"
+msgid "Each point increases operating speed by {0} and extends generator tune-ups by 2.5%. Advanced and Royal units can also turn compost.\nSoldering Station {1} · Blastshot Maker {2} · Power Control Station and tune-ups {3}. Duplicants and Royal units can operate the Titanium Welding Station, Bionic Slime Assembler and repaired Derelict Assembler."
 msgstr ""
 
 #: src/Bionic/BionicSkillHints.cs:53
@@ -4263,11 +4268,11 @@ msgid "Enable Animal Transport"
 msgstr ""
 
 #: src/Bionic/BionicCapture.cs:139
-msgctxt "PUDDING.CFD8BDFF7BA31BC4476A"
-msgid "Enable Operating and queue a valid order. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Duplicants and Royal units can operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler]. Mk III units can only deliver supplies to these three machines."
+msgctxt "PUDDING.1BE48A3AB8E8BD8B0D08"
+msgid "Enable Operating to turn compost heaps when needed. Queue orders for other machines. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Duplicants and Royal units can operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler]. Mk III units can only deliver supplies to these three machines."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:341
+#: src/Bionic/BionicSkillScreen.cs:354
 msgctxt "PUDDING.E34957BA33B82F0AF537"
 msgid "End"
 msgstr ""
@@ -4757,7 +4762,7 @@ msgctxt "PUDDING.458A2903288564FC00FC"
 msgid "Find food and materials in Slime Vale or send a rocket to the ore fields."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:338
+#: src/Bionic/BionicSkillScreen.cs:351
 msgctxt "PUDDING.36BB8B54EFE19471DE3D"
 msgid "Find rocket"
 msgstr ""
@@ -4787,7 +4792,7 @@ msgctxt "PUDDING.7047A533875625C22A16"
 msgid "Fits on top of a rocket. Matches the size and burden of the Basic Nosecone."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:363
+#: src/Bionic/BionicSkillScreen.cs:376
 msgctxt "PUDDING.1165E9661D441FE5FC49"
 msgid "Flight speed {0}\n"
 msgstr ""
@@ -5757,7 +5762,7 @@ msgctxt "PUDDING.C99743CFFAB3BD2BDD39"
 msgid "Inactive during recovery · Connect the top gas outlet"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:400
+#: src/Bionic/BionicStations.cs:401
 msgctxt "PUDDING.378A08133583DC87A866"
 msgid "Includes reservations across all worlds. Each chassis costs 1, 2, 3 or 6 points by grade."
 msgstr ""
@@ -5842,7 +5847,7 @@ msgctxt "PUDDING.9EB93723A633AC744949"
 msgid "Install during assembly or charge near a Lightning Rod for 1 BE."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:174
+#: src/Bionic/BionicSkillScreen.cs:187
 msgctxt "PUDDING.F57DD8A37A72CEC55E6B"
 msgid "Installed"
 msgstr ""
@@ -6052,7 +6057,7 @@ msgctxt "PUDDING.5960E0C4578A7C6564F6"
 msgid "Leave at least 1 kg of available [RainbowCore] in reach of Experiment 52B. An adult [ExperimentSlime] also drops 1 Core (10 kg) on death."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:341
+#: src/Bionic/BionicSkillScreen.cs:354
 msgctxt "PUDDING.7BB75394613F4AE4BE11"
 msgid "Leaving"
 msgstr ""
@@ -6342,7 +6347,7 @@ msgctxt "PUDDING.D759AE3A06C210061EEE"
 msgid "Luminous Core"
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:337
+#: src/Bionic/BionicSkillScreen.cs:350
 msgctxt "PUDDING.E25AAD430CF5B977E876"
 msgid "Lv 5 · Mech 20"
 msgstr ""
@@ -6667,7 +6672,7 @@ msgctxt "PUDDING.0BA47F1E3317F28C9610"
 msgid "Mother and daughter are together again."
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:282
+#: src/Bionic/BionicStations.cs:283
 msgctxt "PUDDING.9346B03AC2151A9FCAD4"
 msgid "Movement speed 100% (fixed)"
 msgstr ""
@@ -6797,7 +6802,7 @@ msgctxt "PUDDING.2E1FB6D11BBA9E266C36"
 msgid "No Royal Research pending"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:406
+#: src/Bionic/BionicStations.cs:407
 msgctxt "PUDDING.6D939841EA08CCD1DC6F"
 msgid "No additional chassis can be queued. Reserved orders can finish. Cancel an order or dismantle a chassis to free capacity."
 msgstr ""
@@ -6892,7 +6897,7 @@ msgctxt "PUDDING.C066CE092B658A8859E8"
 msgid "Obtain Intermediate or Luminous Core material."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:332
+#: src/Bionic/BionicSkillScreen.cs:345
 msgctxt "PUDDING.C2C1623F45CD8BB03232"
 msgid "Off"
 msgstr ""
@@ -7022,7 +7027,7 @@ msgctxt "PUDDING.39B816DBE0EADF13AD6E"
 msgid "Order too large"
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:174
+#: src/Bionic/BionicSkillScreen.cs:187
 msgctxt "PUDDING.9633E5C132FD4C74C319"
 msgid "Ordered"
 msgstr ""
@@ -7302,7 +7307,7 @@ msgctxt "PUDDING.00D514EF814BCB9BDE40"
 msgid "Picking Fruit and Cutting Branches"
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:355
+#: src/Bionic/BionicSkillScreen.cs:368
 msgctxt "PUDDING.412AF60D616317BF3948"
 msgid "Pilot"
 msgstr ""
@@ -7552,7 +7557,7 @@ msgctxt "PUDDING.6DA58BFD6E26189EE4B4"
 msgid "Pressure "
 msgstr ""
 
-#: src/Bionic/BionicMotion.cs:85
+#: src/Bionic/BionicMotion.cs:87
 msgctxt "PUDDING.4D8DF42EB7DBF1BC773F"
 msgid "Preview Work Animation"
 msgstr ""
@@ -7562,7 +7567,7 @@ msgctxt "PUDDING.3ED762F045E6017BD9EF"
 msgid "Prior deal"
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:387
+#: src/Bionic/BionicSkillScreen.cs:400
 msgctxt "PUDDING.38BE74CAA45ADD1B572B"
 msgid "Priority   Left +   Right −"
 msgstr ""
@@ -8062,7 +8067,7 @@ msgctxt "PUDDING.18B61B594065B3D5E776"
 msgid "Requires at least 5 kg of Royal Gel"
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:363
+#: src/Bionic/BionicSkillScreen.cs:376
 msgctxt "PUDDING.A2E9361124468CE892AD"
 msgid "Requires level 5 and Machinery 20. Click the rocket name to cycle. The unit must be powered, stationary and unloaded. Choose a reachable rocket with an unassigned control station."
 msgstr ""
@@ -8072,7 +8077,7 @@ msgctxt "PUDDING.D12A0D1BB048F2953DD4"
 msgid "Requires level 5 and Machinery 20. In Bionic Skills, select an unpiloted rocket with a control station and click Board while unloaded. Launch normally after boarding. Budget 6 kJ per hex, launch and landing plus a 24 kJ reserve. End duty after landing."
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:104
+#: src/Bionic/BionicStations.cs:105
 msgctxt "PUDDING.68E2E45511428331DA6A"
 msgid "Requires one matching core (10 kg). Chip slots and load: "
 msgstr ""
@@ -8092,7 +8097,7 @@ msgctxt "PUDDING.C98F86986F997EB52A20"
 msgid "Reseal needed"
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:347 src/Bionic/BionicStations.cs:19
+#: src/Bionic/BionicSkillScreen.cs:360 src/Bionic/BionicStations.cs:19
 msgctxt "PUDDING.967BB1AC552608C12AAE"
 msgid "Research"
 msgstr ""
@@ -8122,7 +8127,7 @@ msgctxt "PUDDING.CFC2DEF41DFCEE9F0289"
 msgid "Research and analysis"
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:352
+#: src/Bionic/BionicSkillScreen.cs:365
 msgctxt "PUDDING.0F3DC6570F2C9A5338D4"
 msgid "Research points increase research speed. Left-click to raise priority, right-click to lower it. Zero disables research."
 msgstr ""
@@ -8627,7 +8632,7 @@ msgctxt "PUDDING.79FC98138C16D104979C"
 msgid "Shared a toast in a group of {1}."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:417
+#: src/Bionic/BionicSkillScreen.cs:434
 msgctxt "PUDDING.A90B2C168838837C67CF"
 msgid "Shared points. Type to allocate."
 msgstr ""
@@ -8857,7 +8862,7 @@ msgctxt "PUDDING.AD190D243A858954E410"
 msgid "Soldering Flux"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:99
+#: src/Bionic/BionicStations.cs:100
 msgctxt "PUDDING.E792CC056B846F5DD118"
 msgid "Soldering Flux removes oxides from the pads. Bottled nitrogen protects the joints. Assign 10 points without changing speed or job access."
 msgstr ""
@@ -9417,7 +9422,7 @@ msgctxt "PUDDING.5D969A777CDAE1B9F8E6"
 msgid "Take one [FossilEgg], 50 kg of [SlimeGel] and 100 kg of Water to a [Dish] or [AdvancedDish]. Revival takes 600 seconds in the standard dish or 300 in the advanced dish. The revived egg hatches into a tame Lightning Slime. "
 msgstr ""
 
-#: src/Bionic/BionicJobs.cs:59
+#: src/Bionic/BionicJobs.cs:86
 msgctxt "PUDDING.7AA5942351B3FF957C95"
 msgid "Taken by a Bionic Slime"
 msgstr ""
@@ -10152,7 +10157,7 @@ msgctxt "PUDDING.D0F8F13B9F2DEC185CA1"
 msgid "Use Flocculant"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:96
+#: src/Bionic/BionicStations.cs:97
 msgctxt "PUDDING.972BAB34EA68DE5423D2"
 msgid "Use Soldering Flux to solder the titanium contacts of a rechargeable cell powered by one Lightning Core."
 msgstr ""
@@ -10222,7 +10227,7 @@ msgctxt "PUDDING.EE39575C4AC54EE4EEDC"
 msgid "Uses 500 g of crystal per 100 kg of Core Solution."
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:109
+#: src/Bionic/BionicStations.cs:110
 msgctxt "PUDDING.FB76742B45016BA5A69C"
 msgid "Uses 6 load and accepts 5 chips. Operates research and chemistry equipment and pilots rockets."
 msgstr ""
@@ -10772,7 +10777,7 @@ msgctxt "PUDDING.7CB14C15FBC6C88EB2D5"
 msgid "slime · Mod Achievement"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:253
+#: src/Bionic/BionicStations.cs:254
 msgctxt "PUDDING.08C481CC9369C56F5BBA"
 msgid "slots"
 msgstr ""
@@ -11243,8 +11248,8 @@ msgid "• Isolate　1 {0} + 1 kg of {1} → 2 kg of {2}.\n• Propagate　200 g
 msgstr ""
 
 #: src/Bionic/BionicCapture.cs:122
-msgctxt "PUDDING.04C202AACDEC22BC9362"
-msgid "• It builds and replaces structures, tiles, backwalls, ladders, pipes, conveyor rails, wires, automation networks and transit tubes.\n• Jobs requiring specialist skills go to Duplicants."
+msgctxt "PUDDING.529E0974DB7A738C8AC4"
+msgid "• It builds and replaces structures, tiles, backwalls, ladders, pipes, conveyor rails, wires, automation networks and transit tubes.\n• Enable Building to dismantle marked structures. Cancel the deconstruction order to withdraw the task.\n• Jobs requiring specialist skills go to Duplicants."
 msgstr ""
 
 #: src/Bionic/BionicCapture.cs:114
@@ -11253,8 +11258,8 @@ msgid "• It checks its station and the floor first, then reachable Storage Bin
 msgstr ""
 
 #: src/Bionic/BionicCapture.cs:147
-msgctxt "PUDDING.8C76DD8E893C1D5E7950"
-msgid "• It checks urgency first, then personal priority, building priority (1–9), job type and travel cost.\n• Deliveries use the destination’s priority. Disabled jobs stay off even during alerts."
+msgctxt "PUDDING.7F1AAA84C7E93EACC040"
+msgid "• It checks urgency first, then personal priority, building priority (1–9), job type and travel cost.\n• Deliveries use the destination’s priority. Disabled jobs stay off even during alerts.\n• In Bionic Skills, left-click Chip delivery priority to raise it or right-click to lower it (1–9, default 5). Existing deliveries update immediately."
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:47
@@ -11687,7 +11692,7 @@ msgctxt "PUDDING.62D732371B04528CEB4E"
 msgid "• {4}　100 kg of {0} yields 25 kg of Plant Oil.\n• Base extraction yield as a solvent is 55%.\n• In a {3}, combine 40 kg of Plant Oil, 10 kg of {1} and one charged Bio Battery to produce 50 kg of {2}."
 msgstr ""
 
-#: src/Bionic/BionicSkillScreen.cs:174
+#: src/Bionic/BionicSkillScreen.cs:187
 msgctxt "PUDDING.C509E360753E246E1C2B"
 msgid "＋ Install"
 msgstr ""

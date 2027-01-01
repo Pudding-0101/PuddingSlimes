@@ -18,7 +18,34 @@ namespace Pudding.Slimes
             finish=AccessTools.Method(typeof(Constructable),"OnCompleteWork");
         private int kind=-1,stand,goal;
         private Component job;
-        private Chore uprootOrder;
+        private Chore uprootOrder,serviceOrder;
+        static readonly System.Reflection.MethodInfo dismantle=AccessTools.Method(typeof(Deconstructable),"OnCompleteWork"),
+            flipSuccess=AccessTools.Method(typeof(StandardChoreBase),"Succeed");
+        // Compost.inert publishes its flip chore here. Never create an order or start conversion ourselves.
+        static Chore ServiceOrder(Workable site){
+            if(site is Deconstructable d)
+                return d.allowDeconstruction && d.IsMarkedForDeconstruction() &&
+                    d.chore?.choreType==Db.Get().ChoreTypes.Deconstruct ? d.chore:null;
+            if(!(site is CompostWorkable) || site.gameObject.HasTag(GameTags.Entombed) ||
+                !site.TryGetComponent<Operational>(out var op) || !op.IsOperational ||
+                (site.TryGetComponent<Deconstructable>(out var marked) && marked.IsMarkedForDeconstruction()))return null;
+            var flip=site.GetComponent<ManuallySetRemoteWorkTargetComponent>()?.RemoteDockChore;
+            return flip is StandardChoreBase && flip.choreType==Db.Get().ChoreTypes.FlipCompost?flip:null;
+        }
+        bool ServiceReady(Workable site,int at){
+            if(!CanStaff(site) || !site.gameObject.activeInHierarchy || !AtOffset(site,at))return false;
+            int cell=Grid.PosToCell(site.gameObject);
+            if(!Grid.IsValidCell(cell) || Grid.WorldIdx[cell]!=world || !Inside(cell))return false;
+            bool flip=site is CompostWorkable;
+            if((flip?tier<3:tier<2) || Priority(flip?4:2)==0)return false;
+            var order=ServiceOrder(site);
+            return OpenFarmChore(order) && !order.isComplete && (job!=site || serviceOrder==null || serviceOrder==order);
+        }
+        bool PlanRemoval(GameObject obj,int at,int tile){
+            if(!obj.TryGetComponent<Deconstructable>(out var d) || d.chore==null)return false;
+            if(!claimed.Contains(d) && ServiceReady(d,at))Select(2,d,at,tile);
+            return true;
+        }
         private BionicKitchen kitchen;
         private Pickupable seed;
         private int deliveryStand;
@@ -69,6 +96,12 @@ namespace Pudding.Slimes
             return true;
         }
         bool LockTarget(){
+            if(job is Deconstructable || job is CompostWorkable){
+                var order=ServiceOrder((Workable)job);
+                if(order==null || (serviceOrder!=null && serviceOrder!=order) || !HoldChore(order))return false;
+                serviceOrder=order;
+                return true;
+            }
             if(royalTask!=null)return RoyalReady(job as Workable,royalTask) && HoldChore(royalTask);
             if(kitchen!=null)return kitchen.Ready() && HoldChore(kitchen.Task);
             if(supplyOrder!=null)return HoldRequest(supplyOrder);
@@ -100,6 +133,7 @@ namespace Pudding.Slimes
             if(target is Harvestable)return harvestTask.GetValue(target) as Chore;
             if(target is Uprootable)return uprootTask.GetValue(target) as Chore;
             if(target is ComplexFabricator)return machineTask.GetValue(target) as Chore;
+            if(target is Deconstructable || target is CompostWorkable)return ServiceOrder((Workable)target);
             if(target is Constructable)return construction.GetValue(target) as Chore;
             if(target is PlantablePlot)return sowing.GetValue(target) as Chore;
             if(target is Workable work)return BionicKitchen.Find(work.gameObject)?.Task;
@@ -156,7 +190,8 @@ namespace Pudding.Slimes
             int cell=Grid.PosToCell(gameObject);
             if(working || lastCell!=cell){lastCell=cell;stalled=0;return;}
             stalled+=dt;
-            if(stalled>=12f)ReleaseJob();
+            // The logical cell changes only at landing. Credit this step, never previous retries.
+            if(stalled-(motion?.HatchTravel ?? 0f)>=12f)ReleaseJob();
         }
 
 
@@ -195,7 +230,7 @@ namespace Pudding.Slimes
         }
         void ReleaseJob(){
             StopRoyal();
-            uprootOrder=null;
+            uprootOrder=serviceOrder=null;
             if(kitchen!=null){
                 if(working)kitchen.Stop();
                 kitchen=null;
@@ -502,14 +537,18 @@ namespace Pudding.Slimes
             bool found=false;
             foreach(var layer in utilityLayers){
                 var obj=Grid.Objects[tile,(int)layer];
-                if(obj==null || !obj.TryGetComponent<Constructable>(out var site))continue;
+                if(obj==null)continue;
+                if(PlanRemoval(obj,at,tile))found=true;
+                if(!obj.TryGetComponent<Constructable>(out var site))continue;
                 found=true;
                 ConsiderSite(site,at,tile);
             }
             if(!found)noUtilitySites.Add(tile);
         }
         void PlanSite(GameObject obj,int at,int tile){
-            if(obj!=null && obj.TryGetComponent<Constructable>(out var site))
+            if(obj==null)return;
+            PlanRemoval(obj,at,tile);
+            if(obj.TryGetComponent<Constructable>(out var site))
                 ConsiderSite(site,at,tile);
         }
         void ConsiderSite(Constructable site,int at,int tile){
@@ -1129,6 +1168,8 @@ namespace Pudding.Slimes
                         PlanUtilities(at,t);
                     }
                     if(b!=null && weights[4]>0){
+                        if(tier>=3 && b.TryGetComponent<CompostWorkable>(out var heap) &&
+                            !claimed.Contains(heap) && ServiceReady(heap,at))Select(4,heap,at,t);
                         if(station!=null && !claimed.Contains(station) &&
                             station.gameObject.PrefabID()=="PowerControlStation" && Inside(Grid.PosToCell(b)) &&
                             CanMakeTools(station,at))Select(4,station,at,Grid.PosToCell(b));
@@ -1209,6 +1250,7 @@ namespace Pudding.Slimes
         bool Valid(){
             if(job==null || !job.gameObject.activeInHierarchy || !Inside(goal) || (tier==4 && kind==4 && ResearchJob(job)?researchRank:Priority(kind))==0)return false;
             if(!LockTarget())return false;
+            if(job is CompostWorkable || job is Deconstructable)return ServiceReady((Workable)job,stand);
             if(royalTask!=null)return working || AtOffset((Workable)job,stand);
             if(kitchen!=null)return AtOffset(kitchen.Work,stand);
             if(supplyList!=null)return StillRequested();
@@ -1255,7 +1297,8 @@ namespace Pudding.Slimes
         internal static float WorkRate(Component task,int skill,int cell,bool kitchenWork=false){
             var rates=Db.Get().AttributeConverters;
             var converter=kitchenWork?rates.CookingSpeed:task is Diggable?rates.DiggingSpeed:
-                task is Constructable?rates.ConstructionSpeed:
+                task is Constructable || task is Deconstructable?rates.ConstructionSpeed:
+                task is CompostWorkable?rates.MachinerySpeed:
                 (task is TinkerStation && task.gameObject.PrefabID()=="PowerControlStation") ||
                 (task is Tinkerable device && device.addedEffect=="PowerTinker")?rates.MachinerySpeed:
                 task is Harvestable || task is Uprootable || task is TinkerStation?rates.HarvestSpeed:
@@ -1305,6 +1348,21 @@ namespace Pudding.Slimes
                     ReleaseJob();
                 }else kitchen.Animate(progress);
                 return;
+            }
+            if(job is Deconstructable || job is CompostWorkable){
+                var work=(Workable)job;
+                if(!ServiceReady(work,stand)){ReleaseJob();return;}
+                ShowNativeMeter(work);
+                if(!work.WorkTick(null,delta))return;
+                if(ServiceReady(work,stand)){
+                    var ticket=serviceOrder;
+                    work.WorkTimeRemaining=work.GetWorkTime();
+                    if(work is Deconstructable){
+                        // Same callback as instant deconstruction. The game owns refunds and tile removal.
+                        dismantle.Invoke(work,new object[]{null});
+                    }else flipSuccess.Invoke(ticket,new object[]{"Bionic compost flip"});
+                }
+                ReleaseJob();return;
             }
             if(kind==1 || kind==2)ShowNativeMeter((Workable)job);
             if(kind==1){

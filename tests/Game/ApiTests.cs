@@ -968,6 +968,31 @@ static class ApiTests
         }
         Check(Apply(null)==null && Apply(Options()).Length==0,"preserve disabled ingredient lists");
     }
+    static void CheckCellarWood(Assembly game,Assembly mod)
+    {
+        const string ns="Pudding.Slimes.Chemistry.";
+        string wood=game.GetType("GameTags",true).GetField("BuildingWood").GetValue(null).ToString();
+        Check(wood=="BuildingWood" && wood==(string)game.GetType("TUNING.MATERIALS",true).GetField("WOOD").GetRawConstantValue(),"native building wood category");
+        // Inspect the arguments at the real call sites without starting Unity.
+        var def=mod.GetType(ns+"CellarBuildings",true).GetMethod("Def",BindingFlags.NonPublic|BindingFlags.Static);
+        byte[] il=def.GetMethodBody().GetILAsByteArray();
+        var slots=new List<string>();
+        for(int i=0;i+4<il.Length;i++)
+            if(il[i]==0x72 && il[i+4]==0x70)slots.Add(def.Module.ResolveString(BitConverter.ToInt32(il,i+1)));
+        Check(slots.Contains(wood) && !slots.Contains("WoodLog") && slots.IndexOf("RefinedMetal")==slots.IndexOf(wood)+1,
+            "cellar slots must use native BuildingWood then RefinedMetal, found "+string.Join(",",slots));
+        void Verify(string config,float woodKg,float metalKg)
+        {
+            byte[] body=mod.GetType(ns+config,true).GetMethod("CreateBuildingDef").GetMethodBody().GetILAsByteArray();
+            var args=new byte[]{0x22}.Concat(BitConverter.GetBytes(woodKg)).Concat(new byte[]{0x22})
+                .Concat(BitConverter.GetBytes(metalKg)).Concat(new byte[]{0x28}).Concat(BitConverter.GetBytes(def.MetadataToken)).ToArray();
+            Check(Enumerable.Range(0,body.Length).Any(i=>body.Skip(i).Take(args.Length).SequenceEqual(args)),
+                config+" passes unchanged wood and metal masses to CellarBuildings.Def");
+        }
+        Verify("KegConfig",150,50);
+        Verify("CaskConfig",100,25);
+        Verify("TavernConfig",50,25);
+    }
     static void CheckDoorModels(Assembly game,Assembly mod)
     {
         const BindingFlags f=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static;
@@ -2480,6 +2505,17 @@ static class ApiTests
         var batchType=mod.GetType("Pudding.Slimes.Chemistry.KegBatch",true);
         var kegType=mod.GetType("Pudding.Slimes.Chemistry.WineKeg",true);
         var rules=mod.GetType("Pudding.Slimes.Chemistry.FermentRule",true);
+        {
+            var props=game.GetType("Sim+Cell+Properties",true);
+            byte Barrier(string name)=>Convert.ToByte(Enum.Parse(props,name));
+            bool OpenVent(bool space,byte mask)=>(bool)kegType.GetMethod("VentOpen",flags).Invoke(null,new object[]{space,mask});
+            double KegFlow(bool space,byte mask,float pressure)=>(double)rules.GetMethod("VentFactor",flags).Invoke(null,new object[]{!OpenVent(space,mask),pressure});
+            byte mesh=Barrier("SolidImpermeable"),airflow=(byte)(mesh|Barrier("LiquidImpermeable")|Barrier("Transparent"));
+            foreach(byte mask in new byte[]{0,mesh,airflow}){
+                Check(KegFlow(true,mask,1.99f)==1 && KegFlow(true,mask,2f)==.5 && KegFlow(true,mask,3f)==0,"keg vent pressure through open gas cells");
+                Check(KegFlow(false,mask,0)==0 && KegFlow(true,(byte)(mask|Barrier("GasImpermeable")),0)==0,"keg liquid, solid or gas-tight barrier blocks vent");
+            }
+        }
         int Target(float v)=>(int)batchType.GetMethod("ClampKg",flags).Invoke(null,new object[]{v});
         double Days(double kg)=>(double)batchType.GetMethod("Days",flags).Invoke(null,new object[]{kg});
         object Resize(object r,int kg)=>batchType.GetMethod("Copy",flags).Invoke(null,new object[]{r,kg});
@@ -2865,6 +2901,7 @@ static class ApiTests
         CheckChemistryTree(game,mod,language=="en",true);
         CheckMetalElectrobank(game,mod);
         CheckDoorModels(game,mod);
+        CheckCellarWood(game,mod);
         CheckPrintingPods(mod);
         CheckSeedPackages(mod);
         CheckLightningActivities(game,mod);
@@ -4148,8 +4185,26 @@ static class ApiTests
         for(int tierIndex=0;tierIndex<4;tierIndex++)for(int stat=0;stat<6;stat++)
             Check((int)positionOf.Invoke(null,new object[]{tierIndex+1,stat})==Array.IndexOf(visibleJobs[tierIndex],stat),
                 "compact unlocked jobs without changing job IDs");
-        var extraActions=new[]{"Science","SelectShip","Command"}.Select(k=>(int)panelType.GetField(k,find).GetRawConstantValue()).ToArray();
-        Check(extraActions.SequenceEqual(new[]{29,30,31}),"royal controls distinct from eight skills and five chip slots");
+        var extraActions=new[]{"Science","SelectShip","Command","ChipDelivery"}.Select(k=>(int)panelType.GetField(k,find).GetRawConstantValue()).ToArray();
+        Check(extraActions.SequenceEqual(new[]{29,30,31,32}),"royal and delivery controls distinct from eight skills and five chip slots");
+        // A call to Prioritizable.AddRef(GameObject) by itself is a no-op on a loose entity.
+        var chassisFactory=mod.GetType("Pudding.Slimes.BionicParts",true).GetMethod("AddItems",find);
+        var factoryCode=chassisFactory.GetMethodBody().GetILAsByteArray();
+        bool addsPriority=false;
+        for(int pc=0;pc+4<factoryCode.Length;pc++){
+            if(factoryCode[pc]!=0x28 || factoryCode[pc+4]!=0x2b)continue;
+            int token=BitConverter.ToInt32(factoryCode,pc+1);
+            var called=chassisFactory.Module.ResolveMethod(token);
+            if(called.Name=="AddOrGet" && called.GetGenericArguments().Any(arg=>arg.Name=="Prioritizable")){
+                addsPriority=true;
+                break;
+            }
+        }
+        Check(addsPriority,"chip fetch priority requires a component on the bionic prefab");
+        var chipRank=panelType.GetMethod("ChipRank",find);
+        for(int priority=1;priority<=9;priority++)for(int click=-1;click<=1;click++)
+            Check((int)chipRank.Invoke(null,new object[]{priority,click})==Math.Min(9,Math.Max(1,priority+click)),
+                "chip fetch priority bound "+priority+" / "+click);
         var royalRange=mod.GetType("Pudding.Slimes.BionicRange",true).GetMethod("Inside",find);
         foreach(int x in new[]{-41,-40,0,40,41})foreach(int y in new[]{-21,-20,0,20,21})
             Check((bool)royalRange.Invoke(null,new object[]{4,x,y})==(Math.Abs(x)<=40 && Math.Abs(y)<=20),"royal range boundaries");

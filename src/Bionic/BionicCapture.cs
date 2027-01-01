@@ -119,8 +119,8 @@ namespace Pudding.Slimes
                 Fmt("• 基础载重 {0} kg。每多 1 点力量，载重增加 10 kg。\n• 同工种、同优先级的订单可合并取用同种物料，按各处缺口配送，余料带回站内。\n• 满载或装不下下一整堆时返站卸货。",
                     "• Base capacity is {0} kg. Each extra point of Strength adds 10 kg.\n• Orders with the same job type, priority and material can share a trip. Each stop gets what it needs. Leftovers return to the station.\n• It unloads when full or when another whole stack won't fit.",BionicRules.CarryLimit(tier,0))));
             if(tier>=2)rows.Add(SlimeBook.Section(Pick("建造","Building"),
-                Pick("• 能新建和替换建筑、砖块、背景墙、梯子、管道、运输轨道、电线、自动化线路和运输管道。\n• 需要专门技能的工地由复制人施工。",
-                    "• It builds and replaces structures, tiles, backwalls, ladders, pipes, conveyor rails, wires, automation networks and transit tubes.\n• Jobs requiring specialist skills go to Duplicants.")));
+                Pick("• 能新建和替换建筑、砖块、背景墙、梯子、管道、运输轨道、电线、自动化线路和运输管道。\n• 打开「建造」后也会拆除已标记的建筑。取消拆除标记即可撤回任务。\n• 需要专门技能的工地由复制人施工。",
+                    "• It builds and replaces structures, tiles, backwalls, ladders, pipes, conveyor rails, wires, automation networks and transit tubes.\n• Enable Building to dismantle marked structures. Cancel the deconstruction order to withdraw the task.\n• Jobs requiring specialist skills go to Duplicants.")));
             if(tier>=2)rows.Add(SlimeBook.Section(Pick("烹饪","Cooking"),
                 Pick("• 开启「烹饪」后，可操作食物压制器、敲蛋桌、电动烤炉、燃气灶、油炸锅、寿司台、备餐台和香料研磨器。\n• 熏炉自动熏制，机体负责取出成品。酿酒桶可接种、重封、按指令泄压和出酒，发酵时间不变。\n• 若游戏提供伽马射线烤炉或三层蛋糕制作任务，也能接单。可用设备取决于已启用的内容。送料由「供应」单独控制。",
                     "• Enable Cooking to run the Microbe Musher, Egg Cracker, Electric Grill, Gas Range, Deep Fryer, Sushi Bar, Prep Table and Spice Grinder.\n• The Smoker works automatically. The chassis empties it and can inoculate, reseal, vent on request and draw from a Fermentation Keg. Fermentation time stays the same.\n• Gamma Ray Oven and Triple Decker Cake orders are supported when available. Supply controls ingredient delivery separately.")));
@@ -136,16 +136,16 @@ namespace Pudding.Slimes
                     Pick("• 开启「农业」后，它会播种、施肥、收割，也会拔除标记过的植物。\n• 每块可达的农田取一枚对应种子，余种送回充电站。\n• 在温室里，它会给农业站送肥料，制作微肥并照料作物。",
                         "• Enable Farming to plant, fertilize, harvest and uproot plants marked for removal.\n• It takes one matching seed per reachable plot and returns extras to the station.\n• In a Greenhouse it supplies the Farm Station with Fertilizer, makes Micronutrient Fertilizer and tends crops.")));
                 rows.Add(SlimeBook.Section(Pick("可操作设备","Supported Machines"),
-                    Pick("开启「操作」并下达有效订单。可用设备取决于已启用的内容，管线和辐射粒子仍需正常供应。\n• 精炼加工　碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n• 制造供能　工作台、纺织机、太空服锻造台、人力辐射粒子发生器。\n• [SlimeWorkbench]、[SlimeAssembler]和修好的[DerelictAssembler]可由复制人或皇家机体操作。高级机体只能为这三台设备供料。",
-                        "Enable Operating and queue a valid order. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Duplicants and Royal units can operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler]. Mk III units can only deliver supplies to these three machines.")));
+                    Pick("开启「操作」后，机体会翻搅需要照料的堆肥堆。其他设备请先安排生产。可用设备取决于已启用的内容，管线和辐射粒子仍需正常供应。\n• 精炼加工　碎石机、金属精炼器、玻璃熔炉、分子熔炉、钻石压机、胶合板压机、泥浆分离器、植物粉碎机。\n• 制造供能　工作台、纺织机、太空服锻造台、人力辐射粒子发生器。\n• [SlimeWorkbench]、[SlimeAssembler]和修好的[DerelictAssembler]可由复制人或皇家机体操作。高级机体只能为这三台设备供料。",
+                        "Enable Operating to turn compost heaps when needed. Queue orders for other machines. Available machines depend on enabled content. Supply any required utilities and Radbolts.\n• Processing — Rock Crusher, Metal Refinery, Glass Forge, Molecular Forge, Diamond Press, Plywood Press, Sludge Press and Plant Pulverizer.\n• Production and power — Crafting Station, Textile Loom, Exosuit Forge and Manual Radbolt Generator.\n• Duplicants and Royal units can operate the [SlimeWorkbench], [SlimeAssembler] and repaired [DerelictAssembler]. Mk III units can only deliver supplies to these three machines.")));
                 rows.Add(SlimeBook.Section(Pick("机械属性要求","Machinery Requirements"),
                     Fmt("成长和芯片提供的机械属性都算在内。\n• {0} 点　操作原版焊接台。\n• {1} 点　操作爆破弹组装机。\n• {2} 点　在发电厂内用电控站制作微芯片，调校发电机。",
                         "Both training and chip bonuses count.\n• {0} points — Operate the Soldering Station.\n• {1} points — Operate the Blastshot Maker.\n• {2} points — Make Microchips at a Power Control Station and tune generators in a Power Plant.",
                         BionicRules.SolderingSkill,BionicRules.BlastshotSkill,BionicRules.PowerSkill)));
             }
             rows.Add(SlimeBook.Section(Pick("任务优先级","Job Priorities"),
-                Pick("• 先看紧急程度，再依次比较工种优先级、建筑优先级（1–9）、任务类型和路程。\n• 供料沿用目标建筑的优先级。禁用的工种始终不接单。",
-                    "• It checks urgency first, then personal priority, building priority (1–9), job type and travel cost.\n• Deliveries use the destination’s priority. Disabled jobs stay off even during alerts.")));
+                Pick("• 先看紧急程度，再依次比较工种优先级、建筑优先级（1–9）、任务类型和路程。\n• 供料沿用目标建筑的优先级。禁用的工种始终不接单。\n• 在「仿生技能」中调整芯片配送优先级（1～9，默认 5）。左键提高，右键降低。已有配送任务同步更新。",
+                    "• It checks urgency first, then personal priority, building priority (1–9), job type and travel cost.\n• Deliveries use the destination’s priority. Disabled jobs stay off even during alerts.\n• In Bionic Skills, left-click Chip delivery priority to raise it or right-click to lower it (1–9, default 5). Existing deliveries update immediately.")));
             rows.Add(SlimeBook.Section(Pick("充电与警报","Charging and Alerts"),
                 Pick("• 电量低于 20% 时必须返站。空闲时，电量低于 90% 才会主动返站充电。充满后继续工作。\n• 黄色警报（!!）不会打断充电或排队。\n• 红色警报期间，开机的机体只要还有电，就会离站执行能接且可达的任务，途中可能耗尽电量。",
                     "• Below 20% it must return to charge. When idle it tops up only below 90%. It resumes work at full charge.\n• Yellow Alert (!!) leaves charging and queues uninterrupted.\n• During Red Alert, a powered-on unit with any charge leaves the dock or queue for a reachable, eligible job. It may run out of power on the way.")));
