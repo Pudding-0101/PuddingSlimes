@@ -16,6 +16,8 @@ namespace Pudding.Slimes
         [Serialize] private float preferredKcal;
         internal float PreferredKcal => preferredKcal;
         [Serialize] private float moistFor;
+        [Serialize] private double richFor;
+        private int lastResinBonus=-1;
         [Serialize] private bool pendingNatural, deathStarted, paid;
         [Serialize] private float deathElapsed, loopElapsed;
         private Species species;
@@ -63,6 +65,10 @@ namespace Pudding.Slimes
             if (baby) return SlimeText.Pick("幼体将在 5 周期时长大。","This hatchling will mature at 5 cycles.");
             if (phase==Phase.Failed) return SlimeText.Pick("准备期开始时不快乐，本次寿终不分裂。","Unhappy when preparations began. This Slime will not split at the end of its life.");
             int n=phase==Phase.Growing ? Rules.ProjectedCount(Wild,happySeconds,age.value,species.Life) : locked;
+            if(species.Bubble){
+                string state=Splitting?SlimeText.Pick("分裂中","Splitting"):Waiting?SlimeText.Pick("等待进食或获释","Waiting for food or release"):SlimeText.Pick("预计自然寿终分裂","Projected natural split");
+                return SlimeText.Fmt("{0} · {1} 枚泡泡史莱姆蛋","{0} · {1} Bubble Slime Egg(s)",state,n);
+            }
             if(species.Lightning){
                 string eggs=SlimeText.Fmt("{0} 枚闪电史莱姆蛋","{0} x Lightning Slime Egg",n);
                 if(Splitting)return SlimeText.Fmt("正在分裂，约 {0} 秒后留下 {1}。","Splitting. In about {0} s this Slime will leave {1}.",SplitSecondsLeft(),eggs);
@@ -90,9 +96,9 @@ namespace Pudding.Slimes
         internal static string SplitMasses(Species kind,int count)
         {
             if(kind==null || !kind.SplitsAtOldAge || count<1 || count>(kind.Ultimate?1:4))return "";
-            var drops=Rules.Drops(false,kind.IsPudding,true,Rules.Phase.Splitting,count);
+            var drops=kind.Remains(false,true,Rules.Phase.Splitting,count);
             string Name(string id)=>STRINGS.UI.StripLinkFormatting(TagManager.GetProperName(new Tag(id)));
-            var results=kind.Lightning?SlimeText.Fmt("闪电史莱姆蛋共 {0} kg，{1} {2} kg","Lightning Slime Eggs {0} kg total, {1} {2} kg",drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel):SlimeText.Fmt("晶体共 {0} kg，{1} {2} kg","Crystals {0} kg total, {1} {2} kg",
+            var results=kind.Bubble?SlimeText.Fmt("泡泡史莱姆蛋共 {0} kg，{1} {2} kg","Bubble Slime Eggs {0} kg total, {1} {2} kg",drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel):kind.Lightning?SlimeText.Fmt("闪电史莱姆蛋共 {0} kg，{1} {2} kg","Lightning Slime Eggs {0} kg total, {1} {2} kg",drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel):SlimeText.Fmt("晶体共 {0} kg，{1} {2} kg","Crystals {0} kg total, {1} {2} kg",
                 drops.Eggs*Rules.EggMass,Name(Goods.DeathGel(kind)),drops.Gel);
             if(drops.Core>0)results+=SlimeText.Fmt("，{0} {1} kg",", {0} {1} kg",Name(kind.Core),drops.Core);
             return results;
@@ -113,6 +119,7 @@ namespace Pudding.Slimes
             if(!Waiting) return Preview();
             string reason=SplitConfined ? SlimeText.Pick("封闭","Confined") : Happiness<=-10f ? SlimeText.Pick("痛苦","Miserable") : null;
             if(reason==null) return Preview();
+            if(species.Bubble)return SlimeText.Fmt("当前处于{0}状态，暂不能分裂。","Currently {0}. Splitting is on hold.",reason);
             if(species.Lightning)return SlimeText.Fmt("当前处于{0}状态。寿终前解除并满足其他条件后，可留下 {1} 枚闪电史莱姆蛋。","Currently {0}. If all conditions are met before death, the split can yield {1} Lightning Slime Egg(s).",reason,locked);
             return SlimeText.Pick("当前处于","Currently ")+reason+SlimeText.Pick("状态，暂不能开始分裂。寿终前解除并满足其余条件后，可留下 ",". Cannot start splitting until this clears. If all conditions are met before death, the Slime can leave ")+locked+SlimeText.Pick(" 枚同种晶体。"," Crystals of its own kind.");
         }
@@ -141,6 +148,7 @@ namespace Pudding.Slimes
                 species.Key=="BlazingSteel" && !baby && batch>0 ? SlimeText.Pick("\n炼钢进度 ","\nSteel production ")+ForgeProgress.ToString("P0")+
                     (HasOxygenGoal && !ForgeReady ? SlimeText.Pick("，正在寻找高温氧气"," · Seeking hot Oxygen") :
                     ForgeProgress>=1 ? SlimeText.Pick("，准备出钢"," · Ready to pour") : ForgeReady ? "" : SlimeText.Pick("，暂停，等待超过 200 °C 的氧气"," · Paused until Oxygen exceeds 200 °C")) : "";
+            if(species.Bubble && !baby)extra+=SlimeText.Fmt("\n泡沫储量　{0:0.#}/100","\nFoam reserve  {0:0.#}/100",GetComponent<BubbleFlight>()?.Foam??0);
             if(species.Creeper && !baby)extra+=BurstSummary();
             if(PopCharged) extra+=SlimeText.Pick("\n永久带电。晶体不继承带电状态。","\nPermanently charged. Its crystals do not inherit the charge.");
             return SplitOutlook()+SlimeText.Pick("\n当前取食目标　","\nFood target  ")+meal+pref+extra;
@@ -199,6 +207,7 @@ namespace Pudding.Slimes
             string id=gameObject.PrefabID().Name;
             species=Species.Lookup(id);
             baby=id==species.Baby;
+            BindBathFlight();
             var a=Db.Get().Amounts;
             age=a.Age.Lookup(gameObject);
             if(species.Key=="Mossy")
@@ -219,12 +228,12 @@ namespace Pudding.Slimes
             FinishChargeMeal();
             SlimeDigestion.Clean(stomach?.stomach);
             PreferredMeal.Sync(gameObject,preferredKcal);
-            string comfortName=species.Key=="Mossy" ? SlimeText.Pick("叶绿素","Chlorophyll") :
+            string comfortName=species.Bubble ? SlimeText.Pick("泡泡浴","Bubble Bath") : species.Key=="Mossy" ? SlimeText.Pick("叶绿素","Chlorophyll") :
                 species.Key=="Smooth" ? SlimeText.Pick("金属美餐","Metallic Treat") :
                 species.Key=="Firefly" ? SlimeText.Pick("沐浴强光","Basking in Light") :
                 species.Key=="Gamma" ? SlimeText.Pick("辐射充沛","Abundant Radiation") :
                 species.IsPudding ? SlimeText.Pick("冰凉可口","Chilled to Perfection") : species.Cold ? SlimeText.Pick("适宜的低温","Comfortably Cold") : SlimeText.Pick("水润","Hydrated");
-            environmentBonus=new AttributeModifier(mood.Id,1,comfortName);
+            environmentBonus=new AttributeModifier(mood.Id,species.Bubble?2:1,comfortName);
             if(species.Key=="Mossy" || species.Key=="Smooth" || species.Key=="Firefly" || species.Key=="Gamma")
             {
                 if(!comfortItems.TryGetValue(species.Key,out comfortItem))
@@ -312,6 +321,7 @@ namespace Pudding.Slimes
             PreferredMeal.Sync(gameObject,preferredKcal);
             if(species.Ultimate) InheritUltimate(child);
             moistFor=child.moistFor;
+            richFor=child.richFor;
             water=child.water;
             if(waterMeter!=null) waterMeter.value=water;
             oreFuel=child.oreFuel;
@@ -325,6 +335,7 @@ namespace Pudding.Slimes
             if(!(data is Boxed<CreatureCalorieMonitor.CaloriesConsumedEvent> evt)) return;
             var meal=evt.value;
             Meal(meal.tag.Name,meal.calories/1000f);
+            if(species.Bubble && !baby && meal.tag.Name=="Polypropylene")GetComponent<BubbleFlight>()?.Feed(meal.calories/25000f);
             if(species.Key=="Smooth" && Comfort.Refined(meal.tag.Name))
                 metalKcal=MealPreference.Credit(metalKcal,true,meal.calories);
             if(meal.calories>0 && preferredKcal<=0 && species.Prefers(meal.tag.Name)) GetComponent<Delight>().Request();
@@ -341,12 +352,28 @@ namespace Pudding.Slimes
                 egg.GetComponent<PrimaryElement>().Temperature=GetComponent<PrimaryElement>().Temperature;
             }
         }
-        private static StatusItem hydrated, dry;
+        private static StatusItem hydrated, dry, bathed, needsBath, resinDry, resinWet, resinRich;
         private Guid moistureStatus;
         private bool specialReady, specialKnown;
         private void ShowMoisture(bool active)
         {
-            if(hydrated==null)
+            if(species.Bubble && bathed==null)
+            {
+                bathed=new StatusItem("PuddingBubbleBath",SlimeText.Pick("泡泡浴","Bubble Bath"),"","",StatusItem.IconType.Info,
+                    NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
+                bathed.resolveTooltipCallback=(_,obj)=>SlimeText.Fmt("幸福度 +2。泡泡浴效果剩余 {0} 秒。","Happiness +2. Bubble Bath lasts another {0} s.",Math.Ceiling(((SlimeLife)obj).moistFor));
+                needsBath=new StatusItem("PuddingNeedsBath",SlimeText.Pick("想洗泡泡浴","Wants a Bubble Bath"),"","",StatusItem.IconType.Info,
+                    NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
+                needsBath.resolveTooltipCallback=(_,obj)=>SlimeText.Pick("寻找单格达到满格质量 35% 的浓缩营养液。泡澡后幸福度 +2，持续 1 周期。","Seeks a tile at least 35% full of Concentrated Nutrient Solution. Bathing grants +2 Happiness for 1 cycle.");
+            }
+            if(species.Key=="Resin" && resinDry==null){
+                resinDry=new StatusItem("PuddingResinDry",SlimeText.Pick("未水润","Dry"),SlimeEggGuide.ResinBath,"",StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
+                resinWet=new StatusItem("PuddingResinWet",SlimeText.Pick("初级水润","Basic Hydration"),"","",StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
+                resinRich=new StatusItem("PuddingResinRich",SlimeText.Pick("高级水润","Advanced Hydration"),"","",StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
+                resinWet.resolveTooltipCallback=(_,obj)=>SlimeText.Fmt("幸福度 +1。初级水润剩余 {0} 秒。","Happiness +1. Basic Hydration lasts another {0} s.",Math.Ceiling(((SlimeLife)obj).moistFor));
+                resinRich.resolveTooltipCallback=(_,obj)=>SlimeText.Fmt("幸福度 +2。高级水润剩余 {0} 秒。","Happiness +2. Advanced Hydration lasts another {0} s.",Math.Ceiling(((SlimeLife)obj).richFor))+"\n"+SlimeEggGuide.BubbleHint;
+            }
+            if(species.Key!="Resin" && !species.Bubble && hydrated==null)
             {
                 hydrated=new StatusItem("PuddingHydrated",SlimeText.Pick("水润","Hydrated"),"", "",StatusItem.IconType.Info,
                     NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
@@ -357,7 +384,7 @@ namespace Pudding.Slimes
             }
             var select=GetComponent<KSelectable>();
             if(moistureStatus!=Guid.Empty) select.RemoveStatusItem(moistureStatus);
-            moistureStatus=select.AddStatusItem(active?hydrated:dry,this);
+            moistureStatus=select.AddStatusItem(species.Key=="Resin"?(ResinBonus==2?resinRich:active?resinWet:resinDry):species.Bubble?(active?bathed:needsBath):(active?hydrated:dry),this);
         }
         private void RefreshMood(float dt)
         {
@@ -383,11 +410,16 @@ namespace Pudding.Slimes
             else if(species.SeeksMoisture)
             {
                 TickMoisture(dt);
-                good=moistFor>0;
-                if(moistureStatus==Guid.Empty || good!=hasEnvironment) ShowMoisture(good);
+                good=moistFor>0 || richFor>0;
+                if(species.Key=="Resin" && ResinBonus!=lastResinBonus){
+                    lastResinBonus=ResinBonus;
+                    environmentBonus.SetValue(ResinBonus);
+                    ShowMoisture(good);
+                }
+                else if(moistureStatus==Guid.Empty || good!=hasEnvironment) ShowMoisture(good);
             }
             else return;
-            if(dt>0 && good && !hasEnvironment && !Held && !Splitting) GetComponent<Delight>().Request();
+            if(dt>0 && good && (!hasEnvironment || refillBath) && !Held && !Splitting) GetComponent<Delight>().Request();
             if(comfortItem!=null && good!=hasEnvironment)
                 comfortStatus=GetComponent<KSelectable>().ToggleStatusItem(comfortItem,comfortStatus,good);
             Toggle(ref hasEnvironment,good,environmentBonus);
@@ -513,7 +545,7 @@ namespace Pudding.Slimes
             if(paid) return;
             paid=true;
             ClearSplitBubble();
-            var loot=Rules.Drops(baby,species.IsPudding,pendingNatural,phase,locked);
+            var loot=species.Remains(baby,pendingNatural,phase,locked);
             var pos=transform.GetPosition();
             float temperature=GetComponent<PrimaryElement>().Temperature;
             int index=0;
@@ -528,7 +560,7 @@ namespace Pudding.Slimes
                 }
                 return product;
             }
-            Spawn(Goods.DeathGel(species),loot.Gel);
+            if(loot.Gel>0)Spawn(Goods.DeathGel(species),loot.Gel);
             for(int i=0;i<loot.Eggs;i++)
             {
                 var egg=Spawn(species.Egg,Rules.EggMass);

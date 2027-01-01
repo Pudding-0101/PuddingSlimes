@@ -117,8 +117,26 @@ static class CodexRouteTests {
             pages[key]=live; live.disabled=true; Check(Resolve(id)==null,"disabled "+id); live.disabled=false;
             Console.WriteLine("ELEMENT\t"+id+"\t"+key+"\t"+e.name);
         }
+        var batteryIds=new[]{"PuddingBioBattery","PuddingChargedBioBattery"};
+        foreach(string id in batteryIds)pages[Key(id)]=live;
+        Call("SlimeElementLinks","Index",els);
+        foreach(string id in batteryIds){
+            var entry=((Array)Get("SlimeGuide","Materials")).Cast<object>().Single(m=>(string)m.GetType().GetField("Id",flags).GetValue(m)==id);
+            string batteryTitle=(string)entry.GetType().GetField("Name",flags).GetValue(entry);
+            Check(Resolve(id)==Key(id),"independent battery selection "+id);
+            foreach(string term in new[]{id,batteryTitle,batteryTitle.Replace("-","")}){
+                object[] query={term};
+                Call("SlimeArticleTarget","Prefix",query);
+                Check((string)query[0]==Key(id),"battery article "+term);
+            }
+            foreach(var search in new[]{batteryTitle,batteryTitle.Replace("-","")}){
+                var score=FuzzySearch.CanonicalizeAndScore(SearchUtil.Canonicalize(search).Trim(),batteryTitle).score;
+                Check(SearchUtil.IsPassingScore(score),"native battery search "+search);
+                Console.WriteLine("SEARCH "+search+" -> "+batteryTitle+" "+score);
+            }
+            Console.WriteLine("BATTERY "+batteryTitle+" -> "+Key(id));
+        }
         var reuse=new Dictionary<string,string>{
-            {"PuddingChargedBioBattery","PuddingBioBattery"},
             {"PuddingBionicCharger","PuddingBionicStation"},
             {"PuddingRocketSolidOxidizerCeramic","PuddingRocketSolidOxidizer"}
         };

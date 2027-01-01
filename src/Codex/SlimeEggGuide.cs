@@ -14,7 +14,11 @@ namespace Pudding.Slimes
         internal static readonly string RadiationHint=SlimeText.Fmt("辐射高于 0 拉德/周期即可累积。{0} 拉德/周期下约每周期提升一次。",
                                                           "Radiation above 0 rads/cycle contributes. At {0} rads/cycle, the chance increases about once per cycle.",Rads);
 
-        internal static string Name(Species s) => s.Creeper ? Pick("苦力怕史莱姆晶体","Creeper Slime Crystal") : s.Name + (s.Lightning ? Pick("蛋"," Egg") : Pick("晶体"," Crystal"));
+        internal static string ResinBath => Pick("初级营养液和浓缩营养液分别提供初级水润（幸福度 +1）和高级水润（幸福度 +2）。单格达到满格质量的 35% 即可，分别为 357 kg 和 423.5 kg。接触不消耗液体，离开后各持续 1 周期，只取较高值。",
+            "Basic and Concentrated Nutrient Solution grant Basic (+1 Happiness) and Advanced Hydration (+2 Happiness), respectively. Each tile must be at least 35% full (357 kg or 423.5 kg). Contact consumes no liquid. Each bonus lasts 1 cycle after leaving and only the stronger applies.");
+        internal static string BubbleHint => Pick("成年脂晶史莱姆接触浓缩营养液获得高级水润。效果期间每累计 60 秒，产下泡泡史莱姆蛋的概率就会提高一次。效果结束后保留进度。",
+            "Adult Resin Slimes gain Advanced Hydration from Concentrated Nutrient Solution. Every 60 s with the effect increases the chance of laying a Bubble Slime Egg. Progress persists when the effect ends.");
+        internal static string Name(Species s) => s.Creeper ? Pick("苦力怕史莱姆晶体","Creeper Slime Crystal") : s.Name + (s.Lightning || s.Bubble ? Pick("蛋"," Egg") : Pick("晶体"," Crystal"));
 
         internal static string Hatch(Species s)
         {
@@ -35,6 +39,7 @@ namespace Pudding.Slimes
                 "Adults of this species can produce it through breeding or a successful split at the end of their lives."):
                 Pick("同种成体繁殖时会产下它。","Adults of this species can lay this egg.");
             switch(s.Key){
+                case "Bubble": return BubbleHint+"\n"+Pick("• 孵化需要 20 周期，幼体满 5 周期才会飞行。\n• 成体平时可产蛋，自然寿终成功分裂也会留下同种蛋。","• Incubation takes 20 cycles. Young cannot fly until age 5.\n• Adults lay eggs and can leave more when they split at the natural end of life.");
                 case "Pop": return BlastGuide.CrystalSource(same);
                 case "Lightning": return Pick("• 把 1 枚[FossilEgg]、50 kg [SlimeGel]和 100 kg 清水送到[Dish]或[AdvancedDish]。\n• 普通培养皿复苏需要 600 秒，高级培养皿需要 300 秒，复苏后的蛋会孵出温顺的幼体。",
                     "Take one [FossilEgg], 50 kg of [SlimeGel] and 100 kg of Water to a [Dish] or [AdvancedDish]. Revival takes 600 seconds in the standard dish or 300 in the advanced dish. The revived egg hatches into a tame Lightning Slime. ")+Pick("\n• 成体平时可产蛋。自然寿终成功分裂时，野生个体留下 1 枚蛋，驯养个体留下 2～4 枚蛋。",
@@ -183,8 +188,9 @@ namespace Pudding.Slimes
             if(System.Array.IndexOf(Fixtures,id)>=0)return Pick("解锁与使用","Unlocking and Operation");
             if(System.Array.Exists(RocketSpecs.Parts,p=>p.Id==id))return Pick("建造与飞行","Construction and Flight");
             switch(id){
+                case "MicrobeMusher":return Pick("液体白口与史莱姆配方","White Liquid Inlet and Slime Recipes");
                 case KilnConfig.ID:case MetalRefineryConfig.ID:case SupermaterialRefineryConfig.ID:
-                case "MicrobeMusher":case "CookingStation":case "GourmetCookingStation":case "EggCracker":
+                case "CookingStation":case "GourmetCookingStation":case "EggCracker":
                     return Pick("史莱姆配方","Slime Recipes");
                 default:return null;
             }

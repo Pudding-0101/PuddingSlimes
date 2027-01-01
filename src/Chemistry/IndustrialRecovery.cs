@@ -62,11 +62,11 @@ namespace Pudding.Slimes.Chemistry
 
         bool TreatWaste(long ticket)
         {
-            if(!SeaEmpty || !ReadHeat(solution,DilutionId.CreateTag(),150,out double energy,out double capacity))return false;
+            if(!SeaEmpty || !ReadHeat(chamber,DilutionId.CreateTag(),150,out double energy,out double capacity))return false;
             float k=(float)(energy/capacity);
             if(!LiquidAt(ElementLoader.FindElementByHash(SimHashes.DirtyWater),k))return false;
             return ChemInventory.Produce(Batch,ticket,Phase.Process,
-                new[]{new ChemLot(solution,DilutionId,150)},
+                new[]{new ChemLot(chamber,DilutionId,150)},
                 new[]{new ChemLot(ports.Tank(SettledLiquid),SimHashes.DirtyWater,125,k),
                       new ChemLot(sediment,MudHash,25,k)});
         }

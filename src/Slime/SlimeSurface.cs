@@ -114,6 +114,7 @@ namespace Pudding.Slimes
     public sealed class SlimeSurface : KMonoBehaviour, ISim33ms
     {
         private Navigator nav;
+        private BubbleFlight flight;
         private KBatchedAnimController anim;
         private bool wide,baby,rising;
         private float offset,filmTime,dryTime;
@@ -231,6 +232,7 @@ namespace Pudding.Slimes
         {
             base.OnSpawn();
             nav=GetComponent<Navigator>();
+            flight=GetComponent<BubbleFlight>();
             anim=GetComponent<KBatchedAnimController>();
             baby=nav.NavGridName==SlimeSurfaceGrids.Young;
             wide=nav.NavGridName==SlimeSurfaceGrids.Large;
@@ -277,7 +279,8 @@ namespace Pudding.Slimes
         }
         public void Sim33ms(float dt)
         {
-            if(!nav || Held)
+            // While lifting off, waterline settling would pin the body to the pool.
+            if(!nav || Held || (flight!=null && flight.Flying))
             { ClearShaft(); SetWaterline(0); rising=false; filmTime=dryTime=0; return; }
             var pos=transform.GetPosition();
             int cell=Grid.PosToCell(pos);

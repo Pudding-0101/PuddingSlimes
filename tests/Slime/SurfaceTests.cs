@@ -138,7 +138,10 @@ namespace Pudding.Slimes{
  public bool Eat(){if(!Find())return false;BeginRequest();bool b=SwallowCore();EndRequest();return b;}
  }
 }
-public enum SimHashes {PhytoOil,SaltWater,Water,Resin,NaturalResin,SugarWater,DirtyWater,Oxygen,Steel,Iron,CarbonDioxide}
+namespace Pudding.Slimes.Chemistry {
+ internal static class WetIds { internal const string Rich="PuddingConcentratedNutrient",Nutrient="Basic";internal static SimHashes HashOf(string id)=>id==Rich?SimHashes.Rich:SimHashes.Basic; }
+}
+public enum SimHashes {Basic,Rich,PhytoOil,SaltWater,Water,Resin,NaturalResin,SugarWater,DirtyWater,Oxygen,Steel,Iron,CarbonDioxide}
 public class PathFinderQuery {
  int result;
  public virtual bool IsMatch(int cell,int parent,int cost)=>false;
@@ -184,9 +187,10 @@ public class SimMessages {
 namespace Pudding.Slimes {
  
  public class Energy {public float value=2050000; public float GetMax()=>2500000;}
+ public sealed class BubbleFlight:KMonoBehaviour{public bool Flying;public float foam;public float Foam=>foam;public bool Done=>!Flying;public void Bathe()=>foam=100;}
  public sealed partial class SlimeLife:KMonoBehaviour{
  public bool paid,deathStarted,Splitting,Held,pending,RanchBusy;
- public Energy energy=new Energy();public float water=160;public Species species=Species.Lookup("PuddingResinSlime"); public float moistFor;public void WetTick(float dt)=>TickMoisture(dt);
+ public Energy energy=new Energy();public float water=160;public Species species=Species.Lookup("PuddingResinSlime"); public bool baby;public double richFor,exposure;public float chance;bool ShiftToBubble(float d){chance=Math.Min(1,chance+d);return true;}public float moistFor;public void WetTick(float dt)=>TickMoisture(dt);
  public bool NeedsMeal=>energy.value<2250000;
  public void Tick()=>TickLiquid(Grid.PosToCell(gameObject),.2f,species.Key=="Mossy");
  public bool Source(int c)=>LiquidSource(c,out _);
@@ -470,7 +474,70 @@ public class Verify {
   foreach(var sp in Species.All){
    bool salt=sp.Key=="Tidal";
    bool eligible=salt||sp.Key=="Blue"||sp.Key=="Mud"||sp.Key=="Verdant"||sp.Key=="Amber"||sp.Key=="Resin";
-   Check(sp.SeeksMoisture==eligible,"water species "+sp.Key);
+   Check(sp.SeeksMoisture==(eligible||sp.Bubble),"water species "+sp.Key);
+   if(sp.Bubble){
+    foreach(bool young in new[]{false,true}){
+     var b=At(16);var bath=b.Add(new SlimeLife());bath.species=sp;
+     var flight=young?null:b.Add(new BubbleFlight());bath.BindBathFlight();
+     b.GetComponent<Navigator>().reachable=new[]{16,30};
+     Fill(18,1210,1210);Grid.Element[18].id=SimHashes.Water;bath.WetTick(6);Check(!bath.CanVisit,"water is not bath");
+     Grid.Element[18].id=SimHashes.Rich;Grid.Mass[18]=423.49f;bath.WetTick(6);Check(!bath.CanVisit,"shallow bath");
+     Grid.Mass[18]=423.5f;bath.WetTick(6);Check(bath.CanVisit,"inclusive bath threshold");
+     var arrival=b.GetComponent<Navigator>();
+     var center=Grid.CellToPosCBC(30);
+     b.transform.pos=center;b.transform.pos.x+=young?-.38f:.38f;
+     arrival.moving=true;bath.WetTick(.2f);
+     Check(!bath.InBath && bath.moistFor==0 && bath.CanVisit && Math.Abs(b.transform.pos.x-center.x)>.37f,"bath edge cannot finish navigation");
+     arrival.moving=false;
+     if(!young){
+      var floating=b.Add(new SlimeSurface());floating.Spawn();flight.Flying=true;
+      b.transform.pos.y+=.25f;Step(floating,3);
+      Check(Math.Abs(b.transform.pos.y-center.y-.25f)<.001f,"flight must leave water without being pulled back");
+      bath.WetTick(1);Check(bath.moistFor==0 && flight.foam==0,"overflight");
+      flight.Flying=false;Step(floating,6);Check(Math.Abs(b.transform.pos.y-center.y)<.001f,"waterline restored on landing");
+     }
+     bath.WetTick(1);Check(bath.moistFor==600 && Grid.Mass[18]==423.5f && (young||flight.foam==100),"bath reward");
+     Check(Math.Abs(b.transform.pos.x-center.x)<.001f && b.transform.pos.y==center.y,"center bath without changing height");
+     bath.WetTick(10);Check(bath.moistFor==600,"refresh only");
+     b.transform.pos=Grid.CellToPosCBC(16);
+     if(young){
+      bath.WetTick(6);Check(!bath.CanVisit,"juvenile waits for bath expiry");
+     }else{
+      flight.foam=28;bath.WetTick(6);Check(!bath.CanVisit,"28 still enough");
+      flight.foam=27.99f;flight.Flying=true;bath.WetTick(6);Check(!bath.CanVisit,"no seeking mid-flight");
+      flight.Flying=false;bath.WetTick(.2f);Check(bath.CanVisit && bath.moistFor>0,"low foam overrides active bath after landing");
+      flight.foam=28;Check(!bath.CanVisit,"recovery cancels trip");
+      flight.foam=21;bath.Held=true;bath.WetTick(6);Check(!bath.CanVisit,"low foam held");
+      bath.Held=false;bath.RanchBusy=true;bath.WetTick(6);Check(!bath.CanVisit,"low foam ranch busy");
+      bath.RanchBusy=false;Grid.Mass[18]=423;bath.WetTick(6);Check(!bath.CanVisit,"low foam still requires full bath threshold");
+      Grid.Mass[18]=423.5f;bath.WetTick(6);Check(bath.CanVisit,"low foam retry");
+      b.transform.pos=Grid.CellToPosCBC(30);bath.WetTick(.2f);
+      Check(flight.foam==100 && bath.moistFor==600 && !bath.CanVisit,"low foam bath refill");
+      b.transform.pos=Grid.CellToPosCBC(16);
+     }
+     bath.WetTick(600);Check(bath.moistFor==0,"bath expired");
+     Grid.Mass[18]=0;
+    }
+   }
+   if(sp.Key=="Resin"){
+    var resin=At(16);var r=resin.Add(new SlimeLife());r.species=sp;
+    resin.GetComponent<Navigator>().reachable=new[]{16,30};
+    Fill(18,1020,1020);Grid.Element[18].id=SimHashes.Water;r.WetTick(6);Check(!r.CanVisit,"resin rejects water");
+    Grid.Element[18].id=SimHashes.Basic;Grid.Mass[18]=356.99f;r.WetTick(6);Check(!r.CanVisit,"basic shallow");
+    Grid.Mass[18]=357;r.WetTick(6);Check(r.CanVisit,"basic edge");
+    resin.transform.pos=Grid.CellToPosCBC(30);r.WetTick(600);
+    Check(r.ResinBonus==1 && r.chance==0 && Grid.Mass[18]==357,"basic only");
+    Fill(18,423.49f,1210);Grid.Element[18].id=SimHashes.Rich;r.WetTick(1);Check(r.ResinBonus==1,"rich shallow");
+    Grid.Mass[18]=423.5f;r.baby=true;r.WetTick(600);Check(r.ResinBonus==2 && r.chance==0 && r.exposure==0,"baby no mutation");
+    r.baby=false;r.WetTick(59);Check(r.chance==0 && r.exposure==59,"partial");
+    resin.transform.pos=Grid.CellToPosCBC(16);r.WetTick(1);Check(r.chance==.01f && r.ResinBonus==2,"off pool");
+    r.WetTick(602);Check(Math.Abs(r.chance-.1f)<.0001 && r.exposure==59 && r.ResinBonus==0,"cap elapsed at expiry");
+    r.WetTick(600);Check(r.exposure==59,"pause");
+    resin.transform.pos=Grid.CellToPosCBC(30);r.WetTick(1);Check(Math.Abs(r.chance-.11f)<.0001,"resume");
+    Fill(18,357,1020);Grid.Element[18].id=SimHashes.Basic;r.WetTick(599);Check(r.ResinBonus==2,"no downgrade");
+    r.WetTick(1);Check(r.ResinBonus==1 && Math.Abs(r.chance-.21f)<.0001,"basic cannot extend rich");
+    Grid.Mass[18]=0;continue;
+   }
    if(!eligible)continue;
    var actor=At(16);var life=actor.Add(new SlimeLife());life.species=sp;
    var routeToWater=actor.GetComponent<Navigator>();routeToWater.reachable=new[]{16,17,30};

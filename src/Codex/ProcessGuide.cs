@@ -39,6 +39,8 @@ namespace Pudding.Slimes
                     Uses(T.Extractor,crystal);
                 }
             }
+            Uses(AlgaeReactorConfig.ID,"Algae",FoamMatter.Foam,"CarbonDioxide");
+            Makes(AlgaeReactorConfig.ID,"Oxygen",VentMatter.Gas,W.Mud);
             Uses(AdvancedFarmConfig.ID,"Fertilizer",AmmoniaMatter.Urea,AmmoniaMatter.Solution);
             Makes(AdvancedFarmConfig.ID,AdvancedToolsConfig.ID);
             Uses(W.Reactor,VentMatter.Gas,"Hydrogen","Iron","Water",AmmoniaMatter.Gas,"CarbonDioxide");
@@ -126,18 +128,22 @@ namespace Pudding.Slimes
         internal static string ProcessNote(string id)
         {
             switch(id){
+                case AlgaeReactorConfig.ID:return AlgaeReactorConfig.Notes;
+                case FoamMatter.Foam:
+                    return Pick("泡泡史莱姆每吃下 20 kg 塑料，就会吐出 20 kg 泡沫凝胶。幼体死亡留下 10 kg，成体未分裂时留下 40 kg。每分裂出 1 枚蛋，凝胶减少 10 kg。可供藻类光合反应器使用。加热至 160 °C 可获得石脑油。",
+                        "Bubble Slimes turn 20 kg of Plastic into 20 kg of Foam Gel. Hatchlings drop 10 kg on death. Adults drop 40 kg, reduced by 10 kg for each egg from a split. Use it in the Algae Photobioreactor. Heat the gel to 160 °C to obtain Naphtha.");
                 case AmmoniaMatter.Urea:
                     return Pick("气体反应釜选择「合成尿素」，上接氨气、下接二氧化碳。无需催化剂。达到 180 °C 和 15 MPa 后反应 60 秒，消耗 8.5 kg 氨气和 11 kg 二氧化碳，产出 15 kg 尿素和 4.5 kg 清水。清水可回流至气体反应釜。","Select Urea at the Gas Reactor. Feed ammonia gas above and carbon dioxide below. No catalyst required. After reaching 180 °C and 15 MPa, a 60 s reaction converts 8.5 kg ammonia gas and 11 kg carbon dioxide into 15 kg Urea and 4.5 kg Water. Return the water to the Gas Reactor.");
                 case AdvancedFarmConfig.ID:case AdvancedToolsConfig.ID:
-                    return Pick("高级农业站每份消耗 5 kg 肥料、3 kg 尿素和 2 kg 氨水。高级微肥将普通微肥的生长加成翻倍，持续时间相同，不能叠加。","An Advanced Farm Station uses 5 kg Fertilizer, 3 kg Urea and 2 kg Aqueous Ammonia per dose. Doubles the usual growth bonus for the same duration. Does not stack.");
+                    return Pick("高级农业站每份消耗 5 kg 肥料、3 kg 尿素和 2 kg 氨水。高级微肥将普通微肥的生长加成翻倍，持续时间相同，不能叠加。","An Advanced Farm Station uses 5 kg Fertilizer, 3 kg Urea and 2 kg Aqueous Ammonia per dose. Doubles the usual growth bonus for the same duration. Does not stack.")+"\n"+FarmRules.StockInfo;
                 case W.Reactor:case AmmoniaMatter.Gas:case AmmoniaMatter.Solution:
                     return Pick("• 合成尿素　上口接 8.5 kg 氨气，下口接 11 kg 二氧化碳。预热至 180 °C、加压至 15 MPa（最高 2,000 W），再以 240 W 反应 60 秒，产出 15 kg 尿素，液体绿口排出 4.5 kg 清水。无需催化剂和冷却液。\n• 合成氨　上口接氮气，下口接氢气，质量比 14∶3。每合成 100 kg 氨消耗 500 g 精炼铁，留下等量铁锈。\n• 氨气从上方绿口送出。选择氨水时，每 1 kg 氨需从冷却液入口上方的白口加入 4 kg 清水，从下方绿口送出 5 kg 氨水。冷却液单独循环。\n• 蒸馏器可将 100 kg 氨水回收为 20 kg 氨气和 80 kg 清水。高级化学调配台可将 50 kg 氨水与 100 kg 萃余液调成混合废液。",
                         "• Urea    Supply 8.5 kg ammonia gas above and 11 kg carbon dioxide below. Heat to 180 °C and compress to 15 MPa (up to 2,000 W), then run at 240 W for 60 s to produce 15 kg Urea and 4.5 kg Water at the liquid outlet. No catalyst or coolant required.\n• Ammonia    Supply Nitrogen above Hydrogen in a 14:3 mass ratio. Each 100 kg of ammonia uses 500 g Iron and yields 500 g Rust.\n• The upper outlet delivers gas. For aqueous ammonia, supply 4 kg Water per kg of ammonia above the coolant inlet for 5 kg of solution at the lower outlet. Coolant circulates separately.\n• Distill 100 kg of solution into 20 kg of Ammonia Gas and 80 kg of Water, or mix 50 kg with 100 kg of Raffinate at the Advanced Chemical Station.");
                 case VentMatter.Gas:
-                    return Pick("气体反应釜用氮气和氢气合成氨气或氨水。脉冲反应釜每批消耗 23 kg 瓶装氮气、77 kg 钛和 1 节满生物电池，40 秒合成 100 kg 氮化钛，返还空电池。",
-                        "The Gas Reactor combines Nitrogen and Hydrogen to make ammonia gas or aqueous ammonia. The Pulse Reactor uses 23 kg of bottled Nitrogen, 77 kg of Titanium and one charged Bio Battery to make 100 kg of Titanium Nitride in 40 s and returns the empty cell.");
+                    return Pick("藻类光合反应器每秒可产 400–500 g 氮气。气体反应釜用氮气和氢气合成氨气或氨水。脉冲反应釜每批消耗 23 kg 瓶装氮气、77 kg 钛和 1 节满-生物电池，40 秒合成 100 kg 氮化钛，返还空电池。",
+                        "The Algae Photobioreactor produces 400–500 g/s Nitrogen. The Gas Reactor combines Nitrogen and Hydrogen to make ammonia gas or aqueous ammonia. The Pulse Reactor uses 23 kg of bottled Nitrogen, 77 kg of Titanium and one charged Bio Battery to make 100 kg of Titanium Nitride in 40 s and returns the empty cell.");
                 case BionicParts.Titanium:
-                    return Pick("脉冲反应釜每批消耗 77 kg 钛、23 kg 瓶装氮气和 1 节满生物电池，40 秒合成 100 kg 氮化钛，返还空电池。",
+                    return Pick("脉冲反应釜每批消耗 77 kg 钛、23 kg 瓶装氮气和 1 节满-生物电池，40 秒合成 100 kg 氮化钛，返还空电池。",
                         "Combine 77 kg of Titanium, 23 kg of bottled Nitrogen and one charged Bio Battery in the Pulse Reactor for 100 kg of Titanium Nitride in 40 s. The empty cell is returned.");
                 case Goods.Gel:case T.Bed:
                     return Fmt("普通晶床以高阶史莱姆核心为晶种。每批消耗 {0} kg 史莱姆凝胶和 5 kg 浓缩营养液，300 秒后可采收 15 kg 结晶。晶种不按批次消耗。",
@@ -147,7 +153,7 @@ namespace Pudding.Slimes
                         "A Rainbow Core seeds the Royal Crystal Bed and stays in place. Each batch consumes {0} kg of Royal Gel and 5 kg of Concentrated Nutrient Solution to grow 15 kg of Royal Crystals in 600 s.",TrialBedRules.GelPerBatch(true));
                     return id==T.Royal?bed:bed+"\n"+ProcessNote(PulseReactorConfig.ID);
                 case PulseReactorConfig.ID:
-                    return Pick("脉冲反应釜用 10 kg 皇家凝胶、40 kg 植物精油和 1 节满生物电池，30 秒制成 50 kg 皇家溶剂，返还 1 节空电池。",
+                    return Pick("脉冲反应釜用 10 kg 皇家凝胶、40 kg 植物精油和 1 节满-生物电池，30 秒制成 50 kg 皇家溶剂，返还 1 节空电池。",
                         "The Pulse Reactor combines 10 kg of Royal Gel, 40 kg of Plant Oil and one charged Bio Battery to produce 50 kg of Royal Solvent in 30 s and returns the empty cell.");
                 case W.Settle:
                     return Pick("选择混合废液，装好滤网。150 kg 混合废液静置 300 秒，得到 125 kg 污染水和 25 kg 工业污泥，无需絮凝剂。",
@@ -165,7 +171,7 @@ namespace Pudding.Slimes
             var pages=CodexCache.entries;
             var titles=new[]{Pick("原料与耗材","Inputs and Supplies"),Pick("产物","Products"),
                 Pick("生产建筑","Produced at"),Pick("使用地点","Used at")};
-            foreach(string source in new[]{AmmoniaMatter.Urea,AdvancedFarmConfig.ID,AdvancedToolsConfig.ID,W.Reactor,AmmoniaMatter.Gas,AmmoniaMatter.Solution,VentMatter.Gas,
+            foreach(string source in new[]{AlgaeReactorConfig.ID,FoamMatter.Foam,AmmoniaMatter.Urea,AdvancedFarmConfig.ID,AdvancedToolsConfig.ID,W.Reactor,AmmoniaMatter.Gas,AmmoniaMatter.Solution,VentMatter.Gas,
                     BionicParts.Titanium,Goods.Gel,T.Bed,T.Royal,"PuddingRoyalGel",PulseReactorConfig.ID,W.Settle,W.Distill}){
                 var key=ArticleKey(source);
                 if(key!=null && index.ContainsKey(key))

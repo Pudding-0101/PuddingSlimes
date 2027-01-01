@@ -34,18 +34,18 @@ namespace Pudding.Slimes.Chemistry
         bool FinishSea(long ticket)
         {
             if(!SeaEmpty || WaitingForFloc ||
-                !ReadHeat(solution,SeaHash.CreateTag(),SettlingBatchKg,out double energy,out double c) ||
+                !ReadHeat(chamber,SeaHash.CreateTag(),SettlingBatchKg,out double energy,out double c) ||
                 !ReadHeat(additive,WetIds.Floc,Seawater.FlocKg,out double extra,out double extraC))return false;
             float k=(float)((energy+extra)/(c+extraC));
             var products=new[]{new ChemLot(ports.Tank(SettledLiquid),SimHashes.DirtyWater,Seawater.WaterKg,k),
                 new ChemLot(sulfurBin,SimHashes.Sulfur,Seawater.SulfurKg,k),
                 new ChemLot(sediment,MudHash,Seawater.MudKg,k)};
             const int total=SettlingBatchKg+Seawater.FlocKg;
-            foreach(var lot in products)if(lot.Bin==solution || lot.Bin==additive)return false;
+            foreach(var lot in products)if(lot.Bin==solution || lot.Bin==chamber || lot.Bin==additive)return false;
             if(!ChemInventory.CanStoreProducts(products,false,total))return false;
             return Batch.Move(ticket,Phase.Process,Phase.Ready,0,()=>{
                 // Flocculant is a loose prefab, identified by its tag rather than its backing element.
-                solution.ConsumeAndGetDisease(SeaHash.CreateTag(),SettlingBatchKg,out _,out var germs,out _);
+                chamber.ConsumeAndGetDisease(SeaHash.CreateTag(),SettlingBatchKg,out _,out var germs,out _);
                 additive.ConsumeAndGetDisease(WetIds.Floc,Seawater.FlocKg,out _,out var reagentGerms,out _);
                 ChemInventory.StoreProducts(products,false,total,Klei.SimUtil.CalculateFinalDiseaseInfo(germs,reagentGerms));
                 return true;

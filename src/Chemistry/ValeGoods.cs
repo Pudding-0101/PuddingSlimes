@@ -39,7 +39,7 @@ namespace Pudding.Slimes.Chemistry
             Add(WetIds.Floc,"絮凝剂","Flocculant","flocculant",
                 Pick("可加快稀释凝胶液分层。沉降桶每处理 100 kg 含硫海水必须使用 1 kg 絮凝剂。","Speeds up settling of Diluted Gel. Required for Sulfurous Seawater at 1 kg per 100 kg batch."));
             Add(WetIds.Mud,"凝胶底泥","Gel Sediment","gelsediment",
-                Pick("稀释凝胶液或植物混合液分层后沉在桶底的固体。","Solids left when Diluted Gel or Plant Blend settles."));
+                Pick("由稀释凝胶液或植物混合液沉降得到，也由藻类光合反应器产出。","Solids from settling Diluted Gel or Plant Blend, also produced by the Algae Photobioreactor."));
             for(int i=1;i<=3;i++)
                 Add(CoreProcessing.Powder(i),Tiers[i-1]+"级史莱姆核心粉末","Slime Core Powder "+Tiers[i-1],"corepowder_"+i,
                     Pick("每千克粉末配 9 千克瓶装清水，制成 10 千克同级核心溶液。","Combine 1 kg of powder with 9 kg of bottled Water for 10 kg of Core Solution of the same grade."));

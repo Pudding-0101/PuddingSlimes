@@ -29,7 +29,12 @@ namespace Pudding.Slimes.Chemistry
             }
             // After inoculation the native working order has no product name to format.
             workingStatusItem=kegWork;
-            if(fabricatorSM!=null)fabricatorSM.waitingForMaterial_StatusItem=kegQueue;
+            if(fabricatorSM!=null){
+                // Prefetch is deliberately zero during fermentation, even for continuous orders.
+                // The keg's own Label covers true idle, filling, fermentation and draining.
+                fabricatorSM.idleQueue_StatusItem=null;
+                fabricatorSM.waitingForMaterial_StatusItem=kegQueue;
+            }
         }
 
         void ClearKegShortage()

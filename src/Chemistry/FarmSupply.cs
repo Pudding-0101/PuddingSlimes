@@ -26,6 +26,14 @@ namespace Pudding.Slimes.Chemistry
 
     internal static class FarmRules
     {
+        internal const float FertilizerCapacity=50, UreaCapacity=30, SolutionCapacity=20;
+        internal static string StockInfo=>Pick("肥料低于 25 kg 时补至 50 kg，尿素低于 15 kg 时补至 30 kg。氨水由液管补至 20 kg。",
+            "Restock Fertilizer to 50 kg below 25 kg and Urea to 30 kg below 15 kg. A liquid pipe supplies up to 20 kg of Aqueous Ammonia.");
+        internal static void ConfigureStock(ManualDeliveryKG fertilizer,ManualDeliveryKG urea)
+        {
+            ChemPorts.SetDeliveryLimits(fertilizer,FertilizerCapacity,true);
+            ChemPorts.SetDeliveryLimits(urea,UreaCapacity,true);
+        }
         internal static bool Ready(bool fertilizer,float urea,float solution)=>fertilizer && urea>=3 && solution>=2;
         internal static bool Run(bool operational,bool open,float pending,float ammonia,float carbon)=>
             operational && open && pending==0 && ammonia>=8.5f && carbon>=11;
@@ -63,7 +71,7 @@ namespace Pudding.Slimes.Chemistry
             if(dt<=0 || !power.IsOperational || !flow.HasConduit(cell))return;
             var packet=flow.GetContents(cell);
             if(packet.mass<=0 || packet.element!=AmmoniaMatter.Aqueous)return;
-            float room=Math.Min(stock.RemainingCapacity(),20-stock.GetMassAvailable(packet.element));
+            float room=Math.Min(stock.RemainingCapacity(),FarmRules.SolutionCapacity-stock.GetMassAvailable(packet.element));
             float take=Math.Min(packet.mass,room);
             if(take<=0 || packet.mass-take==packet.mass)return;
             var got=flow.RemoveElement(cell,take);

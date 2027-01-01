@@ -13,6 +13,7 @@ OK = '\n'.join('- %s loaded: %s' % (key,key==EXP) for key in (*OPTIONAL,EXP))+""
 [INFO] Loading MOD dll: PuddingSlimes.dll
 [INFO] [PuddingSlimes] 0.8.1 loaded
 [INFO] [PuddingSlimes] Database patches ready
+[INFO] [PuddingSlimes] Registered 11/11 station and research icons
 [INFO] [PuddingSlimes] registered 19 adults
 [INFO] [PuddingSlimes] registered 19 babies
 [INFO] -- MAIN MENU --
@@ -22,12 +23,33 @@ class Regression(unittest.TestCase):
     def verify(self,s,**kw):
         return validate(s,'0.8.1',WORKSHOP,{EXP},**kw)
 
+    def test_bubble_roster(self):
+        for version in ('0.8.2', '0.8.3'):
+            old = OK.replace('0.8.1 loaded',version+' loaded')
+            updated = old.replace('registered 19 ', 'registered 20 ')
+            self.assertEqual(validate(updated,version,WORKSHOP,{EXP}),[])
+            for kind in ('adults','babies'):
+                missing = updated.replace('20 '+kind,'19 '+kind)
+                self.assertIn('initialization',validate(missing,version,WORKSHOP,{EXP}))
+
     def test_clean(self):
         self.assertEqual(self.verify(OK),[])
         self.assertEqual(self.verify('[engine] Moono starting:\n'+OK,engine='moono'),[])
 
     def test_real_failure_even_if_menu_opens(self):
         self.assertTrue({'harmony','loader','db'}.issubset(self.verify(BAD+OK)))
+
+    def test_graphics_even_if_menu_opens(self):
+        for count in ['10/11', '0/0', '']:
+            self.assertIn('slime-icons', self.verify(OK.replace('11/11', count)))
+        self.assertFalse(self.verify(OK.replace('11/11', '12/12')))
+        for warning in ['[PuddingSlimes] Cannot load PuddingNightglowSpice: missing',
+                        '[PuddingSlimes] Cannot restore pudding_dish_kanim: missing',
+                        '[PuddingSlimes] Using atlas for test: missing',
+                        'pudding_dish_kanim tex count: [0]', 'tex count: [0] pudding_dish_kanim']:
+            self.assertIn('slime-art', self.verify(OK+warning))
+        self.assertFalse(self.verify(OK+'other_kanim tex count: [0]'))
+        self.assertFalse(self.verify(OK+'[PuddingSlimes] Restored 1 animation atlases before build parsing'))
 
     def test_failed_boot(self):
         for bad in ['Crash!!!','NullReferenceException: boom','[ERROR] fault','Steam not initialized in time',

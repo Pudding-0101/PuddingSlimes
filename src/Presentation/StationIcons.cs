@@ -13,12 +13,19 @@ namespace Pudding.Slimes
         private static readonly string[] Buildings={RoyalLabConfig.ID,"PuddingDish","PuddingAdvancedDish","PuddingNursery",InterstellarPhoneConfig.ID};
         internal static void Register()
         {
-            int count=0;
-            foreach(var id in Buildings) if(Get(id)!=null) count++;
-            foreach(var id in RoyalKnowledge.Ids) if(Get(id)!=null) count++;
-            if(Get(RoyalKnowledge.Point)!=null) count++;
-            if(Get(Nightglow.Icon)!=null) Debug.Log("[PuddingSlimes] Nightglow Spice icon ready");
-            Debug.Log("[PuddingSlimes] Registered "+count+"/11 station and research icons");
+            int count=0,total=0;
+            bool RegisterOne(string id)
+            {
+                total++;
+                if(Get(id)==null)return false;
+                count++;
+                return true;
+            }
+            foreach(var id in Buildings) RegisterOne(id);
+            foreach(var id in RoyalKnowledge.Ids) RegisterOne(id);
+            RegisterOne(RoyalKnowledge.Point);
+            if(RegisterOne(Nightglow.Icon)) Debug.Log("[PuddingSlimes] Nightglow Spice icon ready");
+            Debug.Log("[PuddingSlimes] Registered "+count+"/"+total+" station and research icons");
         }
 
         internal static bool IsStation(string id) => Array.IndexOf(Buildings,id)>=0;
@@ -31,7 +38,7 @@ namespace Pudding.Slimes
             Texture2D texture=null;
             try
             {
-                var path=Path.Combine(Path.GetDirectoryName(PrincessCinema.DirectoryPath),"icons",id+".png");
+                var path=ResourceRecovery.Image("icons",id+".png");
                 var bytes=File.ReadAllBytes(path);
                 texture=new Texture2D(2,2,TextureFormat.RGBA32,true);
                 texture.wrapMode=TextureWrapMode.Clamp;

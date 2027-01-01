@@ -115,6 +115,10 @@ static class BlastTests
         for(int count=1;count<=20;count++){
             float kg=count*10;
             Near(BlastMath.BatchKg(count),kg,"TNT batch mass");
+            for(int held=0;held<=200;held++){
+                bool request=held<BlastMath.RefillBelow(count);
+                Need(request==(held<100 || held<kg),"half stock or insufficient for selected burst");
+            }
             Need(BlastMath.RequestCount(false,true,count,kg)==count,"exact stock");
             Need(BlastMath.RequestCount(false,true,count,kg-.01f)==0,"no partial batch");
             Need(BlastMath.RequestCount(true,true,count,200)==0 && BlastMath.RequestCount(true,false,count,200)==0,"no repeat");

@@ -11,7 +11,7 @@ namespace Pudding.Slimes.Chemistry
     public sealed partial class WetSeparation:KMonoBehaviour,ISim200ms
     {
         [SerializeField] private bool distiller;
-        [SerializeField] private Storage solution,additive,sediment,vapor;
+        [SerializeField] private Storage solution,additive,sediment,vapor,chamber;
         [SerializeField] private ManualDeliveryKG liquidFetch,solidFetch;
         [Serialize] private bool preferFloc; // Keep the save key. Enabled now requires a full dose.
         // Saved separately per machine. Old units default to the original water route.
@@ -22,10 +22,16 @@ namespace Pudding.Slimes.Chemistry
         internal bool BaseEditable=>machine!=null && ports!=null && power!=null && !machine.Batch.Busy &&
             (distiller?RecipeEditable && !EssenceMode:Batch.Stage==Phase.Empty && SeaEmpty);
 
+        int FeedKg=>WasteMode?150:SettlingBatchKg;
+        // Append after the wastewater tank. Old saves have the active batch
+        // in the original inlet and must keep the first seven storage indices.
+        internal void InstallChamber()=>chamber=Bin(gameObject,SettlingBatchKg);
+
         void ConfigureSettler()
         {
             sediment.capacityKg=WasteMode?25:SedimentKg+1;
-            ports.SetMaterial(SettlerFeed,DilutionId,WasteMode?150:SettlingBatchKg);
+            chamber.capacityKg=FeedKg;
+            ports.SetMaterial(SettlerFeed,DilutionId,FeedKg);
             ports.SetMaterial(SettledLiquid,NutrientId,WasteMode?125:PlantMode?PlantBlend.OilKg:SeaMode?Seawater.WaterKg:80);
         }
 
@@ -136,6 +142,8 @@ namespace Pudding.Slimes.Chemistry
                 if(vapor==null || residue==null || vapor==residue)return ports.InvalidLayout("distiller vapor or residue");
             }else{
                 solution=ports.Local(config.solution);
+                chamber=ports.Local(config.chamber);
+                if(chamber==null || chamber==solution)return ports.InvalidLayout("settler chamber");
                 additive=ports.Local(config.additive);
                 sediment=ports.Local(config.sediment);
                 liquidFetch=ports.Local(config.liquidFetch);
@@ -176,7 +184,10 @@ namespace Pudding.Slimes.Chemistry
             bool fill=run && phase==Phase.Empty;
             bool drain=run && phase==Phase.Drain;
             if(!distiller){
-                ports.Gate(SettlerFeed,fill);
+                // The inlet has space for one future batch, including while
+                // the current products are waiting for a clear outlet.
+                ports.Gate(SettlerFeed,run && phase!=Phase.Fill &&
+                    (phase!=Phase.Process || chamber.GetMassAvailable(DilutionId)>=FeedKg));
                 meshFetch.Pause(!run || Mesh!=null,"Settling filter");
                 // ManualDeliveryKG checks stock < refillMass and orders the capacity deficit.
                 // Keep outstanding deliveries alive across processing and blocked outlets.
@@ -226,6 +237,21 @@ namespace Pudding.Slimes.Chemistry
             Pose();
         }
 
+        bool SealFeed()
+        {
+            float need=FeedKg-chamber.GetMassAvailable(DilutionId);
+            if(need<=0)return true;
+            var tag=DilutionId.CreateTag();
+            if(!ReadHeat(solution,tag,need,out _))return false;
+            // Keep intact bottles and their temperature and disease data.
+            // Split only when a delivery exceeded the selected recipe size.
+            if(solution.items.Count==1 && solution.ExactMassStored()==need)
+                return solution.Transfer(solution.items[0],chamber,false,true);
+            solution.ConsumeAndGetDisease(tag,need,out float moved,out var germs,out float k);
+            if(moved>0)chamber.AddLiquid(DilutionId,moved,k,germs.idx,germs.count,false,false);
+            return chamber.GetMassAvailable(DilutionId)>=FeedKg;
+        }
+
         void RunSettler(float dt)
         {
             var b=Batch;long ticket=b.Sequence;
@@ -245,6 +271,9 @@ namespace Pudding.Slimes.Chemistry
                 b.Begin(PlantMode?PlantBlend.Id:WetIds.Settle,fast,24d/24,()=>true);
                 return;
             }
+            // The first processing tick after loading an older save also
+            // passes here. Never draw from the inlet twice for one batch.
+            if((b.Stage==Phase.Fill || b.Stage==Phase.Process) && !SealFeed())return;
             if(!b.Tick(dt,true))return;
             switch(b.Stage){
                 case Phase.Fill:
@@ -306,7 +335,7 @@ namespace Pudding.Slimes.Chemistry
             var solid=prefab==null?null:prefab.GetComponent<PrimaryElement>();
             var liquid=ElementLoader.FindElementByHash(NutrientId);
             if(solid==null || solid.MassPerUnit!=1 || solid.Element==null || liquid==null || !liquid.IsLiquid ||
-                !ReadHeat(solution,DilutionId.CreateTag(),SettlingBatchKg,out double energy,out double capacity))return false;
+                !ReadHeat(chamber,DilutionId.CreateTag(),SettlingBatchKg,out double energy,out double capacity))return false;
             if(fast){
                 if(!ReadHeat(additive,WetIds.Floc,1,out double extra,out double extraCapacity))return false;
                 energy+=extra;
@@ -323,7 +352,7 @@ namespace Pudding.Slimes.Chemistry
                 var pe=mud.GetComponent<PrimaryElement>();
                 pe.Units=mudKg;pe.Temperature=k;
                 mud.transform.SetPosition(transform.GetPosition());
-                solution.ConsumeAndGetDisease(DilutionId.CreateTag(),SettlingBatchKg,out _,out var germs,out _);
+                chamber.ConsumeAndGetDisease(DilutionId.CreateTag(),SettlingBatchKg,out _,out var germs,out _);
                 if(fast){
                     additive.ConsumeAndGetDisease(WetIds.Floc,1,out _,out var extra,out _);
                     germs=Klei.SimUtil.CalculateFinalDiseaseInfo(germs,extra);

@@ -47,6 +47,7 @@ namespace Pudding.Slimes
         internal const int MaxShotCount=(int)(DispenserCapacityKg/ShotKg);
         internal static int ShotCount(int count)=>Math.Max(1,Math.Min(MaxShotCount,count));
         internal static float BatchKg(int count)=>ShotCount(count)*ShotKg;
+        internal static float RefillBelow(int count)=>Math.Max(DispenserCapacityKg/2,BatchKg(count));
         internal static int RequestCount(bool high,bool green,int count,float stock)
             =>!high && green && stock>=BatchKg(count)?ShotCount(count):0;
         // Only secondary blasts check this. The launch fuse keeps running in flight.

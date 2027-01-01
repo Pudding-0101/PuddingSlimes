@@ -47,13 +47,13 @@ namespace Pudding.Slimes.Chemistry {
    var p=still?ChemLayouts.Distiller(go,SimHashes.Feed,SimHashes.Concentrate,10,10,10):
       ChemLayouts.Settler(go,SimHashes.Feed,10,new CellOffset(1,0),SimHashes.Diluted,
         inlet=>go.AddComponent<WetSeparation>().InstallSettler(inlet));
-   var ctrl=go.AddOrGet<WetSeparation>();if(still)ctrl.InstallStill();
+   var ctrl=go.AddOrGet<WetSeparation>();if(still)ctrl.InstallStill();else ctrl.InstallChamber();
    p.Spawn();ctrl.Spawn();
    var bins=ctrl.GetComponents<Storage>();
-   Check(bins.Length==(still?8:7),"appended gas store on still only");
+   Check(bins.Length==8,"eight storages on both devices");
    if(!still){
     Check(bins[0]==p.Tank(0) && bins[1]==ctrl.solution && bins[2]==ctrl.additive && bins[3]==ctrl.sediment &&
-      bins[4]==ctrl.sulfurBin && bins[5]==ctrl.meshSlot && bins[6]==p.Tank(2),"original five storages retain their ordinals");
+      bins[4]==ctrl.sulfurBin && bins[5]==ctrl.meshSlot && bins[6]==p.Tank(2) && bins[7]==ctrl.chamber,"chamber follows the seven original storages");
     Check(!ctrl.meshFetch.paused && ctrl.meshFetch.capacity==10 && ctrl.meshFetch.MinimumMass==10,"one 10 kg mesh requested");
     ctrl.LoadMesh();
    }
@@ -92,6 +92,43 @@ namespace Pudding.Slimes.Chemistry {
    solution.AddLiquid(alcohol?SimHashes.AlcoholGel:SimHashes.Diluted,100,300);Tick();Until(Phase.Ready);
    Check(FlocStock==9 && FlocStock<solidFetch.refillMass && !solidFetch.paused,"second lot starts replenishment before empty");
   }
+  void TwoBatches(int mode){
+   ChooseBase(mode);
+   int kg=mode==4?150:100;
+   Check(chamber.capacityKg==kg && solution.capacityKg==kg,"one batch per storage");
+   if(mode==2)additive.AddLiquid(SimHashes.Floc,2,300);
+   solution.AddLiquid(DilutionId,kg,300,1,100);
+   Until(Phase.Process);Tick(2);
+   Check(chamber.ExactMassStored()==kg && solution.ExactMassStored()==0 && !liquidFetch.paused,"open next bottle");
+   // Recreate a saved, partly completed batch from before the chamber existed.
+   double progress=Batch.Progress;
+   chamber.Transfer(chamber.items[0],solution,false,true);
+   Gates();Check(liquidFetch.paused,"legacy batch cannot receive another bottle before transfer");
+   Tick();
+   Check(Batch.Progress>progress && chamber.ExactMassStored()==kg && solution.ExactMassStored()==0,"legacy batch continues once");
+   power.IsOperational=false;Tick();Check(liquidFetch.paused,"disabled intake");
+   power.IsOperational=true;Tick();Check(!liquidFetch.paused,"restore intake");
+   solution.AddLiquid(DilutionId,kg,320,1,700);
+   ports.Select(0,Route.Pipe);
+   Until(Phase.Drain);Tick(40);
+   Check(ports.Stored(0)>0 && Batch.Sequence==1 && Mesh.Remaining==49 && chamber.ExactMassStored()==0,"blocked drain consumes one lot");
+   var output=ports.Tank(0).items[0].GetComponent<PrimaryElement>();
+   var next=solution.items[0].GetComponent<PrimaryElement>();
+   Check(output.Temperature==300 && output.DiseaseCount<=100 && next.Mass==kg && next.Temperature==320 &&
+     next.DiseaseCount==700,"isolate heat, germs and mass");
+   ports.Select(0,Route.Bottle);Until(Phase.Empty);Until(Phase.Process);
+   Check(Batch.Sequence==2 && chamber.GetMassAvailable(DilutionId)==kg && solution.ExactMassStored()==0,"next lot begins without more delivery");
+   Until(Phase.Ready);
+   Check(Mesh.Remaining==48 && chamber.ExactMassStored()==0 && ports.Tank(0).items[0].GetComponent<PrimaryElement>().Temperature>319,
+     "second lot processed once at its own temperature");
+  }
+  void ExcessFeed(){
+   solution.AddLiquid(DilutionId,110,300,1,110);
+   Until(Phase.Process);
+   Check(chamber.ExactMassStored()==100 && solution.ExactMassStored()==10,"overdelivery split without loss");
+   Until(Phase.Empty);ChooseBase(1);
+   Check(solution.dropped==10 && chamber.ExactMassStored()==0,"return only surplus on recipe change");
+  }
   void Settling(bool fast){
    Check(IsSettler && !PreferFloc && solidFetch.paused,"settler default is natural");
    PreferFloc=true;Check(!solidFetch.paused && PreferFloc,"enable floc delivery immediately");
@@ -124,16 +161,16 @@ namespace Pudding.Slimes.Chemistry {
    Check(Batch.Stage==Phase.Empty && !solidFetch.paused && additive.ExactMassStored()==.5f,"partial reagent waits");
    additive.AddLiquid(SimHashes.Floc,.5f,300,1,1);
    Tick();Until(Phase.Process);ChooseBase(1);
-   Check(SeaMode && Batch.Accelerated && Batch.Remaining==20 && !solidFetch.paused && liquidFetch.paused,"locked sea batch");
+   Check(SeaMode && Batch.Accelerated && Batch.Remaining==20 && !solidFetch.paused && !liquidFetch.paused && chamber.GetMassAvailable(SeaHash)==100,"locked sea batch with open inlet");
    Tick(40);double saved=Batch.Progress;
    additive.items.Clear();Tick(110);
-   Check(Batch.Progress==saved && !solidFetch.paused && SeaMass==100,"missing in-flight reagent pauses and reorders");
+   Check(Batch.Progress==saved && !solidFetch.paused && chamber.GetMassAvailable(SeaHash)==100,"missing in-flight reagent pauses and reorders");
    power.IsOperational=false;Tick();Check(solidFetch.paused,"disabled tank suspends delivery");
    additive.AddLiquid(SimHashes.Floc,1,300,1,1);power.IsOperational=true;
    sulfurBin.capacityKg=9;Tick(110);
-   Check(Batch.Stage==Phase.Process && SeaMass==100 && additive.ExactMassStored()==1 && ports.Stored(0)==0,"blocked product storage preserves both inputs");
+   Check(Batch.Stage==Phase.Process && chamber.GetMassAvailable(SeaHash)==100 && additive.ExactMassStored()==1 && ports.Stored(0)==0,"blocked product storage preserves both inputs");
    sulfurBin.capacityKg=10;ports.Select(0,Route.Pipe);Until(Phase.Ready);
-   Check(SeaMass==0 && additive.ExactMassStored()==0 && !solidFetch.paused,"single charge on completed lot");
+   Check(SeaMass==0 && chamber.ExactMassStored()==0 && additive.ExactMassStored()==0 && !solidFetch.paused,"single charge on completed lot");
    var bin=ports.Tank(0);
    Check(bin.GetMassAvailable(SimHashes.DirtyWater)==85 && sulfurBin.GetMassAvailable(SimHashes.Sulfur)==10 &&
      sediment.GetMassAvailable(MudHash)==6,"85 + 10 + 6 = 100 + 1");
@@ -182,8 +219,11 @@ namespace Pudding.Slimes.Chemistry {
     additive.AddLiquid(SimHashes.Floc,1,300);Tick();
    }
    Check(Batch.Stage==Phase.Fill && liquidFetch.paused,"full lot started");
+   Until(Phase.Process);flow.Tick();
+   Check(solution.ExactMassStored()==5 && flow.GetContents(cell).mass==0 &&
+     chamber.GetMassAvailable(feed)==100,"piped feed replenishes only the next lot during processing");
    Until(Phase.Ready);flow.Tick();
-   Check(solution.ExactMassStored()==0 && flow.GetContents(cell).mass==5,"no refill during separation");
+   Check(solution.ExactMassStored()==5 && chamber.ExactMassStored()==0,"use only the current charge");
    SimHashes target=mode==2?SimHashes.DirtyWater:mode==1?SimHashes.AlcoholFeed:SimHashes.Feed;
    Check(ports.Tank(0).GetMassAvailable(target)==(mode==2?85:80),"correct output for each solvent");
    Until(Phase.Empty);flow.Tick();Check(solution.ExactMassStored()==5,"remaining feed available for next lot");
@@ -248,7 +288,7 @@ namespace Pudding.Slimes.Chemistry {
    meshSlot.Store(saved.gameObject,true,false,false);
    var waste=ports.Tank(2);waste.capacityKg=59;
    Tick(1510);
-   Check(Batch.Stage==Phase.Process && Mesh.Remaining==50 && solution.ExactMassStored()==100 &&
+   Check(Batch.Stage==Phase.Process && Mesh.Remaining==50 && chamber.ExactMassStored()==100 &&
       ports.Stored(0)==0 && sediment.ExactMassStored()==0,"insufficient waste space cannot commit or wear");
    waste.capacityKg=60;ports.Select(0,Route.Pipe);ports.Select(2,Route.Pipe);
    Until(Phase.Ready);
@@ -365,7 +405,7 @@ namespace Pudding.Slimes.Chemistry {
    solution.AddLiquid(AmmoniaMatter.Effluent,1,298);Tick();Until(Phase.Process);
    ChooseBase(0);Check(WasteMode && Batch.Remaining==300,"locked effluent");
    sediment.capacityKg=24;Tick(1505);
-   Check(Batch.Stage==Phase.Process && solution.ExactMassStored()==150 && Mesh.Remaining==50,"blocked effluent preserves input and mesh");
+   Check(Batch.Stage==Phase.Process && chamber.ExactMassStored()==150 && Mesh.Remaining==50,"blocked effluent preserves input and mesh");
    sediment.capacityKg=25;Tick();
    Check(Batch.Stage==Phase.Ready && solution.ExactMassStored()==0 && Mesh.Remaining==49 &&
      sediment.GetMassAvailable(MudHash)==25 && ports.Tank(0).GetMassAvailable(SimHashes.DirtyWater)==125,"125 + 25 single settlement");
@@ -391,7 +431,9 @@ namespace Pudding.Slimes.Chemistry {
    ExerciseStill();
    ExerciseExtraction();
    Setup(false).PlantRoute();Setup(false).FilterCycle();
-   Setup(false).OneBottle();
+   Setup(false).OneBottle();Setup(false).ExcessFeed();
+   for(int i=0;i<5;i++)Setup(false).TwoBatches(i);
+   Console.WriteLine("PASS five settling modes with buffered feed, legacy storage, blocked drain and thermal isolation");
    for(int i=0;i<3;i++)Setup(false).PipedSettling(i);
    for(int i=0;i<2;i++)Setup(false).StationToTank(i);
    foreach(bool prefer in new[]{false,true})

@@ -15,8 +15,8 @@ namespace Pudding.Slimes.Chemistry
         internal const string Nitride="PuddingTitaniumNitride";
         internal static readonly PulseOrder Culture=new PulseOrder(PulseDrive.Blast,PopTrial.AttemptKg,
             new[]{new Item(PopTrial.Input,1)},new[]{new Item(PopTrial.Output,1)},PopTrial.Seconds,
-            Pick("按成功产出的晶体数下单。最多预存 200 kg TNT，备足 10 kg 即可开始，每轮消耗 10 kg TNT，首次成功率 2%，每次失败增加 2 个百分点并重试。TNT 不足时暂停，补足后继续。每枚成品直接落地。",
-                "Queue the number of crystals to produce. The reactor stocks up to 200 kg of TNT. Each attempt can start with just 10 kg and consumes that amount. Success starts at 2% and rises by 2 percentage points per failure. Retries pause until enough TNT arrives. Each crystal drops on the floor."));
+            Pick("按成功产出的晶体数下单。TNT 库存低于 100 kg 时请求补至 200 kg，备足 10 kg 即可开始，每轮消耗 10 kg TNT，首次成功率 2%，每次失败增加 2 个百分点并重试。TNT 不足时暂停，补足后继续。每枚成品直接落地。",
+                "Queue the number of crystals to produce. Below 100 kg of TNT, the reactor requests a refill to 200 kg. Each attempt can start with just 10 kg and consumes that amount. Success starts at 2% and rises by 2 percentage points per failure. Retries pause until enough TNT arrives. Each crystal drops on the floor."));
         internal static readonly PulseOrder[] Catalog={
             new PulseOrder(PulseDrive.Electric,1,new[]{new Item(BionicParts.Titanium,77),new Item(VentMatter.Gas,23)},
                 new[]{new Item(Nitride,100)},40,Pick("用电脉冲使钛与瓶装氮气反应，合成氮化钛。","Use an electric pulse to react Titanium with bottled Nitrogen and produce Titanium Nitride.")),
@@ -98,7 +98,7 @@ namespace Pudding.Slimes.Chemistry
             Strings.Add(key+"EFFECT",Instructions);
             SlimeBuildMenu.AddChemical(PulseReactorConfig.ID);
         }
-        internal static string Instructions=>Fmt("• 电击配方消耗满生物电池，完成后返还等量空电池。\n• 在配方中选择「培养苦力怕晶体」，设置产量或持续生产。每枚成品需要 1 枚炽钢史莱姆晶体。\n• 每轮 {0} 秒，完成时消耗 {1} kg TNT。首次成功率 2%，每次失败增加 2 个百分点并自动重试。\n• 每成功一次立即掉出 1 枚晶体。TNT 不足会暂停，补足后继续。取消订单退回原料并保留失败次数。\n• 爆震仅限舱内，无法用于发电。",
+        internal static string Instructions=>Fmt("• 电击配方消耗满-生物电池，完成后返还等量空电池。\n• 在配方中选择「培养苦力怕晶体」，设置产量或持续生产。每枚成品需要 1 枚炽钢史莱姆晶体。\n• 每轮 {0} 秒，完成时消耗 {1} kg TNT。首次成功率 2%，每次失败增加 2 个百分点并自动重试。\n• 每成功一次立即掉出 1 枚晶体。TNT 不足会暂停，补足后继续。取消订单退回原料并保留失败次数。\n• 爆震仅限舱内，无法用于发电。",
             "• Electric recipes return one empty cell per charged cell used.\n• Choose Culture Creeper Crystal and set a quantity or select continuous production. Each crystal requires one Blazing Steel Slime Crystal.\n• Each {0} s attempt costs {1} kg of TNT on completion. The first attempt has a 2% chance. Each failure adds 2 percentage points and starts a retry.\n• Each success drops one crystal. Culture pauses until enough TNT arrives. Cancel to return unused materials and keep the failure count.\n• The sealed blast cannot power generators.",
             PopTrial.Seconds,PopTrial.AttemptKg);
     }
@@ -233,6 +233,16 @@ namespace Pudding.Slimes.Chemistry
     [HarmonyPatch(typeof(ComplexFabricator),"UpdateOpenOrders")]
     internal static class PulseStock
     {
+        // Only opening a new delivery observes the low-water mark. A bionic
+        // already filling a native order may finish it up to the full reserve.
+        internal static float Target(float held)=>held<PulseCultureSupply.ReserveKg/2f?PulseCultureSupply.ReserveKg:held;
+        static float OpenAmount(Item item,ComplexFabricator machine)
+        {
+            if(machine is PulseFabricator && item.material==PopTrial.Token)
+                return Target(machine.inStorage?.GetAmountAvailable(item.material)??0f);
+            return item.amount;
+        }
+
         internal static float FetchAmount(Item item,ComplexFabricator machine)
         {
             return machine is PulseFabricator && item.material==PopTrial.Token
@@ -242,7 +252,7 @@ namespace Pudding.Slimes.Chemistry
         static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             var amount=AccessTools.PropertyGetter(typeof(Item),nameof(Item.amount));
-            var fetch=AccessTools.Method(typeof(PulseStock),nameof(FetchAmount));
+            var fetch=AccessTools.Method(typeof(PulseStock),nameof(OpenAmount));
             foreach(var code in instructions){
                 if(code.Calls(amount)){
                     yield return new CodeInstruction(System.Reflection.Emit.OpCodes.Ldarg_0).MoveLabelsFrom(code);

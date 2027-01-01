@@ -1,0 +1,58 @@
+# MoreFood_KFC. Only bottled juices are standalone drinks.
+drinks:
+  PuddingBubbleberryPulp:
+    category: other
+    hydration_per_kg: 35
+    max_serve_mass: 2
+    effect:
+      id: PuddingDrinkBerry
+      name: 莓香
+      duration: 300
+      modifiers:
+        - attribute: QualityOfLife
+          value: 1
+  PuddingLemonPulp:
+    category: other
+    hydration_per_kg: 35
+    max_serve_mass: 2
+    effect:
+      id: PuddingDrinkLemon
+      name: 柠香提神
+      duration: 300
+      modifiers:
+        - attribute: Learning
+          value: 1
+  PuddingCoconutJuice:
+    category: other
+    hydration_per_kg: 45
+    max_serve_mass: 2
+    effect:
+      id: PuddingDrinkCoconut
+      name: 椰香舒缓
+      duration: 300
+      modifiers:
+        - attribute: StressDelta
+          value: -0.008333
+  # Counted Edibles must retain calories and freshness. Hydrate on eating only.
+  PuddingLemonCoconutDew:
+    food_only: true
+    hydration_per_kg: 50
+    max_serve_mass: 1
+    effect:
+      id: PuddingDrinkDew
+      name: 清凉椰露
+      duration: 600
+      modifiers:
+        - attribute: Athletics
+          value: 1
+  PuddingFruitPunch:
+    food_only: true
+    hydration_per_kg: 45
+    max_serve_mass: 1
+    effect:
+      id: PuddingDrinkPunch
+      name: 缤纷果香
+      duration: 600
+      modifiers:
+        - attribute: QualityOfLife
+          value: 2

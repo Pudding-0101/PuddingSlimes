@@ -86,24 +86,6 @@ namespace Pudding.Slimes
 
     public sealed partial class BionicLeash
     {
-        static readonly HashSet<string> royalMachines=new HashSet<string>{
-            "PuddingBasicChemicalStation","PuddingAdvancedChemicalStation","ChemicalRefinery",
-            "Apothecary","AdvancedApothecary","OrbitalResearchCenter","ClothingAlterationStation",
-            "GenericFabricator",BionicParts.Bench,BionicParts.Assembly,BionicParts.Ruin
-        };
-        static readonly HashSet<string> scienceJobs=new HashSet<string>{
-            "ResearchCenter","NuclearResearchCenterWorkable","RoyalLab","Telescope",
-            "ClusterTelescopeWorkable","ClusterTelescopeIdentifyMeteorWorkable",
-            "ArtifactAnalysisStationWorkable","GeneticAnalysisStationWorkable",
-            "GeoTunerWorkable","GeoTunerSwitchGeyserWorkable","MissionControlWorkable",
-            "MissionControlClusterWorkable","Studyable","POITechItemUnlockWorkable",
-            "FossilExcavationWorkable","FossilMineWorkable","MajorDigSiteWorkable","MinorDigSiteWorkable"
-        };
-        static readonly HashSet<string> industrialJobs=new HashSet<string>{
-            "CrystalHarvest","OilRefinery","OilWellCap","IceKettleWorkable","CompostWorkable",
-            "FoodDehydratorWorkableEmpty","EmptyConduitWorkable","EmptySolidConduitWorkable",
-            "EmptyMilkSeparatorWorkable"
-        };
         [Serialize] int researchRank=3;
         readonly Dictionary<Workable,Chore> royalTasks=new Dictionary<Workable,Chore>();
         Chore royalTask;
@@ -148,9 +130,6 @@ namespace Pudding.Slimes
         }
         static readonly System.Reflection.MethodInfo succeed=AccessTools.Method(typeof(StandardChoreBase),"Succeed");
         static readonly System.Reflection.FieldInfo endCallback=AccessTools.Field(typeof(StandardChoreBase),"onEnd");
-        static bool ResearchJob(Component site)=>site!=null && (site is IResearchCenter || scienceJobs.Contains(site.GetType().Name) ||
-            site is ComplexFabricator && site.gameObject.PrefabID()=="OrbitalResearchCenter");
-        internal static bool RoyalMachineId(string id)=>royalMachines.Contains(id);
         bool RoyalMachine(ComplexFabricator f){
             if(tier!=4 || f==null || f.Workable==null || f.HasWorker || !f.duplicantOperated ||
                 !RoyalMachineId(f.gameObject.PrefabID().Name) || f.Workable.GetWorker()!=null)return false;

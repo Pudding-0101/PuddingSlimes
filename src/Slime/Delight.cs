@@ -59,11 +59,13 @@ namespace Pudding.Slimes
             public Instance(Chore<Instance> chore,Def def):base(chore,def)
             { chore.AddPrecondition(ChorePreconditions.instance.CheckBehaviourPrecondition,Delight.Work); }
         }
-        public State happy,done;
+        public State happy,bath,done;
         public override void InitializeStates(out BaseState start)
         {
             start=happy;
-            happy.Enter(s=>s.GetComponent<Delight>().Consume()).PlayAnim("react_happy").OnAnimQueueComplete(done);
+            bath.Enter(s=>s.GetComponent<Delight>().Consume()).PlayAnim("bubble_bath").OnAnimQueueComplete(done);
+            happy.EnterTransition(bath,s=>s.GetComponent<SlimeLife>()?.InBath==true)
+                .Enter(s=>s.GetComponent<Delight>().Consume()).PlayAnim("react_happy").OnAnimQueueComplete(done);
             done.BehaviourComplete(Delight.Work);
         }
     }

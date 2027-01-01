@@ -46,6 +46,21 @@ namespace SlimeCI {
             Mark(method);
             return true;
         }
+        // Each building gets one native menu and codex owner. Extra tabs are display shortcuts.
+        static void CheckPlanOwners() {
+            const string reactor="PuddingAlgaeReactor";
+            var ids=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(var plan in TUNING.BUILDINGS.PLANORDER)
+                foreach(var row in plan.buildingAndSubcategoryData) {
+                    string id=row.Key;
+                    if(string.IsNullOrEmpty(id) || !id.StartsWith("Pudding",StringComparison.Ordinal))continue;
+                    if(!ids.Add(id))throw new InvalidOperationException("Duplicate native building entry "+id);
+                    if(id==reactor && plan.category!=new HashedString("Oxygen"))
+                        throw new InvalidOperationException("Wrong photobioreactor owner");
+                }
+            if(!ids.Contains(reactor))throw new InvalidOperationException("Missing photobioreactor");
+            UnityEngine.Debug.Log("[SlimeCI] Unique building owners="+ids.Count+" photobioreactor=Oxygen");
+        }
         void Update() {
             if(Time.realtimeSinceStartup < after)return;
             try {
@@ -81,6 +96,7 @@ namespace SlimeCI {
                     if(!Game.Instance || !SaveLoader.Instance || Grid.CellCount<=0 ||
                        !ClusterManager.Instance || ClusterManager.Instance.WorldContainers.Count==0)
                         throw new InvalidOperationException("World unloaded");
+                    CheckPlanOwners();
                     Mark("PASS "+mode+" cells="+Grid.CellCount+" worlds="+ClusterManager.Instance.WorldContainers.Count);
                     enabled=false;
                 }

@@ -14,6 +14,7 @@ namespace Pudding.Slimes
             Bio = "PuddingRoyalBiology", Space = "PuddingRoyalSpace", Point = "PuddingRoyalResearch";
         internal static readonly string[] Ids = { Root, Metal, Bio, Space };
         internal static bool Open => Db.Get().Techs.TryGet(Root)?.IsComplete() == true;
+        internal static bool CanSelect(Tech tech) => tech==null || !Ids.Contains(tech.Id) || Open;
 
         // A saved reunion may predate the native research record.
         public static void OnReunion()
@@ -50,7 +51,8 @@ namespace Pudding.Slimes
             float x = layout.Max(t=>t.center.x);
             float step = Mathf.Max(420f,anchor.width+120f);
             string[] names = {SlimeText.Pick("皇族知识","Royal Knowledge"),SlimeText.Pick("皇家冶金","Royal Metallurgy"),SlimeText.Pick("皇家生物技术","Royal Biotechnology"),SlimeText.Pick("皇家航天技术","Royal Spaceflight")};
-            string[] desc = {SlimeText.Pick("皇后和公主重逢时解锁史莱姆研究台。","Reunite the Queen and the Princess to unlock the Slime Research Station."),SlimeText.Pick("在分子熔炉中冶炼皇家合金。","Forge Royal Alloy in the Molecular Forge."),SlimeText.Pick("解锁高级培养皿和晶体保育柜。","Unlock the Advanced Culture Dish and Crystal Nursery."),SlimeText.Pick("用星尘驱动火箭。\n扩充载货、采矿和居住空间。","Power rockets with Stardust.\nExpand cargo, mining and living space.")};
+            string[] desc = {SlimeText.Pick("皇后与公主重逢时自动完成，解锁史莱姆研究台。","Completes automatically when the Queen and Princess reunite, unlocking the Slime Research Station."),SlimeText.Pick("在分子熔炉中冶炼皇家合金。","Forge Royal Alloy in the Molecular Forge."),SlimeText.Pick("解锁高级培养皿和晶体保育柜。","Unlock the Advanced Culture Dish and Crystal Nursery."),SlimeText.Pick("用星尘驱动火箭。\n扩充载货、采矿和居住空间。","Power rockets with Stardust.\nExpand cargo, mining and living space.")};
+            string requirement=SlimeText.Pick("需先让皇后与公主重逢，解锁「皇族知识」。","Reunite the Queen and Princess to unlock Royal Knowledge first.");
             string[][] unlocks = {new[]{RoyalLabConfig.ID,RoyalKnowledge.Point},new[]{"PuddingRoyalAlloy",RoyalBlastGeneratorConfig.ID},new[]{"PuddingAdvancedDish","PuddingNursery"},RocketSpecs.Ids.Concat(new[]{StarGateConfig.ID,StarFreightConfig.ID}).ToArray()};
             string[] types = {"basic","advanced","nuclear","orbital",RoyalKnowledge.Point};
             int[,] costs = {{0,0,0,0,1},{50,70,40,30,50},{70,100,80,50,100},{150,150,100,100,150}};
@@ -58,7 +60,7 @@ namespace Pudding.Slimes
             {
                 string k="STRINGS.RESEARCH.TECHS."+ids[i].ToUpperInvariant();
                 Strings.Add(k+".NAME",names[i]);
-                Strings.Add(k+".DESC",desc[i]);
+                Strings.Add(k+".DESC",i==0 ? desc[i] : desc[i]+"\n"+requirement);
                 var prices = new Dictionary<string,float>();
                 for(int j=0;j<5;j++) if(costs[i,j]>0) prices.Add(types[j],costs[i,j]);
                 var t = new Tech(ids[i],new List<string>(unlocks[i]),__instance,prices);
@@ -115,30 +117,19 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(Research),nameof(Research.SetActiveResearch))]
     internal static class RoyalGate
     {
-        static bool Prefix(Tech tech) => tech==null || !RoyalKnowledge.Ids.Contains(tech.Id) || RoyalKnowledge.Open;
+        static bool Prefix(Tech tech) => RoyalKnowledge.CanSelect(tech);
     }
 
-    [HarmonyPatch(typeof(ResearchScreen),"OnShow")]
-    internal static class RoyalVisibility
+    // OnResearchClicked cancels the current queue before calling SetActiveResearch.
+    // Keep the entry interactive for hover, prerequisite lines and sidebar navigation.
+    [HarmonyPatch(typeof(ResearchEntry),"OnResearchClicked")]
+    internal static class RoyalEntryGate
     {
-        static void Postfix(ResearchScreen __instance, bool show)
+        static bool Prefix(Tech ___targetTech,KToggle ___toggle)
         {
-            if(!show) return;
-            bool visible=RoyalKnowledge.Open;
-            foreach(var id in RoyalKnowledge.Ids)
-            {
-                var tech=Db.Get().Techs.TryGet(id);
-                if(tech==null) continue;
-                var entry=__instance.GetEntry(tech);
-                if(entry==null) continue;
-                // ResearchScreen keeps every entry in its hover loop. Deactivating
-                // a locked node before OnSpawn prevents techLineMap initialization
-                // and also stops the two-frame prerequisite line setup.
-                var group=entry.gameObject.AddOrGet<CanvasGroup>();
-                group.alpha=visible?1f:0f;
-                group.interactable=visible;
-                group.blocksRaycasts=visible;
-            }
+            if(RoyalKnowledge.CanSelect(___targetTech)) return true;
+            ___toggle.isOn=false;
+            return false;
         }
     }
 
@@ -208,9 +199,13 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(ResearchScreenSideBar),"GetTechMatchScore")]
     internal static class RoyalSidebar
     {
-        static void Postfix(string techID,ref int __result)
+        // The root has no tech prerequisites, but only the reunion can complete it.
+        static readonly System.Reflection.FieldInfo Filter=AccessTools.Field(typeof(ResearchScreenSideBar),"completionFilter");
+
+        static void Postfix(ResearchScreenSideBar __instance,string techID,ref int __result)
         {
-            if(RoyalKnowledge.Ids.Contains(techID) && !RoyalKnowledge.Open) __result=0;
+            if(__result>0 && techID==RoyalKnowledge.Root && Filter?.GetValue(__instance)?.ToString()=="Available")
+                __result=0;
         }
     }
 

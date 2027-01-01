@@ -1,5 +1,8 @@
 # 史莱姆 · PuddingSlimes
 
+**[0.8.3 · 泡泡史莱姆与藻类光合反应器](docs/updates/0.8.3.md)**
+[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.3/PuddingSlimes-0.8.3.zip) · [安装说明](mod/INSTALL.txt)
+
 **[0.8.2 · 气态相变、TNT 发射保护与启动优化](docs/updates/0.8.2.md)**
 
 **[0.8.1 · 原版启动修复](docs/updates/0.8.1.md)**
@@ -18,9 +21,9 @@
 **[0.7.0 补充更新 · 种子补给与新餐点](docs/updates/0.7.0-food.md)**
 所有开局均有机会从打印舱获得六种种植材料。普通史莱姆凝胶可以配制稀释凝胶液，厨房新增两道甜点和两款果饮。
 
-**主分支已更新至 [0.7.0 化学&酿造](docs/updates/0.7.0.md)。** 从湿谷和硫磺海采集原料，研究化学与酿酒技术，在无限贸易站出售成品。分馏塔尚未开放。
+**[0.7.0 化学&酿造](docs/updates/0.7.0.md)** 从湿谷和硫磺海采集原料，研究化学与酿酒技术，在无限贸易站出售成品。分馏塔尚未开放。
 
-请按[构建说明](BUILD.md)生成 0.7.0 本地包。下方的 GitHub 下载链接仍指向 0.6.1。升级前请备份存档，同时只启用一份模组。
+本地编译请参考[构建说明](BUILD.md)。升级前请备份存档，工坊版和本地版只启用一份。
 
 [工坊介绍与配图](docs/workshop/0.7.0/Workshop-zh.md) · [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3860300081)
 
@@ -38,8 +41,8 @@
 | 用途 | 获取方式 |
 |---|---|
 | 参与开发 | 浏览 [C# 源码](src)、[测试](tests) 和 [构建说明](BUILD.md)，或克隆本仓库的 `main` 分支 |
-| 下载固定版本的源码 | [Slime-0.6.1-R34-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.6.1/Slime-0.6.1-R34-Source.zip) |
-| 直接安装原试玩版 | [Slime-0.6.1-Playtest.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.6.1/Slime-0.6.1-Playtest.zip) · [版本说明](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1) |
+| 下载 0.8.3 源码 | [PuddingSlimes-0.8.3-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.3/PuddingSlimes-0.8.3-Source.zip) |
+| 直接安装 0.8.3 | [PuddingSlimes-0.8.3.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.3/PuddingSlimes-0.8.3.zip) · [安装指南](mod/INSTALL.txt) |
 
 ## 协作与自动检查
 

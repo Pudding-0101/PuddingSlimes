@@ -10,6 +10,9 @@ FAILURES = {
     'exception': r'(?m)^(?:\[[^\]\n]+\]\s*)*(?:[\w.+]+\.)?\w*Exception(?:\x60\d+)?:|Unhandled exception|ReflectionTypeLoadException',
     'crash': r'Crash!!!|Fatal error|access violation|a crash has been intercepted|native crash detected',
     'game': r'\[ERROR\]|\[ASSERT\]|\[SlimeCI\] FAIL|Couldn.t load \[|Couldn.t start new game',
+    'slime-art': (r'\[PuddingSlimes\] (?:Cannot (?:load|restore) |Using atlas for )'
+                  r'|pudding_\w+_kanim\b[^\n]*tex count:\s*\[0\]'
+                  r'|tex count:\s*\[0\][^\n]*pudding_\w+_kanim\b'),
 }
 
 
@@ -39,11 +42,15 @@ def validate(text, version, target, active, mode='menu', engine='oni', extras=()
         problems.append('target')
     if text.count('Loading MOD dll: PuddingSlimes.dll')!=1:
         problems.append('dll')
+    count = 19 if version in ("0.8.0", "0.8.1") else 20
     markers = ['[PuddingSlimes] '+version+' loaded', '[PuddingSlimes] Database patches ready',
-               '[PuddingSlimes] registered 19 adults', '[PuddingSlimes] registered 19 babies','-- MAIN MENU --']
+               f'[PuddingSlimes] registered {count} adults', f'[PuddingSlimes] registered {count} babies','-- MAIN MENU --']
     positions=[text.find(s) for s in markers]
     if any(text.count(s)!=1 for s in markers) or positions!=sorted(positions):
         problems.append('initialization')
+    icons = re.findall(r'\[PuddingSlimes\] Registered (\d+)/(\d+) station and research icons', text)
+    if not icons or any(int(ok) == 0 or int(ok) != int(total) for ok, total in icons):
+        problems.append('slime-icons')
     if mode=='menu':
         if '-- GAME --' in text or 'Loading save file:' in text:
             problems.append('unexpected-save')

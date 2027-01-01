@@ -8,6 +8,14 @@ namespace Pudding.Slimes
 {
     static class Variants
     {
+        // Apply after the game derives the prefab's initial temperature from the original midpoint.
+        internal static void ConfigureColdTolerance(Species species, CritterTemperatureMonitor.Def climate)
+        {
+            if(species.Key!="Resin")return;
+            climate.temperatureColdUncomfortable=273.15f+Species.ResinComfortMinC;
+            climate.temperatureColdDeadly=273.15f+Species.ResinSurvivalMinC;
+        }
+
         public static void Configure(GameObject go,Species s,bool baby,List<Diet.Info> diet)
         {
             void Feed(string food,float kg,string output=null,float ratio=0)
@@ -22,6 +30,7 @@ namespace Pudding.Slimes
                             eat_anims:s.Prefers(feed)?PreferredMeal.Anims:null));
                     break;
                 case "Lightning": case "Cat": case "Experiment": case "Starlight": case "Pudding": break;
+                case "Bubble": Feed("Polypropylene",20,"PuddingFoamGel",1f); break;
                 case "Mossy": Feed("Dirt",20); Feed("PuddingPlasticFeed",1); break;
                 case "Resin":
                     foreach(string liquid in s.Crops)
@@ -109,6 +118,32 @@ namespace Pudding.Slimes
         [Serialize] float batch,oxygen,queued;
         bool pending;
         AttributeModifier darkness;
+        static readonly Tag bubbleEgg=new Tag("PuddingBubbleSlimeCrystal");
+        internal static float BubbleTransfer(float parentWeight,float delta) =>
+            parentWeight<=delta+.000001f ? parentWeight : delta;
+        bool ShiftToBubble(float delta)
+        {
+            var fertility=gameObject.GetSMI<FertilityMonitor.Instance>();
+            if(fertility?.breedingChances==null)return false;
+            FertilityMonitor.BreedingChance parent=null,child=null;
+            foreach(var chance in fertility.breedingChances){
+                if(chance.egg==bubbleEgg)child=chance;
+                else if(chance.egg==species.Egg)parent=chance;
+            }
+            if(parent==null)return false;
+            if(child==null){
+                child=new FertilityMonitor.BreedingChance{egg=bubbleEgg,weight=0};
+                fertility.breedingChances.Add(child);
+            }
+            // AddBreedingChance normalizes all weights. Transfer from the parent
+            // first so each minute really adds one percentage point.
+            float transfer=BubbleTransfer(parent.weight,delta);
+            if(transfer>0){
+                parent.weight-=transfer;
+                fertility.AddBreedingChance(bubbleEgg,transfer);
+            }
+            return true;
+        }
         void Increase(string key,float amount)
         {
             gameObject.GetSMI<FertilityMonitor.Instance>()?.AddBreedingChance("Pudding"+key+"SlimeCrystal",amount);

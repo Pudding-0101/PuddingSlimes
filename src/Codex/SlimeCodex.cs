@@ -20,7 +20,9 @@ namespace Pudding.Slimes
             foreach(var s in Species.Creatures)
                 if(string.Equals(label,s.Name,StringComparison.OrdinalIgnoreCase))return s.Id;
             foreach(var m in SlimeGuide.Materials)
-                if(string.Equals(label,m.Name,StringComparison.OrdinalIgnoreCase))return m.Id;
+                if(string.Equals(label,m.Name,StringComparison.OrdinalIgnoreCase) ||
+                    ((m.Id==FossilLockerConfig.Battery || m.Id==Chemistry.PulseOrder.FullCell) &&
+                     string.Equals(label,m.Name.Replace("-",""),StringComparison.OrdinalIgnoreCase)))return m.Id;
             return null;
         }
         static void Prefix(ref string id)
@@ -121,7 +123,7 @@ namespace Pudding.Slimes
         private static readonly Regex Tokens=new Regex(@"\[([A-Za-z0-9_]+)\]");
         internal static string Link(string id)
         {
-            bool native=Array.IndexOf(SlimeElementGuide.Ids,id)>=0 || FruitKitchen.JuiceIngredient(id);
+            bool native=id==FoamMatter.Foam || Array.IndexOf(SlimeElementGuide.Ids,id)>=0 || FruitKitchen.JuiceIngredient(id);
             string pageId=native?SlimeElementGuide.Page(id):CodexCache.FormatLinkID(id);
             if(CodexCache.entries!=null){
                 string name=CodexCache.entries.TryGetValue(pageId,out var loaded)?loaded.name:CodexCache.FindSubEntry(pageId)?.name;
@@ -153,6 +155,7 @@ namespace Pudding.Slimes
         // The prefab still uses its detailed electrical status text outside the Codex.
         internal static string Special(Species s)
         {
+            if(s.Bubble)return SlimeText.Pick("泡泡史莱姆吃塑料，吐出等质量的泡沫凝胶。成体基础代谢每周期消耗 20 kg 塑料，幼体 2 kg。","Bubble Slimes turn Plastic into an equal mass of Foam Gel. Base consumption is 20 kg per cycle for adults and 2 kg for hatchlings.");
             if(s.Lightning) return LightningCharge+SlimeText.Pick("\n不吃普通食物。\n清晨储能低于 85% 时会气鼓鼓，当天拒绝发电，仍可饮奶、拥抱。","\nIt ignores ordinary food.\nBelow 85% charge at dawn, it sulks and refuses to generate power for the day, but can still drink milk and hug.");
             return CritterIntro(s);
         }
@@ -161,6 +164,7 @@ namespace Pudding.Slimes
         {
             switch(s.Key)
             {
+                case "Bubble": return SlimeText.Pick("脚下那朵小云是它自己吹的。长大后，它会躲进一颗更大的泡泡里，飘到另一座平台。","It blew that little cloud itself. When grown, it can ride inside a larger bubble to another ledge.");
                 case "Resin": return SlimeText.Pick("脂晶史莱姆的口味很古怪，它的胃更是生物压塑机。","The Resin Slime has peculiar tastes. Its stomach is a living plastic press.");
                 case "Blue": return SlimeText.Pick("蓝史莱姆是最常见的史莱姆，常在[Vale]的水潭边出没，饿了就吃些米虱和毛刺浆果。","Blue Slimes are the most common of all Slimes. They frequent the pools of [Vale], snacking on Meal Lice and Bristle Berries.");
                 case "Verdant": return SlimeText.Pick("翠绿史莱姆喜欢湿润的环境。一株长满米虱的[Mealwood]就能让它饱餐一顿。","Verdant Slimes like damp places. A [Mealwood] laden with Meal Lice makes a fine feast.");
@@ -250,7 +254,7 @@ namespace Pudding.Slimes
             var s=Species.Lookup(id);
             if(s==null || s.Id!=id)return "";
             var young=Rules.Drops(true,s.IsPudding,false,Rules.Phase.Growing,0);
-            var adult=Rules.Drops(false,s.IsPudding,false,Rules.Phase.Growing,0);
+            var adult=s.Remains(false,false,Rules.Phase.Growing,0);
             string gel=Token(Goods.DeathGel(s));
             string text=SlimeText.Fmt("幼体　{0} kg {1}","Hatchling    {0} kg of {1}",young.Gel,gel);
             text+="\n"+(s.SplitsAtOldAge
@@ -268,9 +272,13 @@ namespace Pudding.Slimes
             int last=s.Ultimate?1:4;
             for(int count=1;count<=last;count++)
             {
-                var drops=Rules.Drops(false,s.IsPudding,true,Rules.Phase.Splitting,count);
+                var drops=s.Remains(false,true,Rules.Phase.Splitting,count);
                 string gel=Token(Goods.DeathGel(s));
                 float kg=drops.Eggs*Rules.EggMass;
+                if(s.Bubble){
+                    lines.Add(SlimeText.Fmt("{0} 枚泡泡史莱姆蛋（{1} kg）＋ {2} kg {3}","{0} x Bubble Slime Egg ({1} kg) + {2} kg of {3}",count,kg,drops.Gel,gel));
+                    continue;
+                }
                 if(s.Lightning){
                     lines.Add(SlimeText.Fmt("{0} 枚闪电史莱姆蛋（{1} kg）＋ {2} kg {3}",
                         "{0} x Lightning Slime Egg ({1} kg) + {2} kg of {3}",
@@ -290,7 +298,7 @@ namespace Pudding.Slimes
             rows.Add(Section(STRINGS.CODEX.HEADERS.CRITTERDROPS,DeathProducts(id)));
             if(s==null || !s.SplitsAtOldAge)return;
             var heading=SlimeText.Pick("寿终分裂","End-of-Life Splitting");
-            var note=s.Lightning
+            var note=s.Bubble?SlimeText.Pick("野生个体成功分裂留下 1 枚蛋，驯养个体按成年快乐时长留下 2～4 枚。","Wild adults leave 1 egg. Tame adults leave 2–4 according to time spent happy."):s.Lightning
                 ?SlimeText.Pick("野生个体成功分裂会留下 1 枚闪电史莱姆蛋。驯养个体在进入最后 1 周期时必须快乐，寿终前储能须超过 90%。成年快乐率不足 50%、达到 50%、达到 90% 时分别留下 2、3、4 枚蛋。\n捆绑、封闭或痛苦时无法开始分裂。分裂开始后停止充放电，提前死亡不留蛋。成体另留 1 枚闪电核心（10 kg）。",
                     "A successful wild split leaves 1 Lightning Slime Egg. Tame adults must be happy when the last cycle begins and exceed 90% charge before death. They leave 2 eggs below 50% adult happiness time, 3 at 50% and 4 at 90%.\nTrussed, confined or miserable Slimes cannot start splitting. Splitting stops electrical work. Early death leaves no eggs. Adults also leave 1 Lightning Core (10 kg).")
                 :s.Ultimate
@@ -328,8 +336,16 @@ namespace Pudding.Slimes
                     "• 每次成功踩下[BigButton]积攒 1 次电荷，跨周期保留。\n• 攒满 100 次后会气鼓鼓，停止踩踏。照料和夜间充电照常。\n• 白天前往最近能到达且未满的[LightningRod]。充能 2 秒后，踩踏计数归零，无需等待引雷针放电。夜间储能不受影响。",
                     "• Each successful press of a [BigButton] adds one static charge. It carries over between cycles.\n• After 100 presses the Slime sulks and stops pressing. It can still be groomed and recharge at night.\n• By day it seeks the nearest reachable [LightningRod] with room. The 2 s transfer resets its counter without draining food energy. It can leave before the rod fires.")));
             }
-            if(s?.Key=="Resin")
+            if(s?.Bubble==true){
+                rows.Add(Section(SlimeText.Pick("变异来源","Mutation Source"),SlimeEggGuide.BubbleHint));
+                rows.Add(Section(SlimeText.Pick("饲养与产物","Ranching and products"),Special(s)+SlimeText.Pick("\n• 幼体只在地面弹跳，满 5 周期长大。成体寿命 100 周期，舒适温度 10～45 °C。","\n• Hatchlings hop on the ground until age 5. Lifespan is 100 cycles. Comfortable at 10–45 °C.")));
+                rows.Add(Section(SlimeText.Pick("泡泡浴","Bubble Bath"),SlimeText.Pick("• 成体和幼体都会主动寻找浓缩营养液。单格达到满格质量的 35%（423.5 kg）即可在液面或液中泡澡，不消耗液体。\n• 泡澡使幸福度 +2，离开后持续 1 周期。再次接触只刷新时间，效果不叠加。\n• 成体泡沫低于 28 点时，即使泡泡浴效果仍在，也会在落地后主动找池子补满泡沫。找不到合适的池子时，仍可通过进食或休息恢复。幼体不会飞。","• Adults and hatchlings seek Concentrated Nutrient Solution. They can bathe in or on a tile at least 35% full (423.5 kg) without consuming any liquid.\n• Bathing grants +2 Happiness for 1 cycle after leaving. Contact refreshes the duration without stacking.\n• Below 28 Foam, grounded adults seek a bath for an instant refill even while the bonus is active. Without a suitable pool they can still eat or rest to recover. Hatchlings cannot fly.")));
+                rows.Add(Section(SlimeText.Pick("泡沫云垫","Foam cloud"),SlimeText.Pick("• 成体可在气体或真空中飞行。选中成体，点击「指定飞行」，选择同一世界内的平台或液面，可飞到步行无法到达的地方。幼体不会飞。\n• 单次飞行水平最多 24 格，最高升至起点上方 5 格，落点最多低于起点 5 格。不能穿墙或潜入液体。\n• 查看「泡沫储量」了解余量。起飞至少需要 28 点，且须足够飞完全程。\n• 泡沫上限 100。每吃 1 kg 塑料恢复 5 点，休息时每秒恢复 0.2 点。起飞消耗 5 点，飞行每秒消耗 1 点，预留 20 点降落。\n• 偶尔在原地吹泡玩耍，不消耗泡沫，也不能抵挡伤害。","• Adults fly in gas or vacuum. Select an adult, choose Fly To and pick a platform or liquid surface in the same world, even beyond walking range. Hatchlings cannot fly.\n• A flight covers up to 24 horizontal tiles and stays within 5 tiles above or below takeoff. Walls and liquids block flight.\n• Check Foam Reserve before flying. Takeoff requires at least 28 Foam and enough for the entire trip.\n• Foam caps at 100. Restore 5 per kg of Plastic or 0.2 per second at rest. Takeoff costs 5, flight costs 1 per second, and 20 are reserved for landing.\n• Play bubbles cost nothing and provide no protection.")));
+            }
+            if(s?.Key=="Resin"){
                 rows.Add(Section(SlimeText.Pick("液体用量","Liquid Intake"),Species.ResinDietHint()));
+                rows.Add(Section(SlimeText.Pick("水润与变异","Hydration and Mutation"),SlimeEggGuide.ResinBath+"\n"+SlimeEggGuide.BubbleHint));
+            }
             if(s!=null && !s.Ultimate)
                 rows.Add(Section(SlimeText.Pick("代谢与繁殖","Metabolism and Breeding"),SlimeText.Fmt(
                     "成体每周期基础消耗 {0:N0} 千卡，上限 {1:N0} 千卡。幼体每周期基础消耗 {2:N0} 千卡，上限 {3:N0} 千卡。\n每次产蛋消耗 {4:N0} 千卡。驯养个体进入最后 1 周期时需快乐，且剩余热量超过上限的 90% 才能开始寿终分裂。",
@@ -440,6 +456,21 @@ namespace Pudding.Slimes
     [HarmonyPatch(typeof(CodexEntryGenerator_Elements),nameof(CodexEntryGenerator_Elements.GenerateEntries))]
     internal static partial class SlimeMaterialPages
     {
+        // The UI symbol deliberately stays gold in menus. Only the empty article uses the white world sprite.
+        internal static string ArticleClip(string id)=>id==FossilLockerConfig.Battery?"object":"ui";
+        static Tuple<Sprite,Color> ArticleImage(string id,GameObject obj)
+        {
+            var clip=ArticleClip(id);
+            if(clip=="object"){
+                var bank=Assets.GetAnim("pudding_item_empty_bio_battery_kanim");
+                if(bank!=null){
+                    var image=Def.GetUISpriteFromMultiObjectAnim(bank,clip,true);
+                    if(image!=null)return new Tuple<Sprite,Color>(image,Color.white);
+                }
+            }
+            return Def.GetUISprite(obj);
+        }
+
         static void Postfix(ref Dictionary<string,CodexEntry> __result)
         {
             string key=SlimeBook.Category;
@@ -457,7 +488,7 @@ namespace Pudding.Slimes
                 }
                 var rows=new List<ContentContainer>();
                 CodexEntryGenerator.GenerateTitleContainers(m.Name,rows);
-                var sprite=Def.GetUISprite(obj);
+                var sprite=ArticleImage(m.Id,obj);
                 if(sprite.first!=null) CodexEntryGenerator.GenerateImageContainers(new[]{sprite},rows,ContentContainer.ContentLayout.Horizontal);
                 rows.Add(new ContentContainer(new List<ICodexWidget>{new CodexText(m.Intro)},ContentContainer.ContentLayout.Vertical));
                 rows.Add(SlimeBook.Section(SlimeText.Pick("获取方式","Sources"),m.Source));

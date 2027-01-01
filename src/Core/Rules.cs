@@ -219,6 +219,7 @@ namespace Pudding.Slimes
             return new Loot(n, pudding ? 0 : 10, (pudding ? 100 : 90) - n * 10);
         }
 
+        public const float TakeoffFoam=28f;
         public static bool Moisture(float kg, bool brine) => kg > (brine ? 385f : 350f);
         public static bool FrostComfort(float kelvin) => kelvin >= 243.15f && kelvin <= 259.15f;
 
@@ -268,7 +269,7 @@ namespace Pudding.Slimes
                 case "Resin": return new[]{new Gift("Polypropylene",100,1)};
                 case "BlazingSteel": return new[]{new Gift("RefinedCarbon",100,5)};
                 case "Gamma": return new[]{new Gift("SolidNuclearWaste",100,1)};
-                case "ChargedPop": case "Pop": case "Cat": case "Lightning": case "Starlight": case "Experiment": case "Pudding": return Array.Empty<Gift>();
+                case "Bubble": case "ChargedPop": case "Pop": case "Cat": case "Lightning": case "Starlight": case "Experiment": case "Pudding": return Array.Empty<Gift>();
                 default: throw new ArgumentOutOfRangeException(nameof(species));
             }
         }
@@ -393,7 +394,13 @@ namespace Pudding.Slimes
         public string Egg { get; }
         public bool Creeper => Key=="Pop" || Key=="ChargedPop";
         public string Anim => Key=="ChargedPop" ? "pudding_pop_charged_slime" : "pudding_" + Key.ToLowerInvariant() + "_slime";
-        public bool SeeksMoisture => Key=="Blue" || Key=="Verdant" || Key=="Mud" || Key=="Tidal" || Key=="Amber" || Key=="Resin";
+        public bool SeeksMoisture => Bubble || Key=="Blue" || Key=="Verdant" || Key=="Mud" || Key=="Tidal" || Key=="Amber" || Key=="Resin";
+        public Rules.Loot Remains(bool baby,bool natural,Rules.Phase phase,int count)
+        {
+            var loot=Rules.Drops(baby,IsPudding,natural,phase,count);
+            return Bubble && !baby ? new Rules.Loot(loot.Eggs,loot.Core,loot.Gel-50) : loot;
+        }
+        public bool Bubble => Key=="Bubble";
         public bool IsCat => Key=="Cat";
         public bool Cold => Key == "Frost" || IsCat;
         public Species(string key, string name, string favourite, params string[] crops)
@@ -426,6 +433,7 @@ namespace Pudding.Slimes
             new Species("Experiment",SlimeText.Pick("实验体史莱姆","Experiment Slime"),""),
             new Species("Cat",SlimeText.Pick("圣诞猫猫","Jinglepaws"),"FishMeat","Meat","FishMeat","RawEgg","ShellfishMeat","DinosaurMeat"),
             new Species("Lightning",SlimeText.Pick("闪电史莱姆","Lightning Slime"),""),
+            new Species("Bubble",SlimeText.Pick("泡泡史莱姆","Bubble Slime"),"","Polypropylene"),
             new Species("Pop",SlimeText.Pick("苦力怕史莱姆","Creeper Slime"),CreeperFavourite,"PuddingGunpowder",CreeperFavourite)
         };
         // All enumerates hatchable lines. The rod-only creature shares Pop's crystal.
@@ -451,12 +459,14 @@ namespace Pudding.Slimes
         public static float PlasticMealKg(bool phytoOil) => phytoOil ? 120f : 60f;
         public static float ResinCaloriesPerKg(bool oil) => Rules.DailyIntake*1000f/PlasticMealKg(oil);
         public static float ResinLiquidKg(float kcal,bool oil) => kcal*1000f/ResinCaloriesPerKg(oil);
+        internal const int ResinComfortMinC = -85;
+        internal const int ResinSurvivalMinC = -100;
         public static string ResinDietHint() => SlimeText.Fmt(
-            "基础代谢每周期用量（任选一种）\n成体　植物润滑油 {0:0.##} kg，或花蜜、树脂 {1:0.##} kg。\n幼体　植物润滑油 {2:0.##} kg，或花蜜、树脂 {3:0.##} kg。\n每产一枚晶体额外消耗 {4:N0} 千卡，补回这些热量需 {5:0.##} kg 油，或 {6:0.##} kg 花蜜、树脂。\n每秒最多吸食 4 kg，每轮最多 12 秒。实际用量取决于缺少的热量、代谢和液面供给。不能吸食树液。",
-            "Base intake per cycle (choose one liquid)\nAdult    {0:0.##} kg Phyto Oil or {1:0.##} kg Nectar or Resin.\nHatchling    {2:0.##} kg Phyto Oil or {3:0.##} kg Nectar or Resin.\nEach Crystal costs another {4:N0} kcal. Replacing that energy takes {5:0.##} kg of oil or {6:0.##} kg of Nectar or Resin.\nDrinks up to 4 kg/s for up to 12 s at a time. Actual intake depends on missing calories, metabolism and available liquid. Cannot drink Sap.",
+            "基础代谢每周期用量（任选一种）\n成体　植物润滑油 {0:0.##} kg，或花蜜、树脂 {1:0.##} kg。\n幼体　植物润滑油 {2:0.##} kg，或花蜜、树脂 {3:0.##} kg。\n每产一枚晶体额外消耗 {4:N0} 千卡，补回这些热量需 {5:0.##} kg 油，或 {6:0.##} kg 花蜜、树脂。\n每秒最多吸食 4 kg，每轮最多 12 秒。实际用量取决于缺少的热量、代谢和液面供给。不能吸食树液。\n成体和幼体的舒适温度为 {7}～40 ℃，能在谷神星的低温下吸食花蜜。",
+            "Base intake per cycle (choose one liquid)\nAdult    {0:0.##} kg Phyto Oil or {1:0.##} kg Nectar or Resin.\nHatchling    {2:0.##} kg Phyto Oil or {3:0.##} kg Nectar or Resin.\nEach Crystal costs another {4:N0} kcal. Replacing that energy takes {5:0.##} kg of oil or {6:0.##} kg of Nectar or Resin.\nDrinks up to 4 kg/s for up to 12 s at a time. Actual intake depends on missing calories, metabolism and available liquid. Cannot drink Sap.\nAdults and hatchlings are comfortable from {7} to 40 °C and can drink cold Nectar on Ceres.",
             ResinLiquidKg(Rules.DailyKcal(false),true),ResinLiquidKg(Rules.DailyKcal(false),false),
             ResinLiquidKg(Rules.DailyKcal(true),true),ResinLiquidKg(Rules.DailyKcal(true),false),
-            Rules.EggCost,ResinLiquidKg(Rules.EggCost,true),ResinLiquidKg(Rules.EggCost,false));
+            Rules.EggCost,ResinLiquidKg(Rules.EggCost,true),ResinLiquidKg(Rules.EggCost,false),ResinComfortMinC);
         public bool Lightning=>Key=="Lightning";
         public bool SplitsAtOldAge=>true;
         public bool Star => Key=="Starlight";
@@ -486,7 +496,7 @@ namespace Pudding.Slimes
         public int Space => Ultimate ? 24 : Life==100 ? 16 : 12;
         public int Size(bool baby) => Experiment && !baby ? 2 : 1;
         public int Life => Ultimate ? 150 : Key=="Mossy" || Key=="Smooth" || Key=="Firefly" || IsCat ? 75 :
-            Key=="Gamma" || Key=="Resin" || Key=="BlazingSteel" || Creeper || Lightning || IsPudding ? 100 : 50;
+            Key=="Gamma" || Key=="Resin" || Key=="BlazingSteel" || Creeper || Lightning || Bubble || IsPudding ? 100 : 50;
         public bool IsPudding => Key=="Pudding";
         // Starlight spends its nightly budget directly, without a second metabolism modifier.
         public float CapacityFor(bool baby) => Star ? UltimateRules.StarCapacity : DailyKcal(baby)*Rules.ReserveCycles;
@@ -503,7 +513,7 @@ namespace Pudding.Slimes
         public bool Eats(string id) => Edible(id) || Array.IndexOf(Crops,id)>=0 || (Basic && (id=="PuddingFiberFeed" || id=="PuddingMetalFeed"));
         public bool Prefers(string id) => (!string.IsNullOrEmpty(Favourite) && id==Favourite) || (Key=="Firefly" && id=="WormSuperFood");
         public bool Edible(string id) => (Basic || IsCat || Key=="Firefly" || IsPudding) && (Prefers(id) || Array.IndexOf(Crops,id)>=0 || (Basic && Array.IndexOf(Forage,id)>=0));
-        public string[] Targets => Basic ? new[]{"Mossy","Smooth","Firefly"} : Key=="Mossy" ? new[]{"Resin"} :
+        public string[] Targets => Basic ? new[]{"Mossy","Smooth","Firefly"} : Key=="Mossy" ? new[]{"Resin"} : Key=="Resin" ? new[]{"Bubble"} :
             Key=="Smooth" ? new[]{"BlazingSteel"} : Key=="Firefly" ? new[]{"Gamma"} : Array.Empty<string>();
         // Each reference intensity accumulates one mutation step per cycle.
         // Any positive exposure contributes, including values below the reference.

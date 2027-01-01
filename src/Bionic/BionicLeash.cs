@@ -84,6 +84,7 @@ namespace Pudding.Slimes
             Clear();
             battery.WaitingForRoom=false;
             pause=0;returning=false;idleAtPost=false;replan=false;
+            skillAnchor=-1;
             assignedPost=post==null?null:new Ref<KPrefabID>(post.GetComponent<KPrefabID>());
             anchor=post==null?-1:Grid.PosToCell(post.gameObject);
         }

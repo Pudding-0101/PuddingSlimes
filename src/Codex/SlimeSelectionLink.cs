@@ -16,7 +16,7 @@ namespace Pudding.Slimes
         {
             Index(ElementLoader.elements);
             // Phase diagrams use the localized tag name for unlinked elements.
-            foreach(string id in new[]{AmmoniaMatter.Gas,AmmoniaMatter.Liquid,AmmoniaMatter.Solid,AmmoniaMatter.Solution,AmmoniaMatter.Frozen,AmmoniaMatter.Mixed,AmmoniaMatter.Urea}){
+            foreach(string id in new[]{FoamMatter.Foam,AmmoniaMatter.Gas,AmmoniaMatter.Liquid,AmmoniaMatter.Solid,AmmoniaMatter.Solution,AmmoniaMatter.Frozen,AmmoniaMatter.Mixed,AmmoniaMatter.Urea}){
                 var matter=ElementLoader.FindElementByName(id);
                 if(matter!=null && Resolve(id,out var phase))ValeChemBook.Alias(id,matter.name,phase);
             }
@@ -37,7 +37,11 @@ namespace Pudding.Slimes
                 if(Available(key) && !CodexCache.entries.ContainsKey(CodexCache.FormatLinkID(source)))
                     keys[source]=key;
             }
-            Reuse(Chemistry.PulseOrder.FullCell,FossilLockerConfig.Battery);
+            // Both batteries have independent pages, including for recipe and selection links.
+            foreach(string id in new[]{FossilLockerConfig.Battery,Chemistry.PulseOrder.FullCell}){
+                string own=CodexCache.FormatLinkID(id);
+                if(Available(own))keys[id]=own;
+            }
             Reuse(LegacyBionicChargerConfig.ID,BionicChargerConfig.ID);
             Reuse(RocketSpecs.CeramicOxygen.Id,RocketSpecs.SolidOxygen.Id);
             for(int i=0;i<BionicParts.LegacyModules;i++)Reuse(BionicParts.Module(i),BionicParts.Chip);

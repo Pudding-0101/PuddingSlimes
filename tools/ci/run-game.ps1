@@ -53,9 +53,9 @@ try {
   $cases=[ordered]@{
     'oni-clean'=@()
     'oni-all'=@('--all-dlc')
-    'oni-new'=@('--mode','new')
-    'oni-full-load'=@('--mode','load','--all-dlc','--save',$LegacySave,'--extra')+$extra
-    'moono-all-mods'=@('--moono',$Moono,'--all-dlc','--extra')+$extra
+    'oni-new'=@('--mode','new','--timeout','720')
+    'oni-full-load'=@('--mode','load','--timeout','720','--all-dlc','--save',$LegacySave,'--extra')+$extra
+    'moono-all-mods'=@('--timeout','720','--moono',$Moono,'--all-dlc','--extra')+$extra
   }
   $failed=@()
   foreach($key in $cases.Keys){

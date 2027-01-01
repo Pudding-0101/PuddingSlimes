@@ -149,6 +149,13 @@ namespace Pudding.Slimes
             Explore(c,true);
         }
         void Explore(int c,bool routed=false){
+            // Delivery scans stop as soon as their few destinations are found.
+            // Keep the last full search for skill warnings while hauling.
+            if(routed && fullSkillMap && savedSkillCells!=null){
+                savedSkillCells.Clear();
+                savedSkillCells.UnionWith(cells);
+            }
+            fullSkillMap=false;
             ResetPath();distance.Clear();cells.Clear();start=c;
             parent[c]=c;distance[c]=0;cells.Add(c);
             if(routed && routeGoals.Remove(c) && routeGoals.Count==0)return;
@@ -161,6 +168,11 @@ namespace Pudding.Slimes
                     parent[next]=at;distance[next]=distance[at]+1;cells.Add(next);
                     if(routed && routeGoals.Remove(next) && routeGoals.Count==0)return;
                 }
+            }
+            if(!routed){
+                fullSkillMap=true;
+                skillAnchor=parent.ContainsKey(anchor)?anchor:-1;
+                skillWorld=world;
             }
         }
         void Route(int to){

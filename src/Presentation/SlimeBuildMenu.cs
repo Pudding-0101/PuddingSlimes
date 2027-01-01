@@ -17,14 +17,20 @@ namespace Pudding.Slimes
         internal static string InDevelopment => SlimeText.Pick("正在开发","In development");
         private static readonly HashedString Slimes=HashCache.Get().Add("PuddingSlimeFacilities");
         private static readonly HashedString Chemicals=HashCache.Get().Add(Chemistry);
+        private static readonly HashedString Farm=HashCache.Get().Add("Farm");
         private static readonly HashSet<string> Registered=new HashSet<string>(StringComparer.Ordinal);
         private static readonly HashSet<string> Shortcuts=new HashSet<string>(StringComparer.Ordinal);
         internal static IEnumerable<string> ChemicalIds => Registered;
 
         // Advanced Farm Station already has a process guide. Give it a build
         // shortcut without publishing a second facility page in the codex.
-        internal static bool IsFacility(string id)=>id==global::Pudding.Slimes.Chemistry.AdvancedFarmConfig.ID ||
+        internal static bool IsFacility(string id)=>id==global::Pudding.Slimes.Chemistry.AlgaeReactorConfig.ID ||
+            id==global::Pudding.Slimes.Chemistry.AdvancedFarmConfig.ID ||
             Array.IndexOf(SlimeFacilityPages.Fixtures,id)>=0;
+
+        // Only expose existing, eligible facility buttons. Search and the codex keep the native owner.
+        internal static bool IsShortcutTab(HashedString active,string id)=>active==Slimes ||
+            (active==Farm && id==global::Pudding.Slimes.Chemistry.AlgaeReactorConfig.ID);
 
         // PlanScreen uses PLANORDER directly for search, copied buildings,
         // research highlights and button ownership. All need the same owner.
@@ -142,7 +148,7 @@ namespace Pudding.Slimes
                 bool ___researchComplete,ref bool __result)
             {
                 if(__result || !(___planScreen.ActiveCategoryToggleInfo?.userData is HashedString active) ||
-                   active!=Slimes || !Shortcuts.Contains(___def.PrefabID)) return;
+                   !IsShortcutTab(active,___def.PrefabID) || !Shortcuts.Contains(___def.PrefabID)) return;
                 __result=___researchComplete || DebugHandler.InstantBuildMode || Game.Instance.SandboxModeActive;
             }
         }

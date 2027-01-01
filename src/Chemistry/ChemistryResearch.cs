@@ -31,8 +31,8 @@ namespace Pudding.Slimes.Chemistry
         internal static void Install(Techs techs, TechTreeTitles titles, List<List<global::Tuple<string,float>>> tiers, bool includeReactor)
         {
             if (techs.TryGet(Basic) != null) return;
-            // Leave the hidden royal extension in its own space on the right.
-            // Neither its visibility nor the order of the two patches moves this row.
+            // Keep the royal branch in its own space on the right.
+            // Patch order must not move the chemistry row.
             var layout = techs.resources.Where(t => t.FoundNode && !RoyalKnowledge.Ids.Contains(t.Id)).ToList();
             if (layout.Count == 0 || titles.resources.Count == 0 || tiers.Count <= 5)
             {
@@ -99,8 +99,8 @@ namespace Pudding.Slimes.Chemistry
 
             if (includeReactor)
                 Add(advanced, branchDrop, GasSynthesis, Pick("气体合成","Gas Synthesis"),
-                    Pick("合成氨气、氨水和尿素，用于制作高级微肥。","Produce ammonia gas, aqueous ammonia and urea for advanced micronutrients."),
-                    WetIds.Reactor,AdvancedFarmConfig.ID);
+                    Pick("培养藻类制氧或制氮，合成氨气、氨水和尿素，制作高级微肥。","Grow algae for oxygen or nitrogen. Produce ammonia gas, aqueous ammonia and urea for advanced micronutrients."),
+                    WetIds.Reactor,AdvancedFarmConfig.ID,AlgaeReactorConfig.ID);
             Add(advanced, branchDrop*2f, BlastMenu.Tech, Pick("爆震发电","Blast Power"),
                 Pick("投放 TNT，收集爆震能发电。\n解锁脉冲反应釜。","Launch TNT and collect blast energy.\nUnlock the Pulse Reactor."),
                 TntDispenserConfig.ID, BlastGeneratorConfig.ID, PulseReactorConfig.ID);

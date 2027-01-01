@@ -26,7 +26,7 @@ namespace Pudding.Slimes
         internal static string EggGel(Species s) => s.IsPudding ? CaramelGel : Gel;
 
         // Death drops are independent of the product of an ordinary meal.
-        internal static string DeathGel(Species s)=>s.IsCat?TenderGel:s.IsPudding?CaramelGel:
+        internal static string DeathGel(Species s)=>s.Bubble?FoamMatter.Foam:s.IsCat?TenderGel:s.IsPudding?CaramelGel:
             s.Key=="BlazingSteel"?"PuddingRefinedGel":Gel;
 
         public List<GameObject> CreatePrefabs()
@@ -86,11 +86,11 @@ namespace Pudding.Slimes
             Add("PlasticFeed",SlimeText.Pick("塑料核心","Plastic Core")); Add("SteelFeed",SlimeText.Pick("高阶金属化核心","Advanced Metallic Core"));
             items.Add(FossilLockerConfig.Counted(FossilLockerConfig.Egg,SlimeText.Pick("尘封化石蛋","Dusty Fossil Egg"),
                 SlimeText.Pick("用培养皿中的水和凝胶复苏。","Revive with water and gel in a culture dish."),"pudding_item_fossil_egg_kanim",10));
-            var emptyCell=FossilLockerConfig.Counted(FossilLockerConfig.Battery,SlimeText.Pick("生物电池","Bio Battery"),
-                SlimeText.Pick("可装入仿生机体，也可放在引雷针附近充入 1 BE。","Install during assembly or charge near a Lightning Rod for 1 BE."),"pudding_item_bio_battery_kanim",40);
+            var emptyCell=FossilLockerConfig.Counted(FossilLockerConfig.Battery,SlimeText.Pick("空-生物电池","Empty Bio Battery"),
+                SlimeText.Pick("可装入仿生机体，也可放在引雷针附近充入 1 BE。","Install during assembly or charge near a Lightning Rod for 1 BE."),"pudding_item_empty_bio_battery_kanim",40);
             emptyCell.AddOrGet<ChargeableCell>();
             items.Add(emptyCell);
-            items.Add(FossilLockerConfig.Counted(Chemistry.PulseOrder.FullCell,SlimeText.Pick("满生物电池","Charged Bio Battery"),
+            items.Add(FossilLockerConfig.Counted(Chemistry.PulseOrder.FullCell,SlimeText.Pick("满-生物电池","Charged Bio Battery"),
                 SlimeText.Pick("储存 1 BE。脉冲反应釜完成电击后返还空电池。","Stores 1 BE. The Pulse Reactor returns an empty cell after use."),"pudding_item_bio_battery_kanim",40));
             Extras.AddItems(items);
             FieldCurio.AddItems(items);
@@ -130,7 +130,7 @@ namespace Pudding.Slimes
             var art=Assets.GetAnim(anim);
             // Def.GetUISprite resolves element IDs before consulting the loose prefab.
             // Bind after the mod animation banks load, without touching the vanilla material.
-            if(id==Gel || id==GelCeramic || id==MetalAdhesive || id==RoyalMaterial.Id || id==MemorySteel.Id || id==TungstenSteel.Id || id==NeutronAlloy.Id || id==NitrideMaterial.Id)
+            if(id==FoamMatter.Foam || id==Gel || id==GelCeramic || id==MetalAdhesive || id==RoyalMaterial.Id || id==MemorySteel.Id || id==TungstenSteel.Id || id==NeutronAlloy.Id || id==NitrideMaterial.Id)
             {
                 var substance=ElementLoader.FindElementByHash(element)?.substance;
                 if(substance!=null && art!=null && substance.elementID==element)

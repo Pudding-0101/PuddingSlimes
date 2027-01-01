@@ -42,7 +42,7 @@ namespace Pudding.Slimes
             f.SetStorage(bin);
             f.RequestedItemTag=PopTrial.Token;
             f.capacity=BlastMath.DispenserCapacityKg;
-            f.refillMass=BlastMath.DispenserCapacityKg;
+            f.refillMass=BlastMath.RefillBelow(1);
             f.MinimumMass=1;
             f.choreTypeIDHash=Db.Get().ChoreTypes.MachineFetch.IdHash;
         }
@@ -75,20 +75,26 @@ namespace Pudding.Slimes
             public float GetSliderMin(int i)=>1;
             public float GetSliderMax(int i)=>BlastMath.MaxShotCount;
             public float GetSliderValue(int i)=>BlastMath.ShotCount(owner.count);
-            public void SetSliderValue(float value,int i){owner.count=BlastMath.ShotCount((int)Math.Round(value));}
+            public void SetSliderValue(float value,int i){
+                int next=BlastMath.ShotCount((int)Math.Round(value));
+                if(next==owner.count)return;
+                owner.count=next;
+                owner.RefreshSupply();
+            }
             public string GetSliderTooltipKey(int i)=>Slider+"COUNT_TOOLTIP";
             public string GetSliderTooltip(int i){
                 float kg=BlastMath.BatchKg(owner.count);
                 int bonus=BlastMath.TntReachBonus(kg);
                 int width=2*(new BlastSpec(false).Reach+bonus)+1;
                 int royal=2*(new BlastSpec(true).Reach+bonus)+1;
-                return Fmt("每枚 10 kg，本次共 {0} kg。\n收能范围　普通 {1}×{1} 格，皇家 {2}×{2} 格。\n库存不足时不发射，补足后需重新发送绿色信号。",
-                    "10 kg each, {0} kg per launch.\nCollection area: standard {1}×{1}, royal {2}×{2}.\nIf stock is short, refill and send a new green signal.",kg,width,royal);
+                return Fmt("每枚 10 kg，本次共 {0} kg。低于 {3} kg 时补至 200 kg。\n收能范围　普通 {1}×{1} 格，皇家 {2}×{2} 格。\n库存不足时不发射，补足后需重新发送绿色信号。",
+                    "10 kg each, {0} kg per launch. Below {3} kg, refill to 200 kg.\nCollection area: standard {1}×{1}, royal {2}×{2}.\nIf stock is short, refill and send a new green signal.",kg,width,royal,BlastMath.RefillBelow(owner.count));
             }
         }
         [Serialize] bool high,requested;
         [Serialize] int ticks;
         Storage bin;
+        ManualDeliveryKG delivery;
         Operational power;
         LogicPorts ports;
         Building building;
@@ -110,10 +116,18 @@ namespace Pudding.Slimes
             ports=GetComponent<LogicPorts>();
             building=GetComponent<Building>();
             target=Mathf.Clamp(target,1,3);
+            delivery=GetComponent<ManualDeliveryKG>();
             count=BlastMath.ShotCount(count);
             queuedCount=BlastMath.ShotCount(queuedCount);
+            RefreshSupply();
             Subscribe((int)GameHashes.LogicEvent,OnSignal);
             Actions.Play(gameObject,"idle");
+        }
+        void RefreshSupply()
+        {
+            if(delivery is null)return;
+            delivery.refillMass=BlastMath.RefillBelow(count);
+            if(delivery.isSpawned)delivery.UpdateDeliveryState();
         }
         void OnSignal(object arg)
         {

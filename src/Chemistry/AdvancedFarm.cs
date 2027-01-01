@@ -66,13 +66,14 @@ namespace Pudding.Slimes.Chemistry
         static StatusItem stock;
         internal static StatusItem Stock(){
             if(stock!=null)return stock;
-            stock=new StatusItem("PuddingAdvancedFarmStock","{Stock}",AdvancedToolsConfig.Description,"",
+            stock=new StatusItem("PuddingAdvancedFarmStock","{Stock}",FarmRules.StockInfo,"",
                 StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
             stock.resolveStringCallback=(_,data)=>{
                 var bin=(Storage)data;
-                return Fmt("肥料 {0:0.#} / 5 kg\n尿素 {1:0.#} / 3 kg\n氨水 {2:0.#} / 2 kg",
-                    "Fertilizer {0:0.#} / 5 kg\nUrea {1:0.#} / 3 kg\nAqueous ammonia {2:0.#} / 2 kg",
-                    bin.GetMassAvailable(FarmStationConfig.MATERIAL_FOR_TINKER),bin.GetMassAvailable(AmmoniaMatter.Granules),bin.GetMassAvailable(AmmoniaMatter.Aqueous));
+                return Fmt("肥料 {0:0.#} / {3} kg\n尿素 {1:0.#} / {4} kg\n氨水 {2:0.#} / {5} kg",
+                    "Fertilizer {0:0.#} / {3} kg\nUrea {1:0.#} / {4} kg\nAqueous ammonia {2:0.#} / {5} kg",
+                    bin.GetMassAvailable(FarmStationConfig.MATERIAL_FOR_TINKER),bin.GetMassAvailable(AmmoniaMatter.Granules),bin.GetMassAvailable(AmmoniaMatter.Aqueous),
+                    FarmRules.FertilizerCapacity,FarmRules.UreaCapacity,FarmRules.SolutionCapacity);
             };
             return stock;
         }
@@ -103,10 +104,15 @@ namespace Pudding.Slimes.Chemistry
             new FarmStationConfig().DoPostConfigureComplete(go);
             var station=go.GetComponent<TinkerStation>();
             station.outputPrefab=AdvancedToolsConfig.ID;
-            var bin=go.GetComponent<Storage>();bin.capacityKg=100;bin.allowItemRemoval=false;
+            var bin=go.GetComponent<Storage>();
+            bin.capacityKg=FarmRules.FertilizerCapacity+FarmRules.UreaCapacity+FarmRules.SolutionCapacity;
+            bin.allowItemRemoval=false;
+            // Get the original station's fertilizer request before adding the urea slot.
+            var fertilizer=go.GetComponent<ManualDeliveryKG>();
             var feed=go.AddComponent<ManualDeliveryKG>();
             feed.SetStorage(bin);feed.RequestedItemTag=AmmoniaMatter.Granules.CreateTag();
-            feed.capacity=30;feed.refillMass=3;feed.choreTypeIDHash=Db.Get().ChoreTypes.FarmFetch.IdHash;
+            FarmRules.ConfigureStock(fertilizer,feed);
+            feed.choreTypeIDHash=Db.Get().ChoreTypes.FarmFetch.IdHash;
             go.AddOrGet<FarmFeed>();
             go.AddOrGet<AdvancedFarmMotion>();
         }

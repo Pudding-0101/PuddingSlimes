@@ -25,14 +25,16 @@ static class PulseStockTests
         var t=T("PulseStock");
         var method=AccessTools.Method(typeof(ComplexFabricator),"UpdateOpenOrders");
         var il=PatchProcessor.GetOriginalInstructions(method);
-        var fetch=AccessTools.Method(t,"FetchAmount");
+        var fetch=AccessTools.Method(t,"OpenAmount");
+        var pending=AccessTools.Method(t,"FetchAmount");
+        var target=AccessTools.Method(t,"Target");
         var patched=((IEnumerable<CodeInstruction>)AccessTools.Method(t,"Transpiler")
             .Invoke(null,new object[]{il})).ToList();
         var index=patched.FindIndex(i=>i.Calls(fetch));
         Check(index>0 && patched[index-1].opcode==OpCodes.Ldarg_0 &&
             patched.Count(i=>i.Calls(fetch))==1 && patched[index+3].opcode==OpCodes.Mul,"native fetch calculation");
         var missing=AccessTools.Method(mod.GetType("Pudding.Slimes.BionicLeash",true),"Missing");
-        Check(PatchProcessor.GetOriginalInstructions(missing).Any(i=>i.Calls(fetch)),"bionic delivery target");
+        Check(PatchProcessor.GetOriginalInstructions(missing).Any(i=>i.Calls(pending)),"bionic delivery target");
         AccessTools.Method(mod.GetType("Pudding.Slimes.SlimeText",true),"Select").Invoke(null,new object[]{"zh_klei"});
         var machine=FormatterServices.GetUninitializedObject(T("PulseFabricator"));
         var other=FormatterServices.GetUninitializedObject(T("AdvancedMixer"));
@@ -56,11 +58,13 @@ static class PulseStockTests
             supply.Invoke(null,a);
             int orders=(int)a[2];
             Check(orders==(n==0?0:1),"crystal count");
-            foreach(int held in new[]{0,9,10,186,190,200,210}){
-                float need=Math.Max(0,orders*Demand(tnt,machine)-held);
-                Check(need==(n==0?0:Math.Max(0,200-held)),"TNT deficit");
+            foreach(int held in new[]{0,9,10,90,99,100,101,186,190,200,210}){
+                float need=Math.Max(0,orders*(float)target.Invoke(null,new object[]{(float)held})-held);
+                float reserved=(float)pending.Invoke(null,new[]{tnt,machine});
+                Check(reserved==200,"do not truncate a partially delivered order");
+                Check(need==(n==0 || held>=100?0:200-held),"TNT deficit");
             }
         }
-        Console.WriteLine("PASS native IL, four queue modes, seven stock levels, crystal, battery and other machine");
+        Console.WriteLine("PASS native IL, four queue modes, eleven stock levels, crystal, battery and other machine");
     }
 }

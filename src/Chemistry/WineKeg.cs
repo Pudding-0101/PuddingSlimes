@@ -44,6 +44,23 @@ namespace Pudding.Slimes.Chemistry
         {
             if(CanVent)bleed=true;
         }
+        internal static string FermentationStage(float kelvin,double pressure)
+        {
+            double rate=FermentRule.Rate(kelvin);
+            if(rate==0)return kelvin>303.15f
+                ?Pick("发酵暂停，酒醪需降温至 30 ℃","Paused. Cool the must to 30 °C")
+                :Pick("发酵暂停，酒醪需升温至 10 ℃","Paused. Warm the must to 10 °C");
+            if(pressure>=FermentRule.SlowAt)return Pick("超压减速","Overpressure slowdown");
+            return rate<1?Pick("半速发酵","Fermenting at half speed"):Pick("发酵","Fermenting");
+        }
+        // Preserve which side of a rate boundary the must is on after rounding.
+        internal static string MustTemperature(float kelvin)
+        {
+            double c=Math.Round(kelvin-273.15f,1);
+            if((c==10 && kelvin<283.15f) || (c==15 && kelvin<288.15f))return "< "+c.ToString("0");
+            if((c==25 && kelvin>298.15f) || (c==30 && kelvin>303.15f))return "> "+c.ToString("0");
+            return c.ToString("0.#");
+        }
         string Label()
         {
             var p=Must;
@@ -55,11 +72,11 @@ namespace Pudding.Slimes.Chemistry
             }
             var w=WineSet.All[batch];
             string stage=popped?Pick("等待重封","Reseal needed"):bleed?Pick("等待泄压","Vent requested"):
-                CanFinish?Pick("等待出酒","Ready to draw"):gas>=FermentRule.SlowAt?Pick("超压","Overpressure"):
-                FermentRule.Rate(p.Temperature)==0?Pick("温度不适","Temperature paused"):Pick("发酵","Fermenting");
+                CanFinish?Pick("等待出酒","Ready to draw"):progress>=1?Pick("等待排气","Venting remaining gas"):
+                FermentationStage(p.Temperature,gas);
             return Pick(w.Name,w.En)+" · "+stage+" "+progress.ToString("P0")+
                 $" · {netKg:0.##} kg · "+Pick("全速剩余 ","Remaining at full speed ")+$"{(1-progress)*Days:0.##}"+
-                Pick(" 周期"," cycles")+" · "+RouteName+" · "+(p.Temperature-273.15f).ToString("0.#")+
+                Pick(" 周期"," cycles")+" · "+RouteName+" · "+MustTemperature(p.Temperature)+
                 " ℃  "+Pick("桶压 ","Pressure ")+KegPressure.Percent(gas)+"%"+
                 Pick(" · 自产热 "," · Self-heat ")+$"{heatDtuPerSecond:0.#} DTU/s";
         }

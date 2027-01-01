@@ -266,7 +266,13 @@ static class RulesTests
             chargedPop.Crops.Length==1 && chargedPop.Eats(PopTrial.Token) && chargedPop.Prefers(PopTrial.Token) &&
             !chargedPop.Eats(PopTrial.Powder) && !chargedPop.Eats("Sulfur") && !chargedPop.Eats("RefinedCarbon") && !chargedPop.Eats("PuddingPotash") &&
             chargedPop.GelForFood(500)==0 && Species.CreeperKcalPerKg==50f && chargedPop.Life==100,"independent charged creeper with ordinary offspring");
-        Assert(Species.All.Length==18 && Species.Lookup("PuddingPopSlimeCrystal")?.Key=="Pop", "ranch species including both ultimates");
+        var bubble=Species.Lookup("PuddingBubbleSlime");
+        Assert(bubble.Bubble && bubble.Eats("Polypropylene") && !bubble.Eats("Dirt") && bubble.Life==100,"bubble diet and life");
+        for(int i=0;i<=4;i++){
+            var drops=bubble.Remains(false,true,Phase.Splitting,i);
+            Assert(drops.Gel>=0 && drops.Gel+drops.Core+10*drops.Eggs==50,"bubble mass");
+        }
+        Assert(Species.All.Length==19 && Species.Lookup("PuddingPopSlimeCrystal")?.Key=="Pop", "ranch species including both ultimates");
         UltimateTests();
         Assert(Math.Abs(SmoothTemperature.Birth-323.15f)<.001f,"smooth 50 C spawn");
         Assert(Math.Abs((SmoothTemperature.ComfortLow+SmoothTemperature.ComfortHigh)/2f-SmoothTemperature.Birth)<.001f,"smooth native midpoint");
@@ -289,7 +295,7 @@ static class RulesTests
             foreach(string key in s.Targets)
             {
                 var child=Species.Lookup("Pudding"+key+"SlimeCrystal");
-                Assert(child!=null && child.Life==s.Life+25,"tier "+key);
+                Assert(child!=null && child.Life==s.Life+(s.Key=="Resin" && key=="Bubble"?0:25),"tier "+key);
             }
             Assert(s.Eats("PuddingFiberFeed")==s.Basic,"fiber eligibility");
             Assert(s.Eats("PuddingMetalFeed")==s.Basic,"metal eligibility");
@@ -365,7 +371,7 @@ static class RulesTests
                     Assert(Gift.Pick(pool,offset++).Material==item.Material,"gift interval");
             }
             Assert(s.CanHug==(s.Key!="Pop" && !s.Ultimate),"hug eligibility "+s.Key);
-            Assert(offset==(s.IsPudding||!s.CanHug||s.Lightning||s.IsCat?0:100),"gift pool total");
+            Assert(offset==(s.IsPudding||!s.CanHug||s.Lightning||s.Bubble||s.IsCat?0:100),"gift pool total");
         }
         Assert(Species.All[0].Eats("PrickleFruit") && !Species.All[1].Eats("PrickleFruit"), "crop restriction");
         Assert(!Rules.WantsFood(2250,false,false) && Rules.WantsFood(2250,true,false),"90% boundary");

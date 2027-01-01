@@ -25,7 +25,7 @@ namespace Pudding.Slimes
             Texture2D texture = null;
             try
             {
-                var path = Path.Combine(Path.GetDirectoryName(PrincessCinema.DirectoryPath),"portraits",name+".png");
+                var path = ResourceRecovery.Image("portraits",name+".png");
                 var data = File.ReadAllBytes(path);
                 texture = new Texture2D(2,2,TextureFormat.RGBA32,true);
                 if (!ImageConversion.LoadImage(texture,data,true)) throw new InvalidDataException(name);

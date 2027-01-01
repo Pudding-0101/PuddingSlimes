@@ -22,7 +22,7 @@ namespace Pudding.Slimes
             TntDispenserConfig.ID, BlastGeneratorConfig.ID, RoyalBlastGeneratorConfig.ID,
             BionicParts.Assembly, "PuddingDish", InterstellarPhoneConfig.ID, ValeRules.Statue,
             RoyalLabConfig.ID, RoyalKnowledge.Point, "PuddingRoyalAlloy", "PuddingAdvancedDish",
-            "PuddingNursery", WetIds.Mix, WetIds.Settle, WetIds.Distill, WetIds.Reactor, AdvancedFarmConfig.ID, TrialFacilities.Extractor,
+            "PuddingNursery", WetIds.Mix, WetIds.Settle, WetIds.Distill, WetIds.Reactor, AlgaeReactorConfig.ID, AdvancedFarmConfig.ID, TrialFacilities.Extractor,
             StarGateConfig.ID, StarFreightConfig.ID, AdvancedMix.Id, PulseReactorConfig.ID, TrialFacilities.Bed, TrialFacilities.Royal, TradeStationConfig.ID,
             KegConfig.ID, CaskConfig.ID, TavernConfig.ID
         };

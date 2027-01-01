@@ -64,6 +64,7 @@ namespace Pudding.Slimes
             NitrideMaterial.Register(table,map);
             SlimeGelMaterial.Register(table,map);
             Gelstone.Register(table,map);
+            FoamMatter.Register(table,map);
             Chemistry.ValeMatter.Register(table,map);
             VentMatter.Register(table,map);
             FieldMinerals.Register(table,map);
@@ -93,6 +94,7 @@ namespace Pudding.Slimes
         {
             Construction.TagNativeAlloys(__result);
             if(!__result.Exists(e=>e.elementId==NitrideMaterial.Id)) __result.Add(NitrideMaterial.Entry());
+            if(!__result.Exists(e=>e.elementId==FoamMatter.Foam)) __result.Add(FoamMatter.Entry());
             if(!__result.Exists(e=>e.elementId==Dewdrop.Rock)) __result.Add(Gelstone.Entry());
             if(!__result.Exists(e=>e.elementId==Goods.GelCeramic)) __result.Add(GelCeramicMaterial.Entry());
             if(!__result.Exists(e=>e.elementId==Goods.Gel)) __result.Add(SlimeGelMaterial.Entry());

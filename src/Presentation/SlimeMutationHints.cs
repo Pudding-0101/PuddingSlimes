@@ -26,6 +26,7 @@ namespace Pudding.Slimes
                 case "Firefly": return SlimeEggGuide.LightHint;
                 case "Resin": return SlimeText.Pick("食用：塑料核心", "Eats: Plastic Core");
                 case "BlazingSteel": return SlimeText.Pick("食用：铁矿、铁或高阶金属化核心", "Eats: Iron Ore, Iron or Advanced Metallic Core");
+                case "Bubble": return SlimeEggGuide.BubbleHint;
                 case "Gamma": return SlimeEggGuide.RadiationHint;
                 default: return null;
             }

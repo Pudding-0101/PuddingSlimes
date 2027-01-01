@@ -360,7 +360,7 @@ namespace Pudding.Slimes
             if(dest==null || !IdleOrder(req))return 0;
             float kg;
             if(target is ComplexFabricator machine){
-                // Use the same units as ComplexFabricator.UpdateOpenOrders.
+                // Finish the outstanding order even if a partial delivery crossed the refill threshold.
                 // A cached order may predate another delivery or a queue edit.
                 float units=0;
                 foreach(var recipe in machine.GetRecipes()){

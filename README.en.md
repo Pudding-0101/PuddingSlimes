@@ -1,5 +1,8 @@
 # slime
 
+**[0.8.3 · Bubble Slimes and the Algae Photobioreactor](docs/updates/0.8.3.en.md)**
+[Download for Windows](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.3/PuddingSlimes-0.8.3.zip) · [Installation](mod/INSTALL.txt)
+
 **[0.8.2 · Gas release, TNT flight protection and startup improvements](docs/updates/0.8.2.en.md)**
 
 **[0.8.1 · Startup fix](docs/updates/0.8.1.en.md)**
@@ -20,11 +23,11 @@ Recover two blueprints in the new Lab start and fly to Dewdrop Shard and Frost R
 **[0.7.0 update · Seeds and New Recipes](docs/updates/0.7.0-food.en.md)**
 The Printing Pod offers six planting supplies on all starts. Use ordinary Slime Gel for Diluted Gel and try two new desserts and two fruit drinks.
 
-**[0.7.0 Chemistry & Brewing](docs/updates/0.7.0.en.md)** is on the main branch. Gather resources in the Slime Vale and Sulfur Sea, research chemistry and brewing, and sell your goods at the trading station. The fractionation tower remains unavailable.
+**[0.7.0 Chemistry & Brewing](docs/updates/0.7.0.en.md)** Gather resources in the Slime Vale and Sulfur Sea, research chemistry and brewing, and sell your goods at the trading station. The fractionation tower remains unavailable.
 
 [Workshop description and images](docs/workshop/0.7.0/Workshop-en.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3860300081)
 
-Follow [BUILD.md](BUILD.md) for a local build. The [0.6.1 download](https://github.com/Pudding-0101/PuddingSlimes/releases/tag/v0.6.1) predates this update. The [art archive](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next) is optional. See [PROGRESS.md](PROGRESS.md) for test coverage.
+Follow [BUILD.md](BUILD.md) for a local build. The [art archive](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next) is optional. See [PROGRESS.md](PROGRESS.md) for test coverage.
 
 ## Your first ranch
 

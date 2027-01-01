@@ -177,9 +177,9 @@ namespace Pudding.Slimes
                 return SlimeText.Fmt("\n• {1} ℃ 凝固为{0}。融化后可等量回收原液。\n• {2} ℃ 分解　每 100 kg 生成 {3} kg {4}和 {5} kg {6}，无法还原。",
                            "\n• Freezes into {0} at {1} °C. Melting recovers all of the solvent.\n• At {2} °C, each 100 kg breaks down irreversibly into {3} kg of {4} and {5} kg of {6}.",frozen,freezeC,hotC,100-solid,gas,solid,coal);
             }
-            Entry(Solvents.PlantOil,SlimeText.Fmt("• {4}　100 kg {0} → 25 kg 植物精油。\n• 用作萃取剂时，基础萃取率为 55%。\n• 在{3}中用 40 kg 植物精油、10 kg {1}和 1 节满生物电池制成 50 kg {2}。",
+            Entry(Solvents.PlantOil,SlimeText.Fmt("• {4}　100 kg {0} → 25 kg 植物精油。\n• 用作萃取剂时，基础萃取率为 55%。\n• 在{3}中用 40 kg 植物精油、10 kg {1}和 1 节满-生物电池制成 50 kg {2}。",
                                         "• {4}　100 kg of {0} yields 25 kg of Plant Oil.\n• Base extraction yield as a solvent is 55%.\n• In a {3}, combine 40 kg of Plant Oil, 10 kg of {1} and one charged Bio Battery to produce 50 kg of {2}.",blend,royalGel,royal,Link(PulseReactorConfig.ID),Link(W.Settle))+SolventPhase(Solvents.PlantOil,ValeMatter.OilFreezeC,ValeMatter.OilBreakdownC));
-            Entry(Solvents.Royal,SlimeText.Fmt("• {3}，30 秒　10 kg {0} + 40 kg {1} + 1 节满生物电池 → 50 kg 皇家溶剂 + 1 节空生物电池。\n• 基础萃取率为 80%。装入{2}可提高到 100%。",
+            Entry(Solvents.Royal,SlimeText.Fmt("• {3}，30 秒　10 kg {0} + 40 kg {1} + 1 节满-生物电池 → 50 kg 皇家溶剂 + 1 节空-生物电池。\n• 基础萃取率为 80%。装入{2}可提高到 100%。",
                                      "• {3}, 30 s　10 kg of {0} + 40 kg of {1} + one charged Bio Battery → 50 kg of Royal Solvent and one empty Bio Battery.\n• Adding a {2} raises the base extraction yield from 80% to 100%.",royalGel,oil,Link(Extraction.Crystal(true,4)),Link(PulseReactorConfig.ID))+SolventPhase(Solvents.Royal,ValeMatter.RoyalFreezeC,ValeMatter.RoyalBreakdownC));
             for(int solvent=0;solvent<ExtractPhases.BySolvent.Length;solvent++){
                 var spec=ExtractPhases.BySolvent[solvent];

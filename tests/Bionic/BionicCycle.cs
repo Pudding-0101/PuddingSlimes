@@ -50,7 +50,7 @@ namespace UnityEngine {
   public static float Min(float a,float b)=>Math.Min(a,b);
  }
 }
-public class Tag{public string name;public static bool operator ==(Tag a,string b)=>a?.name==b;public static bool operator !=(Tag a,string b)=>!(a==b);public override int GetHashCode()=>1;public override bool Equals(object b)=>ReferenceEquals(this,b);public static Tag Invalid;public static implicit operator Tag(int i)=>null;public static implicit operator Tag(string i)=>new Tag{name=i};}
+public class Tag{public string Name=>name;public string name;public static bool operator ==(Tag a,string b)=>a?.name==b;public static bool operator !=(Tag a,string b)=>!(a==b);public override int GetHashCode()=>1;public override bool Equals(object b)=>ReferenceEquals(this,b);public static Tag Invalid;public static implicit operator Tag(int i)=>null;public static implicit operator Tag(string i)=>new Tag{name=i};}
 namespace KSerialization {
  public class Serialize:Attribute{}
  public class SerializationConfig:Attribute{public SerializationConfig(int i){}}
@@ -64,6 +64,11 @@ namespace HarmonyLib{
 }
 public class KMonoBehaviour:Component{protected virtual void OnSpawn(){}protected virtual void OnCleanUp(){}public void Init()=>OnSpawn();}
 public interface ISim200ms{}
+public interface ISim1000ms{void Sim1000ms(float dt);}
+public interface IResearchCenter{}
+public class GeoTunerWorkable:Workable{}
+public class GeoTunerSwitchGeyserWorkable:Workable{}
+public class ArtifactAnalysisStationWorkable:Workable{}
 public class KPrefabID:Component{static int next;public int InstanceID=++next;}
 public class Ref<T>{T v;public Ref(T x){v=x;}public T Get()=>v;}
 public class Notification{public static Transform focus; public bool playSound;public Notification(string s,int n,Func<object,object,string> f,bool expires,Transform click_focus,bool clear_on_click,bool show_dismiss_button){focus=click_focus;}}
@@ -410,6 +415,11 @@ public class ProgressBar:Component{
  public static float Value(Component target)=>shown.TryGetValue(target.gameObject,out var bar)?bar.read():-1;
 }
 public class Workable:Component{
+ public bool nativeSkill,shownMissing;public int refreshCount;
+ public static Action<object,object> UpdateStatusItemDispatcher=(o,d)=>{
+  var w=(Workable)o;w.refreshCount++;
+  w.shownMissing=!Pudding.Slimes.BionicSkillWatch.Include(w.nativeSkill,w);
+ };
  public bool alwaysShowProgressBar,visible;
  public void ShowProgressBar(bool show){visible=show;}
  public bool requireMinionToWork;public string requiredSkillPerk;
@@ -481,7 +491,7 @@ public class Pickupable:Component{
 }
 namespace Pudding.Slimes{
  public class SlimeText{internal static string Fmt(string zh,string en,params object[] args)=>string.Format(zh,args);public static string Pick(string a,string b)=>a;}
- public class BionicSlots:Component{public int[] bonus=new int[8];public int FixedBonus(int i)=>bonus[i];
+ public class BionicSlots:Component{public static readonly HashSet<BionicSlots> Active=new HashSet<BionicSlots>(); public int[] bonus=new int[8];public int FixedBonus(int i)=>bonus[i];
   public int Assigned(int i)=>bonus[i];
   public int FreePoints;
   public bool AdjustPool(int i,int delta){
@@ -501,7 +511,11 @@ namespace Pudding.Slimes{
     bool RoyalReady(Workable site,Chore task)=>false;
     void StopRoyal(){} void StopPump(){} void PlanRoyal(){} void WorkRoyal(float dt){}
     bool RoyalMachine(ComplexFabricator machine)=>false;
-    bool ResearchJob(Component c)=>false;
+    internal void TestResearch(int rank){researchRank=rank;}
+    internal void TestScan(bool partial=false){
+     int c=Grid.PosToCell(gameObject);
+     if(partial)ExploreDelivery(c,anchor);else Explore(c);
+    }
     bool PumpReady(LiquidPumpingStation well,Pickupable p,int at)=>false;
     void IndexPump(GameObject o,int c){} bool DrawLiquid(float dt)=>false;
     bool PilotTick(float dt)=>false;
@@ -587,6 +601,77 @@ namespace Pudding.Slimes{
   static BionicLeash NewUnit(int c){
    var o=new GameObject{cell=c};var u=o.Add<BionicLeash>();o.Add<KPrefabID>();o.Add<BionicCharge>();
    o.Add<BionicMotion>();o.Add<BionicSlots>();o.Add<BionicCargo>();u.Init();return u;
+  }
+  static void SkillWarningTest(int h){
+   var station=new GameObject{cell=h+4};
+   var geo=station.Add<GeoTunerWorkable>();geo.requiredSkillPerk="AllowGeyserTuning";
+   var swap=station.Add<GeoTunerSwitchGeyserWorkable>();swap.requiredSkillPerk=geo.requiredSkillPerk;
+   var lab=station.Add<ArtifactAnalysisStationWorkable>();lab.requiredSkillPerk="Analysis";
+   var unknown=station.Add<Workable>();unknown.requiredSkillPerk=geo.requiredSkillPerk;
+   foreach(var w in station.GetComponents<Workable>())Workable.UpdateStatusItemDispatcher(w,null);
+   var watch=station.GetComponent<BionicSkillWatch>();
+   Check(watch!=null && geo.shownMissing && swap.shownMissing && lab.shownMissing,"no duplicate or bionic");
+   var dock=new GameObject{cell=h};dock.Add<KPrefabID>();var post=dock.Add<BionicCharger>();
+   for(int tier=1;tier<=4;tier++){
+    BionicParts.TestTier=tier;
+    var u=NewUnit(h);var frame=u.GetComponent<BionicSlots>();BionicSlots.Active.Add(frame);
+    var charge=u.GetComponent<BionicCharge>();u.Assign(post);u.TestScan();
+    void Missing(bool missing,string context){
+     watch.Sim1000ms(1);
+     Check(geo.shownMissing==missing && lab.shownMissing==missing && swap.shownMissing==missing &&
+       unknown.shownMissing && unknown.refreshCount==1,context);
+    }
+    Missing(tier!=4,"royal research only "+tier);
+    var kitchen=new GameObject{cell=h+2,id="CookingStation"};
+    var prep=kitchen.Add<ComplexFabricator>();
+    prep.Workable=kitchen.Add<Workable>();prep.Workable.AttributeConverter=Db.Get().CookingSpeed;
+    kitchen.Add<Operational>().IsOperational=true;
+    prep.Workable.requiredSkillPerk=kitchen.Add<Building>().Def.RequiredSkillPerkID="grill";
+    Check(BionicSkillWatch.Include(false,prep.Workable)==(tier>=2),"kitchen status matches tier "+tier);
+    u.ShiftPriority(BionicRules.Cooking,-5);
+    Check(!BionicSkillWatch.Include(false,prep.Workable),"disabled cooking never hides missing worker");
+    u.ShiftPriority(BionicRules.Cooking,3);
+    var solder=new GameObject{cell=h+2,id="AdvancedCraftingTable"};
+    var craft=solder.Add<ComplexFabricator>();
+    craft.Workable=solder.Add<Workable>();solder.Add<Operational>().IsOperational=true;
+    craft.Workable.requiredSkillPerk=solder.Add<Building>().Def.RequiredSkillPerkID="CanCraftElectronics";
+    Check(!BionicSkillWatch.Include(false,craft.Workable),"insufficient machinery");
+    frame.bonus[4]=11;
+    Check(BionicSkillWatch.Include(false,craft.Workable)==(tier>=3),"eligible soldering operator "+tier);
+    craft.Workable.requiredSkillPerk="Other";
+    Check(!BionicSkillWatch.Include(false,craft.Workable),"unrelated skill stays visible");
+    frame.bonus[4]=0;
+    if(tier==4){
+     int n=geo.refreshCount;
+     u.TestScan(true);Missing(false,"short delivery path retains full map");
+     Check(geo.refreshCount==n,"no repeated status rebuild");
+     u.TestResearch(0);Missing(true,"research disabled");
+     u.TestResearch(1);Missing(false,"research restored");
+     u.SetPoweredOff(true);Missing(true,"manual shutdown");
+     u.SetPoweredOff(false);Missing(false,"power restored");
+     charge.j=0;Missing(true,"out of power");charge.j=10000;
+     charge.InTransit=true;Missing(true,"carried unit");charge.InTransit=false;
+     charge.Stranded=true;Missing(true,"stranded");charge.Stranded=false;
+     Missing(false,"unit restored");
+     station.cell=h+21*64;Missing(true,"outside the charger range");station.cell=h+4;
+     Missing(false,"inside the charger range");
+     Grid.WorldIdx[h+4]=1;Missing(true,"other asteroid");Grid.WorldIdx[h+4]=0;
+     u.TestScan();Missing(false,"local");
+     Grid.Solid[h+2]=Grid.Solid[h+2+64]=true;u.TestScan();Missing(true,"blocked work positions");
+     Grid.Solid[h+2]=Grid.Solid[h+2+64]=false;u.TestScan();Missing(false,"path restored");
+     geo.worker=new object();u.TestResearch(0);watch.Sim1000ms(1);Check(!geo.shownMissing,"preserve actual worker");
+     geo.worker=null;geo.nativeSkill=true;Workable.UpdateStatusItemDispatcher(geo,null);
+     n=geo.refreshCount;watch.Sim1000ms(1);
+     Check(!geo.shownMissing && geo.refreshCount==n,"native skill always enough");
+     geo.nativeSkill=false;Workable.UpdateStatusItemDispatcher(geo,null);Missing(true,"native skill lost");
+     u.TestResearch(3);Missing(false,"royal fallback");
+     u.Assign(null);Missing(true,"post removed");u.Assign(post);u.TestScan();Missing(false,"reassigned");
+    }
+    u.Assign(null);BionicSlots.Active.Remove(frame);Missing(true,"frame removed");
+   }
+   Check(BionicSlots.Active.Count==0,"no stale roster");
+   BionicParts.TestTier=1;
+   Console.WriteLine("PASS geotuner and science warnings, skills, paths, assignment, power and native fallback");
   }
   static void AutoCollectTest(int h){
    var crop=new Tag{name="BasicPlantFood"};var other=new Tag{name="Dirt"};
@@ -2325,7 +2410,7 @@ namespace Pudding.Slimes{
     Check(BionicSchedule.Better(BionicSchedule.Score(null,r,a),BionicSchedule.Score(null,old,b))==(r!=0 && (r*100-a>old*100-b)),"ranking");
    int h=288;
    for(int x=0;x<64;x++)Grid.Solid[192+x]=true;
-   AutoCollectTest(h);IdleParking(h);IdleSearchThrottle(h);ChargeHandoff(h);MultiStop(h);
+   SkillWarningTest(h);AutoCollectTest(h);IdleParking(h);IdleSearchThrottle(h);ChargeHandoff(h);MultiStop(h);
    BaseRangeTest();UprootTest(h);GrowthTest(h);SaveNormalizationTest(h);FarmStationTest(h);StepTest(h);ReservationTest(h);SingleSide(h);SupplyTest(h);ContainerTest(h);BottlerTest(h);SeedTest(h);FertilizerTest(h);WholeStackTest();MixedFreightTest(h);SpeedTest(h);CookingTest(h);SpecialCooking(h);MachineRules(h);SkilledMachines(h);
    PriorityTest(h);PressAlertTest(h);DockAlertTest(h);ShutdownTest(h);QueueTest(h);IndependentDockTest(h);
    Check(BionicRules.Face(false,1,true)=="queue_loop" && BionicRules.Face(false,0,true)=="sleep_loop","queue keeps display awake only with power");

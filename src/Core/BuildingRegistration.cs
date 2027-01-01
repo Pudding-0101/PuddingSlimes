@@ -24,6 +24,7 @@ namespace Pudding.Slimes
             Chemistry.AdvancedChemicalMenu.RegisterBuildings();
             Chemistry.CellarBuildings.RegisterBuildings();
             Chemistry.FarmSupply.RegisterBuildings();
+            Chemistry.AlgaeReactorConfig.Register();
             Chemistry.TrialFacilities.RegisterBuildings();
             Chemistry.PulseMenu.RegisterBuildings();
             Chemistry.WetRegistration.RegisterBuildings(ref types);

@@ -107,7 +107,7 @@ Invoke-OfflineTest 'Gas reactor' {
   if ($LASTEXITCODE) { throw 'Reactor tests failed.' }
 }
 $cycle=Join-Path $base 'BionicCycle.exe'
-$cycleFiles='BionicRules','BionicSchedule','BionicRange','BionicDoors','BionicReturn','BionicLeash','BionicPilot','BionicQueue','BionicPathMap','BionicPortion','BionicSweep','BionicDeliveries','BionicJobs' | ForEach-Object { Join-Path $PSScriptRoot "src/Bionic/$_.cs" }
+$cycleFiles='BionicRules','BionicSchedule','BionicRange','BionicDoors','BionicReturn','BionicLeash','BionicPilot','BionicQueue','BionicPathMap','BionicPortion','BionicSweep','BionicDeliveries','BionicJobs','BionicSkillAccess' | ForEach-Object { Join-Path $PSScriptRoot "src/Bionic/$_.cs" }
 Invoke-OfflineTest 'Bionic cycle' {
 & $dotnet @opts -target:exe "-out:$cycle" @simRefs @cycleFiles "$PSScriptRoot/tests/Bionic/BionicCycle.cs"
   if ($LASTEXITCODE) { throw 'Bionic cycle test compilation failed.' }
@@ -188,6 +188,7 @@ $dll=Join-Path $target 'PuddingSlimes.dll'
 if ($LASTEXITCODE) {throw 'Mod build failed.'}
 }
 Copy-Item -LiteralPath "$PSScriptRoot\mod\mod.yaml","$PSScriptRoot\mod\mod_info.yaml" -Destination $target -Force
+Copy-Item -LiteralPath "$PSScriptRoot/mod/PuddingDrinks.yaml" -Destination $target -Force
 $coast=Join-Path $target 'templates/poi/pudding'
 New-Item -ItemType Directory -Path $coast -Force | Out-Null
 foreach ($site in 'sulfur_spring','sea_vent_steam','sea_vent_chlorine_gas','sea_vent_methane','sea_vent_hot_hydrogen') {
@@ -244,14 +245,14 @@ if (!(Test-Path -LiteralPath "$inputDir\pudding_blue_slime_baby")) {throw "No an
 $dest=Join-Path $target 'anim\assets'
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
 $artNames=@("pudding_princess_slime","pudding_queen_slime","pudding_family_hug")
-foreach($species in @('blue','lightning','verdant','mud','frost','amber','tidal','mossy','smooth','firefly','resin','blazingsteel','pop','pop_charged','gamma','pudding','starlight','experiment')){
+foreach($species in @('blue','bubble','lightning','verdant','mud','frost','amber','tidal','mossy','smooth','firefly','resin','blazingsteel','pop','pop_charged','gamma','pudding','starlight','experiment')){
     foreach ($suffix in @('','_baby','_crystal')) { $artNames += "pudding_${species}_slime$suffix" }
 }
 foreach($item in @('core','jelly','berry','gummy','rainbow','custard','caramel','caramelgel')) { $artNames+="pudding_item_$item" }
 $stations=@('pudding_bionic_charger','pudding_bionic_station','pudding_slime_workbench','pudding_slime_assembler','pudding_dish','pudding_advanced_dish','pudding_nursery','pudding_royal_lab','pudding_interstellar_phone')
 $stations+='pudding_titanium_nitrogen_vent'
 $stations+='pudding_tin_volcano'
-$stations+=@('pudding_star_gate','pudding_star_freight')
+$stations+=@('pudding_star_gate','pudding_star_freight','pudding_algae_reactor')
 $stations+=@('pudding_dewdrop_telepad','pudding_dewdrop_minipod')
 $artNames+=$stations
 $artNames+=@('pudding_super_wire','pudding_super_bridge','pudding_super_transformer')

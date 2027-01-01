@@ -37,7 +37,7 @@ namespace Pudding.Slimes
         }
         private string Details()
         {
-            string rule=Pick("顶部输出口在储满 10 次时发出绿信号，未满时发出红信号。底部输入口每次红转绿消耗 1 次储能，同时给 4 格内最近的一节可用空生物电池充电。即使范围内没有转化目标，也会消耗。空针不保留信号。",
+            string rule=Pick("顶部输出口在储满 10 次时发出绿信号，未满时发出红信号。底部输入口每次红转绿消耗 1 次储能，同时给 4 格内最近的一节可用空-生物电池充电。即使范围内没有转化目标，也会消耗。空针不保留信号。",
                 "The top output is green at 10 charges and red otherwise. Each red-to-green transition at the bottom input spends one charge and can fill the nearest available Bio Battery within 4 tiles, even with no targets. Signals received while empty are discarded.");
             if(lastConverted<0)return rule;
             return Fmt("上次放电使 {0} 只苦力怕史莱姆带电。\n","Last discharge charged {0} Creeper Slimes.\n",lastConverted)+rule;

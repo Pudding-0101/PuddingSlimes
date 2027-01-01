@@ -42,9 +42,16 @@ namespace Pudding.Slimes
         }
 
         internal static Harmony Patching;
+        public override void OnAllModsLoaded(Harmony harmony,IReadOnlyList<KMod.Mod> mods)
+        {
+            base.OnAllModsLoaded(harmony,mods);
+            Chemistry.MoreFoodDrinks.Install(harmony,mod.ContentPath);
+        }
+
         public override void OnLoad(Harmony harmony)
         {
             Patching=harmony;
+            ResourceRecovery.Initialize(mod);
             SlimeText.Initialize(mod.ContentPath);
             PrincessCinema.DirectoryPath=System.IO.Path.Combine(mod.ContentPath,"movies");
             harmony.PatchAllUncategorized(typeof(Entry).Assembly);
@@ -59,7 +66,7 @@ namespace Pudding.Slimes
             Construction.Register(RocketSpecs.CeramicMaterial,SlimeText.Pick("凝釉瓷","Gel-Glazed Ceramic"));
             SlimeFamily.RegisterNames();
             Strings.Add("STRINGS.CREATURES.SPECIES.PUDDINGCATSLIME.NAME",SlimeText.Pick("圣诞猫猫","Jinglepaws"));
-            Debug.Log("[PuddingSlimes] 0.8.2 loaded");
+            Debug.Log("[PuddingSlimes] 0.8.3 loaded");
         }
     }
 
@@ -113,6 +120,7 @@ namespace Pudding.Slimes
             if(s.Creeper)desc=SlimeBook.Special(s);
             if(s.IsPudding) desc=SlimeText.Pick("披着焦糖的甜品爱好者。偏爱焦糖布丁，喜欢 0 至 5 °C 的凉爽环境。进食后产出焦糖凝胶。","A dessert lover in a caramel coat. It prefers Caramel Pudding, thrives at 0 to 5 °C and produces Caramel Gel after eating.");
             if(s.IsCat) desc=SlimeText.Pick("爱吃鱼片的耐寒史莱姆。成年后会在雀跃拥抱时送出圣诞帽。","A cold-loving Slime that loves Fish Fillets. Overjoyed adults give Santa Hats after hugs.");
+            if(s.Bubble) desc=baby?SlimeText.Pick("只能贴地弹跳，满 5 周期后才会吹泡飞行。吃塑料，吐出同等质量的泡沫凝胶。","Grounded until age 5. Eats Plastic and expels an equal mass of Foam Gel."):SlimeBook.Special(s);
             if(s.Lightning) desc=SlimeBook.Special(s);
             if(s.Star) desc=UltimateRules.StarDescription(baby);
             if(s.Key=="BlazingSteel") desc=baby ? SlimeText.Pick("吃铁矿，只产出铁。满 5 周期长大后才会吸氧炼钢。","Youngsters eat Iron Ore and produce only Iron. They learn to breathe in Oxygen and make Steel at 5 cycles.") :
@@ -132,21 +140,22 @@ namespace Pudding.Slimes
             }
             Strings.Add("STRINGS.CREATURES.SPECIES." + id.ToUpperInvariant() + ".NAME", name);
             Strings.Add("STRINGS.CREATURES.SPECIES." + id.ToUpperInvariant() + ".DESC", desc);
-            var go = EntityTemplates.CreatePlacedEntity(id, name, desc, baby ? 10 : 100,
+            var go = EntityTemplates.CreatePlacedEntity(id, name, desc, baby ? 10 : s.Bubble ? 50 : 100,
                 art, "idle_loop", Grid.SceneLayer.Creatures, size,size, s.IsPudding ? new EffectorValues(30,5) : new EffectorValues(5,2),
                 defaultTemperature:s.Key=="Smooth" ? SmoothTemperature.Birth : s.Key=="BlazingSteel" ? 423.15f : s.Key=="Gamma" ? 248.15f : s.IsCat ? 265.65f : s.Cold ? 251.15f : 293.15f);
             EntityTemplates.ExtendEntityToBasicCreature(false, go, animName,
                 faction:FactionManager.FactionID.Prey, initialTraitID:traitId,
                 NavGridName:baby ? SlimeSurfaceGrids.Young : size==2 ? SlimeSurfaceGrids.Large : SlimeSurfaceGrids.Small, moveSpeed:1f,
                 onDeathDropID:null, onDeathDropCount:0f, drownVulnerable:true, entombVulnerable:true,
-                warningLowTemperature:s.IsPudding?273.15f:s.Key=="Smooth"?SmoothTemperature.ComfortLow:s.Key=="BlazingSteel"?373.15f:s.Key=="Gamma"?223.15f:s.IsCat ? 258.15f : s.Cold ? 243.15f : 283.15f, warningHighTemperature:s.IsPudding?298.15f:s.Key=="Smooth"?SmoothTemperature.ComfortHigh:s.Key=="BlazingSteel"?773.15f:s.Key=="Gamma"?273.15f:s.IsCat ? 273.15f : s.Cold ? 259.15f : 313.15f,
-                lethalLowTemperature:s.IsPudding?243.15f:s.Key=="Smooth"?SmoothTemperature.LethalLow:s.Key=="BlazingSteel"?223.15f:s.Key=="Gamma"?173.15f:s.Cold ? 213.15f : 228.15f, lethalHighTemperature:s.IsPudding?333.15f:s.Key=="Smooth"?SmoothTemperature.LethalHigh:s.Key=="BlazingSteel"?1273.15f:s.Key=="Gamma"?283.15f:s.Cold ? 303.15f : 373.15f);
+                warningLowTemperature:s.IsPudding?273.15f:s.Key=="Smooth"?SmoothTemperature.ComfortLow:s.Key=="BlazingSteel"?373.15f:s.Key=="Gamma"?223.15f:s.IsCat ? 258.15f : s.Cold ? 243.15f : 283.15f, warningHighTemperature:s.Bubble?318.15f:s.IsPudding?298.15f:s.Key=="Smooth"?SmoothTemperature.ComfortHigh:s.Key=="BlazingSteel"?773.15f:s.Key=="Gamma"?273.15f:s.IsCat ? 273.15f : s.Cold ? 259.15f : 313.15f,
+                lethalLowTemperature:s.Bubble?253.15f:s.IsPudding?243.15f:s.Key=="Smooth"?SmoothTemperature.LethalLow:s.Key=="BlazingSteel"?223.15f:s.Key=="Gamma"?173.15f:s.Cold ? 213.15f : 228.15f, lethalHighTemperature:s.Bubble?353.15f:s.IsPudding?333.15f:s.Key=="Smooth"?SmoothTemperature.LethalHigh:s.Key=="BlazingSteel"?1273.15f:s.Key=="Gamma"?283.15f:s.Cold ? 303.15f : 373.15f);
+            Variants.ConfigureColdTolerance(s,go.GetDef<CritterTemperatureMonitor.Def>());
             var k = go.GetComponent<KPrefabID>();
             go.AddOrGet<SlimeSurface>();
             k.AddTag(Marker);
             k.AddTag(GameTags.Creatures.Walker);
             if (!baby && s.Key == "Blue") k.AddTag(GameTags.OriginalCreature);
-            if (s.Creeper) k.prefabSpawnFn += PopTurn.Attach;
+            if (s.Creeper || (s.Bubble && !baby)) k.prefabSpawnFn += PopTurn.Attach;
             k.prefabSpawnFn += SlimeHop.Attach;
             k.prefabInitFn += inst => inst.GetAttributes().Add(Db.Get().Attributes.MaxUnderwaterTravelCost);
             go.AddOrGet<Pickupable>().sortOrder = TUNING.CREATURES.SORTING.CRITTER_ORDER["Hatch"] + 2 + index*2;
@@ -159,6 +168,7 @@ namespace Pudding.Slimes
             if(s.Experiment && go.GetComponent<SymbolOverrideController>()==null)
                 SymbolOverrideControllerUtil.AddToPrefab(go);
             go.AddOrGet<SlimeLife>();
+            if(s.Bubble && !baby)go.AddOrGet<BubbleFlight>();
             if(s.Lightning){
                 go.AddOrGet<LightningPort>();
                 go.AddOrGet<LightningJack>();
@@ -211,8 +221,9 @@ namespace Pudding.Slimes
                 .Add(new GrowUpStates.Def(),baby).Add(new TrappedStates.Def())
                 .Add(new IncubatingStates.Def(),baby).Add(new BaggedStates.Def())
                 .Add(new FallStates.Def()).Add(new StunnedStates.Def()).Add(new DrowningStates.Def())
-                .Add(new PlayAnimsStates.Def(Split,true,"split_loop",SlimeText.Pick("分裂中","Splitting"),s.Lightning?SlimeText.Pick("等待自然寿终。若提前死亡，无法留下闪电史莱姆蛋。","An early death prevents this Slime from leaving Lightning Slime Eggs."):SlimeText.Pick("等待自然寿终。若提前死亡，无法产出晶体。","Waiting for the end of its natural lifespan. An early death will prevent it from leaving Crystals.")),!baby)
-                .Add(new DebugGoToStates.Def()).Add(new FleeStates.Def());
+                .Add(new PlayAnimsStates.Def(Split,true,"split_loop",SlimeText.Pick("分裂中","Splitting"),s.Bubble?SlimeText.Pick("自然寿终时留下泡泡史莱姆蛋。","A natural split leaves Bubble Slime Eggs."):s.Lightning?SlimeText.Pick("等待自然寿终。若提前死亡，无法留下闪电史莱姆蛋。","An early death prevents this Slime from leaving Lightning Slime Eggs."):SlimeText.Pick("等待自然寿终。若提前死亡，无法产出晶体。","Waiting for the end of its natural lifespan. An early death will prevent it from leaving Crystals.")),!baby)
+                .Add(new DebugGoToStates.Def()).Add(new FleeStates.Def())
+                .Add(new BubbleTrip.Def(true),s.Bubble && !baby);
             AddActivities(table,s,baby,nocturnal,go,art);
             EntityTemplates.AddCreatureBrain(go,table,SlimeFamily.Id,null);
             if (baby)
@@ -274,7 +285,8 @@ namespace Pudding.Slimes
                 .Add(new CritterCondoStates.Def(),!baby && s.Lightning)
                 .Add(new JoyWait.Def(),!baby && s.CanHug)
                 .Add(new CritterCondoStates.Def(),!baby && !s.Lightning)
-                .PopInterruptGroup().Add(new LightningTask.Def(),s.Lightning).Add(new IdleStates.Def());
+                .PopInterruptGroup().Add(new LightningTask.Def(),s.Lightning)
+                .Add(new BubbleTrip.Def(),s.Bubble && !baby).Add(new IdleStates.Def());
         }
     }
 

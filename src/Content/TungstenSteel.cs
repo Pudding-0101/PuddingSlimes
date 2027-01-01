@@ -11,8 +11,8 @@ namespace Pudding.Slimes
         internal const string Id="PuddingTungstenSteel";
         internal static string Title=>SlimeText.Pick("钨钢合金","Tungsten Steel");
         internal const string Key="STRINGS.ELEMENTS.PUDDINGTUNGSTENSTEEL.";
-        internal static string Description=>SlimeText.Pick("铁矿和黑钨矿在复合熔剂的作用下炼成的银蓝色合金。用作建筑主材时，过热温度提高 125 ℃。","A silver-blue alloy refined from Iron Ore and Wolframite with Composite Flux. Raises building overheat temperature by 125 °C when used as the primary material.");
-        internal static string Recipe=>SlimeText.Pick("在金属精炼器中用 50 kg 铁矿、50 kg 黑钨矿和 10 kg 复合熔剂炼制 100 kg 钨钢合金。每批用时 40 秒，加工损耗 10 kg。","Refine 50 kg of Iron Ore, 50 kg of Wolframite and 10 kg of Composite Flux into 100 kg of Tungsten Steel at a Metal Refinery. Each batch takes 40 seconds and consumes 10 kg in processing losses.");
+        internal static string Description=>SlimeText.Pick("用钢、钨、复合熔剂和精炼合金凝胶炼成的银蓝色合金。用作建筑主材时，过热温度提高 125 ℃。","A silver-blue alloy made from Steel, Tungsten, Composite Flux and Refined Alloy Gel. Raises building overheat temperature by 125 °C when used as the primary material.");
+        internal static string Recipe=>SlimeText.Pick("在金属精炼器中用 40 kg 钢、40 kg 钨、10 kg 复合熔剂和 20 kg 精炼合金凝胶炼制 100 kg 钨钢合金。每批用时 40 秒，加工损耗 10 kg。","Refine 40 kg of Steel, 40 kg of Tungsten, 10 kg of Composite Flux and 20 kg of Refined Alloy Gel into 100 kg of Tungsten Steel at a Metal Refinery. Each batch takes 40 seconds and consumes 10 kg in processing losses.");
         internal const float Overheat=125f;
         internal static readonly SimHashes HashId=(SimHashes)Hash.SDBMLower(Id);
         internal static ElementEntry Entry() => new ElementEntry {

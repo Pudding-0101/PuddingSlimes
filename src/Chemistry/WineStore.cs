@@ -252,6 +252,7 @@ namespace Pudding.Slimes.Chemistry
             if(used<glass-.00001f)return false;
             worker.GetSMI<GermExposureMonitor.Instance>()?.TryInjectDisease(germs.idx,germs.count,Requested,Sickness.InfectionVector.Digestion);
             DrinkBuffs.Grant(worker.gameObject,style,reserve,toastSize);
+            MoreFoodDrinks.Served(worker.gameObject,used);
             Refresh();return true;
         }
     }

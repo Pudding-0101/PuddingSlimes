@@ -198,6 +198,10 @@ static class ArtTests
                         float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
                         Check(x==0 && y==(icon?0:-worldHeight/2) && w==(icon?200:worldWidth) &&
                             Math.Abs(h-(icon?200*worldHeight/worldWidth:worldHeight))<.01f,"super grid bounds "+label);
+                    }else if(id=="pudding_algae_reactor"){
+                        bool icon=label=="ui";
+                        float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
+                        Check(x==0 && y==(icon?0:-300) && w==(icon?200:800) && h==(icon?150:600),"algae 4x3 bounds "+label);
                     }else if(id=="pudding_pulse_reactor"){
                         bool icon=label=="ui";
                         float x=b.ReadSingle(),y=b.ReadSingle(),w=b.ReadSingle(),h=b.ReadSingle();
@@ -308,6 +312,10 @@ static class ArtTests
             foreach(var dirName in new[]{"None","L","R","LR","U","LU","RU","LRU","D","LD","RD","LRD","UD","LUD","RUD","LRUD"})
                 Check(clips.ContainsKey(dirName) && clips.ContainsKey(dirName+"_place"),"wire connection pair "+dirName);
         }
+        if(id=="pudding_algae_reactor"){
+            required+="idle off photo nitrogen ";
+            Check(clips["photo"]==2 && clips["nitrogen"]==2,"algae two-second cycles");
+        }
         if(id=="pudding_advanced_farm_station"){
             required+="idle off working_pre working_loop working_pst ";
             foreach(string part in new[]{"gear","mixer","piston","sack","foam","reagent"})
@@ -367,6 +375,12 @@ static class ArtTests
         }
         if(kind=="field"){ Check(namesForTest.Contains("ui") && namesForTest.Contains(id),"field menu and starmap symbols"); required+=id+" idle object "; }
         if(id=="pudding_big_button")Check(clips["working_loop"]==2,"button timing");
+        if(id=="pudding_bubble_slime"){
+            required+="bubble_lift bubble_fly bubble_land bubble_play turn ";
+            Check(clips["bubble_play"]==4,"idle bubble duration");
+        }
+        if(id=="pudding_bubble_slime" || id=="pudding_bubble_slime_baby")Check(clips["bubble_bath"]>2 && clips["bubble_bath"]<3,"bubble bath duration");
+        if(id=="pudding_bubble_slime_baby")Check(!clips.ContainsKey("bubble_fly") && !clips.ContainsKey("bubble_play"),"grounded baby");
         if(id=="pudding_lightning_slime")Check(clips["button_loop"]==2,"button contact timing");
         if(id.StartsWith("pudding_pop_slime") || id.StartsWith("pudding_pop_charged_slime")){
             Check(!clips.Keys.Any(name=>name.Contains("button")),"pop skins never work the lightning button");
@@ -500,7 +514,7 @@ static class ArtTests
         Validate(dir,"pudding_lightning_grumpy","item");
         Validate(dir,"pudding_titanium_nitrogen_vent","vent");
         Validate(dir,"pudding_tin_volcano","tin");
-        foreach(string key in new[]{"biochip","bio_battery","fossil_egg","lightning_core","fluoritepowder","santahat","bottledcluster","slime_figurine","crystal_goblet","royal_jewel","reserve_case"})
+        foreach(string key in new[]{"biochip","bio_battery","empty_bio_battery","fossil_egg","lightning_core","fluoritepowder","santahat","bottledcluster","slime_figurine","crystal_goblet","royal_jewel","reserve_case"})
             Validate(dir,"pudding_item_"+key,"item");
         foreach(string key in new[]{"gel","glow","molten","titanium","mixed"})
             Validate(dir,"pudding_"+key+"_ore_field","field");
@@ -520,7 +534,7 @@ static class ArtTests
         Validate(dir,"pudding_hungry_face","face");
         Validate(dir,"pudding_pod_vapor","vapor");
         Validate(dir,"pudding_nitrogen","item");
-        foreach(string key in new[]{"ammoniagas","liquidammonia","solidammonia","aqueousammonia","mixedeffluent","frozenaqueous"})
+        foreach(string key in new[]{"ammoniagas","liquidammonia","solidammonia","aqueousammonia","mixedeffluent","frozenaqueous","foamgel"})
             Validate(dir,"pudding_item_"+key,"item");
         using(var tile=new BinaryReader(File.OpenRead(Path.Combine(dir,"..","..","icons","PuddingSolidAmmonia_Tile.png")))){
             Check(tile.ReadUInt32()==0x474e5089u,"solid ammonia PNG");
@@ -559,6 +573,7 @@ static class ArtTests
         Validate(dir,"pudding_rocket_habitat","habitat");
         Validate(dir,"pudding_rocket_nosecone","nosecone");
         Validate(dir,"pudding_interstellar_phone","phone");
+        Validate(dir,"pudding_algae_reactor","valeBuilding");
         Validate(dir,"pudding_star_gate","starlink");
         Validate(dir,"pudding_star_freight","starlink");
         Validate(dir,"pudding_dewdrop_telepad","pod");
@@ -594,7 +609,7 @@ static class ArtTests
             Validate(dir,bank,valeBuildings.Contains(bank)?"valeBuilding":"valeArt");
         Check(Directory.GetDirectories(dir).Length==count,"unexpected folders");
         Check(!Directory.Exists(Path.Combine(dir,"pudding_pop_dish")) && !File.Exists(Path.Combine(icons,"PuddingPopDish.png")),"retired dish assets excluded");
-        Check(blueprints==27+valeBuildings.Count,"building and rocket blueprint coverage");
+        Check(blueprints==28+valeBuildings.Count,"building and rocket blueprint coverage");
         Check(menuIcons==blueprints,"building and rocket menu icon coverage");
         Console.WriteLine("PASS: "+menuIcons+" building menu icons checked against BILD symbols and atlas crops");
         Console.WriteLine("PASS: "+blueprints+" building blueprints, "+placeFrames+" isolated placement frames");

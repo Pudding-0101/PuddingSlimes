@@ -20,9 +20,10 @@ namespace Pudding.Slimes
                     "Separates Diluted Gel into Basic Nutrient Solution and sediment.\n\nAlso processes Sulfurous Seawater and Plant Blend.");
                 case WetIds.Distill: return Pick("浓缩营养液，或从精华萃取液中提取原浆。\n\n冷凝并回收溶剂。",
                     "Concentrates Nutrient Solution or refines Essence Extract into Essence Slurry.\n\nCondenses and recovers the solvent.");
-                case PulseReactorConfig.ID: return Pick("用 TNT 培养苦力怕晶体，\n或用满生物电池冶炼中子合金。",
+                case PulseReactorConfig.ID: return Pick("用 TNT 培养苦力怕晶体，\n或用满-生物电池冶炼中子合金。",
                     "Use TNT to culture Creeper Crystals or\ncharged Bio Batteries to forge Neutron Alloy.");
 
+                case AlgaeReactorConfig.ID: return Pick("使用藻类和泡沫凝胶制取氧气或氮气。","Use Algae and Foam Gel to make Oxygen or Nitrogen.");
                 case AdvancedFarmConfig.ID: return Pick("在温室制作高级微肥，生长加成翻倍。","Makes advanced micronutrients in a Greenhouse for twice the usual growth bonus.");
                 case WetIds.Reactor: return Pick("合成氨或尿素。\n\n合成氨需要冷却液。",
                     "Produces ammonia or Urea.\n\nAmmonia synthesis requires coolant.");
@@ -38,7 +39,7 @@ namespace Pudding.Slimes
                 case CaskConfig.ID: return Pick("储存酿好的酒。\n\n封桶陈化后可获得珍品窖藏。","Stores finished drinks.\n\nSeal the cask to age them into Cellar Reserve.");
                 case TavernConfig.ID: return Pick("供复制人在休息时一起喝酒，提高士气。","Lets Duplicants share a drink during downtime to boost Morale.");
                 case TradeStationConfig.ID: return Pick("与其他殖民地买卖物资，或以物易物。","Buys, sells and barters goods with other colonies.");
-                case BionicParts.Bench: return Pick("制作生物芯片和生物电池。","Makes Biochips and Bio-Batteries.");
+                case BionicParts.Bench: return Pick("制作生物芯片和空-生物电池。","Makes Biochips and Bio-Batteries.");
                 case BionicParts.Assembly: return Pick("组装不同等级的仿生史莱姆。","Assembles Bionic Slimes of different tiers.");
                 case BionicChargerConfig.ID: return Pick("为仿生史莱姆充电。\n\n收纳它们带回的物品。","Recharges Bionic Slimes.\n\nStores the items they bring back.");
                 case BlastGeneratorConfig.ID: return Pick("收能范围 3×3 格，功率 2 kW。\n大量 TNT 同格引爆时最多扩至 11×11 格。","Generates 2 kW. Base area 3×3, up to 11×11 for TNT.");
@@ -57,7 +58,8 @@ namespace Pudding.Slimes
                 case InterstellarPhoneConfig.ID: return Pick("帮助获救的公主联系皇后。","Helps the rescued Princess call the Queen.");
                 case ValeRules.Statue: return Pick("雕刻完成后，附近的垂露铃会开花。","Once carved, the sculpture makes nearby Dewbells bloom.");
                 case RoyalLabConfig.ID: return Pick("消耗皇家凝胶，进行皇族研究。","Uses Royal Gel to conduct Royal Research.");
-                case RoyalKnowledge.Point: return Pick("在史莱姆研究台获得，用于解锁皇族科技。","Earned at the Slime Research Station to unlock royal technologies.");
+                case RoyalKnowledge.Point: return Pick("在史莱姆研究台获得，用于解锁皇族科技。\n帮助公主殿下和母亲团聚，便可得到皇室的赠礼",
+                    "Earned at the Slime Research Station to unlock royal technologies.\nHelp the Princess reunite with her mother to receive a gift from the royal family.");
                 case "PuddingRoyalAlloy": return Pick("在分子熔炉中冶炼皇家合金。","Forge Royal Alloy in the Molecular Forge.");
             }
             if(id==RocketSpecs.Solid.Id) return Pick("为火箭储存固体货物。","Stores solid cargo aboard a rocket.");

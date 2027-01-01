@@ -26,6 +26,20 @@ namespace Pudding.Slimes
             if(def.BuildingPreview)ChemLayouts.Preview(def.BuildingPreview);
             if(def.BuildingUnderConstruction)ChemLayouts.Preview(def.BuildingUnderConstruction);
             go.AddComponent<MusherInlet>();
+            // Only advertise the optional port when this mod actually installed it.
+            const string key="STRINGS.BUILDINGS.PREFABS.MICROBEMUSHER.EFFECT";
+            if(Strings.TryGet(key,out var original)){
+                string current=original;
+                var updated=WithInletHint(current);
+                if(updated!=current)Strings.Add(key,updated);
+            }
+        }
+
+        internal static string WithInletHint(string current)
+        {
+            string hint=SlimeText.Pick("右下白口可接液管，按订单供应清水或粘蛋白。接管后，复制人不再搬运这两种液体。",
+                "Connect a pipe to the white inlet at the bottom right to supply Water or Mucin as ordered. While connected, Duplicants stop delivering both liquids.");
+            return string.IsNullOrEmpty(current)?hint:current.Contains(hint)?current:current+"\n\n"+hint;
         }
     }
 

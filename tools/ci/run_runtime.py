@@ -74,7 +74,7 @@ def close(process):
         return process.returncode
     # Only the process we started. No /F or image-name kill.
     subprocess.run(['taskkill.exe','/PID',str(process.pid)],capture_output=True)
-    return process.wait(timeout=55)
+    return process.wait(timeout=240)
 
 
 def execute(opts):
