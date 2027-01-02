@@ -82,7 +82,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Game "D:\SteamL
 
 ## 文本与语言
 
-游戏内文字跟随游戏语言：简体中文环境显示中文，其他语言环境显示英文，并可用玩家译文包覆盖（见[翻译说明](mod/translations/README.md)）。网页百科[PuddingSlimes-Wiki](https://github.com/Pudding-0101/PuddingSlimes-Wiki)默认跟随浏览器语言（非中文显示英文），右上角可手动切换中文、英文或中英对照；两边同一条目的说明保持同步。
+游戏内文字跟随游戏语言，中文环境显示中文，其他语言默认显示英文。可安装[玩家译文包](mod/translations/README.md)覆盖默认译文。
+
+[网页百科](https://pudding-0101.github.io/PuddingSlimes-Wiki/)首次打开时根据浏览器首选语言显示中文或英文。各页均可切换中英文，百科首页还提供中英对照。打开指定语言的分享链接会保留你之前的选择。
 
 ## 使用许可
 

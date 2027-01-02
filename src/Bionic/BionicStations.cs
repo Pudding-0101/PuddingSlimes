@@ -398,7 +398,7 @@ namespace Pudding.Slimes
             normalCapacity=machine.inStorage.capacityKg;
             if(status==null){
                 status=new StatusItem("PuddingBionicLoad",Pick("仿生负载","Bionic Load"),
-                    Pick("整个星群可同时容纳 20 点，按星球合并统计。排队和组装中的订单都会占点：初级 1 点、中级 2 点、高级 3 点、皇家 6 点。","Counts all worlds combined. Queued and in-progress orders take points: tier I 1, tier II 2, tier III 3, royal 6, out of 20 cluster-wide."),"",
+                    Pick("全星群的仿生负载上限为 20 点，已造好的机体和排队或组装中的订单都占用负载。初级 1 点、中级 2 点、高级 3 点、皇家 6 点。","Built chassis and orders in the queue or under assembly share a 20-point limit across all worlds. Each tier I chassis uses 1 point, tier II uses 2, tier III uses 3 and royal uses 6."),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 status.resolveStringCallback=(_,data)=>Pick("仿生负载 ","Bionic Load ")+SlimeAssemblyMachine.TotalLoad+" / "+BionicRules.MaxLoad;
             }

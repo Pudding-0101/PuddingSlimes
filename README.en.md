@@ -89,7 +89,9 @@ The Stardust Engine burns 200 g of Stardust and 5 kg of Solid Oxygen per hex. A 
 
 ## Text and language
 
-In-game text follows the game language: Chinese locales see Chinese, other locales see English, and player translation packs can override either (see the translation guide). The web wiki (https://github.com/Pudding-0101/PuddingSlimes-Wiki) follows the browser language by default (non-Chinese browsers get English) and offers Chinese, English or both from the top-right selector. Entries shared between the mod and the wiki are kept in sync.
+The mod uses Chinese for Chinese game locales and English for other locales. [Community translation packs](mod/translations/README.md) can override either language.
+
+The [web wiki](https://pudding-0101.github.io/PuddingSlimes-Wiki/) opens in Chinese if your browser’s preferred language is Chinese and in English otherwise. All four pages let you switch languages. The main wiki also offers a bilingual view. Shared links can specify a language without changing your saved choice.
 
 ## Licensing
 

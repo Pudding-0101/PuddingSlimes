@@ -2577,6 +2577,11 @@ msgctxt "PUDDING.D2991035FE2B4281BB2E"
 msgid "Buildings made primarily of a High-Strength Alloy withstand TNT blasts and Creeper Slime self-destruction. Solid alloy tiles also shield the area behind them. Stored TNT can still detonate."
 msgstr ""
 
+#: src/Bionic/BionicStations.cs:401
+msgctxt "PUDDING.1E9F1482E096C6C93674"
+msgid "Built chassis and orders in the queue or under assembly share a 20-point limit across all worlds. Each tier I chassis uses 1 point, tier II uses 2, tier III uses 3 and royal uses 6."
+msgstr ""
+
 #: src/Worldgen/SlimeDebugTemplates.cs:78
 msgctxt "PUDDING.7FC1DB809F97FA169160"
 msgid "Buried Titanium Vent"
@@ -3445,11 +3450,6 @@ msgstr ""
 #: src/Chemistry/AdvancedChemicalStation.cs:98
 msgctxt "PUDDING.2A46520FAB9B519178BA"
 msgid "Counter-rotating paddles mix powders and liquids together."
-msgstr ""
-
-#: src/Bionic/BionicStations.cs:401
-msgctxt "PUDDING.64AAA4CF9BFECF06FED6"
-msgid "Counts all worlds combined. Queued and in-progress orders take points: tier I 1, tier II 2, tier III 3, royal 6, out of 20 cluster-wide."
 msgstr ""
 
 #: src/Royal/InterstellarPhoneConfig.cs:51
@@ -8028,8 +8028,8 @@ msgid "Remnant Titanium Vent"
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:178
-msgctxt "PUDDING.86613BE7121E51F2E1A9"
-msgid "Repair [DerelictAssembler] for the Animal Control blueprint. Build a [BionicStation] and supply 480 W.\nDuplicants and [BionicIV] with Operate enabled follow Operating priority. Machinery affects speed. Lighting adds 15%.\n\nEach unit needs 1 core (10 kg) and no [Biochip]. The cluster assembles up to 20 points at once; each order reserves its model’s share below. Cancelling the order or dismantling the unit frees the points.\n• [BionicI]    [BasicCore], 1 [BioBattery], 60 s, 1 point.\n• [BionicII]    [MidCore], 2 batteries, 120 s, 2 points.\n• [BionicIII]    [HighCore], 3 batteries, 180 s, 3 points.\n• [BionicIV]    [RainbowCore], 4 batteries, 240 s, 6 points.\n\nAdditional materials\nTier I    100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these for tier II or quadruple for tier III.\nRoyal    600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass."
+msgctxt "PUDDING.07AB0D2979EE07BE9643"
+msgid "Repair [DerelictAssembler] for the Animal Control blueprint. Build a [BionicStation] and supply 480 W.\nDuplicants and [BionicIV] with Operate enabled follow Operating priority. Machinery affects speed. Lighting adds 15%.\n\nEach unit needs 1 core (10 kg) and no [Biochip]. All worlds share a limit of 20 Bionic Load points. Each order reserves points based on the model. The finished chassis keeps those points until dismantled. Cancelling an order also frees its points.\n• [BionicI]    [BasicCore], 1 [BioBattery], 60 s, 1 point.\n• [BionicII]    [MidCore], 2 batteries, 120 s, 2 points.\n• [BionicIII]    [HighCore], 3 batteries, 180 s, 3 points.\n• [BionicIV]    [RainbowCore], 4 batteries, 240 s, 6 points.\n\nAdditional materials\nTier I    100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these for tier II or quadruple for tier III.\nRoyal    600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass."
 msgstr ""
 
 #: src/Content/DishConfig.cs:56
