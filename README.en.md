@@ -87,6 +87,10 @@ Build a Slime Research Station and assign a Duplicant with Advanced Research. Ea
 
 The Stardust Engine burns 200 g of Stardust and 5 kg of Solid Oxygen per hex. A full load of 10 kg of Stardust and 250 kg of Solid Oxygen gives a range of 50 hexes. Use a Solid Oxidizer Tank and reserve enough fuel for the return trip.
 
+## Text and language
+
+In-game text follows the game language: Chinese locales see Chinese, other locales see English, and player translation packs can override either (see the translation guide). The web wiki (https://github.com/Pudding-0101/PuddingSlimes-Wiki) follows the browser language by default (non-Chinese browsers get English) and offers Chinese, English or both from the top-right selector. Entries shared between the mod and the wiki are kept in sync.
+
 ## Licensing
 
 Project software is available under the [Mozilla Public License 2.0](LICENSE). Original art, animations, audio, video, narrative and documentation that the contributors can license are available under [CC BY-NC-SA 4.0](LICENSE_ASSETS.md). Third-party content retains its own terms. See [scope and dependencies](NOTICE.md) and [credits](CREDITS.md).

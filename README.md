@@ -80,6 +80,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Game "D:\SteamL
 
 [开发进度与生态设计](PROGRESS.md) · [历史版本记录](README.history.md) · [English guide](README.en.md)
 
+## 文本与语言
+
+游戏内文字跟随游戏语言：简体中文环境显示中文，其他语言环境显示英文，并可用玩家译文包覆盖（见[翻译说明](mod/translations/README.md)）。网页百科[PuddingSlimes-Wiki](https://github.com/Pudding-0101/PuddingSlimes-Wiki)默认跟随浏览器语言（非中文显示英文），右上角可手动切换中文、英文或中英对照；两边同一条目的说明保持同步。
+
 ## 使用许可
 
 项目软件采用 [MPL-2.0](LICENSE)。项目有权授权的原创美术、动画、音视频、剧情和文档采用 [CC BY-NC-SA 4.0](LICENSE_ASSETS.md)。第三方内容保留原条款，使用前请核对[文件范围和外部依赖](NOTICE.md)及[贡献者署名](CREDITS.md)。

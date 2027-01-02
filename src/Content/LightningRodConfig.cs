@@ -18,8 +18,8 @@ namespace Pudding.Slimes
             def.LogicInputPorts=new List<LogicPorts.Port>{
                 LogicPorts.Port.InputPort(LightningRod.Signal,new CellOffset(0,0),
                     Pick("放电信号","Discharge signal"),
-                    Pick("红转绿时消耗 1 次储能，范围内所有普通苦力怕史莱姆永久带电。持续绿色不会重复放电。",
-                        "On a red-to-green transition, spend one charge to permanently charge all uncharged Creeper Slimes in reach. Holding green does not repeat."),
+                    Pick("红转绿（信号从红变为绿的瞬间）时消耗 1 次储能，范围内所有普通苦力怕史莱姆永久带电。持续保持绿色不会重复放电。",
+                        "On a red-to-green transition (the moment the signal turns from red to green), spend one charge to permanently charge all uncharged Creeper Slimes in reach. Holding green does not repeat."),
                     Pick("保留储能，等待下一次绿色信号。","Keep stored charges and arm the next green signal."),false,false)};
             def.LogicOutputPorts=new List<LogicPorts.Port>{
                 LogicPorts.Port.OutputPort(LightningRod.FullSignal,new CellOffset(0,1),

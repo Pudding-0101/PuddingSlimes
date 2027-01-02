@@ -3447,6 +3447,11 @@ msgctxt "PUDDING.2A46520FAB9B519178BA"
 msgid "Counter-rotating paddles mix powders and liquids together."
 msgstr ""
 
+#: src/Bionic/BionicStations.cs:401
+msgctxt "PUDDING.64AAA4CF9BFECF06FED6"
+msgid "Counts all worlds combined. Queued and in-progress orders take points: tier I 1, tier II 2, tier III 3, royal 6, out of 20 cluster-wide."
+msgstr ""
+
 #: src/Royal/InterstellarPhoneConfig.cs:51
 msgctxt "PUDDING.BF51238C79EF6AC1FB69"
 msgid "Counts as a ranching building in a Stable. At 100 Affinity, the rescued Princess comes here for help. A Rancher picks her up and calls Mom on speakerphone. The Rancher's work priorities and the booth's priority determine when the errand gets done."
@@ -4513,8 +4518,8 @@ msgid "Feed 8.5 kg ammonia gas above and 11 kg carbon dioxide below. Heat to 180
 msgstr ""
 
 #: src/Chemistry/WetDeviceConfigs.cs:91
-msgctxt "PUDDING.7393A7AE2A99F6C97B2B"
-msgid "Feed at the top-left white inlet. Primary liquid exits at bottom right (green). Plant Blend also yields Polluted Water at bottom left (blue). Choose bottles or pipes separately. Requires no power."
+msgctxt "PUDDING.4E880ECD6AEC4E76FDED"
+msgid "Feed at the top-left white inlet (white = input). Primary liquid exits at bottom right (green = output). Plant Blend also yields Polluted Water at bottom left (blue = return or by-product). Choose bottles or pipes separately. Requires no power."
 msgstr ""
 
 #: src/Chemistry/LocalBeds.cs:33
@@ -5732,11 +5737,6 @@ msgctxt "PUDDING.C99743CFFAB3BD2BDD39"
 msgid "Inactive during recovery · Connect the top gas outlet"
 msgstr ""
 
-#: src/Bionic/BionicStations.cs:401
-msgctxt "PUDDING.378A08133583DC87A866"
-msgid "Includes reservations across all worlds. Each chassis costs 1, 2, 3 or 6 points by grade."
-msgstr ""
-
 #: src/Royal/PrincessSatelliteComet.cs:12
 msgctxt "PUDDING.F6CB3C028AD0E6B53807"
 msgid "Incoming Derelict Satellite"
@@ -6913,8 +6913,8 @@ msgid "On [Dewdrop], look in rings {0}–{1}."
 msgstr ""
 
 #: src/Content/LightningRodConfig.cs:21
-msgctxt "PUDDING.E08DA283CA854D3D4BE6"
-msgid "On a red-to-green transition, spend one charge to permanently charge all uncharged Creeper Slimes in reach. Holding green does not repeat."
+msgctxt "PUDDING.DB1B4E584FDA48985842"
+msgid "On a red-to-green transition (the moment the signal turns from red to green), spend one charge to permanently charge all uncharged Creeper Slimes in reach. Holding green does not repeat."
 msgstr ""
 
 #: src/Codex/SlimeCodex.cs:276
@@ -7607,11 +7607,6 @@ msgctxt "PUDDING.936A96D2DC0E052A3F0D"
 msgid "Processing Notes"
 msgstr ""
 
-#: src/Trade/TradeScreen.cs:358
-msgctxt "PUDDING.0DDA766344A7235A68D4"
-msgid "Processing {0}%"
-msgstr ""
-
 #: src/Codex/ProcessGuide.cs:173
 msgctxt "PUDDING.94192FBF3C2906E88969"
 msgid "Produced at"
@@ -8033,8 +8028,8 @@ msgid "Remnant Titanium Vent"
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:178
-msgctxt "PUDDING.7CB4DDF1E87D0BD21EFB"
-msgid "Repair [DerelictAssembler] for the Animal Control blueprint. Build a [BionicStation] and supply 480 W.\nDuplicants and [BionicIV] with Operate enabled follow Operating priority. Machinery affects speed. Lighting adds 15%.\n\nEach unit needs 1 core (10 kg) and no [Biochip]. Orders reserve part of the cluster’s 20 load points. Cancellation or dismantling frees them.\n• [BionicI]    [BasicCore], 1 [BioBattery], 60 s, 1 point.\n• [BionicII]    [MidCore], 2 batteries, 120 s, 2 points.\n• [BionicIII]    [HighCore], 3 batteries, 180 s, 3 points.\n• [BionicIV]    [RainbowCore], 4 batteries, 240 s, 6 points.\n\nAdditional materials\nTier I    100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these for tier II or quadruple for tier III.\nRoyal    600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass."
+msgctxt "PUDDING.86613BE7121E51F2E1A9"
+msgid "Repair [DerelictAssembler] for the Animal Control blueprint. Build a [BionicStation] and supply 480 W.\nDuplicants and [BionicIV] with Operate enabled follow Operating priority. Machinery affects speed. Lighting adds 15%.\n\nEach unit needs 1 core (10 kg) and no [Biochip]. The cluster assembles up to 20 points at once; each order reserves its model’s share below. Cancelling the order or dismantling the unit frees the points.\n• [BionicI]    [BasicCore], 1 [BioBattery], 60 s, 1 point.\n• [BionicII]    [MidCore], 2 batteries, 120 s, 2 points.\n• [BionicIII]    [HighCore], 3 batteries, 180 s, 3 points.\n• [BionicIV]    [RainbowCore], 4 batteries, 240 s, 6 points.\n\nAdditional materials\nTier I    100 kg of [Titanium], 50 kg of [SlimeGel], 50 kg of Plastic and 5 kg of Glass. Double these for tier II or quadruple for tier III.\nRoyal    600 kg of [Titanium], 200 kg of [RoyalAlloy], 200 kg of Plastic, 100 kg of [RoyalGel] and 40 kg of Glass."
 msgstr ""
 
 #: src/Content/DishConfig.cs:56
@@ -8128,8 +8123,8 @@ msgid "Research"
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:190
-msgctxt "PUDDING.04F99BCF65E3235455B1"
-msgid "Research Acoustics and choose a trade in Config. Each transaction takes 3 s at 120 W and pauses during outages.\n\nDelivery\nPipe slurry and wine to the top left. Send crystals, collectibles and food to the top right rail. Duplicants supply disconnected inputs.\n\nSales\n• Sell once to keep surplus stock. Repeat orders take the same item and quality until cancelled.\n• Sell collectibles individually and mod dishes of quality +3 or higher per serving. Bring back rare finds in an Artifact Transport Module.\n• Sell slurry, crystals and wine in 10 kg lots. Use one wine and grade per lot. After 50 sealed cycles, Cellar Reserve sells for triple the base price.\n\nShop\n• Credits are shared across the cluster. Research the building on the card to unlock an item. Construction is optional.\n• Enter a quantity to see total mass and price. Max checks funds and stack size. Click Buy to receive goods beside the post.\n• Buy [BottledCluster] from Collection once per cluster. Delivery unlocks Buy the Whole Universe!\n\nBarter\n• Each cycle offers 3 deals each for seeds, materials and Slime eggs. Fill each once per cluster by hand or rail. Cancelled or expired deals return cargo.\n• Swap seeds within a group or eggs within a tier one for one. Discover all crystals in a tier to unlock it. Tier I opens by cycle 25. Pudding is Ultimate.\n• Research the Rock Crusher for basic ores and mod minerals, and the Metal Refinery for refined metals and rare ores. With the Uranium Centrifuge and Steel discovered, offers may trade 1,000 kg of Steel for 100 kg of Uranium Ore in either direction."
+msgctxt "PUDDING.5BB009D9A82D6E2856CB"
+msgid "Research Acoustics and choose a trade in Config. Each finished trade needs 120 W and 3 s, and pauses during outages.\n\nDelivery\nPipe slurry and wine to the top left. Send crystals, collectibles and food to the top right rail. Duplicants supply disconnected inputs.\n\nSales\n• Sell once to keep surplus stock. Repeat orders take the same item and quality until cancelled.\n• Sell collectibles individually and mod dishes of quality +3 or higher per serving. Bring back rare finds in an Artifact Transport Module.\n• Sell slurry, crystals and wine in 10 kg lots. Use one wine and grade per lot. After 50 sealed cycles, Cellar Reserve sells for triple the base price.\n\nShop\n• Credits are shared across the cluster. Research the building on the card to unlock an item. Construction is optional.\n• Enter a quantity to see total mass and price. Max checks funds and stack size. Click Buy to receive goods beside the post.\n• Buy [BottledCluster] from Collection once per cluster. Delivery unlocks Buy the Whole Universe!\n\nBarter\n• Each cycle offers 3 deals each for seeds, materials and Slime eggs. Fill each once per cluster by hand or rail. Cancelled or expired deals return cargo.\n• Swap seeds within a group or eggs within a tier one for one. Discover all crystals in a tier to unlock it. Tier I opens by cycle 25. Pudding is Ultimate.\n• Research the Rock Crusher for basic ores and mod minerals, and the Metal Refinery for refined metals and rare ores. With the Uranium Centrifuge and Steel discovered, offers may trade 1,000 kg of Steel for 100 kg of Uranium Ore in either direction."
 msgstr ""
 
 #: src/Codex/SlimeHabitatGuide.cs:181
@@ -10045,6 +10040,11 @@ msgstr ""
 #: src/Trade/TradeList.cs:109 src/Trade/TradeScreen.cs:271
 msgctxt "PUDDING.AA99EB85A47392FEC5AB"
 msgid "Trade"
+msgstr ""
+
+#: src/Trade/TradeScreen.cs:358
+msgctxt "PUDDING.BD89C4ECD100BBE9E44B"
+msgid "Trading {0}%"
 msgstr ""
 
 #: src/Presentation/ResearchHints.cs:56

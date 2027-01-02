@@ -355,7 +355,7 @@ namespace Pudding.Slimes
                 string route=!target.Connected?Pick("配送","Delivery"):target.UsesPipe?Pick("液管","Pipe"):Pick("轨道","Rail");
                 string stage=!target.Ready?Pick("暂停","Paused"):target.Kind!=Buy && target.Deposited<target.Required?
                     $"{route} {target.Deposited:0.##}/{target.Required}"+(target.ByPiece?"":" kg"):
-                    SlimeText.Fmt("结算 {0}%","Processing {0}%",target.Percent);
+                    SlimeText.Fmt("交易中 {0}%","Trading {0}%",target.Percent);
                 status.text=job+" · "+stage;
             }
         }
