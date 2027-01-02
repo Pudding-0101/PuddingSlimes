@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
 using KSerialization;
 using TUNING;
@@ -398,7 +398,7 @@ namespace Pudding.Slimes
             normalCapacity=machine.inStorage.capacityKg;
             if(status==null){
                 status=new StatusItem("PuddingBionicLoad",Pick("仿生负载","Bionic Load"),
-                    Pick("跨星球统计，包含所有排队及组装中的预留额度。初级占 1 点，中级占 2 点，高级占 3 点，皇家占 6 点。","Includes reservations across all worlds. Each chassis costs 1, 2, 3 or 6 points by grade."),"",
+                    Pick("整个星群可同时容纳 20 点，按星球合并统计。排队和组装中的订单都会占点：初级 1 点、中级 2 点、高级 3 点、皇家 6 点。","Counts all worlds combined. Queued and in-progress orders take points: tier I 1, tier II 2, tier III 3, royal 6, out of 20 cluster-wide."),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),showWorldIcon:false);
                 status.resolveStringCallback=(_,data)=>Pick("仿生负载 ","Bionic Load ")+SlimeAssemblyMachine.TotalLoad+" / "+BionicRules.MaxLoad;
             }
