@@ -1,7 +1,9 @@
 # 史莱姆 · PuddingSlimes
 
+**[0.8.7 · 储酒桶连续陈化与培养皿优先级调整](docs/updates/0.8.7.md)**
+[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.7/PuddingSlimes-0.8.7.zip) · [安装说明](mod/INSTALL.txt)
+
 **[0.8.6 · 储酒桶自动出酒与炽钢史莱姆修复](docs/updates/0.8.6.md)**
-[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.6/PuddingSlimes-0.8.6.zip) · [安装说明](mod/INSTALL.txt)
 
 **[0.8.5 · 史莱姆掉落与使用说明精简](docs/updates/0.8.5.md)**
 
@@ -13,7 +15,7 @@
 
 **[0.8.1 · 原版启动修复](docs/updates/0.8.1.md)**
 
-布丁制作的《缺氧》Windows 模组，需要《眼冒金星！》DLC。你可以在凝露星开局，饲养史莱姆，探索皇族航天，或为仿生史莱姆分配工作。
+布丁制作的《缺氧》Windows 模组，需要《眼冒金星！》DLC。包括皇族在内，你能遇见 22 种史莱姆。你可以在凝露星开局，饲养史莱姆，探索皇族航天，或为仿生史莱姆分配工作。
 
 **[0.7.0 · 科技树与百科优化](docs/updates/0.7.0-codex.md)**
 科技树悬停提示简述用途。百科按主题列出操作细节，并补充 19 种史莱姆的掉落质量。
@@ -47,8 +49,8 @@
 | 用途 | 获取方式 |
 |---|---|
 | 参与开发 | 浏览 [C# 源码](src)、[测试](tests) 和 [构建说明](BUILD.md)，或克隆本仓库的 `main` 分支 |
-| 下载 0.8.6 源码 | [PuddingSlimes-0.8.6-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.6/PuddingSlimes-0.8.6-Source.zip) |
-| 直接安装 0.8.6 | [PuddingSlimes-0.8.6.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.6/PuddingSlimes-0.8.6.zip) · [安装指南](mod/INSTALL.txt) |
+| 下载 0.8.7 源码 | [PuddingSlimes-0.8.7-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.7/PuddingSlimes-0.8.7-Source.zip) |
+| 直接安装 0.8.7 | [PuddingSlimes-0.8.7.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.7/PuddingSlimes-0.8.7.zip) · [安装指南](mod/INSTALL.txt) |
 
 ## 协作与自动检查
 

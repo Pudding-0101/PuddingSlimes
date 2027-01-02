@@ -392,7 +392,7 @@ msgctxt "PUDDING.A3570DFB269BD6376856"
 msgid " Crystal"
 msgstr ""
 
-#: src/Content/DishConfig.cs:214
+#: src/Content/DishConfig.cs:216
 msgctxt "PUDDING.B88093C92A8B3F92962D"
 msgid " Crystal. A tame hatchling will emerge after 30 cycles."
 msgstr ""
@@ -2067,6 +2067,11 @@ msgctxt "PUDDING.D88EC96B3B5A1EB37259"
 msgid "Automatic collection"
 msgstr ""
 
+#: src/Chemistry/WineStore.cs:168
+msgctxt "PUDDING.4D3A3FCB24A99876F238"
+msgid "Automatic output resumes deliveries when empty. Manual emptying pauses them."
+msgstr ""
+
 #: src/Chemistry/ReactorScreen.cs:14
 msgctxt "PUDDING.37B866047AA2AEC74A71"
 msgid "Automation paused"
@@ -2663,8 +2668,8 @@ msgid "Cannot return to the charging area. Restore access or carry the sleeping 
 msgstr ""
 
 #: src/Chemistry/CellarBuildings.cs:11
-msgctxt "PUDDING.444692C666121ADE6F90"
-msgid "Capacity    100 kg.\nFilling    Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles.\nSealing    Seal early or wait for the target fill (default 100%). Once sealed, only withdrawals are allowed.\nAging    After 50 cycles, the remaining wine becomes Cellar Reserve. Draw manually, bottle automatically or use the lower right outlet."
+msgctxt "PUDDING.6D77B4A0FA38B5AF4116"
+msgid "Capacity    100 kg.\nFilling    Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles.\nSealing    Seal early or wait for the target fill (default 100%). Once sealed, only withdrawals are allowed.\nAging    After 50 cycles, the remaining wine becomes Cellar Reserve. Draw manually, bottle automatically or use the lower right outlet. Automatic output resumes deliveries of the same standard wine once empty."
 msgstr ""
 
 #: src/Codex/CellarBook.cs:123
@@ -3948,8 +3953,8 @@ msgid "Drinking replenishes water. Daily activity consumes it."
 msgstr ""
 
 #: src/Chemistry/WineSelectionScreen.cs:151
-msgctxt "PUDDING.B081C50A0B12AD451DCB"
-msgid "Drop bottles of up to 2 kg after aging."
+msgctxt "PUDDING.EE1DBF7DEEC84A8A8CBD"
+msgid "Drop bottles of up to 2 kg after aging, then resume deliveries."
 msgstr ""
 
 #: src/Bionic/BionicDismantle.cs:24
@@ -4022,7 +4027,7 @@ msgctxt "PUDDING.5B0045D9DBE88DF0C26C"
 msgid "Each [BigButton] press adds 1 charge across cycles. At 100, pressing stops but grooming and night charging continue.\nDuring the day, the Slime charges the nearest reachable [LightningRod] with space. After 2 s the count resets and pressing resumes without using stored energy."
 msgstr ""
 
-#: src/Content/DishConfig.cs:188
+#: src/Content/DishConfig.cs:190
 msgctxt "PUDDING.6800812DAC212E8F6404"
 msgid "Each batch produces 3,000 kg of Royal Alloy. Key ingredients include 300 kg of Composite Flux, 10 Tempered Cores (100 kg) and 1 Rainbow Core (10 kg)."
 msgstr ""
@@ -4127,7 +4132,7 @@ msgctxt "PUDDING.6EDB8DBD42A4CF8FC5B7"
 msgid "Each point speeds up harvesting, uprooting and making micronutrient fertilizer by {0}, and planting, fertilizing and tending by {1}. Tending effects last 10% longer per point."
 msgstr ""
 
-#: src/Content/DishConfig.cs:203
+#: src/Content/DishConfig.cs:205
 msgctxt "PUDDING.53321B0C2DCCF4597F35"
 msgid "Each serving provides 500 kcal. "
 msgstr ""
@@ -4225,11 +4230,6 @@ msgstr ""
 #: src/Codex/SlimeGuide.cs:175 src/Content/Goods.cs:89
 msgctxt "PUDDING.BF80806947F6BC768B29"
 msgid "Empty Bio Battery"
-msgstr ""
-
-#: src/Chemistry/WineStore.cs:168
-msgctxt "PUDDING.FA751FF479D242EECB4E"
-msgid "Empty the current batch before refilling."
 msgstr ""
 
 #: src/Chemistry/WineSelectionScreen.cs:69
@@ -4522,12 +4522,12 @@ msgctxt "PUDDING.3E88CAF112F965E1FBA2"
 msgid "Feed solution at top left and solvent at top right. Green outlet 1 at bottom left carries extract. Blue outlet 2 at bottom right carries raffinate. Hover over an outlet in the Plumbing Overlay for details."
 msgstr ""
 
-#: src/Content/DishConfig.cs:204
+#: src/Content/DishConfig.cs:206
 msgctxt "PUDDING.899AF6F9FD535423B524"
 msgid "Feed to a Basic Slime to breed Mossy Slimes."
 msgstr ""
 
-#: src/Content/DishConfig.cs:206
+#: src/Content/DishConfig.cs:208
 msgctxt "PUDDING.6C6F6FBB290AC75BD80A"
 msgid "Feed to a Basic Slime to breed Smooth Slimes."
 msgstr ""
@@ -4542,12 +4542,12 @@ msgctxt "PUDDING.B67B36D4C8EC2C028A14"
 msgid "Feed to a Basic Slime to increase the chance of a [SmoothSlime] hatchling."
 msgstr ""
 
-#: src/Content/DishConfig.cs:207
+#: src/Content/DishConfig.cs:209
 msgctxt "PUDDING.13336A79A356379F3948"
 msgid "Feed to a Mossy Slime to breed Resin Slimes."
 msgstr ""
 
-#: src/Content/DishConfig.cs:208
+#: src/Content/DishConfig.cs:210
 msgctxt "PUDDING.238B03EBA2AC821E2395"
 msgid "Feed to a Smooth Slime to breed Blazing Steel Slimes."
 msgstr ""
@@ -4727,7 +4727,7 @@ msgctxt "PUDDING.36BB8B54EFE19471DE3D"
 msgid "Find rocket"
 msgstr ""
 
-#: src/Content/DishConfig.cs:165
+#: src/Content/DishConfig.cs:167
 msgctxt "PUDDING.25FE9F85CAE1D954FEF2"
 msgid "Fire 100 kg of Ceramic again with 50 kg of Slime Gel and 25 kg of fuel to make 100 kg of Gel-Glazed Ceramic."
 msgstr ""
@@ -5357,7 +5357,7 @@ msgctxt "PUDDING.B6EC8ED29BA6CAA5C7FD"
 msgid "Grow Royal Crystals."
 msgstr ""
 
-#: src/Content/DishConfig.cs:216
+#: src/Content/DishConfig.cs:218
 msgctxt "PUDDING.A481094767B214E92DEE"
 msgid "Grow a Pudding Slime Crystal that hatches into a tame baby."
 msgstr ""
@@ -5367,7 +5367,7 @@ msgctxt "PUDDING.E0C88F7744B390F62906"
 msgid "Grow algae for oxygen or nitrogen. Produce ammonia gas, aqueous ammonia and urea for advanced micronutrients."
 msgstr ""
 
-#: src/Content/DishConfig.cs:214
+#: src/Content/DishConfig.cs:216
 msgctxt "PUDDING.C266194F0C69D38454EC"
 msgid "Grow one "
 msgstr ""
@@ -6522,7 +6522,7 @@ msgctxt "PUDDING.DB4EB079F0C61BBF105D"
 msgid "Miserable"
 msgstr ""
 
-#: src/Content/DishConfig.cs:169
+#: src/Content/DishConfig.cs:171
 msgctxt "PUDDING.2DFC9B992EFF96F62AF0"
 msgid "Mix 10 kg of Refined Alloy Gel with 10 kg of Lime to make 10 kg of Composite Flux."
 msgstr ""
@@ -6542,7 +6542,7 @@ msgctxt "PUDDING.1B971A2B02CB0503132A"
 msgid "Mix 20 kg of dust with 80 kg of Water and bottle for settling."
 msgstr ""
 
-#: src/Content/DishConfig.cs:172
+#: src/Content/DishConfig.cs:174
 msgctxt "PUDDING.322F15D2B248DAFEF335"
 msgid "Mix 30 kg of Low-Grade Alloy Gel with 10 kg of Lime to make 10 kg of Composite Flux."
 msgstr ""
@@ -7882,7 +7882,7 @@ msgctxt "PUDDING.915A9EB50336C2659E44"
 msgid "Refine 40 kg of Steel, 40 kg of Tungsten, 10 kg of Composite Flux and 20 kg of Refined Alloy Gel into 100 kg of Tungsten Steel at a Metal Refinery. Each batch takes 40 seconds and consumes 10 kg in processing losses."
 msgstr ""
 
-#: src/Content/DishConfig.cs:176
+#: src/Content/DishConfig.cs:178
 msgctxt "PUDDING.C76DDB9536DD659F6351"
 msgid "Refine 50 kg of Steel, 40 kg of Refined Alloy Gel and 10 kg of Composite Flux into 60 kg of Memory Steel. Processing loss is 40 kg."
 msgstr ""
@@ -8277,7 +8277,7 @@ msgctxt "PUDDING.EB0E737C9215922990AC"
 msgid "Reunite the Queen and Princess to unlock Royal Knowledge first."
 msgstr ""
 
-#: src/Content/DishConfig.cs:201
+#: src/Content/DishConfig.cs:203
 msgctxt "PUDDING.F5A2EB7E7699D79C55AD"
 msgid "Revive a fossil to obtain a Lightning Slime Egg."
 msgstr ""
@@ -8618,8 +8618,8 @@ msgid "Sell slurry, crystals, wine, collectibles or food in Config. You can also
 msgstr ""
 
 #: src/Chemistry/WineSelectionScreen.cs:152
-msgctxt "PUDDING.953986087FC2A2018E4F"
-msgid "Send reserves through the lower right outlet. Disconnected or blocked pipes leave wine in the cask."
+msgctxt "PUDDING.CAEE590B22122A012771"
+msgid "Send reserves through the lower right outlet. A blocked or disconnected pipe pauses output. Deliveries resume after the last drop."
 msgstr ""
 
 #: src/Chemistry/ValeGoods.cs:98
@@ -11098,8 +11098,8 @@ msgid "• Chemical Station　1 kg of {0} + 4 kg of Sand → 5 kg of Flocculant.
 msgstr ""
 
 #: src/Codex/CellarBook.cs:120
-msgctxt "PUDDING.62FA3D990E6D24B49B94"
-msgid "• Choose an output per cask in the wine panel. Manual draw is the default. Only Cellar Reserve leaves automatically.\n• Bottle　Drop bottles of up to 2 kg beside the cask.\n• Pipe　The lower right outlet sends up to 10 kg/s. A missing, blocked or incompatible pipe pauses output until clear. Select Bottle to dispense the remainder.\n• The setting persists. Allow deliveries again for the next batch."
+msgctxt "PUDDING.9392071248AC2516FDCB"
+msgid "• Choose an output per cask in the wine panel. Manual draw is the default. Only Cellar Reserve leaves automatically.\n• Bottle　Drop bottles of up to 2 kg beside the cask.\n• Pipe　The lower right outlet sends up to 10 kg/s. A missing, blocked or incompatible pipe pauses output until clear. Select Bottle to dispense the remainder.\n• After automatic bottling or pipe output empties the cask, it accepts the same standard wine again. At the target fill it seals for another 50 cycles. After a manual draw empties the cask, allow deliveries again."
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:92

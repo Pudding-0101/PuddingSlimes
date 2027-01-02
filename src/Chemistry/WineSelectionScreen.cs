@@ -148,8 +148,8 @@ namespace Pudding.Slimes.Chemistry
             var titles=new[]{Pick("手动取酒","Manual"),Pick("自动装瓶","Bottle"),Pick("管道输出","Pipe")};
             var tips=new[]{
                 Pick("珍品留在桶内，手动取出。","Keep reserves in the cask until drawn."),
-                Pick("熟成后自动装瓶落地，每瓶最多 2 kg。","Drop bottles of up to 2 kg after aging."),
-                Pick("右下绿口输出珍品。断管或堵塞时保留余酒。","Send reserves through the lower right outlet. Disconnected or blocked pipes leave wine in the cask.")};
+                Pick("熟成后自动装瓶落地，每瓶最多 2 kg。装完后恢复配送。","Drop bottles of up to 2 kg after aging, then resume deliveries."),
+                Pick("右下绿口输出珍品。断管或堵塞时保留余酒，排完后恢复配送。","Send reserves through the lower right outlet. A blocked or disconnected pipe pauses output. Deliveries resume after the last drop.")};
             for(int i=0;i<titles.Length;i++){
                 int mode=i;
                 var r=Box(outputRow,"Output"+i,0,0,23,30);

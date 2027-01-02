@@ -968,6 +968,27 @@ static class ApiTests
         }
         Check(Apply(null)==null && Apply(Options()).Length==0,"preserve disabled ingredient lists");
     }
+    static void CheckDishPriority(Assembly game,Assembly mod)
+    {
+        // Inspect the spawn callback, since ComplexFabricator.OnPrefabInit resets the job to Fabricate.
+        var ranch=game.GetType("Database.ChoreTypes",true).GetField("Ranch");
+        var job=game.GetType("ComplexFabricator",true).GetField("choreType");
+        foreach(string name in new[]{"DishBasicConfig","DishAdvancedConfig"}){
+            var configure=mod.GetType("Pudding.Slimes."+name,true).GetMethod("DoPostConfigureComplete");
+            var body=configure.GetMethodBody().GetILAsByteArray();
+            bool assigned=false;
+            for(int i=0;i+5<body.Length;i++){
+                if(body[i]!=0xfe || body[i+1]!=0x06)continue; // ldftn
+                var callback=configure.Module.ResolveMethod(BitConverter.ToInt32(body,i+2));
+                var il=callback.GetMethodBody().GetILAsByteArray();
+                for(int j=0;j+9<il.Length;j++)
+                    if(il[j]==0x7b && il[j+5]==0x7d && // ldfld Ranch, stfld choreType
+                       callback.Module.ResolveField(BitConverter.ToInt32(il,j+1))==ranch &&
+                       callback.Module.ResolveField(BitConverter.ToInt32(il,j+6))==job)assigned=true;
+            }
+            Check(assigned,name+" must assign Ranch to the fabrication chore at spawn");
+        }
+    }
     static void CheckCellarWood(Assembly game,Assembly mod)
     {
         const string ns="Pudding.Slimes.Chemistry.";
@@ -1513,6 +1534,11 @@ static class ApiTests
             for(int mode=-1;mode<=3;mode++)
                 Check((bool)Call(caskStore,"MatureOutput",isCask,locked,mature,mode,step)==
                     (isCask && locked && mature && step>0 && (mode==1 || mode==2)),"mature only, no bar or zero-time dispatch");
+            foreach(bool barrel in new[]{true,false})foreach(bool aged in new[]{true,false})
+            foreach(float prior in new[]{0f,.5f})foreach(float sentKg in new[]{0f,.5f})
+            for(int route=-1;route<=3;route++)
+                Check((bool)Call(caskStore,"ResumeBatch",barrel,aged,prior,sentKg,route)==
+                    (barrel && aged && prior>0 && sentKg>0 && (route==1 || route==2)),"refill only after automatic reserve transfer");
             float Offer(float kg,float temp,float dt)=>(float)Call(caskStore,"PipeOffer",kg,temp,dt);
             Check(Offer(15,323.15f,.2f)==2 && Offer(.45f,300,.2f)==.45f && Offer(1,324,1)==0 && Offer(2,300,0)==0,"cask pipe rate, last drop and heat");
             const string panel="Chemistry.WineSelectionScreen";
@@ -2918,6 +2944,7 @@ static class ApiTests
         CheckChemistryTree(game,mod,language=="en",true);
         CheckMetalElectrobank(game,mod);
         CheckDoorModels(game,mod);
+        CheckDishPriority(game,mod);
         CheckCellarWood(game,mod);
         CheckPrintingPods(mod);
         CheckSeedPackages(mod);

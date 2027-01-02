@@ -1,4 +1,4 @@
-# slime | 史莱姆 0.8.6
+# slime | 史莱姆 0.8.7
 作者：布丁
 
 ## 从源码构建
@@ -43,3 +43,9 @@ git clone --depth 1 --single-branch --branch main https://github.com/Pudding-010
 `mod/` 与 `delivery/` 已包含构建所需的全部素材。`archive/vale-next` 保存[独立美术包](https://github.com/Pudding-0101/PuddingSlimes/tree/8b378727be901d441ec528fa4dcea4ee8be526f8/art/vale-next)，共 203 个文件，67,696,005 字节。它保留了 `112497e` 中 `art/vale-next/` 的原始路径、演示、动画及校验文件。预览材料与游戏内实际使用的素材可独立演进。
 
 只需要当前版本时使用上面的浅克隆命令。完整克隆仍包含早期历史，已有克隆也会保留先前下载的对象。
+
+## 离线轮廓工具
+
+0.8.7 已包含调整后的 17 张图集，常规构建可直接使用。若要复现轮廓处理，请从 [0.8.6 源码包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.6/PuddingSlimes-0.8.6-Source.zip) 取出原始的 `mod/anim/assets` 目录。在 Windows 上使用引用 System.Drawing 的 C# 编译器单独编译 `tools/KAnimContour.cs`，依次传入原始图集目录、尚未创建的输出目录和 `tools/KAnimContour.tsv`。
+
+清单中的 `before` 和 `after` 分别记录处理前后的 PNG SHA-256。工具会先核对输入摘要，保留原始图集并将结果写到新目录。

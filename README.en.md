@@ -1,7 +1,9 @@
 # slime
 
+**[0.8.7 · Continuous wine aging and Culture Dish work priorities](docs/updates/0.8.7.en.md)**
+[Download for Windows](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.7/PuddingSlimes-0.8.7.zip) · [Installation](mod/INSTALL.txt)
+
 **[0.8.6 · Automatic Wine Cask output and Blazing Steel Slime fixes](docs/updates/0.8.6.en.md)**
-[Download for Windows](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.6/PuddingSlimes-0.8.6.zip) · [Installation](mod/INSTALL.txt)
 
 **[0.8.5 · Clearer Slime drops and guides](docs/updates/0.8.5.en.md)**
 
@@ -15,7 +17,7 @@
 
 Author: Pudding
 
-slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
+slime is a development preview for Oxygen Not Included with the Spaced Out! DLC. Meet 22 kinds of Slimes, including the royal family. Use a separate Sandbox colony for a first look. Back up existing saves before testing.
 
 **[0.7.0 · Research tips and Codex entries](docs/updates/0.7.0-codex.en.md)**
 Research tips summarize each unlock. The Codex groups instructions by topic and lists drop weights for 19 slimes.

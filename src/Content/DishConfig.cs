@@ -142,6 +142,8 @@ namespace Pudding.Slimes
             if(Advanced) { go.AddOrGet<LogicOperationalController>(); go.AddOrGet<AlloyRepair>(); }
             go.AddOrGet<StationMotion>();go.AddOrGet<Chemistry.YeastCulture>();
             go.GetComponent<KPrefabID>().prefabSpawnFn+=obj=>{
+                // Override Fabricate after prefab initialization, leaving ingredient delivery unchanged.
+                obj.GetComponent<ComplexFabricator>().choreType=Db.Get().ChoreTypes.Ranch;
                 var work=obj.GetComponent<ComplexFabricatorWorkable>();
                 work.AttributeConverter=Db.Get().AttributeConverters.CapturableSpeed;
                 work.SkillExperienceSkillGroup=Db.Get().SkillGroups.Ranching.Id;

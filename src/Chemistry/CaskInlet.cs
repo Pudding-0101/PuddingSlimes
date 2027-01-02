@@ -139,7 +139,7 @@ namespace Pudding.Slimes.Chemistry
                         p.Mass=rest;
                         bin.Trigger((int)GameHashes.OnStorageChange,obj);
                     }
-                    Reconcile(0);
+                    Reconcile(0,autoSent:sent);
                     if(!Locked)Refresh();
                 }finally{changing=false;}
                 return;

@@ -165,7 +165,7 @@ namespace Pudding.Slimes.Chemistry
             if(bin==null)return;
             CellarBuildings.Button(gameObject,Locked?Pick("已封桶","Sealed"):accepting?Pick("停止续入","Pause refills"):Pick("允许配送","Allow deliveries"),
                 ()=>{if(!Locked){accepting=!accepting;Route();}},
-                Locked?Pick("清空本批后才可重新配送。","Empty the current batch before refilling."):
+                Locked?Pick("自动出酒完成后恢复配送。手动取空后暂停配送。","Automatic output resumes deliveries when empty. Manual emptying pauses them."):
                 cask?Pick("左下白口只接收选定的普通酒。接管后暂停人工配送，断管改送瓶装酒。停止续入会同时关闭两种方式。",
                           "Use the lower left inlet for the selected standard wine. Disconnect for bottled deliveries. Pause refills to stop both routes."):
                      Pick("只接收选定酒款。","Only the selected wine is accepted."),!Locked);
@@ -175,7 +175,7 @@ namespace Pudding.Slimes.Chemistry
             CellarBuildings.Button(gameObject,Pick("全部取出","Draw all"),()=>Draw(true),
                 Pick("将余酒装瓶落地，清空后暂停配送。","Bottle the remainder and pause deliveries."),bin.ExactMassStored()>0 && (cask || !GetComponent<Tavern>().Busy));
         }
-        void Draw(bool all)
+        void Draw(bool all,bool automatic=false)
         {
             if(changing || (!cask && GetComponent<Tavern>().Busy))return;
             accepting=false;Route();Sim1000ms(0);
@@ -187,7 +187,7 @@ namespace Pudding.Slimes.Chemistry
                     var id=WetIds.HashOf(W.Element(Reserve));
                     bin.ConsumeAndGetDisease(Requested,all?Kg:WineSet.Portion(Kg),out var actual,out var bugs,out var k);
                     if(actual>0)WineCargo.Bottle(id,actual,k,bugs.idx,bugs.count,transform.GetPosition()+new Vector3(0,.3f,0),batchSeconds);
-                    Reconcile(0);
+                    Reconcile(0,autoSent:automatic?actual:0);
                 }finally{changing=false;}
             }
             Refresh();
@@ -202,7 +202,7 @@ namespace Pudding.Slimes.Chemistry
         {
             ProcessContents(dt,false);
             // Draw runs a zero-time validation. Never dispatch from spawn, a slider or a manual draw.
-            if(outputMode==1 && CanDischarge(dt))Draw(true);
+            if(outputMode==1 && CanDischarge(dt))Draw(true,automatic:true);
         }
         void ProcessContents(float dt,bool manual)
         {
@@ -222,14 +222,21 @@ namespace Pudding.Slimes.Chemistry
             }finally{changing=false;}
             Refresh();
         }
-        void Reconcile(float dt,bool manual=false)
+        // Only a successful automatic transfer may reopen intake. Manual draws,
+        // spoilage and zero-time reconciliation must leave an empty cask paused.
+        internal static bool ResumeBatch(bool isCask,bool reserve,float previous,float sent,int output)
+            =>isCask && reserve && previous>0 && sent>0 && (output==1 || output==2);
+        void Reconcile(float dt,bool manual=false,float autoSent=0)
         {
             float mass=Kg;
             float previous=sealedKg;
             var mode=CaskRules.UpdateBatch(ref sealedKg,ref batchSeconds,mass,FillPercent,Reserve,dt,manual);
             if(mode==CaskRules.State.Empty){
                 if(previous>0 || Reserve){
-                    choice%=WineSet.All.Length;accepting=false;Route();
+                    accepting=ResumeBatch(cask,Reserve,previous,autoSent,outputMode);
+                    choice%=WineSet.All.Length;
+                    Route();
+                    if(accepting)Game.Instance.userMenu.Refresh(gameObject);
                 }
                 return;
             }
