@@ -9,8 +9,8 @@ namespace Pudding.Slimes.Chemistry
     internal static class CellarBuildings
     {
         internal static string CaskInfo=>Pick(
-            "容量　100 kg。\n进料　选择普通酒并允许配送。左下白口接收同款酒，断管后改送瓶装酒。\n封桶　达到设定比例时自动封桶（默认 100%），也可提前手动封桶。封桶后只可取酒。\n陈化　满 50 周期，剩余的酒变为珍品窖藏。",
-            "Capacity    100 kg.\nFilling    Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles.\nSealing    Seal early or wait for the target fill (default 100%). Once sealed, only withdrawals are allowed.\nAging    After 50 cycles, the remaining wine becomes Cellar Reserve.");
+            "容量　100 kg。\n进料　选择普通酒并允许配送。左下白口接收同款酒，断管后改送瓶装酒。\n封桶　达到设定比例时自动封桶（默认 100%），也可提前手动封桶。封桶后只可取酒。\n陈化　满 50 周期，剩余的酒变为珍品窖藏。可手动取酒、自动装瓶或从右下绿口输出。",
+            "Capacity    100 kg.\nFilling    Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles.\nSealing    Seal early or wait for the target fill (default 100%). Once sealed, only withdrawals are allowed.\nAging    After 50 cycles, the remaining wine becomes Cellar Reserve. Draw manually, bottle automatically or use the lower right outlet.");
 
         internal static void RegisterBuildings()
         {

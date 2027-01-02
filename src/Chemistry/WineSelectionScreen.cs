@@ -22,6 +22,8 @@ namespace Pudding.Slimes.Chemistry
         TMP_FontAsset font;
         TextMeshProUGUI hint;
         WineStore store;
+        RectTransform outputRow;
+        readonly Option[] outputButtons=new Option[3];
         int shown;
         WineChange state;
         bool accepting;
@@ -37,6 +39,9 @@ namespace Pudding.Slimes.Chemistry
             if(store==null)return;
             if(hint==null)Build();
             columns[1].gameObject.SetActive(!store.IsCask);
+            outputRow.gameObject.SetActive(store.IsCask);
+            var size=GetComponent<LayoutElement>();
+            size.minHeight=size.preferredHeight=26+Pitch*WineSet.All.Length+28+(store.IsCask?58:0);
             columns[0].anchorMax=new Vector2(store.IsCask?1f:.5f,1f);
             columns[0].offsetMax=new Vector2(store.IsCask?-5:-2,0);
             Draw();
@@ -81,6 +86,12 @@ namespace Pudding.Slimes.Chemistry
                 opt.label.color=selected?Color.white:state==WineChange.Ready?Ink:Muted;
             }
             hint.text=Hint(state,store.Reserve,accepting);
+            if(store.IsCask)for(int i=0;i<outputButtons.Length;i++){
+                var opt=outputButtons[i];
+                bool active=store.OutputMode==i;
+                opt.button.image.color=active?Accent:Paper;
+                opt.label.color=active?Color.white:Ink;
+            }
         }
         void Build()
         {
@@ -132,6 +143,34 @@ namespace Pudding.Slimes.Chemistry
             }
             hint=Label(transform,"",8,bottom,24,13);
             hint.color=Ink;
+            outputRow=Box(transform,"MatureOutput",5,-5,bottom+28,58);
+            Label(outputRow,Pick("陈化完成后","After aging"),3,0,22,13).color=Ink;
+            var titles=new[]{Pick("手动取酒","Manual"),Pick("自动装瓶","Bottle"),Pick("管道输出","Pipe")};
+            var tips=new[]{
+                Pick("珍品留在桶内，手动取出。","Keep reserves in the cask until drawn."),
+                Pick("熟成后自动装瓶落地，每瓶最多 2 kg。","Drop bottles of up to 2 kg after aging."),
+                Pick("右下绿口输出珍品。断管或堵塞时保留余酒。","Send reserves through the lower right outlet. Disconnected or blocked pipes leave wine in the cask.")};
+            for(int i=0;i<titles.Length;i++){
+                int mode=i;
+                var r=Box(outputRow,"Output"+i,0,0,23,30);
+                r.anchorMin=new Vector2(i/3f,1);r.anchorMax=new Vector2((i+1)/3f,1);
+                r.offsetMin=new Vector2(2,-53);r.offsetMax=new Vector2(-2,-23);
+                var image=r.gameObject.AddComponent<Image>();
+                var button=r.gameObject.AddComponent<Button>();
+                button.targetGraphic=image;
+                button.navigation=new Navigation{mode=Navigation.Mode.None};
+                button.onClick.AddListener(()=>{
+                    if(!isActiveAndEnabled || store==null || !store.IsCask)return;
+                    store.SetOutput(mode);
+                    Draw();
+                });
+                var label=Label(r,titles[i],4,0,30,13);
+                label.alignment=TextAlignmentOptions.Center;
+                outputButtons[i]=new Option{button=button,label=label};
+                var tip=r.gameObject.AddComponent<ToolTip>();
+                tip.SizingSetting=ToolTip.ToolTipSizeSetting.MaxWidthWrapContent;
+                tip.WrapWidth=265;tip.OnToolTip=()=>tips[mode];
+            }
         }
         RectTransform Box(Transform parent,string id,int left,int right,int top,int height,bool fixedWidth=false)
         {

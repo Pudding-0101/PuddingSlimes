@@ -134,7 +134,9 @@ namespace Pudding.Slimes
                 species.Key=="Gamma" ? SlimeText.Pick("\n铀矿 / 浓缩铀剩余热量 ","\nUranium Ore / Enriched Uranium remaining ")+oreFuel.ToString("0")+" / "+richFuel.ToString("0")+SlimeText.Pick(" 千卡"," kcal") :
                 species.Key=="Firefly" ? SlimeText.Pick("\n日照达标 ","\nTime in adequate light ")+litSeconds.ToString("0.0")+" / "+daySeconds.ToString("0.0")+SlimeText.Pick(" 秒"," s") :
                 species.Key=="BlazingSteel" && !baby && batch>0 ? SlimeText.Pick("\n炼钢进度 ","\nSteel production ")+ForgeProgress.ToString("P0")+
-                    (HasOxygenGoal && !ForgeReady ? SlimeText.Pick("，正在寻找高温氧气"," · Seeking hot Oxygen") :
+                    (RanchBusy ? SlimeText.Pick("，暂停，照料优先"," · Paused for ranching") :
+                    ForgeMeal ? SlimeText.Pick("，暂停，进食优先"," · Paused for food") :
+                    HasOxygenGoal && !ForgeReady ? SlimeText.Pick("，正在寻找高温氧气"," · Seeking hot Oxygen") :
                     ForgeProgress>=1 ? SlimeText.Pick("，准备出钢"," · Ready to pour") : ForgeReady ? "" : SlimeText.Pick("，暂停，等待超过 200 °C 的氧气"," · Paused until Oxygen exceeds 200 °C")) : "";
             if(species.Bubble && !baby)extra+=SlimeText.Fmt("\n泡沫储量　{0:0.#}/100","\nFoam reserve  {0:0.#}/100",GetComponent<BubbleFlight>()?.Foam??0);
             if(species.Creeper && !baby)extra+=BurstSummary();

@@ -7,6 +7,7 @@ namespace Pudding.Slimes.Chemistry
     internal static class CaskFeed
     {
         internal static readonly CellOffset Inlet=new CellOffset(0,0); // lower left on the 2×2 cask
+        internal static readonly CellOffset Outlet=new CellOffset(1,0);
         internal static bool Manual(bool enabled,bool sealedBatch,bool connected)
             =>enabled && !sealedBatch && !connected;
         internal static bool Matches(int selection,SimHashes element)
@@ -24,6 +25,7 @@ namespace Pudding.Slimes.Chemistry
         internal static void Configure(GameObject go)
         {
             ChemLayouts.Preview(go);
+            go.AddComponent<ConduitSecondaryOutput>().portInfo=new ConduitPortInfo(ConduitType.Liquid,Outlet);
             go.AddComponent<ConduitSecondaryInput>().portInfo=new ConduitPortInfo(ConduitType.Liquid,Inlet);
         }
     }
@@ -50,9 +52,19 @@ namespace Pudding.Slimes.Chemistry
             inletEnd=new FlowUtilityNetwork.NetworkItem(ConduitType.Liquid,Endpoint.Sink,inletCell,gameObject);
             Game.Instance.liquidConduitSystem.AddToNetworks(inletCell,inletEnd,true);
             inletFlow.AddConduitUpdater(ReceiveWine);
+            outletCell=Grid.OffsetCell(b.NaturalBuildingCell(),b.GetRotatedOffset(CaskFeed.Outlet));
+            if(!Grid.IsValidCell(outletCell))return;
+            outletEnd=new FlowUtilityNetwork.NetworkItem(ConduitType.Liquid,Endpoint.Source,outletCell,gameObject);
+            Game.Instance.liquidConduitSystem.AddToNetworks(outletCell,outletEnd,true);
+            inletFlow.AddConduitUpdater(DispenseReserve,ConduitFlowPriority.Dispense);
         }
         void StopCaskInlet()
         {
+            if(outletEnd!=null){
+                inletFlow?.RemoveConduitUpdater(DispenseReserve);
+                if(Game.Instance!=null)Game.Instance.liquidConduitSystem.RemoveFromNetworks(outletCell,outletEnd,true);
+                outletEnd=null;
+            }
             if(inletEnd==null)return;
             if(inletFlow!=null)inletFlow.RemoveConduitUpdater(ReceiveWine);
             if(Game.Instance!=null)Game.Instance.liquidConduitSystem.RemoveFromNetworks(inletCell,inletEnd,true);
@@ -89,6 +101,53 @@ namespace Pudding.Slimes.Chemistry
                 // The same Storage.OnStorageChange handler used by bottles seals immediately.
                 bin.AddLiquid(got.element,got.mass,got.temperature,got.diseaseIdx,got.diseaseCount,false,false);
             }finally{receivingWine=false;}
+        }
+        FlowUtilityNetwork.NetworkItem outletEnd;
+        int outletCell;
+        bool OutputConnected=>outletEnd!=null && inletFlow!=null && inletFlow.HasConduit(outletCell);
+        string MatureLabel(){
+            if(OutputMode==1)return Pick("已熟成 · 自动装瓶","Mature · Auto-bottling");
+            if(OutputMode!=2)return Pick("已熟成 · 手动取酒","Mature · Manual draw");
+            if(!OutputConnected)return Pick("已熟成 · 等待连接右下绿口","Mature · Connect lower right outlet");
+            var packet=inletFlow.GetContents(outletCell);
+            if(packet.mass>0 && (packet.element!=WetIds.HashOf(W.Reserve) || packet.mass>=10f))
+                return Pick("已熟成 · 等待管道畅通","Mature · Waiting for pipe space");
+            return Pick("已熟成 · 管道输出","Mature · Pipe output");
+        }
+        void DispenseReserve(float dt)
+        {
+            if(outputMode!=2 || !CanDischarge(dt) || !OutputConnected)return;
+            var id=WetIds.HashOf(W.Reserve);
+            var line=inletFlow.GetContents(outletCell);
+            if(line.mass>0 && line.element!=id)return;
+            for(int i=0;i<bin.items.Count;i++){
+                var obj=bin.items[i];
+                if(obj==null)continue;
+                var p=obj.GetComponent<PrimaryElement>();
+                if(p==null || p.ElementID!=id || !(p.Mass>0))continue;
+                float mass=p.Mass,offer=PipeOffer(mass,p.Temperature,dt);
+                if(!(offer>0))return;
+                changing=true;
+                try{
+                    int germs=ChemMath.Germs(p.DiseaseCount,offer,mass);
+                    float sent=inletFlow.AddElement(outletCell,id,offer,p.Temperature,p.DiseaseIdx,germs);
+                    if(!(sent>0))return;
+                    float rest=WineKeg.Balance(mass,sent);
+                    if(rest==0)bin.ConsumeIgnoringDisease(obj);
+                    else{
+                        p.ModifyDiseaseCount(-ChemMath.Germs(germs,sent,offer),"Wine cask outlet");
+                        p.Mass=rest;
+                        bin.Trigger((int)GameHashes.OnStorageChange,obj);
+                    }
+                    Reconcile(0);
+                    if(!Locked)Refresh();
+                }finally{changing=false;}
+                return;
+            }
+        }
+        internal static float PipeOffer(float mass,float kelvin,float dt){
+            float offer=Math.Min(mass,10f*dt);
+            return kelvin>0 && !WineSet.Hot(kelvin) && offer>0 && mass-offer<mass?offer:0;
         }
         string InletLabel()
         {

@@ -12,6 +12,17 @@ namespace Pudding.Slimes.Chemistry
     public sealed partial class WineStore:KMonoBehaviour,ISim1000ms
     {
         [Serialize] int choice;
+        // 0 manual (also legacy saves), 1 bottles, 2 pipe. Independent of the input permission.
+        [Serialize] int outputMode;
+        internal int OutputMode=>cask && outputMode>=1 && outputMode<=2?outputMode:0;
+        internal void SetOutput(int mode){
+            if(cask && !changing && mode>=0 && mode<=2)outputMode=mode;
+        }
+        internal static bool MatureOutput(bool isCask,bool locked,bool reserve,int mode,float dt)
+            =>isCask && locked && reserve && (mode==1 || mode==2) && dt>0;
+        bool CanDischarge(float dt)=>!changing && !receivingWine && bin!=null &&
+            MatureOutput(cask,Locked,Reserve,outputMode,dt) &&
+            (inletOperational==null || inletOperational.IsOperational);
         [Serialize] bool accepting;
         [Serialize] int sealPercent=100;
         [Serialize] float sealedKg;
@@ -142,7 +153,7 @@ namespace Pudding.Slimes.Chemistry
             string kg=Kg.ToString("0.###");
             string s=Pick(W.ZhTitle(Reserve),W.Title(Reserve))+"  "+kg;
             if(Locked){
-                if(Reserve)return s+" kg · "+Pick("已熟成","Mature");
+                if(Reserve)return s+" kg · "+MatureLabel();
                 string days=(Math.Floor(batchSeconds/6)/100).ToString("0.##");
                 return s+" kg · "+SlimeText.Fmt("封桶陈化 {0}/50 周期","Sealed · {0}/50 cycles",days);
             }
@@ -187,7 +198,12 @@ namespace Pudding.Slimes.Chemistry
             if(cask)CellarBuildings.Play(gameObject,Kg>0?"filled_"+(choice%WineSet.All.Length):"idle");
             else GetComponent<Tavern>()?.Refresh();
         }
-        public void Sim1000ms(float dt)=>ProcessContents(dt,false);
+        public void Sim1000ms(float dt)
+        {
+            ProcessContents(dt,false);
+            // Draw runs a zero-time validation. Never dispatch from spawn, a slider or a manual draw.
+            if(outputMode==1 && CanDischarge(dt))Draw(true);
+        }
         void ProcessContents(float dt,bool manual)
         {
             if(bin==null || changing)return;

@@ -1506,6 +1506,15 @@ static class ApiTests
             }
         }
         {
+            const string caskStore="Chemistry.WineStore";
+            Check(T(caskStore).GetField("outputMode",flags).CustomAttributes.Any(a=>a.AttributeType.FullName=="KSerialization.Serialize"),"saved cask output");
+            foreach(bool isCask in new[]{true,false})foreach(bool locked in new[]{true,false})
+            foreach(bool mature in new[]{true,false})foreach(float step in new[]{0f,.2f})
+            for(int mode=-1;mode<=3;mode++)
+                Check((bool)Call(caskStore,"MatureOutput",isCask,locked,mature,mode,step)==
+                    (isCask && locked && mature && step>0 && (mode==1 || mode==2)),"mature only, no bar or zero-time dispatch");
+            float Offer(float kg,float temp,float dt)=>(float)Call(caskStore,"PipeOffer",kg,temp,dt);
+            Check(Offer(15,323.15f,.2f)==2 && Offer(.45f,300,.2f)==.45f && Offer(1,324,1)==0 && Offer(2,300,0)==0,"cask pipe rate, last drop and heat");
             const string panel="Chemistry.WineSelectionScreen";
             Check(T(panel).BaseType.Name=="SideScreenContent","wine picker uses Config");
             Check(((Array)Get("Chemistry.WineSet","All")).Length==5,"five wine rows");

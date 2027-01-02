@@ -14,11 +14,13 @@ class RanchableMonitor {
   public bool ShouldGoGetRanched()=>TargetRanchStation!=null&&TargetRanchStation.IsRunning()&&TargetRanchStation.ready;
  }
 }
+class SolidConsumerMonitor {public class Instance {public object targetEdible;}}
 class Entity {
  public int instance;
  public int GetInstanceID()=>instance;
  public RanchableMonitor.Instance monitor;
- public T GetSMI<T>() where T:class=>monitor as T;
+ public SolidConsumerMonitor.Instance food=new SolidConsumerMonitor.Instance();
+ public T GetSMI<T>() where T:class=>monitor as T ?? food as T;
  public int GetPosition()=>1;
 }
 class CreatureBrain {}
@@ -106,6 +108,7 @@ class SimMessages {
 namespace Pudding.Slimes {
 public sealed partial class SlimeLife {
  float batch,oxygen,queued;
+ bool NeedsMeal;
  bool pending,baby,deathStarted=false,paid=false,Held=false,Splitting=false;
  Controller anim=new Controller();
  Entity transform=new Entity(),gameObject=new Entity();
@@ -154,11 +157,16 @@ public sealed partial class SlimeLife {
    SimMessages.delayed=delayed;a.Forge(0,.2f);
    float consumed=Trace.used;
    station.ready=true;
-   Eq(a.ForgeTask?1:0,1);Eq(a.AdvanceForging(.033f)?1:0,1);
+   Eq(a.ForgeTask?1:0,0);Eq(a.CanForge?1:0,0);Eq(a.AdvanceForging(.033f)?1:0,0);
+   a.EndForgeTask();
    if(delayed){Game.Instance.cb(Game.Instance,null);SimMessages.delayed=false;}
    Eq(a.oxygen,consumed);Eq(a.batch,100);Eq(a.pending?1:0,0);
+   a.Tick(60);Eq(Trace.used,consumed);Eq(Trace.steel,0);
+   station.ready=false;monitor.States.running=true;
+   a.Tick(60);Eq(Trace.used,consumed);Eq(a.ForgeTask?1:0,0);
+   monitor.States.running=false;
    a.Tick(110);Eq(Trace.used,4);Eq(Trace.steel,88.5f);Eq(Trace.iron,0);Eq(Trace.co2,5.5f);
-   Eq(Trace.anim,1);Eq(Trace.requests,1);Eq(a.ForgeTask?1:0,0);
+   Eq(Trace.anim,consumed>=4?1:2);Eq(Trace.requests,consumed>=4?1:2);Eq(a.ForgeTask?1:0,0);
   }
   Trace.Reset();
   var target=new RanchStation{ready=true};
@@ -166,8 +174,25 @@ public sealed partial class SlimeLife {
   waiting.gameObject.monitor=new RanchableMonitor.Instance{TargetRanchStation=target};
   Grid.Temperature[0]=300;waiting.Tick(25);Eq(waiting.queued,100);Eq(Trace.iron,0);
   Grid.Temperature[0]=500;target.active=false;waiting.Tick(11);Eq(Trace.used,.8f);
-  target.active=true;waiting.Tick(8);Eq(Trace.used,1.44f);Eq(waiting.forging?1:0,1);
+  target.active=true;waiting.Tick(8);Eq(Trace.used,.8f);Eq(waiting.forging?1:0,0);
   target.ready=false;waiting.Tick(65);Eq(Trace.used,4);Eq(Trace.steel,88.5f);Eq(Trace.co2,5.5f);
+ }
+ static void FeedDuringSteel(){
+  Trace.Reset();Grid.here=0;Grid.Temperature[0]=500;Grid.Mass[0]=5;
+  var a=new SlimeLife{queued=100};a.Tick(11);Eq(Trace.used,.8f);
+  a.NeedsMeal=true;a.gameObject.food.targetEdible=new object();
+  Eq(a.AdvanceForging(.033f)?1:0,0);Eq(a.ForgeTask?1:0,0);a.EndForgeTask();
+  a.Tick(80);Eq(Trace.used,.8f);Eq(a.batch,100);
+  a.queued+=10;a.gameObject.food.targetEdible=null;Grid.Mass[0]=0;
+  a.Tick(100);Eq(a.ForgeTask?1:0,0);Eq(Trace.iron,0);Eq(a.queued,10);
+  Grid.Mass[0]=5;a.Tick(120);Eq(Trace.steel,97.35f);Eq(Trace.used,4.4f);Eq(Trace.co2,6.05f);
+  Trace.Reset();Grid.Mass[0]=0;
+  var b=new SlimeLife{batch=100,oxygen=1};
+  Eq(b.ForgeTask?1:0,1);b.NeedsMeal=true;Eq(b.ForgeTask?1:0,0);
+  b.oxygenStand=0;Grid.Mass[0]=5;b.gameObject.food.targetEdible=new object();
+  Eq(b.ForgeTask?1:0,0);Eq(b.CanForge?1:0,0);
+  b.NeedsMeal=false;b.Tick(70);Eq(Trace.steel,88.5f);Eq(Trace.used,3);
+  Trace.Reset();
  }
  static void Cross(){
   Grid.here=100;
@@ -253,6 +278,7 @@ public sealed partial class SlimeLife {
   Herd();
   Cross();
   Grooming();
+  FeedDuringSteel();
   TraceSample();
   foreach(var t in new[]{473.15f,480f,620f})foreach(var gas in new[]{0f,.5f,10f}){
    Grid.Temperature[0]=t;Grid.Mass[0]=gas;Trace.Reset();

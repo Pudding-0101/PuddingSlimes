@@ -100,12 +100,17 @@ namespace Pudding.Slimes
         internal bool CommittedSteel=>batch>0 && !baby;
         bool ForgeAllowed=>!baby && !paid && !deathStarted && !Splitting && !Held;
         bool ForgeReady=>ForgeAllowed && (batch>0?oxygen<batch*.04f:queued>0) && OxygenAt(Grid.PosToCell(gameObject))>=0;
-        internal bool CanForge=>ForgeReady && (batch>0 || !RanchBusy);
+        // Let the native food search run even when a committed batch has no oxygen.
+        // Never require a full stomach to process ore when there is no food to eat.
+        bool ForgeMeal=>NeedsMeal && gameObject.GetSMI<SolidConsumerMonitor.Instance>()?.targetEdible!=null;
+        bool ForgeYield=>RanchBusy || ForgeMeal;
+        internal bool CanForge=>ForgeReady && !ForgeYield;
         internal bool HasOxygenGoal=>oxygenStand>=0 && OxygenAt(oxygenStand)>=0;
-        internal bool ForgeTask=>ForgeAllowed && (batch>0 || (queued>0 && !RanchBusy && (ForgeReady || HasOxygenGoal)));
+        internal bool ForgeTask=>ForgeAllowed && (batch>0 || queued>0) && !ForgeYield &&
+            (ForgeReady || HasOxygenGoal || (batch>0 && !NeedsMeal && oxygen<batch*.04f));
         internal void EndForgeTask(){forgeTaskActive=false;StopForging();oxygenStand=-1;ResetOxygenScan();}
         void RequestForge(){
-            if(forgeRequested || forgeTaskActive)return;
+            if(forgeRequested || forgeTaskActive || !ForgeTask)return;
             forgeRequested=true;
             Game.BrainScheduler.PrioritizeBrain(GetComponent<CreatureBrain>());
         }
@@ -121,7 +126,7 @@ namespace Pudding.Slimes
         }
         internal bool AdvanceForging(float dt)
         {
-            if(!forging || !ForgeAllowed || anim.CurrentAnim?.name!="smelt_full" || batch<=0) return false;
+            if(!forging || !ForgeAllowed || ForgeYield || anim.CurrentAnim?.name!="smelt_full" || batch<=0) return false;
             // Smooth 200 ms gas callbacks at the clip's 30 Hz, without showing
             // unearned progress. Keep the last frame until the product is spawned.
             float confirmed=ForgeProgress;
@@ -134,7 +139,7 @@ namespace Pudding.Slimes
         {
             if(baby) {FinishJuvenileIron(cell);return;}
             if(pending || (queued<=0 && batch<=0)) return;
-            if(!ForgeAllowed || (batch<=0 && RanchBusy)){forgeRequested=confirmingIron=false;return;}
+            if(!ForgeAllowed || ForgeYield){forgeRequested=confirmingIron=false;return;}
             if(batch<=0 || oxygen<batch*.04f)
             {
                 int source=OxygenAt(cell);

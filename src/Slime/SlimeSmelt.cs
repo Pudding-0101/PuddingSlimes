@@ -33,7 +33,7 @@ namespace Pudding.Slimes
             working.EnterTransition(done,s=>!s.Life.CanForge)
                 .PlayAnim("smelt_full",KAnim.PlayMode.Paused)
                 .Enter(s=>s.Life.StartForging())
-                .ToggleStatusItem(SlimeText.Pick("炼钢中","Making Steel"),SlimeText.Pick("从自身及上下左右吸入高温氧气。优先完成炼钢，断氧时保留进度并寻找氧气。","Draws hot Oxygen from its own cell and four adjacent cells. Finishes Steel before routine tasks and seeks more Oxygen without losing progress."),"",
+                .ToggleStatusItem(SlimeText.Pick("炼钢中","Making Steel"),SlimeText.Pick("从自身及上下左右吸入高温氧气。照料、进食或断氧时保留进度，之后继续炼钢。","Draws hot Oxygen from its own cell and four adjacent cells. Keeps progress while being groomed, eating or waiting for Oxygen."),"",
                     StatusItem.IconType.Info,NotificationType.Neutral,false,default(HashedString),129022,
                     null,null,Db.Get().StatusItemCategories.Main)
                 .Update("FollowOxygen",(s,dt)=>{if(!s.Life.AdvanceForging(dt)) s.GoTo(s.Life.CommittedSteel && s.Life.ForgeTask && !s.Life.CanForge ? waiting : done);},UpdateRate.SIM_33ms)

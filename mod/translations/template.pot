@@ -52,12 +52,12 @@ msgctxt "PUDDING.5B46EE4BD8BA96848A3A"
 msgid "\nCurrent point "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:139
+#: src/Slime/SlimeLife.cs:141
 msgctxt "PUDDING.E397D96170ED8B3F096C"
 msgid "\nFoam reserve  {0:0.#}/100"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:142
+#: src/Slime/SlimeLife.cs:144
 msgctxt "PUDDING.BB684C7F65D3AD3055B2"
 msgid "\nFood target  "
 msgstr ""
@@ -122,7 +122,7 @@ msgctxt "PUDDING.08EB70FD33913DDC7AC0"
 msgid "\nOnly adults can summon meteors."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:141
+#: src/Slime/SlimeLife.cs:143
 msgctxt "PUDDING.938AF995D8F674D1106A"
 msgid "\nPermanently charged. Its crystals do not inherit the charge."
 msgstr ""
@@ -352,7 +352,7 @@ msgctxt "PUDDING.6577E3E10583C62C688D"
 msgid " ({0} stops left)"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:234
+#: src/Slime/SlimeLife.cs:236
 msgctxt "PUDDING.CC80AD716CBEBA7D21BC"
 msgid " +1 Happiness."
 msgstr ""
@@ -647,7 +647,7 @@ msgctxt "PUDDING.01AD8F97CB836F15BD99"
 msgid " s until a Crystal remains."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:368
+#: src/Slime/SlimeLife.cs:370
 msgctxt "PUDDING.BB10B8268FE568A192C2"
 msgid " s."
 msgstr ""
@@ -662,7 +662,7 @@ msgctxt "PUDDING.1AE66EDC71107368F72D"
 msgid " tiles. Build with "
 msgstr ""
 
-#: src/Chemistry/CaskInlet.cs:95
+#: src/Chemistry/CaskInlet.cs:154
 msgctxt "PUDDING.530E5E76A34B2755E832"
 msgid " · Bottled delivery"
 msgstr ""
@@ -672,7 +672,7 @@ msgctxt "PUDDING.D74C7F4166906D5A6614"
 msgid " · Charging"
 msgstr ""
 
-#: src/Chemistry/CaskInlet.cs:98
+#: src/Chemistry/CaskInlet.cs:157
 msgctxt "PUDDING.821B99BEF498AF66EA27"
 msgid " · Check inlet wine or temperature"
 msgstr ""
@@ -697,12 +697,22 @@ msgctxt "PUDDING.6E83847F8EDEA926B5C5"
 msgid " · Gas output selected"
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:150
+#: src/Chemistry/WineStore.cs:161
 msgctxt "PUDDING.8CE904FA7B1A963B7B59"
 msgid " · Paused"
 msgstr ""
 
 #: src/Slime/SlimeLife.cs:138
+msgctxt "PUDDING.B7E42FA770BB20214BED"
+msgid " · Paused for food"
+msgstr ""
+
+#: src/Slime/SlimeLife.cs:137
+msgctxt "PUDDING.CA9022B2A3FFB7773573"
+msgid " · Paused for ranching"
+msgstr ""
+
+#: src/Slime/SlimeLife.cs:140
 msgctxt "PUDDING.978956AA17819460D6D3"
 msgid " · Paused until Oxygen exceeds 200 °C"
 msgstr ""
@@ -712,12 +722,12 @@ msgctxt "PUDDING.32EE3CDEB34168AFE069"
 msgid " · Pending "
 msgstr ""
 
-#: src/Chemistry/CaskInlet.cs:99
+#: src/Chemistry/CaskInlet.cs:158
 msgctxt "PUDDING.8A4D03CD75F246FF2CC3"
 msgid " · Piped wine"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:138
+#: src/Slime/SlimeLife.cs:140
 msgctxt "PUDDING.7F3BF0A299954D354007"
 msgid " · Ready to pour"
 msgstr ""
@@ -727,7 +737,7 @@ msgctxt "PUDDING.517C2D2E2BA2FA79D3F4"
 msgid " · Return "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:137
+#: src/Slime/SlimeLife.cs:139
 msgctxt "PUDDING.2BA0B5958F60039EC752"
 msgid " · Seeking hot Oxygen"
 msgstr ""
@@ -812,7 +822,7 @@ msgctxt "PUDDING.CEE4B4F3CD2F1C09AFCF"
 msgid ". +2 Happiness for the next "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:371
+#: src/Slime/SlimeLife.cs:373
 msgctxt "PUDDING.D70E790A146554FC234F"
 msgid ". Contact grants 1 Happiness for 1 cycle."
 msgstr ""
@@ -922,12 +932,12 @@ msgctxt "PUDDING.855F2848F62258A25F46"
 msgid "3,000 kcal per serving, quality +2, base shelf life of 12 cycles.\nCook one [SlimeJelly] with one [Bubbleberry] cluster on an Electric Grill. Use the result in [RainbowJelly] at a Gas Range."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:371
+#: src/Slime/SlimeLife.cs:373
 msgctxt "PUDDING.7EF5065583C222C86F47"
 msgid "350 kg of Water"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:371
+#: src/Slime/SlimeLife.cs:373
 msgctxt "PUDDING.6E8639673B532E8757DE"
 msgid "385 kg of Salt Water"
 msgstr ""
@@ -1457,12 +1467,12 @@ msgctxt "PUDDING.BD2C38D2DF615CDA6AFB"
 msgid "About to eat "
 msgstr ""
 
-#: src/Codex/CellarBook.cs:138
+#: src/Codex/CellarBook.cs:141
 msgctxt "PUDDING.26815E99495092494743"
 msgid "Above 50 °C, 1 kg of any of the following converts to 1 kg of Polluted Water.\n"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:222
+#: src/Slime/SlimeLife.cs:224
 msgctxt "PUDDING.35247964FED824020985"
 msgid "Abundant Radiation"
 msgstr ""
@@ -1627,7 +1637,7 @@ msgctxt "PUDDING.DFB58C2C6C8B9DA63D86"
 msgid "Advanced Farm Station"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:360
+#: src/Slime/SlimeLife.cs:362
 msgctxt "PUDDING.7A558F6E95EE3B98CD94"
 msgid "Advanced Hydration"
 msgstr ""
@@ -1665,6 +1675,11 @@ msgstr ""
 #: src/Codex/SlimeGuide.cs:96
 msgctxt "PUDDING.C15081C04E8B49894E72"
 msgid "After Royal Metallurgy, use a Molecular Forge. Each 120 s batch yields 3,000 kg.\n• 2,000 kg of Thermium, 100 kg of Isoresin and 500 kg of Diamond.\n• 300 kg of [MetalAdhesive].\n• 1 [RainbowCore] (10 kg) and 10 [SteelCore] units (100 kg total)."
+msgstr ""
+
+#: src/Chemistry/WineSelectionScreen.cs:147 src/Codex/CellarBook.cs:120
+msgctxt "PUDDING.B8CB52F51CF7B6536F02"
+msgid "After aging"
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:137
@@ -1742,12 +1757,12 @@ msgctxt "PUDDING.A1C0DC7DA1CB04D4714E"
 msgid "Allow all critters"
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:155
+#: src/Chemistry/WineStore.cs:166
 msgctxt "PUDDING.DBB3F68BFCB52C4B3DF5"
 msgid "Allow deliveries"
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:93
+#: src/Chemistry/WineStore.cs:104
 msgctxt "PUDDING.86D5742596AFCA2DE559"
 msgid "Allow deliveries for the selected standard wine. Use the lower left pipe or disconnect for bottles. Seals at the target fill or when you press Seal and Age. Both inputs stop. Early draws leave the rest aging. No refills until empty. Reserve at 50 cycles."
 msgstr ""
@@ -1977,17 +1992,17 @@ msgctxt "PUDDING.D73F1A9C8F155C71CF95"
 msgid "At a [PrepTable], a Duplicant mixes 2.4 kg of [CoconutJuice] and 1.6 kg of [LemonPulp] with one [CoconutShell] for four edible servings. Deliver both liquids in bottles. Serve in the coconut shell."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:230
+#: src/Slime/SlimeLife.cs:232
 msgctxt "PUDDING.4C03410AF65125992967"
 msgid "At least 1,500 lux during daytime."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:229
+#: src/Slime/SlimeLife.cs:231
 msgctxt "PUDDING.0DCC9B9A3B8720EDC227"
 msgid "At least 200 lux."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:231
+#: src/Slime/SlimeLife.cs:233
 msgctxt "PUDDING.F6C187FC7426171066C5"
 msgid "At least 500 rads per cycle."
 msgstr ""
@@ -2157,7 +2172,7 @@ msgctxt "PUDDING.D19D7076CA9380D1E4B9"
 msgid "Basic Chemistry"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:359
+#: src/Slime/SlimeLife.cs:361
 msgctxt "PUDDING.BFBE19CB5D093056324E"
 msgid "Basic Hydration"
 msgstr ""
@@ -2187,7 +2202,7 @@ msgctxt "PUDDING.96D128F78119E8338F6E"
 msgid "Basic nutrient"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:221
+#: src/Slime/SlimeLife.cs:223
 msgctxt "PUDDING.1A8A034B4303C7BD1238"
 msgid "Basking in Light"
 msgstr ""
@@ -2427,7 +2442,12 @@ msgctxt "PUDDING.2F8BE96FCBC28285DCAA"
 msgid "Bottle"
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:165
+#: src/Chemistry/WineSelectionScreen.cs:148
+msgctxt "PUDDING.2DADDBC28AB9EDA8F6C7"
+msgid "Bottle"
+msgstr ""
+
+#: src/Chemistry/WineStore.cs:176
 msgctxt "PUDDING.F1584D1AA5DF606B0359"
 msgid "Bottle the remainder and pause deliveries."
 msgstr ""
@@ -2447,7 +2467,7 @@ msgctxt "PUDDING.F165F3B459C163B9515A"
 msgid "Bottling · No pipe"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:154
+#: src/Slime/SlimeLife.cs:156
 msgctxt "PUDDING.E65A6C6D140AE089BACD"
 msgid "Breeding on Hold"
 msgstr ""
@@ -2477,7 +2497,7 @@ msgctxt "PUDDING.5A195681AED7CD8A0681"
 msgid "Broad leaves shade the berries. Growth is fastest in darkness. Dim light folds the leaves and halves growth. Bright light causes wilting."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:219 src/Slime/SlimeLife.cs:350
+#: src/Slime/SlimeLife.cs:221 src/Slime/SlimeLife.cs:352
 msgctxt "PUDDING.B054ED16C72ECBFE834D"
 msgid "Bubble Bath"
 msgstr ""
@@ -2597,7 +2617,7 @@ msgctxt "PUDDING.2F394CEF9A29B9DC8E3F"
 msgid "Bypassing"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:232
+#: src/Slime/SlimeLife.cs:234
 msgctxt "PUDDING.9A164CA466A53190D536"
 msgid "Calories from refined metals remain."
 msgstr ""
@@ -2643,11 +2663,11 @@ msgid "Cannot return to the charging area. Restore access or carry the sleeping 
 msgstr ""
 
 #: src/Chemistry/CellarBuildings.cs:11
-msgctxt "PUDDING.4B6169B06168E80FE2BD"
-msgid "Capacity    100 kg.\nFilling    Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles.\nSealing    Seal early or wait for the target fill (default 100%). Once sealed, only withdrawals are allowed.\nAging    After 50 cycles, the remaining wine becomes Cellar Reserve."
+msgctxt "PUDDING.444692C666121ADE6F90"
+msgid "Capacity    100 kg.\nFilling    Select a standard wine and allow deliveries. The lower left inlet accepts that wine. Disconnect for bottles.\nSealing    Seal early or wait for the target fill (default 100%). Once sealed, only withdrawals are allowed.\nAging    After 50 cycles, the remaining wine becomes Cellar Reserve. Draw manually, bottle automatically or use the lower right outlet."
 msgstr ""
 
-#: src/Codex/CellarBook.cs:120
+#: src/Codex/CellarBook.cs:123
 msgctxt "PUDDING.50B02858A4A63E4834F3"
 msgid "Capacity and Bottling"
 msgstr ""
@@ -2712,7 +2732,7 @@ msgctxt "PUDDING.1CC60D5F96C87D3C319D"
 msgid "Cavern Port"
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:100
+#: src/Chemistry/WineSelectionScreen.cs:111
 msgctxt "PUDDING.4CA33D5F271A9429DC24"
 msgid "Cellar Reserve"
 msgstr ""
@@ -2757,7 +2777,7 @@ msgctxt "PUDDING.0D2986BB4F8D2D725F93"
 msgid "Chamber"
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:65
+#: src/Chemistry/WineSelectionScreen.cs:70
 msgctxt "PUDDING.DBE6B515B99FBD6A9F84"
 msgid "Changing wine will pause deliveries."
 msgstr ""
@@ -2787,7 +2807,7 @@ msgctxt "PUDDING.6055175D937FFE9CC083"
 msgid "Charge threshold"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:162
+#: src/Slime/SlimeLife.cs:164
 msgctxt "PUDDING.CD3EC5314187C7CBB113"
 msgid "Charge, Eggs and Splitting"
 msgstr ""
@@ -2857,7 +2877,7 @@ msgctxt "PUDDING.896FB5186BD1817BCC95"
 msgid "Chewy enough to keep a rocket crew busy for a few hexes."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:223
+#: src/Slime/SlimeLife.cs:225
 msgctxt "PUDDING.29884885F466811BB925"
 msgid "Chilled to Perfection"
 msgstr ""
@@ -2872,7 +2892,7 @@ msgctxt "PUDDING.DA7E067B21F5576BBD0C"
 msgid "Chips "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:219
+#: src/Slime/SlimeLife.cs:221
 msgctxt "PUDDING.BBD4EF8641065891A11A"
 msgid "Chlorophyll"
 msgstr ""
@@ -2882,7 +2902,7 @@ msgctxt "PUDDING.65547503C4F0D4466B13"
 msgid "Choose 100 kg of Insulite or 100 kg of Gel-Glazed Ceramic for insulation. Holds up to 250 kg of Solid Oxygen. Duplicants or Conveyor Rails can fill it. A Stardust Engine uses 5 kg per hex, giving a full tank a range of 50 hexes."
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:30
+#: src/Chemistry/WineSelectionScreen.cs:32
 msgctxt "PUDDING.2351B4B7AEDDB3ADEF50"
 msgid "Choose Wine"
 msgstr ""
@@ -3067,7 +3087,7 @@ msgctxt "PUDDING.87A1184F0898045681A5"
 msgid "Combined average output  "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:223
+#: src/Slime/SlimeLife.cs:225
 msgctxt "PUDDING.FCD1C80DCBA3AD36C768"
 msgid "Comfortably Cold"
 msgstr ""
@@ -3872,12 +3892,12 @@ msgctxt "PUDDING.1500A6B22D4C7C819813"
 msgid "Dormant. Wakes when food stays within reach for 5 seconds."
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:161
+#: src/Chemistry/WineStore.cs:172
 msgctxt "PUDDING.F11C1AFFECE3AF4FBD20"
 msgid "Draw 2 kg"
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:164
+#: src/Chemistry/WineStore.cs:175
 msgctxt "PUDDING.5A83AFB3399A32636473"
 msgid "Draw all"
 msgstr ""
@@ -3887,7 +3907,7 @@ msgctxt "PUDDING.31C462FF6AB3A6B50185"
 msgid "Draw only until the cask is empty."
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:162
+#: src/Chemistry/WineStore.cs:173
 msgctxt "PUDDING.C5C7C1C31C3831FC3148"
 msgid "Draw up to 2 kg. Early draws are standard wine. The remainder continues aging."
 msgstr ""
@@ -3898,8 +3918,8 @@ msgid "Drawing liquid"
 msgstr ""
 
 #: src/Slime/SlimeSmelt.cs:36
-msgctxt "PUDDING.F7D3D022BF254785333F"
-msgid "Draws hot Oxygen from its own cell and four adjacent cells. Finishes Steel before routine tasks and seeks more Oxygen without losing progress."
+msgctxt "PUDDING.D7C979523983A88FD29D"
+msgid "Draws hot Oxygen from its own cell and four adjacent cells. Keeps progress while being groomed, eating or waiting for Oxygen."
 msgstr ""
 
 #: src/Core/Entities.cs:130
@@ -3927,6 +3947,11 @@ msgctxt "PUDDING.EA3F394DCE84AA11D906"
 msgid "Drinking replenishes water. Daily activity consumes it."
 msgstr ""
 
+#: src/Chemistry/WineSelectionScreen.cs:151
+msgctxt "PUDDING.B081C50A0B12AD451DCB"
+msgid "Drop bottles of up to 2 kg after aging."
+msgstr ""
+
 #: src/Bionic/BionicDismantle.cs:24
 msgctxt "PUDDING.58437FC632342CC16FEA"
 msgid "Drop items currently being transported. Installed Biochips are removed with their settings intact. Materials, the grade core and batteries used to build the chassis are not refunded."
@@ -3947,7 +3972,7 @@ msgctxt "PUDDING.7ABEDD27BC2E0D8D1BC0"
 msgid "Drops solid supplies onto a planetoid from orbit."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:358 src/Slime/SlimeLife.cs:369
+#: src/Slime/SlimeLife.cs:360 src/Slime/SlimeLife.cs:371
 msgctxt "PUDDING.9797A8AA4CF219545459"
 msgid "Dry"
 msgstr ""
@@ -4032,12 +4057,12 @@ msgctxt "PUDDING.83B9F32CD51B876BD369"
 msgid "Each chip adds 10 points to the same pool as level rewards."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:177
+#: src/Slime/SlimeLife.cs:179
 msgctxt "PUDDING.9C626F3F18F07C665936"
 msgid "Each joyful burst as an adult releases 100 kJ. A nearby Lightning Rod discharge grants permanent charge."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:175
+#: src/Slime/SlimeLife.cs:177
 msgctxt "PUDDING.DF7B8E70141EB2F108AC"
 msgid "Each joyful burst as an adult releases 300 kJ. Offspring do not inherit the charge."
 msgstr ""
@@ -4172,7 +4197,7 @@ msgctxt "PUDDING.8D16F54042D73B68CC0C"
 msgid "Effluent settling · {0:0.0} s remaining"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:160
+#: src/Slime/SlimeLife.cs:162
 msgctxt "PUDDING.2079405DDA270D1D07D5"
 msgid "Egg laying resumes at {0:N0} kcal."
 msgstr ""
@@ -4202,12 +4227,12 @@ msgctxt "PUDDING.BF80806947F6BC768B29"
 msgid "Empty Bio Battery"
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:157
+#: src/Chemistry/WineStore.cs:168
 msgctxt "PUDDING.FA751FF479D242EECB4E"
 msgid "Empty the current batch before refilling."
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:64
+#: src/Chemistry/WineSelectionScreen.cs:69
 msgctxt "PUDDING.749CCD6E430A1BD1B8E7"
 msgid "Empty the remaining wine to change selection."
 msgstr ""
@@ -5267,7 +5292,7 @@ msgctxt "PUDDING.EAD4C29C9A917858385A"
 msgid "Goldfield"
 msgstr ""
 
-#: src/Chemistry/DrinkBuffs.cs:96 src/Codex/CellarBook.cs:131
+#: src/Chemistry/DrinkBuffs.cs:96 src/Codex/CellarBook.cs:134
 msgctxt "PUDDING.2CED83FB44554DEB6A85"
 msgid "Good Company"
 msgstr ""
@@ -5387,22 +5412,22 @@ msgctxt "PUDDING.8AC9AE22C42EE07A4940"
 msgid "Handles advanced chassis tasks, chemistry, research and rocket piloting."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:361
+#: src/Slime/SlimeLife.cs:363
 msgctxt "PUDDING.20400C8E15A215C25A1B"
 msgid "Happiness +1. Basic Hydration lasts another {0} s."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:368
+#: src/Slime/SlimeLife.cs:370
 msgctxt "PUDDING.14CA7380C47E9DF9F66C"
 msgid "Happiness +1. Remaining after leaving water  "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:362
+#: src/Slime/SlimeLife.cs:364
 msgctxt "PUDDING.E58D4897FEE9DFB70486"
 msgid "Happiness +2. Advanced Hydration lasts another {0} s."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:352
+#: src/Slime/SlimeLife.cs:354
 msgctxt "PUDDING.9383FA7658C1731F4594"
 msgid "Happiness +2. Bubble Bath lasts another {0} s."
 msgstr ""
@@ -5637,7 +5662,7 @@ msgctxt "PUDDING.E5409D91208B93133586"
 msgid "Hungry"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:223 src/Slime/SlimeLife.cs:366
+#: src/Slime/SlimeLife.cs:225 src/Slime/SlimeLife.cs:368
 msgctxt "PUDDING.80C3127E50C9A37F8996"
 msgid "Hydrated"
 msgstr ""
@@ -5937,6 +5962,11 @@ msgctxt "PUDDING.F804374BD6E236689DEC"
 msgid "Just {0} seconds of light offsets a full night's consumption. It can store {1:N0} kcal. "
 msgstr ""
 
+#: src/Chemistry/WineSelectionScreen.cs:150
+msgctxt "PUDDING.6A6C2ACD8F600AFA919D"
+msgid "Keep reserves in the cask until drawn."
+msgstr ""
+
 #: src/Content/LightningRodConfig.cs:23
 msgctxt "PUDDING.0A858554FFF900115AF2"
 msgid "Keep stored charges and arm the next green signal."
@@ -6147,7 +6177,7 @@ msgctxt "PUDDING.8D46499A88F218B27FAF"
 msgid "Limit output to 0.1–100 kW. Defaults to 2 kW. Supply and demand determine the actual output. Generates heat only while delivering power downstream. Parallel sources add together."
 msgstr ""
 
-#: src/Chemistry/DrinkBuffs.cs:89 src/Codex/CellarBook.cs:128
+#: src/Chemistry/DrinkBuffs.cs:89 src/Codex/CellarBook.cs:131
 msgctxt "PUDDING.FFBA80BE5938922C9F99"
 msgid "Lingering Finish"
 msgstr ""
@@ -6342,6 +6372,11 @@ msgctxt "PUDDING.BF6EC052064664448B31"
 msgid "Making micronutrient fertilizer"
 msgstr ""
 
+#: src/Chemistry/WineSelectionScreen.cs:148
+msgctxt "PUDDING.F004FFCDCD0CED32E265"
+msgid "Manual"
+msgstr ""
+
 #: src/Codex/SlimeEggGuide.cs:27
 msgctxt "PUDDING.840E04E2538C2B5A4C6F"
 msgid "Mass    {0:0} kg each\nNatural incubation    {1} cycles\nHatchling    A young {2} matures in {3:0} cycles."
@@ -6367,9 +6402,9 @@ msgctxt "PUDDING.9601235C6C884299BCF9"
 msgid "Materials"
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:145
-msgctxt "PUDDING.8DF2F171664F8F76243D"
-msgid "Mature"
+#: src/Chemistry/CaskInlet.cs:109
+msgctxt "PUDDING.289D2E7E2F3CFC541E78"
+msgid "Mature · Auto-bottling"
 msgstr ""
 
 #: src/Chemistry/LocalBeds.cs:180
@@ -6377,7 +6412,27 @@ msgctxt "PUDDING.18693525D49176A76FE8"
 msgid "Mature · Awaiting harvest"
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:62
+#: src/Chemistry/CaskInlet.cs:111
+msgctxt "PUDDING.A781DB02CCF603CE5BE6"
+msgid "Mature · Connect lower right outlet"
+msgstr ""
+
+#: src/Chemistry/CaskInlet.cs:110
+msgctxt "PUDDING.C0FEC38AC0CC4F6342B3"
+msgid "Mature · Manual draw"
+msgstr ""
+
+#: src/Chemistry/CaskInlet.cs:115
+msgctxt "PUDDING.FA4A24F2E7935A122A02"
+msgid "Mature · Pipe output"
+msgstr ""
+
+#: src/Chemistry/CaskInlet.cs:114
+msgctxt "PUDDING.92261510FAAAC476CFC2"
+msgid "Mature · Waiting for pipe space"
+msgstr ""
+
+#: src/Chemistry/WineSelectionScreen.cs:67
 msgctxt "PUDDING.8F1C19F9BB9CAC710285"
 msgid "Mature. Empty the reserve to change wine."
 msgstr ""
@@ -6442,7 +6497,7 @@ msgctxt "PUDDING.D5A6C1756DFA77E38380"
 msgid "Metallic Core"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:220
+#: src/Slime/SlimeLife.cs:222
 msgctxt "PUDDING.11CCDC2D6223E6314B2D"
 msgid "Metallic Treat"
 msgstr ""
@@ -6667,7 +6722,7 @@ msgctxt "PUDDING.B771A4B0ED0BC434059F"
 msgid "Needs ammonia gas"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:155
+#: src/Slime/SlimeLife.cs:157
 msgctxt "PUDDING.2CE3FF658F35DFD87487"
 msgid "Needs at least {0:N0} kcal to produce a Crystal. Breeding resumes after feeding."
 msgstr ""
@@ -6947,7 +7002,7 @@ msgctxt "PUDDING.4DA6080F6748A6BC0403"
 msgid "Only one command module fits on a rocket. The 14 × 12 interior includes the controls. Assign crew and stock the cabin through the gas and liquid ports."
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:160
+#: src/Chemistry/WineStore.cs:171
 msgctxt "PUDDING.59515D135FC4F6050728"
 msgid "Only the selected wine is accepted."
 msgstr ""
@@ -7087,7 +7142,7 @@ msgctxt "PUDDING.017611D3E2FE44AD3CF8"
 msgid "Pause or resume synthesis. Retains reactants and allows powered coolant circulation."
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:155
+#: src/Chemistry/WineStore.cs:166
 msgctxt "PUDDING.D446ECE07ABE09D0E493"
 msgid "Pause refills"
 msgstr ""
@@ -7237,7 +7292,7 @@ msgctxt "PUDDING.7B6E8D3821E975F55CBA"
 msgid "Permanent Charge"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:173
+#: src/Slime/SlimeLife.cs:175
 msgctxt "PUDDING.84A70F951183FFBD709A"
 msgid "Permanently Charged"
 msgstr ""
@@ -7279,6 +7334,11 @@ msgstr ""
 
 #: src/Chemistry/KegControlScreen.cs:100 src/Chemistry/KegOutlet.cs:52 src/Chemistry/LiquidControlScreen.cs:252
 msgctxt "PUDDING.933F263351220977E403"
+msgid "Pipe"
+msgstr ""
+
+#: src/Chemistry/WineSelectionScreen.cs:148
+msgctxt "PUDDING.585511919E29ABDA4BA7"
 msgid "Pipe"
 msgstr ""
 
@@ -7712,7 +7772,7 @@ msgctxt "PUDDING.F6CF2ED7D9D669287138"
 msgid "Rainbow Jelly"
 msgstr ""
 
-#: src/Codex/CellarBook.cs:125
+#: src/Codex/CellarBook.cs:128
 msgctxt "PUDDING.08C7E7AE07C63ACCC442"
 msgid "Raise a Toast"
 msgstr ""
@@ -8422,17 +8482,17 @@ msgctxt "PUDDING.4D058F38F64AA958E3BC"
 msgid "Seal {0} kg now and stop deliveries. Early draws are regular wine. The remainder becomes Cellar Reserve after 50 cycles."
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:155
+#: src/Chemistry/WineStore.cs:166
 msgctxt "PUDDING.56B55474342DE00806AF"
 msgid "Sealed"
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:147
+#: src/Chemistry/WineStore.cs:158
 msgctxt "PUDDING.9A388E58273E1306FC93"
 msgid "Sealed · {0}/50 cycles"
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:63
+#: src/Chemistry/WineSelectionScreen.cs:68
 msgctxt "PUDDING.D91F5CE8CD12AAADDA91"
 msgid "Sealed. Empty the cask to change wine."
 msgstr ""
@@ -8477,12 +8537,12 @@ msgctxt "PUDDING.44DB7B797693A32DA310"
 msgid "Seeking hot Oxygen"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:371
+#: src/Slime/SlimeLife.cs:373
 msgctxt "PUDDING.572D763B27E98B32027E"
 msgid "Seeks a nearby tile containing more than "
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:355
+#: src/Slime/SlimeLife.cs:357
 msgctxt "PUDDING.6CBEE73E072E57CA4F1E"
 msgid "Seeks a tile at least 35% full of Concentrated Nutrient Solution. Bathing grants +2 Happiness for 1 cycle."
 msgstr ""
@@ -8507,7 +8567,7 @@ msgctxt "PUDDING.29E179D2D2512245FD54"
 msgid "Select a channel"
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:66
+#: src/Chemistry/WineSelectionScreen.cs:71
 msgctxt "PUDDING.CC999F1D69ADA0F23D1B"
 msgid "Select a wine, then click Allow deliveries."
 msgstr ""
@@ -8532,7 +8592,7 @@ msgctxt "PUDDING.34425988C20DA3418008"
 msgid "Select types to send from this end and turn on Enable Animal Transport. An empty selection sends none."
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:97
+#: src/Chemistry/WineStore.cs:108
 msgctxt "PUDDING.D47C0D605BE992D4958E"
 msgid "Select wine and enable deliveries. Drawing pauses deliveries."
 msgstr ""
@@ -8555,6 +8615,11 @@ msgstr ""
 #: src/Content/DishConfig.cs:34
 msgctxt "PUDDING.2D1AD7CF9B893286FDF9"
 msgid "Sell slurry, crystals, wine, collectibles or food in Config. You can also shop or barter. Slurry and wine enter by pipe at top left and solids by rail at top right. Disconnected inputs allow deliveries. Research unlocks 17 shop items. All posts share credits and 9 deals per cycle, 3 each for seeds, materials and Slime eggs."
+msgstr ""
+
+#: src/Chemistry/WineSelectionScreen.cs:152
+msgctxt "PUDDING.953986087FC2A2018E4F"
+msgid "Send reserves through the lower right outlet. Disconnected or blocked pipes leave wine in the cask."
 msgstr ""
 
 #: src/Chemistry/ValeGoods.cs:98
@@ -8772,7 +8837,7 @@ msgctxt "PUDDING.D9DC339BE754206B4321"
 msgid "Slime Gel"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:151
+#: src/Slime/SlimeLife.cs:153
 msgctxt "PUDDING.CE750850C6980FD4DB8E"
 msgid "Slime Growth and Splitting"
 msgstr ""
@@ -9032,7 +9097,7 @@ msgctxt "PUDDING.83D964E667D80AA8773A"
 msgid "Stack radiation "
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:100 src/Trade/TradeScreen.cs:253
+#: src/Chemistry/WineSelectionScreen.cs:111 src/Trade/TradeScreen.cs:253
 msgctxt "PUDDING.44BE564D3DFBAD82FC85"
 msgid "Standard"
 msgstr ""
@@ -9887,7 +9952,7 @@ msgctxt "PUDDING.94F71258FE01DBB88255"
 msgid "Tiny sparks occasionally jump across this golden core."
 msgstr ""
 
-#: src/Chemistry/DrinkBuffs.cs:100 src/Codex/CellarBook.cs:134
+#: src/Chemistry/DrinkBuffs.cs:100 src/Codex/CellarBook.cs:137
 msgctxt "PUDDING.8E1EE418BFFA158CA030"
 msgid "Tipsy"
 msgstr ""
@@ -10072,7 +10137,7 @@ msgctxt "PUDDING.2544C890AD3FFD199349"
 msgid "Unavailable in this save"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:173
+#: src/Slime/SlimeLife.cs:175
 msgctxt "PUDDING.264AA9047B5788AD65AA"
 msgid "Uncharged"
 msgstr ""
@@ -10212,7 +10277,7 @@ msgctxt "PUDDING.1F688E4E9D96CDE065B1"
 msgid "Use less Royal Gel to make enough solvent for one extraction."
 msgstr ""
 
-#: src/Chemistry/WineStore.cs:158
+#: src/Chemistry/WineStore.cs:169
 msgctxt "PUDDING.FC780DB644CC72F2139A"
 msgid "Use the lower left inlet for the selected standard wine. Disconnect for bottled deliveries. Pause refills to stop both routes."
 msgstr ""
@@ -10312,7 +10377,7 @@ msgctxt "PUDDING.3F71F592A8BDE2362F22"
 msgid "Violet [Fluorite] lines the cave walls and runs between slime and phosphorite. A [RockCrusher] separates it into [FluoritePowder] and [Sand]."
 msgstr ""
 
-#: src/Chemistry/WineSelectionScreen.cs:60
+#: src/Chemistry/WineSelectionScreen.cs:65
 msgctxt "PUDDING.33A61227497F5BA566EA"
 msgid "Wait for guests to finish drinking."
 msgstr ""
@@ -10322,7 +10387,7 @@ msgctxt "PUDDING.15CA41D90BFD5E4F14E1"
 msgid "Wait for {0} kg of ingredients and {1} g of yeast. {2:0.##} cycles at full speed. A batch already under way is unaffected."
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:159
+#: src/Slime/SlimeLife.cs:161
 msgctxt "PUDDING.2FDC91E6ED045AF255DE"
 msgid "Waiting for Egg Energy"
 msgstr ""
@@ -10457,7 +10522,7 @@ msgctxt "PUDDING.0CF63F2A522E393F4FF5"
 msgid "Wake Up"
 msgstr ""
 
-#: src/Slime/SlimeLife.cs:353
+#: src/Slime/SlimeLife.cs:355
 msgctxt "PUDDING.F42AA41E048CEF23E75B"
 msgid "Wants a Bubble Bath"
 msgstr ""
@@ -11022,7 +11087,7 @@ msgctxt "PUDDING.F92354CA21B5062DA8D5"
 msgid "• Building a Stardust Engine takes 10 kg of Stardust and 2 [RainbowCore] units (20 kg).\n• Filling the internal tank takes another 10 kg of Stardust.\n• Each hex costs 200 g of Stardust and 5 kg of Solid Oxygen supplied by a Solid Oxidizer Tank.\n• Growing a Starlight Slime requires a [StarlightCore]."
 msgstr ""
 
-#: src/Codex/CellarBook.cs:120
+#: src/Codex/CellarBook.cs:123
 msgctxt "PUDDING.9159AAF80E732621A3EA"
 msgid "• Capacity　100 kg. Set the seal level from 1% to 100% (default 100%).\n• Seals at the target level. With regular wine inside, use Seal and Age to seal early.\n• Sealing stops both inputs and starts aging. Later adjustments affect the next batch.\n• Draw 2 kg bottles plus any remainder. Early draws sell at base price. Wine left inside keeps aging.\n• Empty the cask before refilling. Each batch starts at zero."
 msgstr ""
@@ -11030,6 +11095,11 @@ msgstr ""
 #: src/Codex/ValeChemBook.cs:134
 msgctxt "PUDDING.A2FC4CACF48EF8A31280"
 msgid "• Chemical Station　1 kg of {0} + 4 kg of Sand → 5 kg of Flocculant.\n• {2} uses 1 kg per 100 kg of {1} or {3} when enabled. It waits if short. Disable for natural settling.\n• Below {4} kg, request a refill to {5} kg, even while processing or draining.\n• Each 100 kg of Sulfurous Seawater requires 1 kg of Flocculant."
+msgstr ""
+
+#: src/Codex/CellarBook.cs:120
+msgctxt "PUDDING.62FA3D990E6D24B49B94"
+msgid "• Choose an output per cask in the wine panel. Manual draw is the default. Only Cellar Reserve leaves automatically.\n• Bottle　Drop bottles of up to 2 kg beside the cask.\n• Pipe　The lower right outlet sends up to 10 kg/s. A missing, blocked or incompatible pipe pauses output until clear. Select Bottle to dispense the remainder.\n• The setting persists. Allow deliveries again for the next batch."
 msgstr ""
 
 #: src/Codex/SlimeGuide.cs:92
@@ -11187,7 +11257,7 @@ msgctxt "PUDDING.F5592F3AA47D4D6159C5"
 msgid "• Freezing destroys the essence and its grade.\n• Overheating 100 kg of extract yields 90 kg of {0} and 10 kg of {1}.\n• Use a Distiller to recover slurry and solvent."
 msgstr ""
 
-#: src/Codex/CellarBook.cs:134
+#: src/Codex/CellarBook.cs:137
 msgctxt "PUDDING.3442B6CC1EB94E7326D1"
 msgid "• Gain +5 Creativity for 60 s after regular wine or 120 s after reserve.\n• Walking on flat ground can cause slips. Slip protection still works."
 msgstr ""
@@ -11332,7 +11402,7 @@ msgctxt "PUDDING.4D6B6A550D10F2D980F6"
 msgid "• Refine 40 kg of Steel, 40 kg of Tungsten, 10 kg of [MetalAdhesive] and 20 kg of [RefinedGel] into 100 kg of Tungsten Steel at a Metal Refinery.\n• Each batch takes 40 seconds and consumes 10 kg in processing losses."
 msgstr ""
 
-#: src/Codex/CellarBook.cs:128
+#: src/Codex/CellarBook.cs:131
 msgctxt "PUDDING.4FA66ABA02E7788A6173"
 msgid "• Regular wine　+2 Morale for 1 cycle.\n• Cellar Reserve　+4 Morale for 3 cycles.\n• Each Duplicant must wait for the finish and the wine’s special effect to end before drinking again."
 msgstr ""
@@ -11397,7 +11467,7 @@ msgctxt "PUDDING.9B38EA7FB911D366F655"
 msgid "• Select a regular wine and click Allow deliveries.\n• Lower left inlet　Stops at the seal level. Other wines, reserves and excess stay in the pipe.\n• Connecting a pipe suspends bottle deliveries. Disconnect to resume them.\n• Stopping refills or drawing wine pauses both supply modes.\n• Above 50 °C the wine turns into Polluted Water."
 msgstr ""
 
-#: src/Codex/CellarBook.cs:125
+#: src/Codex/CellarBook.cs:128
 msgctxt "PUDDING.4614573B7357BE8D8ADB"
 msgid "• Select a variety and grade. Allow bottled deliveries. The counter holds 5 kg.\n• During downtime, Duplicants can drink alone or in groups of up to three.\n• Each glass takes 15 s and uses 500 g on completion. Cancelling costs no wine and grants no benefits."
 msgstr ""
@@ -11457,7 +11527,7 @@ msgctxt "PUDDING.C9911EE080E82160C227"
 msgid "• Tier I–III extracts made with {0} freeze into this waste at {1} °C.\n• At {2} °C it melts into an equal mass of {3}.\n• The essence is inactive. Distillation can no longer recover slurry or solvent."
 msgstr ""
 
-#: src/Codex/CellarBook.cs:131
+#: src/Codex/CellarBook.cs:134
 msgctxt "PUDDING.62CB8BEA3F673382D6FF"
 msgid "• Two drinkers gain +1 extra Morale, three gain +2.\n• The largest group toasting together counts. The bonus lasts 1 cycle and does not stack."
 msgstr ""

@@ -1,7 +1,9 @@
 # 史莱姆 · PuddingSlimes
 
+**[0.8.6 · 储酒桶自动出酒与炽钢史莱姆修复](docs/updates/0.8.6.md)**
+[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.6/PuddingSlimes-0.8.6.zip) · [安装说明](mod/INSTALL.txt)
+
 **[0.8.5 · 史莱姆掉落与使用说明精简](docs/updates/0.8.5.md)**
-[下载 Windows 安装包](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.5/PuddingSlimes-0.8.5.zip) · [安装说明](mod/INSTALL.txt)
 
 **[0.8.4 · 仿生史莱姆新任务与酿酒建筑选材](docs/updates/0.8.4.md)**
 
@@ -45,8 +47,8 @@
 | 用途 | 获取方式 |
 |---|---|
 | 参与开发 | 浏览 [C# 源码](src)、[测试](tests) 和 [构建说明](BUILD.md)，或克隆本仓库的 `main` 分支 |
-| 下载 0.8.4 源码 | [PuddingSlimes-0.8.4-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.4/PuddingSlimes-0.8.4-Source.zip) |
-| 直接安装 0.8.4 | [PuddingSlimes-0.8.4.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.4/PuddingSlimes-0.8.4.zip) · [安装指南](mod/INSTALL.txt) |
+| 下载 0.8.6 源码 | [PuddingSlimes-0.8.6-Source.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.6/PuddingSlimes-0.8.6-Source.zip) |
+| 直接安装 0.8.6 | [PuddingSlimes-0.8.6.zip](https://github.com/Pudding-0101/PuddingSlimes/releases/download/v0.8.6/PuddingSlimes-0.8.6.zip) · [安装指南](mod/INSTALL.txt) |
 
 ## 协作与自动检查
 
