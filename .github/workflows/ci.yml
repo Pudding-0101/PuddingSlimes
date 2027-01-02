@@ -51,6 +51,9 @@ jobs:
       - name: Validate YAML files
         shell: powershell
         run: python tools/validate_yaml.py --report build/offline/yaml-report.json
+      - name: Check documentation relative links
+        shell: powershell
+        run: python tools/check_docs_links.py .
       - name: Run simulation tests and validate KAnim assets
         shell: powershell
         run: .\build.ps1 -OfflineChecks

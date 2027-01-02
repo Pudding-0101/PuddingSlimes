@@ -1,4 +1,6 @@
-# 史莱姆开发进度
+# 史莱姆开发进度（历史快照）
+
+> **历史快照，不代表当前实现。** 本文件保留 0.7.0 前后各阶段的测试与进度记录；当前版本与玩家入口见 [README.md](README.md)，逐版变化见 [docs/CHANGELOG.md](docs/CHANGELOG.md) 与 [docs/updates/](docs/updates/)。
 
 ## 0.7.0 补充更新 · 科技树与百科优化
 
@@ -35,7 +37,7 @@
 
 ## 当前主线 · [0.7.0 化学&酿造](docs/updates/0.7.0.md)
 
-本次同步以 2.16.1 和后续的本地开发成果为基础。[中文更新日志](docs/updates/0.7.0.md)和[英文更新日志](docs/updates/0.7.0.en.md)对照工坊版 0.6.1 R43 编写。0.7.0 的安装文件可按[构建说明](BUILD.md)生成。[工坊中文介绍](docs/workshop/0.7.0/Workshop-zh.md)和[英文介绍](docs/workshop/0.7.0/Workshop-en.md)附有配图。
+本次同步以 2.16.1 和后续的本地开发成果为基础。[中文更新日志](docs/updates/0.7.0.md)和[英文更新日志](docs/updates/0.7.0.en.md)对照工坊版 0.6.1 R43 编写。0.7.0 的安装文件可按[构建说明](BUILD.md)生成。[工坊中文介绍](docs/workshop/Workshop-zh.md)和[英文介绍](docs/workshop/Workshop-en.md)附有配图（当时 0.7.0 版本）。
 
 - 本机使用 .NET SDK 8.0.428 完成构建。10 份 YAML、12 组离线检查及中英文游戏接口检查通过。每种语言各 15,687 项。
 - 本地包共 908 个文件。动画检查覆盖 265 套 KAnim、10,737 段动作、271,427 帧和 38 套建筑蓝图。旧凝胶动画和湿谷背景源图仅保留在源码中。
