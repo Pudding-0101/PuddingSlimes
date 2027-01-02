@@ -28,7 +28,9 @@ See the [illustrated Workshop description](docs/workshop/Workshop-en.md) and [Ch
 
 ## Text and language
 
-In-game text follows the game language: Chinese locales see Chinese, other locales see English, with optional player `.po` packs overriding either ([translation guide](mod/translations/README.md)). The web wiki follows your browser language (non-Chinese browsers get English) and offers Chinese, English or both from the top-right selector; shared entries are kept in sync.
+The mod uses Chinese for Chinese game locales and English for other locales. Players can override either with a [`.po` translation pack](mod/translations/README.md).
+
+The web wiki opens in Chinese if your browser’s preferred language is Chinese and in English otherwise. All four pages remember your choice of Chinese or English. The main wiki also offers a bilingual view. Opening a shared link preserves your saved preference.
 
 ## Documentation map
 
